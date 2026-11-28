@@ -57,8 +57,9 @@ The answer is `201`.
 The content types are created in the order the preset lists them, exactly as if you had
 posted each one to `POST /api/admin/schemas`.
 
-- **A name you already use.** If any content type the preset creates already exists, LyEve Console says `a schema the preset creates already exists`, the API answers `409` with the
-  same message, and nothing is created. A
+- **A name you already use.** If any content type the preset creates already exists, LyEve Console
+  shows the error, the API answers `409` with `a content type the preset creates already exists`,
+  and nothing is created. A
   preset never merges into an existing content type, because nothing can know whether the
   fields it would add are wanted. Rename or delete yours first, or copy the fields you want
   from the definitions below.
@@ -136,6 +137,9 @@ The answer is `201` with the saved preset. Apply it with
 - The `id` is a lower-case slug, and cannot be the id of a built-in preset.
 - Every content type needs at least one field, and a relation may only point at its own
   content type or at one listed before it.
+- A preset declares at most 20 content types. A YAML document that uses an alias answers `422`.
+- A tenant keeps at most 100 saved presets, together at most 4 MiB. A save past either answers
+  `409`. Delete a saved preset to make room.
 - A document is at most 1 MiB. A URL must be `http` or `https`. One that resolves to a
   private, loopback or link-local address is never fetched, at every redirect too, and answers
   `502` like a URL that does not serve a preset.
@@ -143,6 +147,24 @@ The answer is `201` with the saved preset. Apply it with
 
 `DELETE /api/admin/schemas/presets/{id}` removes a saved preset and answers `204`. The content
 types it already created stay.
+
+## Apply a preset document once
+
+A preset document from another instance or a file can be applied without saving it.
+`POST /api/admin/schemas/presets/import` takes the document in `document`, as JSON or as a YAML
+string, runs every check a preset apply runs and saves nothing. It needs no `schema-pro`,
+because it creates only content types you could create one by one. On the current release this
+is done with the API only.
+
+```bash
+curl -X POST http://localhost:3001/api/admin/schemas/presets/import \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"document": {"id": "events", "name": "Events", "description": "Events at a venue.", "schemas": [{"name": "venue", "fields": [{"name": "name", "field_type": "text", "required": true}]}]}}'
+```
+
+The answer is `201` with `{"created": ["venue"]}`. A content type that already exists answers
+`409`, as a preset apply does, and a document that breaks the rules above answers `422`.
 
 <details>
 <summary>Errors from the preset routes</summary>
@@ -152,9 +174,11 @@ types it already created stay.
 | `400` | `invalid JSON` |
 | `402` | `payment_required`, when saving a preset without `schema-pro` |
 | `404` | `preset not found` |
-| `409` | `a schema the preset creates already exists` |
+| `409` | `a content type the preset creates already exists` |
 | `409` | `a built-in preset already uses that id` |
 | `409` | `a built-in preset cannot be deleted` |
+| `409` | `You can keep up to 100 saved presets. Delete a saved preset first.`, or the same for 4 MiB in total |
+| `422` | `a document is required`, from the import route |
 | `422` | `a url or a document is required`, `send a url or a document, not both`, `the URL must be http or https`, or what is wrong with the document |
 | `422` | `invalid schema in preset` |
 | `502` | `the URL did not answer with a preset document` |
