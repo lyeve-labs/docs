@@ -5,8 +5,11 @@ sidebar:
   order: 2
 ---
 
-> **Requires** a license with the `ai` feature. See [pricing](https://lyeve.com/pricing/).
-> The [support desk](#support-desk) also needs the `support` capability, and it is beta.
+> **Included free** on every install.
+> A free tenant connects one AI provider and keeps transcripts for 30 days. A license with the
+> `ai-pro` feature lifts both, and the limit of one agent connected through the
+> [MCP server](connect-ai-agents.md). See [pricing](https://lyeve.com/pricing/).
+> The [support desk](#support-desk) needs the `support` capability, and it is beta.
 
 AI puts the model providers you choose, with your own keys, behind LyEve Console, the API and your flows. Your code drafts, rewrites and translates
 entries through the API, the media library suggests alt text for an image, and
@@ -61,6 +64,36 @@ in its section.
 A call goes to the tenant's enabled providers in priority order, highest
 `priority` first, and the first one that can do the job answers. An operation
 no provider can do answers `409` rather than going somewhere unexpected.
+
+## What is free and what `ai-pro` adds
+
+| | Free | With `ai-pro` |
+|---|---|---|
+| Providers per tenant | One | Any number |
+| How long transcripts are kept | 30 days, whatever `AI_TRANSCRIPT_RETENTION` says | As long as `AI_TRANSCRIPT_RETENTION` says |
+| Agents connected through the [MCP server](connect-ai-agents.md) | One per tenant | Any number |
+
+Everything else on this page works the same without a license: prompts,
+transcripts, prices and budgets, the API routes, the flow nodes, alt text and
+the [assistant](ai-assistant.md). A license that carries `ai` counts as
+`ai-pro`.
+
+A disabled provider still counts toward the limit, so delete it to make room
+for another. A second provider answers `402` and creates nothing:
+
+```json
+{"error": "cap_exceeded", "cap": "ai.providers", "limit": 1, "current": 1, "upgrade_url": "https://app.lyeve.com/pricing?skus=plugin-ai-pro&utm_campaign=ai.providers&utm_medium=product&utm_source=admin"}
+```
+
+`upgrade_url`, repeated in the `X-Upgrade-URL` header, opens the pricing page
+on `ai-pro`. `GET /api/admin/ai/providers` answers `provider_limit` beside the list: `1`
+without `ai-pro`, with the same `upgrade_url`, and `0`, meaning no limit, with
+it.
+
+The license is read on every request, so a new license lifts the limit on the
+next create with no restart. When `ai-pro` lapses, the tenant keeps every
+provider it has and only the next create is refused. The transcript window
+goes back to 30 days, and the next hourly cleanup removes older transcripts.
 
 ## In the console
 
@@ -186,7 +219,8 @@ of messages. `GET /api/admin/ai/transcripts/{id}` adds the messages.
 A super admin adds providers with **New provider** on the **Providers** tab, or
 with `POST /api/admin/ai/providers`. The console form has the fields below. The
 hint under **Priority** says higher is tried first, as the table says. Keys are encrypted with
-`ENCRYPTION_KEY`, one derived key per tenant.
+`ENCRYPTION_KEY`, one derived key per tenant. Without `ai-pro` a tenant holds
+one provider, as [what is free](#what-is-free-and-what-ai-pro-adds) says.
 
 | Field | Meaning |
 |---|---|
@@ -398,9 +432,9 @@ editor's assistant is covered in
 
 ## Use AI in a flow
 
-Four node types appear in the flow editor's AI category. They need `flow-pro`
-as well as `ai`, run in the flow's tenant, and refuse with the reason when AI is
-switched off or the tenant has no enabled provider. Every node takes an
+Four node types appear in the flow editor's AI category. They run on the free
+tier of [flows](flows.md), run in the flow's tenant, and refuse with the reason
+when AI is switched off or the tenant has no enabled provider. Every node takes an
 optional `provider` (a provider's name or id) and `model`.
 
 | Node | What it does | Key settings | Adds to the output |
@@ -436,8 +470,11 @@ provider for a short recap and stores it on the transcript. The **Transcripts**
 tab of **Operations > AI** lists them, and a transcript's page has the same
 downloads and the recap.
 
-Transcripts are kept for `AI_TRANSCRIPT_RETENTION` after they start, 30 days
-by default, and older ones are removed every hour. When the instance setting
+Transcripts are kept for 30 days after they start, and older ones are removed
+every hour. With `ai-pro`, `AI_TRANSCRIPT_RETENTION` sets the window, 30 days
+by default. `GET /api/admin/ai/settings` answers the window in force as
+`transcript_retention`: its `value`, its `source` (`free_tier` or `config`) and
+whether it is `editable`. When the instance setting
 `AI_TRANSCRIPTS_ENABLED` or the tenant's switch is off, no text is stored and
 answers carry no `transcript_id`. Cost and latency are still recorded.
 
@@ -499,7 +536,7 @@ continue.
 - Chat answers `409` while the tenant does not store transcripts.
 
 Every desk route needs the `support` capability and answers `402` naming
-`support` without it. It also needs `ai`.
+`support` without it.
 
 <details>
 <summary>Support desk settings</summary>
@@ -542,7 +579,7 @@ Every desk route needs the `support` capability and answers `402` naming
 | Variable | What it does | Default |
 |---|---|---|
 | `ENCRYPTION_KEY` | Encrypts provider keys. At least 32 characters and different from `JWT_SECRET`. See [configuration](../reference/configuration.md) | required |
-| `AI_TRANSCRIPT_RETENTION` | How long transcripts are kept. A value under `1h` is ignored | `720h` |
+| `AI_TRANSCRIPT_RETENTION` | How long transcripts are kept, with `ai-pro`. Without it the window is 30 days. A value under `1h` is ignored | `720h` |
 | `AI_TRANSCRIPTS_ENABLED` | Instance switch for storing transcripts. `false`, `0`, `off` or `no` turns it off | `true` |
 | `AI_PROVIDER_TIMEOUT` | Longest one provider call may take, held between `5s` and `300s` | `60s` |
 
@@ -605,6 +642,8 @@ The ones you are most likely to meet:
   can do it, such as images on Anthropic.
 - `402` `ai budget exhausted for this billing period`: the provider's monthly
   cap is spent.
+- `402` `cap_exceeded` with `ai.providers`: the tenant already holds its one
+  provider without `ai-pro`.
 
 <details>
 <summary>Other errors</summary>
@@ -614,7 +653,7 @@ The ones you are most likely to meet:
 | `400` | `body must be a JSON object with text and to` | A translate body that is not JSON or has a field translate does not take. |
 | `400` | `api_key is required for this kind` | A new `openai` or `anthropic` provider without a key. |
 | `400` | `base_url does not resolve to a public address; allow_private is required for a private one` | A local server without `allow_private`. |
-| `402` | `payment_required` | The license lapsed while the instance ran, or a desk route without `support`. |
+| `402` | `payment_required` | A desk route without `support`. |
 | `409` | `conversation is closed` | A desk turn on an escalated or resolved conversation. |
 | `422` | `validation error: the source and the target are the same locale` | Translate with `from` equal to `to`. |
 | `503` | the operation's message, such as `ai summarization failed` | The provider failed. The reason is in the server log, never in the response. |
@@ -708,6 +747,8 @@ the product gives you to build it.
 
 - [AI assistant](ai-assistant.md): the assistant in the console's header and
   in the builder.
+- [Connect AI agents through MCP](connect-ai-agents.md): let an outside agent
+  work with a tenant.
 - [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md):
   describe a flow and accept the draft.
 - [Flows](flows.md): where the AI nodes run.

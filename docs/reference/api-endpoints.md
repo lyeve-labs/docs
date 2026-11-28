@@ -393,8 +393,9 @@ body, answer and role.
 | [Localization](../features/localization.md) | `/api/admin/localization/locales`, `/api/admin/localization/rich-text-repairs`, `/api/admin/content/{id}/translations`, `/api/admin/translations/`, `/api/v1/localization/resolve` | Free, with two locales per tenant. More need `localization-pro` |
 | [Recommendations](../features/recommendations.md) | `/api/admin/recommendations/`, `/api/v1/recommendations/` | `recommendations` |
 | [A/B testing](../features/ab-testing.md) | `/api/admin/ab/experiments`, `/api/v1/ab/expose`, `/api/v1/ab/convert` | `ab-testing` |
-| [AI](../features/ai.md) | `/api/admin/ai/`, `/api/admin/content/ai-assist`, `/api/admin/content/ai-usage`, and the support desk at `/api/admin/support/` | `ai`, and `support` for the desk |
-| [AI assistant](../features/ai-assistant.md) | `/api/admin/ai/assistant` | `ai` |
+| [AI](../features/ai.md) | `/api/admin/ai/`, `/api/admin/content/ai-assist`, `/api/admin/content/ai-usage`, and the support desk at `/api/admin/support/` | Free, with one provider per tenant and transcripts kept 30 days. More need `ai-pro`, and the desk needs `support` |
+| [AI assistant](../features/ai-assistant.md) | `/api/admin/ai/assistant` | Free |
+| [Connect AI agents through MCP](../features/connect-ai-agents.md) | `/api/v1/mcp`, `/api/admin/mcp`, `/api/admin/mcp/settings` | Free, with one connected agent per tenant. More need `ai-pro` |
 | [Builder](../features/builder.md) | `/api/admin/builder/`, and the builder's own calls under `/api/v1/builder/` | Free, with 2 sites per tenant, 10 pages in each site and 20 in all. More need `builder-pro` |
 | [Data export](../features/data-export.md) | `/api/admin/data-export/` | `data-export` |
 

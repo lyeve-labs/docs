@@ -340,7 +340,7 @@ The content type needs `title`, `body`, `author_email`, `reviewer_email`,
 Runs after a comment is created with no status or `pending`, posts it to the
 `moderation` datasource's `/check`, and sets `status` to `spam` or `approved`
 from `{"spam": true}` or `{"spam": false}`. An answer with no verdict leaves the
-comment `pending` for a person. With [AI](../features/ai.md) licensed, swap the
+comment `pending` for a person. With an [AI](../features/ai.md) provider set up, swap the
 request node for `ai.classify` with the labels `approved` and `spam`.
 
 ### `form-submitted`

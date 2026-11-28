@@ -564,6 +564,24 @@ creates its key on the state volume and keeps media on the uploads volume. Use
 while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
 restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
 
+## Upgrading to 0.63.0
+
+Console 0.28.0 stays the console for engine 0.63.0, so only the engine image changes. The
+release adds no setting and refuses none that 0.62.0 accepts, so the Secret and the ConfigMap
+stay as they are, and the engine applies its new migrations on its first start. The MCP server
+now starts on every install, off in each tenant until an administrator turns it on, with one
+connected agent per tenant without `ai-pro`. AI starts on every install too, with one provider
+per tenant and transcripts kept 30 days without a license, and a license that includes `ai`
+counts as `ai-pro`. If `LYEVE_PLUGINS` in the ConfigMap names features, add `mcp` and `ai` to
+it. [Docker Compose](docker-compose.md#upgrading-to-0630) lists the rest. A cluster on a release
+before 0.62.0 follows the next section first, and finishes the console key rename and the move
+to `ghcr.io/lyeve-labs/lyeve-console` there if it has not:
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.63.0
+kubectl -n lyeve rollout status deploy/lyeve-core
+```
+
 ## Upgrading to 0.62.0 and console 0.28.0
 
 Upgrade the engine first and the console once the engine is ready. Neither release adds a

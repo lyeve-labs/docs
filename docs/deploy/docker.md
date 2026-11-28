@@ -193,6 +193,20 @@ which `docker logs lyeve-engine 2>&1 | grep setup_token` finds. With `LYEVE_SETU
 `token_source` is `env`. The [quickstart](../getting-started/quickstart.md) continues from step
 2.
 
+## Upgrading to 0.63.0
+
+Console 0.28.0 stays the console for engine 0.63.0, so only the engine changes. The release adds
+no setting and refuses none that 0.62.0 accepts, and the engine applies its new migrations on its
+first start. The MCP server now starts on every install, and each tenant's server stays off until
+an administrator turns it on with `PUT /api/admin/mcp/settings`. Without `ai-pro` a tenant holds
+one connected agent. AI also starts on every install: without a license a tenant connects one AI
+provider and keeps transcripts for 30 days, and a license that includes `ai` counts as `ai-pro`.
+A `LYEVE_PLUGINS` that names features has to include `mcp` and `ai` to start them. The engine
+still reads `ADMIN_CONSOLE_KEY`, and console 0.28.0 is also published under
+`ghcr.io/lyeve-labs/lyeve-admin`, so finish the moves the next section names if you have not.
+An install on a release before 0.62.0 reads the next section first.
+[Docker Compose](docker-compose.md#upgrading-to-0630) explains each step.
+
 ## Upgrading to 0.62.0 and console 0.28.0
 
 Upgrade the engine before the console. Neither release adds a setting or refuses one that

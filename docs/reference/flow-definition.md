@@ -331,7 +331,7 @@ from a licensed feature needs that feature and `flow-pro`.
 | `localization.resolve` | Resolve a translation | free | [Localization](../features/localization.md#flows) |
 | `review.transition` | Move a review to its next stage | free | [Editorial review](../features/editorial-review.md#in-a-flow) |
 | `usage.quota_check` | Check a quota | free | [Usage and quotas](../features/usage-and-quotas.md) |
-| `ai.complete`, `ai.classify`, `ai.extract`, `ai.image` | AI completion, classification, extraction and images | pro | [AI](../features/ai.md#use-ai-in-a-flow) |
+| `ai.complete`, `ai.classify`, `ai.extract`, `ai.image` | AI completion, classification, extraction and images | free | [AI](../features/ai.md#use-ai-in-a-flow) |
 | `audit.query`, `audit.record` | Query the audit log, record an entry | pro | [Audit log](../features/audit-log.md) |
 | `data_export.start`, `data_export.status` | Start an export, read its status | pro | [Data export](../features/data-export.md) |
 | `device_fingerprint.risk` | Score a device | pro | [Trusted devices](../features/trusted-devices.md) |

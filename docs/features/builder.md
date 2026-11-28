@@ -119,5 +119,5 @@ connected browser.
   connection.
 - [Sites and pages](../builder/sites-and-pages.md) and [Publish](../builder/publishing.md):
   working in the builder and making a change live.
-- [AI assistant](ai-assistant.md): the builder's **Assistant** tab, which needs the `ai`
-  feature.
+- [AI assistant](ai-assistant.md): the builder's **Assistant** tab, which needs an AI
+  provider.

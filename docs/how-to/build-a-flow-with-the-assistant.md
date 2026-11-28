@@ -5,7 +5,7 @@ sidebar:
   order: 11
 ---
 
-> **Requires** a license with the `ai` feature. See [pricing](https://lyeve.com/pricing/).
+> **Included free** on every install.
 
 Instead of dragging nodes onto the canvas, you can tell the flow editor what
 you want and get a draft back. This guide builds one flow that way: when a
@@ -16,11 +16,11 @@ publish, as with a flow you drew by hand.
 
 ## Before you start
 
-- **AI is set up.** Your license carries `ai`, the tenant's AI switch is on
+- **AI is set up.** The tenant's AI switch is on
   on the **Settings** tab of **Operations > AI**, and the tenant has an
   enabled provider. See [AI](../features/ai.md#connect-a-provider).
-- **The nodes you ask for are licensed.** The example uses `ai.classify` and
-  `email.send`, which need `flow-pro` as well. The assistant may draft a node
+- **The nodes you ask for are licensed.** The example uses `email.send`,
+  which needs `flow-pro`. The assistant may draft a node
   your license does not cover, and then saving the flow answers `402`. See
   [free and flow-pro](../features/flows.md#free-and-flow-pro).
 - **An email sender** is configured, for the example's mail. See
@@ -46,7 +46,7 @@ What the tab says after you press **Send** tells you what is missing:
 
 | The tab says | What to fix |
 |---|---|
-| "The assistant is switched off" | The tenant's AI switch is off on the **Settings** tab of **Operations > AI**, or the license does not carry `ai`. |
+| "The assistant is switched off" | The tenant's AI switch is off on the **Settings** tab of **Operations > AI**. |
 | "The assistant is not available" | Read the message under it. `no enabled AI provider configured` means the tenant needs an enabled provider. |
 
 </div>

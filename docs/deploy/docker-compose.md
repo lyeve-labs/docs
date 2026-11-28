@@ -301,6 +301,34 @@ Upgrade the engine before the console. A console release can call routes that on
 release beside it serves, so a new console in front of an older engine shows errors on those
 pages.
 
+### Upgrading to 0.63.0
+
+Console 0.28.0 stays the console for engine 0.63.0, so only the engine changes. The release adds
+no setting and refuses none that 0.62.0 accepts, and the engine applies its new migrations on its
+first start. Read these before that start:
+
+- **The MCP server starts on every install.** The first start creates its tables, and each
+  tenant's server stays off until an administrator turns it on with
+  `PUT /api/admin/mcp/settings`, as [Connect AI agents through MCP](../features/connect-ai-agents.md)
+  shows. While it is off, `POST /api/v1/mcp` and `POST /api/admin/mcp` answer `403`. Without
+  `ai-pro` a tenant holds one connected agent, a new agent past it answers `402` with
+  `cap_exceeded`, and a person who connects one with their own sign-in needs one of the tenant's
+  agent roles, `admin` by default. If `LYEVE_PLUGINS` names the features to start, add `mcp` to it.
+- **AI starts on every install.** Without a license, a tenant connects one AI provider and keeps
+  transcripts for 30 days, whatever `AI_TRANSCRIPT_RETENTION` says. A second provider answers
+  `402` with `cap_exceeded`. [AI](../features/ai.md#what-is-free-and-what-ai-pro-adds) lists what
+  `ai-pro` adds. If `LYEVE_PLUGINS` names the features to start, add `ai` to it.
+- **Keep a license that includes `ai`.** A license with `ai` counts as `ai-pro`, so a tenant
+  keeps every provider it has, its transcripts follow `AI_TRANSCRIPT_RETENTION`, and its MCP
+  server connects any number of agents in any role.
+- **The console key and the image name still apply.** Engine 0.63.0 still reads
+  `ADMIN_CONSOLE_KEY`, and console 0.28.0 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
+  Move to `LYEVE_CONSOLE_KEY` and `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below
+  say.
+
+An install on a release before 0.62.0 reads
+[the 0.62.0 section](#upgrading-to-0620-and-console-0280) below first.
+
 ### Upgrading to 0.62.0 and console 0.28.0
 
 Upgrade the engine first, then the console. Console 0.28.0's assistant, help text and No AI
