@@ -84,7 +84,7 @@ Creating, changing and deleting them takes `admin` or `super_admin`.
 | `field_type` | What it holds | What you send |
 |---|---|---|
 | `text` | Plain text | A string |
-| `rich_text` | Formatted text | A string of HTML. The console removes unsafe markup when it saves. The Content API stores the string as sent, so sanitize it where you render it. |
+| `rich_text` | Formatted text | A string of HTML, cleaned on every write. A field with `"format": "document"` also takes a rich text document. See [Rich text](#rich-text). |
 | `email` | An email address | A string. One that is not an address answers `422`. |
 | `url` | A link | A string. Add the `url` rule below to refuse one that is not a URL. |
 | `number` | A number | A JSON number |
@@ -125,6 +125,51 @@ A content type can also carry `cross_field_validation` rules that name two field
 empty. `lt_field`, `gt_field`, `lte_field` and `gte_field` compare two number fields, such as
 a `max_age` that must be at least the `min_age`. A write that breaks any rule answers `422`
 with an `errors` list naming each field, and nothing is stored.
+
+### Rich text
+
+A `rich_text` field takes a `format`, `html` or `document`. A field that names none is `html`.
+Set it in the definition you send to `POST /api/admin/schemas`. The console's schema builder
+does not set it on the current release. A field whose entries hold values cannot change format,
+and the save answers `409` until those values are cleared.
+
+**`html`** stores HTML. Every write cleans it, through the Content API, the Admin API, GraphQL,
+an import or a flow, and stores the cleaned HTML:
+
+- It keeps paragraphs, headings, bulleted and numbered lists up to four levels deep, one level
+  of quote, bold, italic, underline, strike, inline code, code blocks, tables, horizontal rules,
+  formulas written in TeX, and images whose address is `https` or a file of the
+  [media library](../features/media.md). An `h1` becomes an `h2`, and `h4` to `h6` become `h3`.
+- It keeps a link to an `http`, `https`, `mailto` or `tel` address, a path on the same site or
+  an anchor. A link to any other address, such as `javascript:`, keeps its text and loses the
+  link.
+- A styled span becomes the bold, italic, underline or strike it draws, and a `div` becomes a
+  paragraph.
+- Inline styles, scripts, style sheets, frames, forms and their inputs go. Any other element
+  keeps its text.
+
+Cleaning cleaned HTML gives the same HTML, so a value you read and write back does not change.
+`null` and the empty string clear the field. An object or a list sent to an `html` field
+answers `422`, and so does a value whose cleaned content passes 256 KiB.
+
+**`document`** stores the rich text document the [builder](../builder/index.md) writes, beside
+the HTML drawn from it. A write sends either the document as `{"document": {"type": "doc",
+"content": [...]}}` or a string of HTML, which is read into a document. HTML sent beside a
+document is ignored, because the engine draws its own. A document that breaks the format answers
+`422`, naming the field. An image in a document has to be a file of the media library. A read
+answers the field as an object holding both, here for a field named `body`:
+
+```json
+{
+  "body": {
+    "document": { "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "First post." }] }] },
+    "html": "<p>First post.</p>"
+  }
+}
+```
+
+The delivery routes, the change stream, GraphQL (as its `JSON` type) and gRPC serve a
+`document` field the same way. Search indexes it by its HTML.
 
 ## Relations
 
@@ -234,7 +279,7 @@ is served by the Content API under the same `id`.
 | Used by | Your site, your app, your scripts | The console, admin scripts |
 | Field values | Under `data` | Under `body`, beside `title`, `slug` and `status` |
 | Who may write | `editor`, `admin`, `super_admin` | `admin`, `super_admin` |
-| Unsafe HTML | Stored as sent | Removed on save |
+| Rich text | Cleaned on every write | Cleaned on every write |
 | Revisions, when history is on | A copy before every update | Numbered, from `1` |
 
 On the Admin API the title and the slug are required. A slug is unique across the whole
