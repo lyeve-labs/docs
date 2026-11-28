@@ -380,7 +380,7 @@ it, then revoke the old one.
 
 | Method | Path | Result |
 |---|---|---|
-| `GET` | `/api/admin/api-keys` | Your tenant's keys, paginated with `limit` and `offset`. The secret is never shown. |
+| `GET` | `/api/admin/api-keys` | Your tenant's keys, paginated with `limit` and `offset`. The secret is never shown. `q` keeps the keys whose name, roles or content types contain it, without regard to case, and `status` is `active` or `revoked`. A `q` over 200 characters, or another status, answers `400`. |
 | `POST` | `/api/admin/api-keys` | Creates a key. `201`. Without `apikey-pro`, a tenant that already holds five active keys gets `402` with `"error": "cap_exceeded"` and `"cap": "apikey.keys"`. Revoke a key to free its place. |
 | `POST` | `/api/admin/api-keys/{id}/revoke` | Turns the key off. `204`. |
 | `DELETE` | `/api/admin/api-keys/{id}` | Deletes the key and its history. `204`. |

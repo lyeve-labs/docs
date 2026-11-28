@@ -735,6 +735,10 @@ See [Admin tokens](../how-to/admin-tokens.md).
 | `PUT`, `DELETE` | `/api/admin/incoming-webhooks/{id}` | `super_admin` |
 | `POST` | `/api/v1/webhooks/in/{id}` | public |
 
+The webhook and incoming webhook lists take `q`, a search without regard to case, and
+`status`, `enabled` or `disabled`. On the webhook list, `q` matches the name, the URL, an event
+or a content type. A `q` over 200 characters, or another status, answers `400`.
+
 </details>
 
 ## Errors

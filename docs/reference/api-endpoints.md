@@ -330,7 +330,7 @@ Each group below is folded. Open the one you need.
 
 | Method | Path | Who | Does |
 |---|---|---|---|
-| `GET` | `/api/admin/users` | `super_admin` | List users, as a bare array. `limit` runs from 1 to 200 and defaults to 25 |
+| `GET` | `/api/admin/users` | `super_admin` | List users, as a bare array. `limit` runs from 1 to 200 and defaults to 25. `q` keeps the accounts whose email address contains it, without regard to case, and `role` the accounts that hold that role, named exactly. Each takes at most 200 characters |
 | `POST` | `/api/admin/users` | `super_admin` | Create a user from `email`, `password` and `roles` |
 | `PUT` | `/api/admin/users/{id}/roles` | `super_admin` | Replace a user's roles |
 | `PUT` | `/api/admin/users/{id}/state` | `super_admin` | Disable or enable a user with `disabled` |
@@ -340,7 +340,7 @@ Each group below is folded. Open the one you need.
 | `PUT` | `/api/admin/users/{id}/memberships` | `super_admin`, signed-in session | Grant a tenant with `{"tenant_id": "...", "roles": [...]}`. Granting it again replaces the roles |
 | `DELETE` | `/api/admin/users/{id}/memberships/{tenant}` | `super_admin`, signed-in session | Remove a membership |
 | `GET` | `/api/admin/tenant-members/{tenant}` | `super_admin`, signed-in session | Every member of one tenant |
-| `GET`, `POST` | `/api/admin/admin-tokens` | `admin`, signed-in session | List admin tokens, or create one |
+| `GET`, `POST` | `/api/admin/admin-tokens` | `admin`, signed-in session | List admin tokens, or create one. The list takes `q`, which matches a token's name, prefix, owner's email and grants without regard to case, and `status`: `active`, `expired`, `revoked` or `replaced`. Both narrow the list before it is paged, and the total counts what they keep |
 | `GET` | `/api/admin/admin-tokens/grants` | `admin`, signed-in session | The grants a token can carry |
 | `POST` | `/api/admin/admin-tokens/{id}/rotate` | `admin`, signed-in session | Issue a replacement token |
 | `DELETE` | `/api/admin/admin-tokens/{id}` | `admin`, signed-in session | Revoke a token |
