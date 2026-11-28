@@ -573,7 +573,10 @@ now starts on every install, off in each tenant until an administrator turns it 
 connected agent per tenant without `ai-pro`. AI starts on every install too, with one provider
 per tenant and transcripts kept 30 days without a license, and a license that includes `ai`
 counts as `ai-pro`. If `LYEVE_PLUGINS` in the ConfigMap names features, add `mcp` and `ai` to
-it. [Docker Compose](docker-compose.md#upgrading-to-0630) lists the rest. A cluster on a release
+it. The first start cleans the stored `html` rich text values in the background, an admin
+reaches every content type until an access rule names `admin` there, and a builder site's forms
+need the site's server key, bound with the API.
+[Docker Compose](docker-compose.md#upgrading-to-0630) lists the rest. A cluster on a release
 before 0.62.0 follows the next section first, and finishes the console key rename and the move
 to `ghcr.io/lyeve-labs/lyeve-console` there if it has not:
 
