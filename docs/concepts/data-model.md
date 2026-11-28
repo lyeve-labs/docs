@@ -185,18 +185,37 @@ A `relation` field takes `relation_to`, the content type it points at, and a
 - A `belongs_to` is the only kind where `required` means anything.
 - A value sent for a `has_one` or `has_many` is ignored. Set the link on the other entry. To
   list an author's posts, give `author` a `has_many` field with `relation_to: "post"`.
-- A `has_one` or `has_many` finds the other side through a `belongs_to` named after this
-  content type. The blog's works because the post's field is called `author`. A field called
-  `writer` would leave the author's list empty.
-- Nothing enforces the "one" of a `has_one`. When several entries point here, the first is
-  read.
+- A `has_one` or `has_many` reads the key a `belongs_to` on the other content type holds
+  when it points back here. With one such `belongs_to`, its key is read, whatever the field is
+  called, so the blog's works whether the post's field is `author` or `writer`. With two, name
+  the key column in `relation_fk_name`, such as `"relation_fk_name": "writer_id"`. Without
+  either, a field on the other type named after this type with `_id`, such as `author_id`, is
+  read. A save that adds or changes a `has_one` or `has_many` with no key to read answers `422`
+  naming the field.
+- Nothing enforces the "one" of a `has_one`. When several entries point here, the newest one
+  you may read is served, and entries created at the same instant follow their id, highest
+  first.
 - `unique` and `indexed` are ignored on a relation.
 
 On the Content API, a `belongs_to` reads back as the linked entry's id under
 `<field>_id`, such as `author_id`. Add `?populate=author` to a read to get the author's
 fields in its place. `populate` takes a comma-separated list, and a dot path such as
-`author.team` follows a relation of the related entry. `?depth=2` follows every relation two
-levels down. A `many_to_many` is
+`author.team` follows a relation of the related entry. `*` follows every relation of the entry,
+and `author.*` every relation of the author. `?depth=2` follows every relation two levels down.
+`depth` takes a whole number from 0 to 10, and any other value answers `400`.
+
+`populate` and `depth` work on the list, the cursor list and the read by id. One read serves
+at most 5,000 related entries, where an entry served under several entries counts once for each,
+at most 32 MiB of related data, and at most 1,000 relation reads. A read past any of these
+answers `400` with a message that says to name fewer relations, a smaller depth or a smaller
+page. A relation into a content type that was deleted is left out of the entry. A `has_one` or
+`has_many` with no key to read answers `400` naming the field when `populate` names it, and is
+left out when `*`, `author.*` or `depth` reaches it. One whose key an access rule hides from you
+on the other type is left out either way. The
+[public delivery routes](../features/content-delivery.md#the-url-grammar) keep their own,
+smaller limits.
+
+A `many_to_many` is
 read with `GET /api/v1/content/{type}/{id}/relations/{field}` and replaced with `PUT` on the
 same path and `{"ids": ["<id>", "<id>"]}`.
 
