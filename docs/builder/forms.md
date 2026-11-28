@@ -209,20 +209,67 @@ the site's form signing key. In a site made from the builder's Astro starter:
 3. Set `LYEVE_PAGES` to `request`, so each page is drawn when it is asked for.
 4. Set `LYEVE_ENGINE_URL` to your engine's address as visitors' browsers reach it, on the
    tenant's own hostname. Forms post to that address, and the engine finds the tenant from it.
-5. Give the key in `LYEVE_API_KEY` the scope `builder.form_refusals:read` beside its read
-   scopes, so the server can read a refused post back and fill the form again.
+5. Set the site's server key in `LYEVE_API_KEY`, as [Give the site its server
+   key](#give-the-site-its-server-key) shows, so the server can read a refused post back and
+   fill the form again.
 6. Build and deploy. The build tells the engine that the site takes form posts and sends the
    public half of the key. From then on, the builder offers the **Form** block.
 
 The engine takes a post only from the site's **Production address** or **Allowed origin**, as
 set in the builder's **Site settings**. To replace the key, run `pnpm form-key` again and
-redeploy. Forms drawn before that deploy stop taking posts.
+redeploy. Forms drawn before that deploy keep taking posts for an hour, the time a form token
+lasts. A second production deploy within that hour stops them. If the old key leaked, an admin
+stops them at once with `POST /api/admin/builder/sites/$SITE/form-key/revoke` and a session
+token. The answer is `{"status": "revoked"}`, or `{"status": "none"}` when no replaced key was
+still taking posts. On the current release this is done with the API only.
 
 A page built ahead of time draws its forms disabled, and so does the builder's preview, which
 says "Messages are sent from the published site, not from this preview." A published page whose
 server holds no key says "This form is not accepting messages yet." A page with a form that can
 post is sent with `Cache-Control: private, no-store`, because each drawing carries a form token
 of its own that the engine takes once.
+
+## Give the site its server key
+
+Your engine reads a refused post back only to the site's server key: the API key bound to the
+site that collected the post. Any other key, a key bound to another site or to no site
+included, gets the `404` an unknown ticket gets, and the form comes back empty. A site has one
+server key, and a key serves one site. An admin or a super admin binds it.
+
+On the current release you create and bind the server key with the API. LyEve Console has no
+screen for it.
+
+Create an API key with the scopes a server that draws pages on request reads:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/api-keys \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Server key: my site", "roles": [], "scopes": ["content.lyeve_builder_sites:read", "content.lyeve_builder_pages:read", "content.lyeve_builder_sections:read", "content.lyeve_builder_themes:read", "builder.form_refusals:read", "builder.sheet:read"]}'
+```
+
+The answer carries the key's `id` and, once, its `raw_key`. Bind the key to the site, whose id
+is in `$SITE`. The route takes a session token, as [Connect the builder](connect.md) describes:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/builder/sites/$SITE/server-key \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"key_id": "8c2e4f1a-3b6d-4a9e-b0c7-1d5f2e8a6b94"}'
+```
+
+The answer is `200` with `site`, `key_id` and `bound_at`. A key that is already another site's
+server key answers `409` with `server_key_taken`. `GET /api/admin/builder/server-keys` lists
+every site's server key. Set `raw_key` as `LYEVE_API_KEY` where the site's server runs and where
+it builds, then deploy. A bind replaces the site's earlier server key for refused posts, but that
+key keeps its other scopes, so the site keeps reading its content with it until the deploy.
+After the deploy, [revoke the old key](../features/api-keys.md#manage-keys).
+
+A key the site already sets as `LYEVE_API_KEY` can be bound instead of a new one, when it holds
+`builder.form_refusals:read`. The site then needs no new deploy. Unless the site's server sets
+`LYEVE_FORM_SIGNING_KEY`, the builder's Astro starter signs its forms with a key drawn from
+`LYEVE_API_KEY`, so deploying a new server key also replaces the form signing key, and forms
+drawn before that deploy keep taking posts for an hour.
 
 ## Related
 
