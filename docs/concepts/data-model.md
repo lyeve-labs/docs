@@ -220,7 +220,9 @@ curl "http://localhost:3002/api/v1/content/post/$POST_ID?populate=author" \
 
 A list is `GET /api/v1/content/{type}`, newest first, 25 entries at a time by default and at
 most 200, with `limit` and `offset`. `?filters[<field>]=<value>` keeps the entries whose field
-equals the value.
+equals the value, and `?sort=-published_on` orders them. Other operators, filters on a related
+entry's fields and every field a sort takes are in
+[Filter and sort a list](../reference/api-endpoints.md#filter-and-sort-a-list).
 
 The console writes entries through the Admin API instead, at `/api/admin/content`.
 There an entry also carries a **title**, a **slug** and a **status**, and its field values

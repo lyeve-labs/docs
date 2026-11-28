@@ -27,7 +27,8 @@ drafts, closed types and callers who sign in.
 - A reader must sign in, or sees drafts. Use the
   [Content API](../reference/api-endpoints.md#read-and-write-content) with a
   credential.
-- You need sorting, search or a language other than the stored one. The
+- You need search, a language other than the stored one, a sort on a field
+  other than `created_at`, or a filter on a related entry's fields. The
   delivery routes take none of these in this release.
 :::
 
@@ -170,7 +171,8 @@ each answer. The routes take these parameters and nothing else:
 |---|---|---|
 | `limit` | The list | Entries per page, 1 to 200. Default 25. |
 | `offset` | The list | Entries to skip, 0 to 10000. Default 0. |
-| `filters[<field>]=<value>` | The list | Keep entries whose field equals the value. At most 4 filters, each value at most 255 characters. |
+| `filters[<field>]=<value>` | The list | Keep entries whose field equals the value, or meets the operator in `filters[<field>][<op>]=<value>`. At most 4 filters, each value at most 255 characters. |
+| `sort` | The list | `sort=created_at` for oldest first, or `sort=-created_at` for newest first, which is also the order without it. |
 | `populate` | The list and the read by id | Relations to return inline, comma-separated, at most 8 paths. |
 | `depth` | The list and the read by id | Levels of relations to return inline, 0 to 2. |
 | `fields` | The list and the read by id | Return only the named fields of each entry, comma-separated, such as `fields=title,slug`. |
@@ -182,6 +184,16 @@ each answer. The routes take these parameters and nothing else:
   date. Filter a `belongs_to` relation by its column, such as
   `filters[author_id]=<uuid>`. Use `curl -g` so curl does not read the
   brackets itself.
+- **Operators** are the ones the Content API's list takes on each field type,
+  as [Filter and sort a list](../reference/api-endpoints.md#filter-and-sort-a-list)
+  lists them. An equality is written `filters[<field>]=<value>` only, so
+  `filters[<field>][eq]` answers `400`. `in` and `nin` repeat the key once for
+  each value, up to 50, and count as one of the four filters. A value given
+  twice in one `in` or `nin` answers `400`. The bounds `gt`, `gte`, `lt` and
+  `lte` work on `created_at` only, and each counts as one filter. A path
+  through a relation, such as `filters[author.name]`, answers `400`.
+- **Sort** takes `created_at` only, the one field every page can read in index
+  order. A sort on any other field answers `400`.
 - **Populate and depth** follow `belongs_to` relations into marked types only.
   A path has at most two segments, such as `author` or `author.company`, and
   each segment names a relation. A wildcard, a field list, a to-many relation
