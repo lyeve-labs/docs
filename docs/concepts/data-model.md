@@ -53,7 +53,7 @@ points at it:
 
 | Key | Meaning |
 |---|---|
-| `name` | Letters, digits and `_`, starting with a letter or `_`, at most 63 characters. Any other name answers `422` and changes nothing. |
+| `name` | Letters, digits and `_`, starting with a letter or `_`, at most 63 characters. Any other name answers `422` and changes nothing. A new name that differs only in case from one your tenant already holds, such as `Post` beside `post`, answers `409`. |
 | `display_name` | The label the console shows. |
 | `fields` | The fields, described in the next section. |
 | `with_draft_publish` | Each entry carries a status. See [Statuses](#statuses). |
@@ -80,6 +80,12 @@ Creating, changing and deleting them takes `admin` or `super_admin`.
 | `indexed` | Filtering and sorting on the field is fast. It changes nothing about what you write. |
 | `default` | Filled in when a write leaves the field out. |
 | `validation` | Rules checked on every write, described below. |
+| `help_text` | A hint shown with the field in the console's editor, at most 500 characters. |
+| `no_ai` | Keeps the field from the [assistant](../features/ai-assistant.md#keep-a-field-from-the-assistant). |
+
+A field the engine owns, such as `id`, `created_at`, `updated_at` or a relation's `<field>_id`
+column, takes neither `help_text` nor `no_ai`, and a save that sets one answers `422`. Mark the
+relation itself to keep its column from the assistant.
 
 | `field_type` | What it holds | What you send |
 |---|---|---|
