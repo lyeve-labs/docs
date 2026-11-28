@@ -466,6 +466,7 @@ body, answer and role.
 | [Request capture](../features/request-capture.md) | `/api/admin/request-captures`, with rules at `/api/admin/request-captures/rules` and replay sets at `/api/admin/request-captures/sets` | Free, kept 24 hours. Creating rules and sets needs `request-capture-pro` |
 | [Request profiling](../features/request-profiling.md) | `/api/admin/debug/profiler/` | Free |
 | [Concurrency tuning](../features/concurrency-tuning.md) | `/api/admin/debug/goroutines/status`, `/pool`, `/parallel`, `/async-hooks`, `/tuning` | Free to read. Writes to `/pool`, `/parallel` and `/async-hooks` need `goroutine-engine-pro` |
+| [Runtime settings](../features/runtime-settings.md) | `/api/admin/runtime/settings`, `/api/admin/runtime/recommendations` | `super_admin`. Free to read. The `PUT` and the recommendations need `goroutine-engine-pro` |
 | [Caching](../features/caching.md) | `/api/admin/cache/`, with response cache rules at `/api/admin/cache/rules` | Free, with one provider and 10 rules per tenant. `/api/admin/cache/migrate`, `/api/admin/cache/benchmark` and more rules need `cache-pro` |
 | [Audit log](../features/audit-log.md) | `/api/admin/audit-log`, `/api/admin/legal-holds`, `/api/admin/retention-policies`, `/api/admin/retention/` | `audit`. Creating or changing a [stream](../features/audit-log-streaming.md) at `/api/admin/audit-log/sinks` needs `audit-pro` |
 | [API analytics](../features/api-analytics.md) | `/api/admin/apianalytics/` | `apianalytics` |

@@ -21,6 +21,15 @@ which settings to tune first.
 Every setting below is an environment variable. The full list is in
 [configuration](../reference/configuration.md).
 
+The CPU threads, the soft memory limit, the GC target and the database pool
+can also be changed while the engine runs, for every replica, on
+[runtime settings](../features/runtime-settings.md):
+
+- On one large server, start from the **One server** preset. With a memory
+  limit, it sets a GC target of 200, so the collector runs less often.
+- On several replicas, start from the **Replicas** preset. It gives each
+  replica its share of the database's connection limit.
+
 ## When one replica is enough
 
 One replica is enough while it keeps up and you can accept a short outage when
@@ -134,6 +143,9 @@ The defaults are conservative. A busy Content API usually wants
 quiet gaps, raise `DB_POOL_HEALTH_CHECK_PERIOD` so idle connections stay open
 between bursts. Keep `DATABASE_MAX_CONNECTIONS` times the number of replicas
 under the database's own connection limit.
+[Runtime settings](../features/runtime-settings.md) recommends a pool per
+replica from the database's connection limit, its cores and the number of
+replicas, and can change it without a restart.
 
 ### Watching the pool
 
