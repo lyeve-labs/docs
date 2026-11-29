@@ -268,7 +268,8 @@ rule, so send every field.
 ## Read the access log
 
 `GET /api/admin/pii/access-log` takes `limit` (default 50, at most 500) and
-`offset`. Each entry carries `viewer_user_id`, `viewer_role`, `pii_type` (one
+`offset`. `q` keeps the entries whose rule name, record type or viewer role contains
+it, without regard to case, and one over 200 characters answers `400`. Each entry carries `viewer_user_id`, `viewer_role`, `pii_type` (one
 rule name, or several joined by commas), `accessed_at` and `tenant_id`. An admin
 sees their own tenant. A super admin sees every tenant.
 

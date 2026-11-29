@@ -269,7 +269,7 @@ All routes are read-only and need a super admin.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/admin/query-log` | Recorded slow requests, newest first. `limit` (default 50, at most 500) and `offset`. |
+| `GET` | `/api/admin/query-log` | Recorded slow requests, newest first. `limit` (default 50, at most 500) and `offset`. `q` keeps the entries whose statement, caller file or tenant contains it, without regard to case, and one over 200 characters answers `400`. |
 | `GET` | `/api/admin/query-log/analyze-pg` | Recent PostgreSQL entries with plan analysis and index suggestions. `limit` (default 20). |
 | `GET` | `/api/admin/query-log/analyze-mysql` | The same for MySQL. `limit` (default 20). |
 | `GET` | `/api/admin/query-log/analyze-mssql` | SQL Server's most expensive cached queries. `top_n` (default 20). |

@@ -290,7 +290,7 @@ anomalies.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| `GET` | `/api/admin/devices` | signed in | Your trusted devices (`limit` default 50, at most 500, `offset`). |
+| `GET` | `/api/admin/devices` | signed in | Your trusted devices (`limit` default 50, at most 500, `offset`). `q` keeps the devices whose label or user agent contains it, without regard to case, and one over 200 characters answers `400`. |
 | `POST` | `/api/admin/devices/trust` | signed in | Trust the device making this request. Optional body `{"label": "Work laptop"}`. |
 | `DELETE` | `/api/admin/devices/{id}` | signed in | Forget a device. `204`. |
 | `POST` | `/api/admin/devices/{id}/untrust` | signed in | Same as the `DELETE` route. |
