@@ -167,7 +167,7 @@ Every route needs an admin or super admin and covers your tenant only.
 
 | Method | Path | Result |
 |---|---|---|
-| `GET` | `/api/admin/idempotency` | Stored keys with `key`, `method`, `path`, `completed`, `replay_count` and `created_at`, with `limit` and `offset`. |
+| `GET` | `/api/admin/idempotency` | Stored keys with `key`, `method`, `path`, `completed`, `replay_count` and `created_at`, oldest first, with `limit` and `offset`. `q` keeps the keys whose key, method or path contains it, without regard to case. `show` is `all`, the default, `open` for the keys whose first request has not finished, or `stored` for the keys holding a response to replay. A `q` over 200 characters, or another `show`, answers `400`. |
 | `GET` | `/api/admin/idempotency/stats` | `total`, `completed`, `in_flight`, and `backend` with `backend` (`redis` or `memory`), `shared`, `reason` and `degraded`. |
 | `GET` | `/api/admin/idempotency/{key}` | The stored answer for one key. |
 | `DELETE` | `/api/admin/idempotency/{key}` | Removes the key, so the next request with it runs again. `204`, also for an unknown key. Recorded in the audit log. |

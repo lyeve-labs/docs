@@ -273,7 +273,7 @@ call them.
 | Method | Path | Purpose |
 |--------|------|---------|
 | `POST` | `/api/admin/data-export/start` | Start an export. Answers `202` with the job. |
-| `GET` | `/api/admin/data-export/jobs` | List jobs. Takes `status`, `limit` (default 50, max 500) and `offset`. Answers `{"jobs", "total", "count"}`. |
+| `GET` | `/api/admin/data-export/jobs` | List jobs. Takes `q`, `status`, `limit` (default 50, max 500) and `offset`. `q` keeps the jobs whose name or format contains it, without regard to case. `status` is `pending`, `running`, `completed`, `failed` or `canceled`. A `q` over 200 characters, or another status, answers `400`. Answers `{"jobs", "total", "count"}`. |
 | `GET` | `/api/admin/data-export/jobs/{id}` | One job with its progress. |
 | `POST` | `/api/admin/data-export/jobs/{id}/cancel` | Cancel a running job. Answers `{"status": "canceled"}`. |
 | `GET` | `/api/admin/data-export/jobs/{id}/download` | Download a completed export. |

@@ -31,8 +31,9 @@ answers `404`. To choose which features start, and to apply a license, see
 | [Image transforms](image-transforms.md) | Serving an image at any size, crop and format from a signed URL | Free, up to 1,000 stored variants per tenant. More need `media-pro` | Media library, an image's Preview |
 | [Bulk import](bulk-import.md) | Loading a CSV, XLSX, JSON, NDJSON or YAML file into a content type | Free. Saved mapping templates and the date, split and lookup transforms need `content-pro` | Insight > Imports |
 | [Localization](localization.md) | Translating entries and serving each reader's language | Free, with two locales per tenant. More need `localization-pro` | Settings > Locales, and the Translations panel on an entry |
-| [AI](ai.md) | Drafting, translating and generating images with your own AI providers | `ai`. The support desk also needs `support` | Operations > AI |
-| [AI assistant](ai-assistant.md) | Asking about the page you have open, and reviewing the changes it prepares before they run | `ai` | **Assistant** in the header |
+| [AI](ai.md) | Drafting, translating and generating images with your own AI providers | Free, with one provider per tenant and transcripts kept 30 days. More providers and a longer window need `ai-pro`, and the support desk needs `support` | Operations > AI |
+| [AI assistant](ai-assistant.md) | Asking about the page you have open, and reviewing the changes it prepares before they run | Free | **Assistant** in the header |
+| [Connect AI agents through MCP](connect-ai-agents.md) | Letting an outside AI agent search and call the API as a key you choose | Free, with one connected agent per tenant. More need `ai-pro` | None |
 | [Builder](builder.md) | Designing and publishing your site's pages in the browser, kept in your own engine | Free, with 2 sites per tenant, 10 pages in each site and 20 in all. More need `builder-pro` | Settings > Builder connections |
 
 ## Deliver content
@@ -105,6 +106,7 @@ answers `404`. To choose which features start, and to apply a license, see
 | [Caching](caching.md) | Faster repeated reads, in memory or in Redis, and cached answers for public routes | Free, with one provider of any kind and 10 response cache rules per tenant. Failover, migration and more rules need `cache-pro` | Insight > Observability > Cache |
 | [Object storage](object-storage.md) | Keeping files on local disk, S3, MinIO, Google Cloud Storage or Azure Blob | Free, S3, MinIO, Google Cloud Storage, Azure Blob and region pins included | Settings > Storage |
 | [Concurrency tuning](concurrency-tuning.md) | Resizing background work on a running instance | Free to read. Changing the pool, parallel engine and async hooks, and their start settings, need `goroutine-engine-pro` | Insight > Observability |
+| [Runtime settings](runtime-settings.md) | Seeing and changing the CPU threads, memory limit, GC target and database pool for every replica | Free to read for a super admin. Saving, the presets and the recommendations need `goroutine-engine-pro` | Insight > Observability, Runtime and scaling |
 | [Idempotent requests](idempotent-requests.md) | Retrying a write safely, so it runs once | Free, keys shared across instances through Redis included | Insight > Observability > Idempotency |
 | [Usage and quotas](usage-and-quotas.md) | Metering traffic per key and tenant, and monthly snapshots for billing | Free. Setting a tenant's limits needs `usage-pro` | Operations > Quotas and usage |
 | [Tenant quotas](tenant-quotas.md) | Holding each tenant to request, storage and bandwidth limits, and approving requests for more | `usage-pro` | Operations > Quotas and usage |

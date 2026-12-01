@@ -10,9 +10,9 @@ sidebar:
 An access rule says what one role may do with one resource. It names the role,
 the resource, the actions allowed, and the fields removed from what that role
 reads. Rules apply to people who sign in, in LyEve Console or with a
-session token, and to API keys through the roles each key carries. The
-exception is an admin in the console's content screens, as
-[the fixed answers](#how-rules-combine) say.
+session token, and to API keys through the roles each key carries.
+[Where rules apply](#where-rules-apply) lists the screens and routes that
+follow them, and the two that do not.
 
 :::tip[Best for]
 - **Editors who must not delete.** Give `editor` `read` and `update` on
@@ -93,20 +93,63 @@ moves an entry through a review. On a content type it is refused with `422`.
   masks apply. A user holding two roles has every field hidden that either
   role hides.
 
-Four answers are fixed:
+Three answers are fixed:
 
 - A super admin is allowed everything and reads every field.
-- An admin is allowed every flow and review until a rule names `admin` on that
-  resource. From then on the rule decides.
-- In the console's content screens, an admin reads and writes every content
-  type, and no rule or field mask limits an admin there. A rule that names
-  `admin` on a content type, and its field mask, apply on the Content API.
-- Any other role with no rule is refused. Only admins and super admins open
-  the console's content screens, so the rules bind every other role
-  everywhere.
+- An admin is allowed every action on every content type, flow and review,
+  and reads every field, until a rule names `admin` on that resource. A rule
+  on `*` names `admin` on every content type. From then on the rule decides:
+  only its actions are allowed, an empty rule denies, and its field mask
+  applies.
+- Any other role with no rule is refused.
 
-A fresh install has no rules, so on the Content API only super admins read or
-write content until you write some.
+The admin default hides no field and lifts none. A user holding `admin` and
+`support` still has every field hidden that `support` hides.
+
+A fresh install has no rules, so admins and super admins read and write every
+content type, and every other role reads none until you write rules for it.
+
+## Where rules apply
+
+Each of these asks the rules for the caller's roles and leaves out the fields
+the caller's masks hide:
+
+- **The Content API**, over REST, GraphQL and gRPC.
+- **The content screens in LyEve Console.** Each content route asks for its
+  content type and action, and answers `403` when the rules refuse it. A
+  hidden field is left out of entries, lists, revisions and the activity
+  feed, and a filter, a sort or a search on it answers `403`.
+- **Search in the console.** Hits come only from content types the role may
+  read. A search with text also leaves out a content type that hides any field
+  from the role, because the index cannot tell which field a word matched.
+- **Data export.** An export that names a content type the role may not read
+  is refused. One that names none exports the content types the role may
+  read. A scheduled export runs as the account that saved it last, with that
+  account's roles read again at each run.
+- **Translations.** Each route asks about the entry's content type, and the
+  translation of a hidden field is neither served nor written.
+- **Bulk import.** An import needs `create` on its content type, and `update`
+  in upsert mode. A rollback needs `delete`. A mapped column or an upsert key
+  on a hidden field is refused.
+- **Trending recommendations.** The list holds only entries of content types
+  the caller may read, and leaves out a title or slug the mask hides.
+
+An API key with the `admin` or `super_admin` role answers to its role and not
+to its scopes, so it reaches every content type its role reaches, within the
+key's own list of content types. See [API keys](api-keys.md).
+
+Two features act on entries without asking the rules:
+
+- **Webhooks.** A webhook sends the whole entry to its address, whatever the
+  rules say about the content type or its fields. Only the webhook's own field
+  lists trim what it sends, as
+  [webhooks](webhooks.md#what-your-endpoint-receives) describes. Reading the
+  delivery history and the dead letters does apply the reader's rules.
+- **Reviews.** A review stage lets its required role move an entry through
+  that stage, including the publish or unpublish the review makes, without
+  the `update` rule on the entry's content type. The caller needs `activate`
+  on the [review](editorial-review.md), and the stage's role to approve,
+  reject or request changes.
 
 ## Try it
 
@@ -203,7 +246,8 @@ curl http://localhost:3002/api/v1/content/post \
 ```
 
 Every entry comes back with `title` and without `body`. A role that no rule
-names gets `403` with `permission denied` instead.
+names, other than `admin` and `super_admin`, gets `403` with
+`permission denied` instead.
 
 ## Shut a role out of one content type
 
@@ -230,9 +274,9 @@ Send the rule with an empty `actions` list to `POST /api/admin/permissions`:
 </div>
 </div>
 
-The empty rule needs a `*` rule or another grant to override. On a role with
-none, the console says **This rule would do nothing** and keeps **Create**
-off.
+The empty rule needs a `*` rule or another grant to override, and for `admin`
+the default is one. On a role with none, the console says **This rule would
+do nothing** and keeps **Create** off.
 
 To open it again, delete the rule or write it again with the actions you want.
 
@@ -295,7 +339,7 @@ refused with `403 This route needs a signed-in session.`
 
 | Status | Message | Cause |
 |---|---|---|
-| `403` | `permission denied` | A content request from a role no rule allows. |
+| `403` | `permission denied` | A content request from a role no rule allows, on the Content API or a console content route. |
 | `402` | `cap_exceeded` | A new role would pass the role ceiling. |
 | `422` | `invalid action: <action>` | The action is unknown, or `activate` on a content type. |
 

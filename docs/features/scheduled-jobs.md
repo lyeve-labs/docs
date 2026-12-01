@@ -300,7 +300,7 @@ grant can call them too.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/admin/cron/jobs` | The tenant's jobs as `{"data": [...], "total_count": n, "limit": l, "offset": o}`. `limit` defaults to 50, at most 500. |
+| `GET` | `/api/admin/cron/jobs` | The tenant's jobs as `{"data": [...], "total_count": n, "limit": l, "offset": o}`. `limit` defaults to 50, at most 500. `q` searches the jobs without regard to case, and `status` is `enabled` or `disabled`. A `q` over 200 characters, or another status, answers `400`. |
 | `GET` | `/api/admin/cron/jobs/{id}` | One job. |
 | `POST` | `/api/admin/cron/jobs` | Create a job: `name`, `schedule`, `endpoint`, optional `description`, `payload`, `enabled` (default `true`) and `alerts`. Answers `201`. |
 | `PUT` | `/api/admin/cron/jobs/{id}` | Replace a job. Send every field. |

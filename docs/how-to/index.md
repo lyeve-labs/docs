@@ -22,7 +22,7 @@ Each recipe stands on its own. Do them in any order.
 | [Automate the Admin API with admin tokens](admin-tokens.md) | A credential for a CI job or script: chosen grants, one tenant, an expiry of at most 90 days, rotation and a request log | Free |
 | [Back up and restore tenants](backup-and-restore.md) | One tenant exported, validated and restored, backup jobs writing encrypted archives to S3, and a tenant cloned | `tenant-backup` |
 | [Build a custom API with flows](build-a-custom-api-with-flows.md) | One `GET` endpoint joining three content types, tested, cached, rate limited, published and moved to another tenant | Free. Custom paths and outbound nodes need `flow-pro` |
-| [Build a flow with the assistant](build-a-flow-with-the-assistant.md) | A flow you described in plain words, drafted, checked, accepted onto the canvas and refined | `ai` |
+| [Build a flow with the assistant](build-a-flow-with-the-assistant.md) | A flow you described in plain words, drafted, checked, accepted onto the canvas and refined | Free |
 | [Start from a flow template](flow-templates.md) | One of the eighteen starter flows created as a draft, supplied with what it needs, and published | Free. Templates that call outside need `flow-pro` |
 | [Migrate existing content](migrate-existing-content.md) | Content from WordPress, Strapi, Contentful, a file or another LyEve instance in your content types, or the whole database on another server | Free. Moving the whole database needs `migration-toolkit` |
 | [Keep the content model and flows in git](schema-and-flows-as-code.md) | The model and the flows as files in your repository, a CI check that stops a change that drops data, and promotion to production | Free |

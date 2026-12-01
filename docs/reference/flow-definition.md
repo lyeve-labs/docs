@@ -331,7 +331,7 @@ from a licensed feature needs that feature and `flow-pro`.
 | `localization.resolve` | Resolve a translation | free | [Localization](../features/localization.md#flows) |
 | `review.transition` | Move a review to its next stage | free | [Editorial review](../features/editorial-review.md#in-a-flow) |
 | `usage.quota_check` | Check a quota | free | [Usage and quotas](../features/usage-and-quotas.md) |
-| `ai.complete`, `ai.classify`, `ai.extract`, `ai.image` | AI completion, classification, extraction and images | pro | [AI](../features/ai.md#use-ai-in-a-flow) |
+| `ai.complete`, `ai.classify`, `ai.extract`, `ai.image` | AI completion, classification, extraction and images | free | [AI](../features/ai.md#use-ai-in-a-flow) |
 | `audit.query`, `audit.record` | Query the audit log, record an entry | pro | [Audit log](../features/audit-log.md) |
 | `data_export.start`, `data_export.status` | Start an export, read its status | pro | [Data export](../features/data-export.md) |
 | `device_fingerprint.risk` | Score a device | pro | [Trusted devices](../features/trusted-devices.md) |
@@ -561,6 +561,34 @@ Tier: free.
 config:
     id: '{{ input.id }}'
     schema: sessions
+```
+
+#### `content.fill`
+
+Fill fields with AI. Asks the tenant's AI provider, through the AI plugin, to fill the fields of a content type from the source, guided by each field's help text. Fields marked No AI or private, fields the account that published the flow may not read, and relation, media and uid fields are never asked for, their keys are taken out of an object source at any depth, and a reply that names one fails the node. A field any content type marks No AI or private never reaches the model either, and a secret is masked: both are withheld from what a template reads and from an object source at any depth. A string typed into the config is sent exactly as written. A json field is filled only when fields names it. Each value is checked against its field's type, and a value of the wrong type fails the node. The output is { values, model, tokens_used }, and values feeds content.upsert. The call carries the flow's own credential: caller forwards the one of the HTTP request that started the run, and variable sends a secret variable. It needs the AI plugin and a provider key the tenant configured, and the AI plugin decides with the credential as for any request: the AI role checks, AI switched on for the tenant and budget left. During a test run nothing is sent.
+
+Inputs: `in` (accepts several edges). Outputs: `out`.
+
+| Key | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `auth` | one of `caller`, `variable` | yes |  | Whose credential the call carries: caller (the HTTP request that started the run) or variable (a secret variable). |
+| `fields` | list of strings | no |  | Fields to fill. Default every field the node may fill except json fields. |
+| `instructions` | string | no |  | Guidance for every field, beside each field's help text. |
+| `schema` | string | yes |  | Content type whose fields are filled. |
+| `source` | any | no |  | What the model reads the values from. Default {{ input }}. |
+| `token_header` | one of `bearer`, `api_key` | no |  | How the variable is sent: bearer puts it in Authorization as a Bearer token, api_key in X-API-Key. Default bearer. |
+| `variable` | string | no |  | Name of the secret variable holding the token, for auth variable. |
+
+Side effects: A test run reports what the node would do instead of doing it.
+Tier: free.
+
+```yaml
+config:
+    auth: variable
+    schema: patients
+    source: '{{ input.body }}'
+    token_header: api_key
+    variable: ai_key
 ```
 
 #### `content.get`

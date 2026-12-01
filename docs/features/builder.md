@@ -112,6 +112,125 @@ A connection lasts 30, 90 or 180 days, never longer than the tenant allows and n
 expiry of the approver's own account. Turning **Enabled** off refuses the next call from every
 connected browser.
 
+## Style a block with class names
+
+A block and a site class can hold Tailwind class names, such as `p-md`, `bg-brand`, `grid` or
+`rounded-site`, beside the settings the **Style** tab already offers. Class names are free on
+every install. Your site compiles them into one stylesheet that visitors load from your site's
+own address, and the canvas draws each name as you pick it.
+
+**Class names** shows on a block's **Style** tab once your live site and its preview both run a
+starter that draws class names, and the preview's build has reported the names it can draw. The list holds Tailwind's own scales and your site's
+theme: its colors and no others, its spacing steps `xs` to `xl` (`p-md`, `gap-lg`),
+`rounded-site`, `font-heading` and `font-body`. Type a name, or what it sets, such as
+"padding", to find it. Your site's own steps and colors come first, and each chosen name shows
+what it does in words.
+
+To make a name apply only on wider screens or in one state, choose them before the name:
+
+| Control | Choices | Stored as |
+|---|---|---|
+| **Screen width** | **All screens**, **Tablet and wider**, **Desktop** | nothing, `md:`, `lg:` |
+| **State** | **Always**, **Hover**, **Keyboard focus**, **Focus inside**, **Pressed**, **Dark palette** | nothing, `hover:`, `focus-visible:`, `focus-within:`, `active:`, `dark:` |
+
+**Tablet and wider** and **Desktop** start at the tablet and desktop widths your theme sets. So
+picking **Tablet and wider**, then **Hover**, then `bg-brand` stores `md:hover:bg-brand`.
+
+**Dark palette** shows once your theme has dark colors. A name under it draws where your site's
+dark palette does: for visitors whose device is set to dark mode. To see those names on the
+canvas, choose **Dark** beside the width in the page editor's toolbar. The **Palette** switch on
+the Theme screen moves the preview the same way, and both start from your own device's setting.
+
+A site class takes class names too: on the **Theme** screen, under **Site classes**, choose the
+class and pick its names the same way. A block that uses a site class gets the class's names
+first and its own after, so where both set one thing, such as padding, the block's own name
+wins.
+
+A block or a site class holds at most 64 class names, and a page at most 5,000 different ones.
+A color you add to the theme is offered as a class name right away, and the canvas draws it
+before your site builds again. Visitors see it once the theme and the page are published.
+
+**What the marks mean.** A name shown with a warning is one your site cannot draw, such as a name
+saved before your site's list changed: remove it, or choose one from the list. A block whose
+text and background colors read under 4.5 to 1 against each other, in light or dark, is marked
+with the ratio, so you can choose colors that every visitor can read. A name that makes a color
+or the block partly transparent, such as `bg-brand/50`, is marked because its contrast cannot
+be checked. The contrast marks are advice, and the block still saves with them.
+
+**When a save is refused.** The engine checks every name when you save, and the builder shows
+which name it refused and why.
+
+| Refusal | Why | What to do |
+|---|---|---|
+| `style_not_utility` | A name is not one your site can use: it has brackets or parentheses, a variant your site does not take, more than three variants, two screen widths, an animation, or it is missing from your site's list | Remove the marked name, or choose one from the list |
+| `utilities_exceeded` | A block or a site class holds more than 64 names | Remove some names |
+| `page_utilities_exceeded`, `theme_utilities_exceeded` | A page, or the theme's site classes together, use more than 5,000 different names | Use fewer different names |
+| `site_utilities_exceeded` | A publish would give your site more than 5,000 different names | Remove some, then publish again |
+| `class_list_unreadable` | The engine cannot read the list your site reported | Run your site's build again, then save |
+
+## Class names in your site's code
+
+A site made from the Astro starter compiles one class file from the class names its published
+pages, sections and site classes hold, plus every name written whole in its own `src/` folder.
+A name built from parts, such as `` `gap-${size}` ``, draws only when the whole name is also
+written somewhere. Stylesheets are not read for names.
+
+**Give a block a person's names on its own root.** `takesClasses` in `src/blocks/index.ts`
+lists the block types that receive a person's names as `lyeve.class`. A listed component writes
+them on its root, after its own classes. When the root carries Tailwind names of its own, merge
+both with `cn()`, your own first:
+
+```astro
+---
+import type { LyeveBlock } from "@lyeve-labs/builder-astro";
+import { cn } from "@lyeve-labs/builder-core";
+
+interface Props {
+  text: string;
+  lyeve: LyeveBlock;
+}
+
+const { text, lyeve } = Astro.props;
+---
+
+<p class={cn("text-lg font-heading text-brand", lyeve.class)}>{text}</p>
+```
+
+A later name wins where both set one thing, so a person's `text-xl` replaces `text-lg` here, and
+`text-accent` replaces `text-brand`. A root styled only from your stylesheet can
+take the names as they are: `class:list={["band", lyeve.class]}`. A block type the list leaves
+out gets no `lyeve.class`, and the page draws the names on the element it wraps the block in.
+
+**Where your own styles go.** `src/styles/site.css` states the cascade layers, first to last:
+`lyeve.reduce`, `lyeve.defaults`, `lyeve.layout`, `lyeve.tokens`, `lyeve.motion`, `lyeve.site`
+and `lyeve.classes`, the class file. Put your block styles in `lyeve.site`, so a class name a
+person picks beats them on the same element. A stylesheet uploaded in the builder sits in no
+layer and wins over all of them. `lyeve.reduce` stops animation, transitions and smooth
+scrolling for visitors who ask for reduced motion.
+
+**What a name may be.** Lowercase letters, digits and dashes, with an optional `.5` step
+(`p-2.5`), an optional `/` modifier (`w-1/2`, `bg-brand/50`), an optional leading `-` and up
+to three variants, at most one of them a screen width. The widths are `sm`, `md`, `lg`, `xl`
+and `2xl`, and the states and conditions `hover`, `focus-visible`, `focus-within`, `active`,
+`dark`, `motion-safe`, `first`, `last`, `odd`, `even`, `group-hover`, `rtl`, `ltr` and `print`.
+`dark` draws only when your theme has dark colors, under the same setting as the dark palette. A
+bracket, a parenthesis, a quote, `!`, `@`, `animate-*`, `scroll-smooth`, `field-sizing-*`, and
+a variant that reads a form field, an attribute or another element are refused. Your site
+leaves a refused name out when it compiles, compiles nothing past 5,000 different names, and
+serves no class file when the compiled CSS holds an address or anything else it does not
+expect, so the pages draw without their class names. A visitor's page runs no script and
+takes no inline style, so draw with class names and stylesheets.
+
+**Check your names.** The starter ships `AGENTS.md`, which tells a coding agent the same rules,
+and these commands:
+
+| Command | What it does |
+|---|---|
+| `pnpm check:classes` | Prints every class name in `src/blocks/` that draws nothing under your theme, and with the engine settings, every one in a stored page or section, each with the nearest names that draw. Exits 1 when it prints anything |
+| `pnpm classes:json` | Writes `classes.json`, every name your theme draws without variants, so you and an agent pick from the list rather than from memory. `pnpm build` writes it too |
+
+Tailwind's stock colors, such as `bg-red-500`, draw nothing: a site's colors are its theme's.
+
 ## Related
 
 - [The builder](../builder/index.md): what the builder makes and where it keeps it.
@@ -119,5 +238,5 @@ connected browser.
   connection.
 - [Sites and pages](../builder/sites-and-pages.md) and [Publish](../builder/publishing.md):
   working in the builder and making a change live.
-- [AI assistant](ai-assistant.md): the builder's **Assistant** tab, which needs the `ai`
-  feature.
+- [AI assistant](ai-assistant.md): the builder's **Assistant** tab, which needs an AI
+  provider.

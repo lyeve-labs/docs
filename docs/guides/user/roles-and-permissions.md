@@ -30,16 +30,18 @@ A role is a name on an account. Three names have built-in meaning:
 | Role | Reach | What it may do |
 |---|---|---|
 | `super_admin` | Every tenant | Everything: users and their roles, access rules, sign-in providers, the license, tenants and every setting. Never limited by an access rule. |
-| `admin` | Its own tenant | Run the tenant in the console: content types, content, media, flows, API keys and its own admin tokens. On the Content API it needs an access rule like any other role. |
+| `admin` | Its own tenant | Run the tenant in the console: content types, content, media, flows, API keys and its own admin tokens. Reads and writes every content type, in the console and on the Content API, until an access rule names `admin`. From then on that rule decides. |
 | `editor` | Its own tenant | Create, change, publish and delete entries through the Content API, where an access rule allows it. A user created without a role gets this one. |
 
 Any other role name is yours to define. It opens no admin route on its own,
 and reaches content only through the access rules written for it.
 
 :::caution
-A fresh install has no access rules, so on the Content API only super admins
-read or write content until you write some. Write rules before you hand out
-accounts. See [access rules](../../features/access-rules.md#try-it).
+A fresh install has no access rules, so admins and super admins read and
+write every content type, and an `editor` or a role of your own reaches none.
+Write rules before you hand out accounts, and give `admin` a rule on any
+content type an admin should not read and write in full. See
+[access rules](../../features/access-rules.md#try-it).
 :::
 
 ## Manage users
@@ -136,9 +138,11 @@ Every request goes through the same steps, in order:
    tenant a `super_admin` named.
 4. **The credential's own limits.** An API key needs the scope the route
    needs. An admin token needs the grant the route declares.
-5. **The access rule.** On the Content API, and on flows and reviews, the
-   caller's roles need a rule that allows the action. An API key is judged by
-   the roles it carries, so a key with no role reads no content.
+5. **The access rule.** On the Content API, in the console's content
+   screens, and on flows and reviews, the caller's roles need a rule that
+   allows the action. An admin needs one only once a rule names `admin` on
+   the resource, and a super admin never does. An API key is judged by the
+   roles it carries, so a key with no role reads no content.
 
 `401` means "I do not know who you are": fix the credential. `403` means "I
 know who you are, and you may not do this": fix the role, the rule, the scope

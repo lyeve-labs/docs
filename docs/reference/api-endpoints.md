@@ -109,8 +109,9 @@ curl -X POST http://localhost:3002/api/v1/content/article \
 |---|---|---|
 | `limit`, `offset` | The list | Page by offset. `limit` runs from 1 to 200 and defaults to 25 |
 | `limit`, `cursor` | The cursor list | Page by cursor. `limit` runs from 1 to 1000 and defaults to 20. A value over 1000 gives 20 |
-| `filters[<field>]=<value>` | The list | Keep entries whose field equals the value. On a content type with draft and publish, the list holds published entries unless you name `filters[_status]`. A status other than `published` answers `403` unless the caller may read drafts |
-| `populate`, `depth` | The list and single reads | Return related entries inline. See [the data model](../concepts/data-model.md) |
+| `filters[<field>]=<value>` | The list | Keep entries whose field equals the value. `filters[<field>][<op>]=<value>` compares with another operator. See [Filter and sort a list](#filter-and-sort-a-list). On a content type with draft and publish, the list holds published entries unless you name `filters[_status]`. A status other than `published` answers `403` unless the caller may read drafts |
+| `sort` | The list and the cursor list | Order by a field, `sort=field` or `sort=-field` for the reverse order. See [Filter and sort a list](#filter-and-sort-a-list) |
+| `populate`, `depth` | The list, the cursor list and single reads | Return related entries inline. `depth` runs from 0 to 10. One read serves at most 5,000 related entries and 32 MiB of them. See [the data model](../concepts/data-model.md#relations) |
 | `fields` | The list, the cursor list and single reads | Return only the named fields in each entry's `data`, such as `fields=title,slug`. A relation field returns both its `<field>_id` and, with `populate`, the related entry. Every entry keeps `id`, `created_at` and `updated_at`. A field you cannot read answers `400`, whether the content type has no such field or an access rule hides it from you |
 | `locale` | The list, the cursor list and single reads | Read the entry in a language, such as `fr` or `pt-BR`. Without it, the `Accept-Language` header decides. It takes effect when [localization](../features/localization.md) runs, which it does on every install unless `LYEVE_PLUGINS` leaves it out |
 
@@ -122,6 +123,74 @@ always carries one, so a set whose size is a multiple of `limit` ends on an empt
 paging stays fast at depth and never repeats an entry when rows change during the walk. Offset
 paging lets you jump to a page number.
 
+### Filter and sort a list
+
+A filter written `filters[<field>]=<value>` keeps the entries whose field equals the value, and
+`filters[<field>][eq]=<value>` means the same. Any other operator goes in the second bracket,
+such as `filters[title][contains]=launch`. Conditions combine with AND. Filter a `belongs_to`
+relation by its column, such as `filters[author_id]=<uuid>`.
+
+| Operator | Keeps the entries whose field |
+|---|---|
+| `ne` | does not equal the value, or holds no value |
+| `gt`, `gte`, `lt`, `lte` | is above, at or above, below, or at or below the value |
+| `contains` | contains the text, without regard to case |
+| `ncontains` | does not contain the text, or holds no value |
+| `in` | equals one of the values |
+| `nin` | equals none of the values, or holds no value |
+| `empty` | holds no value, with `true`, or holds one, with `false` |
+
+Each field type takes these operators besides equality:
+
+| Field | Operators |
+|---|---|
+| `text`, `rich_text`, `email`, `url`, `uid` and `id` | `ne`, `contains`, `ncontains`, `in`, `nin`, `empty` |
+| `number`, `integer`, `decimal` | `ne`, `in`, `nin`, `empty`, `gt`, `gte`, `lt`, `lte` |
+| `belongs_to` relation, by its column | `ne`, `in`, `nin`, `empty` |
+| `boolean` | `ne`, `empty` |
+| `date`, `datetime`, `created_at`, `updated_at` | `ne`, `empty`, `gt`, `gte`, `lt`, `lte` |
+| `media`, `json` | `empty` |
+| `_status` | equality only |
+
+- `in` and `nin` repeat the key once for each value, up to 50:
+  `filters[status][in]=open&filters[status][in]=held`. A list binds at most 200 values across
+  all its conditions.
+- `contains` reads `%`, `_` and the backslash as themselves. A `contains` or `ncontains` value
+  takes at most 255 characters.
+- `empty=true` matches no value at all, an empty string in a text or media field, an empty list
+  in a media field, and a JSON null, empty string, empty list or empty object in a json field.
+- On SQL Server, and on MySQL with a PAD SPACE collation, text comparisons ignore trailing
+  spaces.
+- An operator the field's type does not take, a value the field cannot hold, or a field the
+  content type does not have answers `400`. A field an access rule hides from you answers `403`
+  for every operator.
+
+**Filter on a related entry's fields.** A key can be a path of relation fields that ends in a
+field of the last related type: `filters[author.name][contains]=Ann`, `filters[tags.slug]=go`
+or `filters[author.company.name]=Acme`. A path crosses at most two relations, counting one it
+ends on, and the last field takes the operators its type takes. A positive operator keeps an
+entry with at least one related entry for which it holds. `ne`, `ncontains` and `nin` keep an
+entry with none, an entry with no related entry included. A related entry counts only when you
+could read it: in your tenant, not deleted, and a draft only when you may read that type's
+drafts. A list takes at most four path conditions. A path cannot sort. A longer path, a step
+that is not a relation, a field the related type does not have, and a type or field you may not
+read answer `400`.
+
+**Sort.** `sort=<field>` orders the list and the cursor list from the lowest value, and
+`sort=-<field>` from the highest. It takes `created_at`, `updated_at` and `number`, `integer`,
+`decimal`, `date` and `datetime` fields. Entries with no value come last in both directions on
+every database, and entries with equal values follow their id, so pages neither repeat nor skip
+an entry. Without `sort` the list is newest first and the cursor list follows the entry id. On
+the cursor list, `next_cursor` stays the id of the last entry, and a sorted page whose cursor
+names an entry you could not read, or one that no longer exists, answers `400`. A sort on any
+other field answers `400`, and on a field an access rule hides from you `403`. The cursor list
+takes no filters.
+
+```bash
+curl -g "http://localhost:3002/api/v1/content/article?filters[title][contains]=launch&filters[views][gte]=100&sort=-views" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
 ### Public delivery
 
 The delivery routes serve the published entries of the content types marked
@@ -132,7 +201,7 @@ an API key or a session answers `400`. See
 
 | Method | Path | Who | Does |
 |---|---|---|---|
-| `GET` | `/api/v1/delivery/{schema}` | Anyone, rate limited | List the published entries. Answers a bare array. Takes `limit`, `offset`, `filters[<field>]`, `populate`, `depth` and `fields` |
+| `GET` | `/api/v1/delivery/{schema}` | Anyone, rate limited | List the published entries. Answers a bare array. Takes `limit`, `offset`, `filters[<field>]`, `sort`, `populate`, `depth` and `fields` |
 | `GET` | `/api/v1/delivery/{schema}/{id}` | Anyone, rate limited | One published entry. Takes `populate`, `depth` and `fields`. An entry that is not published, or an id not in lower case with hyphens, answers `404` |
 
 ### Follow changes
@@ -261,7 +330,7 @@ Each group below is folded. Open the one you need.
 
 | Method | Path | Who | Does |
 |---|---|---|---|
-| `GET` | `/api/admin/users` | `super_admin` | List users, as a bare array. `limit` runs from 1 to 200 and defaults to 25 |
+| `GET` | `/api/admin/users` | `super_admin` | List users, as a bare array. `limit` runs from 1 to 200 and defaults to 25. `q` keeps the accounts whose email address contains it, without regard to case, and `role` the accounts that hold that role, named exactly. Each takes at most 200 characters |
 | `POST` | `/api/admin/users` | `super_admin` | Create a user from `email`, `password` and `roles` |
 | `PUT` | `/api/admin/users/{id}/roles` | `super_admin` | Replace a user's roles |
 | `PUT` | `/api/admin/users/{id}/state` | `super_admin` | Disable or enable a user with `disabled` |
@@ -271,7 +340,7 @@ Each group below is folded. Open the one you need.
 | `PUT` | `/api/admin/users/{id}/memberships` | `super_admin`, signed-in session | Grant a tenant with `{"tenant_id": "...", "roles": [...]}`. Granting it again replaces the roles |
 | `DELETE` | `/api/admin/users/{id}/memberships/{tenant}` | `super_admin`, signed-in session | Remove a membership |
 | `GET` | `/api/admin/tenant-members/{tenant}` | `super_admin`, signed-in session | Every member of one tenant |
-| `GET`, `POST` | `/api/admin/admin-tokens` | `admin`, signed-in session | List admin tokens, or create one |
+| `GET`, `POST` | `/api/admin/admin-tokens` | `admin`, signed-in session | List admin tokens, or create one. The list takes `q`, which matches a token's name, prefix, owner's email and grants without regard to case, and `status`: `active`, `expired`, `revoked` or `replaced`. Both narrow the list before it is paged, and the total counts what they keep |
 | `GET` | `/api/admin/admin-tokens/grants` | `admin`, signed-in session | The grants a token can carry |
 | `POST` | `/api/admin/admin-tokens/{id}/rotate` | `admin`, signed-in session | Issue a replacement token |
 | `DELETE` | `/api/admin/admin-tokens/{id}` | `admin`, signed-in session | Revoke a token |
@@ -393,8 +462,9 @@ body, answer and role.
 | [Localization](../features/localization.md) | `/api/admin/localization/locales`, `/api/admin/localization/rich-text-repairs`, `/api/admin/content/{id}/translations`, `/api/admin/translations/`, `/api/v1/localization/resolve` | Free, with two locales per tenant. More need `localization-pro` |
 | [Recommendations](../features/recommendations.md) | `/api/admin/recommendations/`, `/api/v1/recommendations/` | `recommendations` |
 | [A/B testing](../features/ab-testing.md) | `/api/admin/ab/experiments`, `/api/v1/ab/expose`, `/api/v1/ab/convert` | `ab-testing` |
-| [AI](../features/ai.md) | `/api/admin/ai/`, `/api/admin/content/ai-assist`, `/api/admin/content/ai-usage`, and the support desk at `/api/admin/support/` | `ai`, and `support` for the desk |
-| [AI assistant](../features/ai-assistant.md) | `/api/admin/ai/assistant` | `ai` |
+| [AI](../features/ai.md) | `/api/admin/ai/`, `/api/admin/content/ai-assist`, `/api/admin/content/ai-usage`, and the support desk at `/api/admin/support/` | Free, with one provider per tenant and transcripts kept 30 days. More need `ai-pro`, and the desk needs `support` |
+| [AI assistant](../features/ai-assistant.md) | `/api/admin/ai/assistant` | Free |
+| [Connect AI agents through MCP](../features/connect-ai-agents.md) | `/api/v1/mcp`, `/api/admin/mcp`, `/api/admin/mcp/settings` | Free, with one connected agent per tenant. More need `ai-pro` |
 | [Builder](../features/builder.md) | `/api/admin/builder/`, and the builder's own calls under `/api/v1/builder/` | Free, with 2 sites per tenant, 10 pages in each site and 20 in all. More need `builder-pro` |
 | [Data export](../features/data-export.md) | `/api/admin/data-export/` | `data-export` |
 
@@ -466,6 +536,7 @@ body, answer and role.
 | [Request capture](../features/request-capture.md) | `/api/admin/request-captures`, with rules at `/api/admin/request-captures/rules` and replay sets at `/api/admin/request-captures/sets` | Free, kept 24 hours. Creating rules and sets needs `request-capture-pro` |
 | [Request profiling](../features/request-profiling.md) | `/api/admin/debug/profiler/` | Free |
 | [Concurrency tuning](../features/concurrency-tuning.md) | `/api/admin/debug/goroutines/status`, `/pool`, `/parallel`, `/async-hooks`, `/tuning` | Free to read. Writes to `/pool`, `/parallel` and `/async-hooks` need `goroutine-engine-pro` |
+| [Runtime settings](../features/runtime-settings.md) | `/api/admin/runtime/settings`, `/api/admin/runtime/recommendations` | `super_admin`. Free to read. The `PUT` and the recommendations need `goroutine-engine-pro` |
 | [Caching](../features/caching.md) | `/api/admin/cache/`, with response cache rules at `/api/admin/cache/rules` | Free, with one provider and 10 rules per tenant. `/api/admin/cache/migrate`, `/api/admin/cache/benchmark` and more rules need `cache-pro` |
 | [Audit log](../features/audit-log.md) | `/api/admin/audit-log`, `/api/admin/legal-holds`, `/api/admin/retention-policies`, `/api/admin/retention/` | `audit`. Creating or changing a [stream](../features/audit-log-streaming.md) at `/api/admin/audit-log/sinks` needs `audit-pro` |
 | [API analytics](../features/api-analytics.md) | `/api/admin/apianalytics/` | `apianalytics` |

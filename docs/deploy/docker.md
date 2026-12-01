@@ -95,7 +95,7 @@ docker run -d --name lyeve-engine \
   -v lyeve-state:/var/lib/lyeve \
   -v lyeve-uploads:/app/uploads \
   -p 3001:3001 -p 3002:3002 \
-  ghcr.io/lyeve-labs/lyeve-core:0.62.0
+  ghcr.io/lyeve-labs/lyeve-core:0.63.0
 ```
 
 `--memory` caps the engine's memory, and the engine sets Go's soft memory limit to 85% of it, so
@@ -192,6 +192,24 @@ with `{"setup_required":true,"token_source":"log"}`: the token is the one the en
 which `docker logs lyeve-engine 2>&1 | grep setup_token` finds. With `LYEVE_SETUP_TOKEN` set,
 `token_source` is `env`. The [quickstart](../getting-started/quickstart.md) continues from step
 2.
+
+## Upgrading to 0.63.0
+
+Console 0.28.0 stays the console for engine 0.63.0, so only the engine changes. The release adds
+no setting and refuses none that 0.62.0 accepts, and the engine applies its new migrations on its
+first start. The MCP server now starts on every install, and each tenant's server stays off until
+an administrator turns it on with `PUT /api/admin/mcp/settings`. Without `ai-pro` a tenant holds
+one connected agent. AI also starts on every install: without a license a tenant connects one AI
+provider and keeps transcripts for 30 days, and a license that includes `ai` counts as `ai-pro`.
+A `LYEVE_PLUGINS` that names features has to include `mcp` and `ai` to start them. Every write
+now cleans an `html` rich text value, and the first start cleans the values already stored in
+the background. An admin reaches every content type until an access rule names `admin` there.
+A builder site's forms read a refused post back only with the site's server key, which console
+0.28.0 cannot create, so bind it with the API before you deploy the site. The engine
+still reads `ADMIN_CONSOLE_KEY`, and console 0.28.0 is also published under
+`ghcr.io/lyeve-labs/lyeve-admin`, so finish the moves the next section names if you have not.
+An install on a release before 0.62.0 reads the next section first.
+[Docker Compose](docker-compose.md#upgrading-to-0630) explains each step.
 
 ## Upgrading to 0.62.0 and console 0.28.0
 
