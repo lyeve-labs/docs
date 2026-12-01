@@ -4,6 +4,26 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.14.0] - 2026-12-01
+
+### Added
+
+- The documentation describes engine 0.63.0 and admin console 0.28.0.
+- A runtime settings page shows the CPU threads, memory limit, GC target and database pool the engine runs with, and how a license changes them on every replica.
+- A new page shows how to connect an outside AI agent to the engine over the Model Context Protocol, and the AI page describes the free AI tier.
+- The builder page explains class names in the builder and in a site's code, and how a site reads refused form posts with its server key.
+- The flow reference adds the Fill fields with AI node.
+
+### Changed
+
+- The upgrade notes for Docker, Docker Compose and Kubernetes carry the 0.63.0 changes.
+- The API reference documents search and status filters on the admin lists, list filter operators and sort.
+- The data model page gives the content type save rules for names and field hints, rich text formats and cleaning, and the populate bounds.
+- The GraphQL and gRPC pages describe relation fields, the status filter and the key a to-many relation reads.
+- The schema presets page documents the preset import and the caps on saved presets.
+- The access rules page describes the admin default on content types.
+- The email page describes the template defaults and what a text block keeps.
+
 ## [0.13.0] - 2026-11-19
 
 ### Changed
