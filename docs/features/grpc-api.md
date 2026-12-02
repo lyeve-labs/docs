@@ -240,6 +240,13 @@ read. A relation into a content type you may not read, or one gRPC does not
 read, is left out of the entry. So is a has-one or has-many relation whose
 related entries hide the field that links them to this one from you.
 
+A has-one or has-many relation reads the key the other content type holds,
+by the rule in [Relations](../concepts/data-model.md#relations): the key of
+the one `belongs_to` there that points back, the key `relation_fk_name`
+names when two point back, or else a field there named after this content
+type with `_id`. A has-one or has-many relation with no key to read is left
+out of the entry, even when `populate` names it.
+
 A read has three bounds, and past one it answers `INVALID_ARGUMENT`: 5000
 related entries, counting an entry once under each entry it is served
 under, 32 MiB of them, and 1000 database queries. A request to `List` that

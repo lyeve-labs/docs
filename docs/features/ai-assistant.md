@@ -6,7 +6,7 @@ sidebar:
 capability_of: ai
 ---
 
-> **Requires** a license with the `ai` feature. See [pricing](https://lyeve.com/pricing/).
+> **Included free** on every install.
 
 The assistant is a panel in LyEve Console that answers questions about the page you have open
 and about the engine, and prepares changes for you. It reads the engine through the engine's
@@ -41,7 +41,6 @@ AI is in beta, and the assistant with it.
 
 | Needs | Who sets it | Where |
 |---|---|---|
-| A license with the `ai` feature | A super admin | See [licensing and tiers](../concepts/licensing-and-tiers.md) |
 | An enabled AI provider | A super admin | **Operations > AI**, **Providers** tab. See [connect a provider](ai.md#connect-a-provider) |
 | A monthly budget on that provider, for an editor, a viewer or a custom role | A super admin | The provider's `max_budget_usd`, above `0` |
 | **AI for this tenant** and **Assistant** turned on | An administrator | **Operations > AI**, **Settings** tab. Both are on by default |
@@ -53,7 +52,7 @@ needs a monthly budget on the AI provider. Ask an administrator to set one."
 
 ## Try it
 
-You need a license with `ai`, an enabled provider, and an account in LyEve Console.
+You need an enabled provider and an account in LyEve Console.
 
 1. Choose **Assistant** in the console's header. On a phone the header shows its icon alone.
    The panel opens beside the page.
@@ -139,7 +138,7 @@ told to turn it on in AI settings, and anyone else to ask an administrator.
 
 The [builder](builder.md) has an **Assistant** tab of its own. It reads the open site, its pages,
 sections, theme and content types, and proposes changes to the open page's draft, which you
-apply in the editor. It needs the same license, provider, budget and switches as the panel in
+apply in the editor. It needs the same provider, budget and switches as the panel in
 LyEve Console. Nothing that publishes, unpublishes, archives or deletes is offered to it. While a
 content type marks a page's blocks **Private** or **No AI**, the assistant does not see them and
 does not offer a draft save, because a save writes the whole page.

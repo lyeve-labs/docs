@@ -53,7 +53,7 @@ points at it:
 
 | Key | Meaning |
 |---|---|
-| `name` | Letters, digits and `_`, starting with a letter or `_`, at most 63 characters. Any other name answers `422` and changes nothing. |
+| `name` | Letters, digits and `_`, starting with a letter or `_`, at most 63 characters. Any other name answers `422` and changes nothing. A new name that differs only in case from one your tenant already holds, such as `Post` beside `post`, answers `409`. |
 | `display_name` | The label the console shows. |
 | `fields` | The fields, described in the next section. |
 | `with_draft_publish` | Each entry carries a status. See [Statuses](#statuses). |
@@ -80,11 +80,17 @@ Creating, changing and deleting them takes `admin` or `super_admin`.
 | `indexed` | Filtering and sorting on the field is fast. It changes nothing about what you write. |
 | `default` | Filled in when a write leaves the field out. |
 | `validation` | Rules checked on every write, described below. |
+| `help_text` | A hint shown with the field in the console's editor, at most 500 characters. |
+| `no_ai` | Keeps the field from the [assistant](../features/ai-assistant.md#keep-a-field-from-the-assistant). |
+
+A field the engine owns, such as `id`, `created_at`, `updated_at` or a relation's `<field>_id`
+column, takes neither `help_text` nor `no_ai`, and a save that sets one answers `422`. Mark the
+relation itself to keep its column from the assistant.
 
 | `field_type` | What it holds | What you send |
 |---|---|---|
 | `text` | Plain text | A string |
-| `rich_text` | Formatted text | A string of HTML. The console removes unsafe markup when it saves. The Content API stores the string as sent, so sanitize it where you render it. |
+| `rich_text` | Formatted text | A string of HTML, cleaned on every write. A field with `"format": "document"` also takes a rich text document. See [Rich text](#rich-text). |
 | `email` | An email address | A string. One that is not an address answers `422`. |
 | `url` | A link | A string. Add the `url` rule below to refuse one that is not a URL. |
 | `number` | A number | A JSON number |
@@ -126,6 +132,51 @@ empty. `lt_field`, `gt_field`, `lte_field` and `gte_field` compare two number fi
 a `max_age` that must be at least the `min_age`. A write that breaks any rule answers `422`
 with an `errors` list naming each field, and nothing is stored.
 
+### Rich text
+
+A `rich_text` field takes a `format`, `html` or `document`. A field that names none is `html`.
+Set it in the definition you send to `POST /api/admin/schemas`. The console's schema builder
+does not set it on the current release. A field whose entries hold values cannot change format,
+and the save answers `409` until those values are cleared.
+
+**`html`** stores HTML. Every write cleans it, through the Content API, the Admin API, GraphQL,
+an import or a flow, and stores the cleaned HTML:
+
+- It keeps paragraphs, headings, bulleted and numbered lists up to four levels deep, one level
+  of quote, bold, italic, underline, strike, inline code, code blocks, tables, horizontal rules,
+  formulas written in TeX, and images whose address is `https` or a file of the
+  [media library](../features/media.md). An `h1` becomes an `h2`, and `h4` to `h6` become `h3`.
+- It keeps a link to an `http`, `https`, `mailto` or `tel` address, a path on the same site or
+  an anchor. A link to any other address, such as `javascript:`, keeps its text and loses the
+  link.
+- A styled span becomes the bold, italic, underline or strike it draws, and a `div` becomes a
+  paragraph.
+- Inline styles, scripts, style sheets, frames, forms and their inputs go. Any other element
+  keeps its text.
+
+Cleaning cleaned HTML gives the same HTML, so a value you read and write back does not change.
+`null` and the empty string clear the field. An object or a list sent to an `html` field
+answers `422`, and so does a value whose cleaned content passes 256 KiB.
+
+**`document`** stores the rich text document the [builder](../builder/index.md) writes, beside
+the HTML drawn from it. A write sends either the document as `{"document": {"type": "doc",
+"content": [...]}}` or a string of HTML, which is read into a document. HTML sent beside a
+document is ignored, because the engine draws its own. A document that breaks the format answers
+`422`, naming the field. An image in a document has to be a file of the media library. A read
+answers the field as an object holding both, here for a field named `body`:
+
+```json
+{
+  "body": {
+    "document": { "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "First post." }] }] },
+    "html": "<p>First post.</p>"
+  }
+}
+```
+
+The delivery routes, the change stream, GraphQL (as its `JSON` type) and gRPC serve a
+`document` field the same way. Search indexes it by its HTML.
+
 ## Relations
 
 A `relation` field takes `relation_to`, the content type it points at, and a
@@ -140,18 +191,37 @@ A `relation` field takes `relation_to`, the content type it points at, and a
 - A `belongs_to` is the only kind where `required` means anything.
 - A value sent for a `has_one` or `has_many` is ignored. Set the link on the other entry. To
   list an author's posts, give `author` a `has_many` field with `relation_to: "post"`.
-- A `has_one` or `has_many` finds the other side through a `belongs_to` named after this
-  content type. The blog's works because the post's field is called `author`. A field called
-  `writer` would leave the author's list empty.
-- Nothing enforces the "one" of a `has_one`. When several entries point here, the first is
-  read.
+- A `has_one` or `has_many` reads the key a `belongs_to` on the other content type holds
+  when it points back here. With one such `belongs_to`, its key is read, whatever the field is
+  called, so the blog's works whether the post's field is `author` or `writer`. With two, name
+  the key column in `relation_fk_name`, such as `"relation_fk_name": "writer_id"`. Without
+  either, a field on the other type named after this type with `_id`, such as `author_id`, is
+  read. A save that adds or changes a `has_one` or `has_many` with no key to read answers `422`
+  naming the field.
+- Nothing enforces the "one" of a `has_one`. When several entries point here, the newest one
+  you may read is served, and entries created at the same instant follow their id, highest
+  first.
 - `unique` and `indexed` are ignored on a relation.
 
 On the Content API, a `belongs_to` reads back as the linked entry's id under
 `<field>_id`, such as `author_id`. Add `?populate=author` to a read to get the author's
 fields in its place. `populate` takes a comma-separated list, and a dot path such as
-`author.team` follows a relation of the related entry. `?depth=2` follows every relation two
-levels down. A `many_to_many` is
+`author.team` follows a relation of the related entry. `*` follows every relation of the entry,
+and `author.*` every relation of the author. `?depth=2` follows every relation two levels down.
+`depth` takes a whole number from 0 to 10, and any other value answers `400`.
+
+`populate` and `depth` work on the list, the cursor list and the read by id. One read serves
+at most 5,000 related entries, where an entry served under several entries counts once for each,
+at most 32 MiB of related data, and at most 1,000 relation reads. A read past any of these
+answers `400` with a message that says to name fewer relations, a smaller depth or a smaller
+page. A relation into a content type that was deleted is left out of the entry. A `has_one` or
+`has_many` with no key to read answers `400` naming the field when `populate` names it, and is
+left out when `*`, `author.*` or `depth` reaches it. One whose key an access rule hides from you
+on the other type is left out either way. The
+[public delivery routes](../features/content-delivery.md#the-url-grammar) keep their own,
+smaller limits.
+
+A `many_to_many` is
 read with `GET /api/v1/content/{type}/{id}/relations/{field}` and replaced with `PUT` on the
 same path and `{"ids": ["<id>", "<id>"]}`.
 
@@ -220,7 +290,9 @@ curl "http://localhost:3002/api/v1/content/post/$POST_ID?populate=author" \
 
 A list is `GET /api/v1/content/{type}`, newest first, 25 entries at a time by default and at
 most 200, with `limit` and `offset`. `?filters[<field>]=<value>` keeps the entries whose field
-equals the value.
+equals the value, and `?sort=-published_on` orders them. Other operators, filters on a related
+entry's fields and every field a sort takes are in
+[Filter and sort a list](../reference/api-endpoints.md#filter-and-sort-a-list).
 
 The console writes entries through the Admin API instead, at `/api/admin/content`.
 There an entry also carries a **title**, a **slug** and a **status**, and its field values
@@ -232,7 +304,7 @@ is served by the Content API under the same `id`.
 | Used by | Your site, your app, your scripts | The console, admin scripts |
 | Field values | Under `data` | Under `body`, beside `title`, `slug` and `status` |
 | Who may write | `editor`, `admin`, `super_admin` | `admin`, `super_admin` |
-| Unsafe HTML | Stored as sent | Removed on save |
+| Rich text | Cleaned on every write | Cleaned on every write |
 | Revisions, when history is on | A copy before every update | Numbered, from `1` |
 
 On the Admin API the title and the slug are required. A slug is unique across the whole

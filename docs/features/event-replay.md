@@ -267,7 +267,10 @@ idempotent, and give each replay a run name that says what it is for.
 
 `GET /api/admin/events` lists events newest first. `limit` defaults to 50 and
 is at most 500, with `offset` for paging. A tenant admin sees their own tenant,
-and a super admin sees every tenant.
+and a super admin sees every tenant. `q` keeps the events whose topic, type,
+source or content type contains it, without regard to case, and `failed=1`
+keeps the events that recorded an error. A `q` over 200 characters, or
+any other value of `failed`, answers `400`.
 
 ## Prune the log
 

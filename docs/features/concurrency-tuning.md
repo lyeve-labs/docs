@@ -25,8 +25,8 @@ without a restart.
   before a worker was free.
 - **Taking after-save hooks out of the request.** Switch async hooks on and
   watch the queue.
-- **Sizing for a traffic event.** Grow the pool for the day, then let a
-  restart put it back.
+- **Sizing for a traffic event.** Grow the pool for the day, then set it
+  back.
 :::
 
 :::note[Use something else when]
@@ -34,6 +34,9 @@ without a restart.
   [Request profiling](request-profiling.md) answers that.
 - The instance itself is overloaded. Shedding load and adding replicas are on
   [scale and tune](../scaling/index.md).
+- You want to change the CPU threads, the soft memory limit, the GC target or
+  the database pool. [Runtime settings](runtime-settings.md) does that, for
+  every replica.
 :::
 
 ## How it works
@@ -45,15 +48,16 @@ without a restart.
 | **Async hooks** | Runs after-save hooks on the pool instead of inside the request. | Off, 8 workers, a queue of 1024, 5 second timeout |
 | **Tracker** | Counts the background tasks the instance runs, by name and by feature. | |
 
-Each replica has its own set, and a change made over the API applies to the
-replica that received it until it restarts. There are no per-tenant limits.
+Each replica has its own set. A change made over the API is stored and
+reaches every replica, and each replica applies it again when it starts.
+There are no per-tenant limits.
 
 In LyEve Console, these live under **Insight > Observability**, in the **Goroutine engine**
 section. **Tracker**, **Worker pool**, **Parallel engine** and **Async hooks** give the same
 numbers as the reads below, and **Goroutines by owner** lists the live tasks of each feature
 with the age of the oldest. Below them, **Resize the pool**, **Parallel engine** and **Async
-hooks** change the settings with **Apply**. The section notes that a change holds until the
-engine restarts.
+hooks** change the settings with **Apply**. The section notes that changes apply to every
+replica and stay after a restart.
 
 ## Try it
 
@@ -138,7 +142,8 @@ curl http://localhost:3001/api/admin/debug/goroutines/async-hooks \
 <div data-path="console">
 
 Under **Resize the pool**, enter `200` in **Pool size** and choose **Apply**. The form says
-**Applied.** and **The change lasts until the engine restarts.**, and **Worker pool** shows
+**Applied.** and **The change applies to every replica and stays after a restart.**, and
+**Worker pool** shows
 **Size** `200`. The **Parallel engine** form beside it takes **Max concurrent** and
 **Timeout**, and the **Async hooks** form takes **Workers**, **Queue size**, **Timeout** and
 **Run hooks asynchronously**, each with its own **Apply**.
@@ -190,8 +195,13 @@ recorded in the [audit log](audit-log.md) with the values before and after.
 Growing the pool lets waiting work start at once. Shrinking it lets running
 work finish. Switching async hooks on or off applies from the next hook.
 
-A change made over the API is lost on restart, so set the matching variable
-under [settings](#settings) too when it should last.
+A change made over the API is stored, so it outlasts a restart and reaches
+every replica. Each other replica takes it within about a second with
+[replication](replication.md), and within a minute without. At start,
+`GOROUTINE_ENGINE_POOL_SIZE`, `ASYNC_HOOKS_ENABLED` and `ASYNC_HOOK_TIMEOUT`
+win over a stored value when the environment sets them. An engine that runs
+without a database stores nothing, so there a change lasts until it
+restarts.
 
 ## Without the license
 
@@ -252,6 +262,7 @@ it. See [licensing and tiers](../concepts/licensing-and-tiers.md).
 | `422` | `nothing to change: set max_concurrent or timeout` (or `workers, queue_size, timeout or enabled`) |
 | `422` | `timeout must be a duration such as 30s` |
 | `422` | A value outside the allowed range. The message states the range. |
+| `503` | The change applied on this replica but could not be stored, so it lasts only until the restart. |
 
 ## Related
 
@@ -259,5 +270,7 @@ it. See [licensing and tiers](../concepts/licensing-and-tiers.md).
   and the slowest endpoints.
 - [Scale and tune](../scaling/index.md): load shedding, replicas and the
   connection pool.
+- [Runtime settings](runtime-settings.md): the CPU threads, memory limit, GC
+  target and database pool, with presets for one server or replicas.
 - [Troubleshooting](../guides/developer/troubleshooting.md): logs, request ids
   and tracing.

@@ -258,7 +258,7 @@ either.
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| `GET` | `/api/admin/ab/experiments` | List experiments (`limit` default 50, max 500, `offset`), as `{"data", "total_count", "limit", "offset"}`. |
+| `GET` | `/api/admin/ab/experiments` | List experiments (`limit` default 50, max 500, `offset`), as `{"data", "total_count", "limit", "offset"}`. `q` keeps the experiments whose name or description contains it, without regard to case, and one over 200 characters answers `400`. |
 | `POST` | `/api/admin/ab/experiments` | Create an experiment. |
 | `GET` | `/api/admin/ab/experiments/{id}` | Get an experiment. |
 | `PUT` | `/api/admin/ab/experiments/{id}` | Update an experiment. |

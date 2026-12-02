@@ -614,7 +614,7 @@ Tenants are in beta. Plan around these limits:
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/admin/tenants` | List tenants by slug, paginated. |
+| `GET` | `/api/admin/tenants` | List tenants by slug, paginated. `q` keeps the tenants whose slug, name or plan contains it, without regard to case, and `status` is `enabled` or `disabled`. A `q` over 200 characters, or another status, answers `400`. |
 | `POST` | `/api/admin/tenants` | Create a tenant: `slug`, `name`, optional `plan`. Needs `multitenant-provisioning`. |
 | `GET` | `/api/admin/tenants/provisioning` | `{"enabled": true}` when this install may create tenants. |
 | `GET` | `/api/admin/tenants/{id}` | One tenant. |

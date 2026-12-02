@@ -279,6 +279,9 @@ or `super_admin` role. A refusal answers `403`, such as
 `permission denied: stage requires role legal`. Creating definitions, starting an assignment
 and reassigning need `admin` or `super_admin`.
 
+A review publishes and unpublishes its entry under these checks alone. The caller needs no
+`update` rule on the entry's content type.
+
 ## Set deadlines
 
 A stage's `sla_duration_seconds`, at most 864000 (ten days), sets the assignment's `due_at`

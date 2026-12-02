@@ -134,9 +134,10 @@ The last call answers `201` with the shipment, its `order_id` set to the order.
 The flow's content nodes read as the account that publishes it, and a test
 run reads as the account that runs it. The first administrator is a super
 admin, and no access rule limits a super admin. To hold the flow to the rules,
-create an admin of the tenant for the flow, and let the `admin` role read the three
-content types. A free install holds three accounts with an admin role, the
-first administrator included.
+create an admin of the tenant for the flow. An admin reads and writes every
+content type until a rule names `admin` on it, so the rules below hold this
+account to reading the three content types the flow uses. A free install holds
+three accounts with an admin role, the first administrator included.
 
 <div class="paths">
 <div data-path="console">

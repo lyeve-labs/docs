@@ -353,7 +353,7 @@ a tenant deletes its quota and increase requests.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| `GET` | `/api/admin/quotas` | Admin | The quota of the tenant the request runs as, a super admin's included, with `limit` and `offset`. Read another tenant's with the route below. |
+| `GET` | `/api/admin/quotas` | Admin | The quota of the tenant the request runs as, and every tenant's for a super admin, with `limit` and `offset`. `q` keeps the quotas whose tenant contains it, without regard to case, and never reaches past those. A `q` over 200 characters answers `400`. Read another tenant's with the route below. |
 | `GET` | `/api/admin/quotas/{tenantID}` | Admin | One tenant's quota. |
 | `PUT` | `/api/admin/quotas/{tenantID}` | Super admin | Create or change a quota. |
 | `DELETE` | `/api/admin/quotas/{tenantID}` | Super admin | Remove a quota, which makes the tenant unlimited. |

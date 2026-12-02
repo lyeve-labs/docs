@@ -294,12 +294,61 @@ docker compose up -d
 ```
 
 `latest` follows every release. For a deliberate upgrade, pin both images to a version tag such
-as `ghcr.io/lyeve-labs/lyeve-core:0.62.0` and `ghcr.io/lyeve-labs/lyeve-console:0.28.0`, and change
+as `ghcr.io/lyeve-labs/lyeve-core:0.63.0` and `ghcr.io/lyeve-labs/lyeve-console:0.28.0`, and change
 the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves, so a new console in front of an older engine shows errors on those
 pages.
+
+### Upgrading to 0.63.0
+
+Console 0.28.0 stays the console for engine 0.63.0, so only the engine changes. The release adds
+no setting and refuses none that 0.62.0 accepts, and the engine applies its new migrations on its
+first start. Read these before that start:
+
+- **The MCP server starts on every install.** The first start creates its tables, and each
+  tenant's server stays off until an administrator turns it on with
+  `PUT /api/admin/mcp/settings`, as [Connect AI agents through MCP](../features/connect-ai-agents.md)
+  shows. While it is off, `POST /api/v1/mcp` and `POST /api/admin/mcp` answer `403`. Without
+  `ai-pro` a tenant holds one connected agent, a new agent past it answers `402` with
+  `cap_exceeded`, and a person who connects one with their own sign-in needs one of the tenant's
+  agent roles, `admin` by default. If `LYEVE_PLUGINS` names the features to start, add `mcp` to it.
+- **AI starts on every install.** Without a license, a tenant connects one AI provider and keeps
+  transcripts for 30 days, whatever `AI_TRANSCRIPT_RETENTION` says. A second provider answers
+  `402` with `cap_exceeded`. [AI](../features/ai.md#what-is-free-and-what-ai-pro-adds) lists what
+  `ai-pro` adds. If `LYEVE_PLUGINS` names the features to start, add `ai` to it.
+- **Keep a license that includes `ai`.** A license with `ai` counts as `ai-pro`, so a tenant
+  keeps every provider it has, its transcripts follow `AI_TRANSCRIPT_RETENTION`, and its MCP
+  server connects any number of agents in any role.
+- **Stored rich text is cleaned in the background.** From 0.63.0 every write cleans an `html`
+  rich text value, as [Rich text](../concepts/data-model.md#rich-text) describes. The first
+  start queues every tenant's rich text fields, and the values entries already hold are then
+  cleaned in the background by the same rules, without waiting for their next write. Until a
+  field's turn comes, its values read as they were stored.
+  `GET /api/admin/content/rich-text-repairs` lists the fields still being cleaned. A value the
+  rules refuse, such as an object stored in an `html` field, keeps what it holds, and its repair
+  reads `"phase": "refused"` with `"needs_attention": true` until someone writes that value
+  again. From now on a write that sends an object or a list to an `html` field answers `422`.
+- **Admins reach every content type until a rule names them.** An admin is allowed every action
+  on every content type and reads every field while no access rule names `admin` on that type
+  or on `*`. Once one does, the rule decides. See
+  [Access rules](../features/access-rules.md#how-rules-combine).
+- **Builder forms need the site's server key.** A refused form post is read back only by the
+  API key bound as the server key of the site that collected it. Until a key is bound, a site's
+  forms come back empty after a refused post. Console 0.28.0 has no screen for it, so bind the
+  key with the API, as
+  [Give the site its server key](../builder/forms.md#give-the-site-its-server-key) shows. Bind
+  the key the site already sets as `LYEVE_API_KEY` when it holds `builder.form_refusals:read`,
+  and nothing on the site changes. Otherwise create a new key, bind it, set it as
+  `LYEVE_API_KEY` on the site's server and deploy.
+- **The console key and the image name still apply.** Engine 0.63.0 still reads
+  `ADMIN_CONSOLE_KEY`, and console 0.28.0 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
+  Move to `LYEVE_CONSOLE_KEY` and `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below
+  say.
+
+An install on a release before 0.62.0 reads
+[the 0.62.0 section](#upgrading-to-0620-and-console-0280) below first.
 
 ### Upgrading to 0.62.0 and console 0.28.0
 

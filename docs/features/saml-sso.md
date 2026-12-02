@@ -288,7 +288,7 @@ refused on them with `403`.
 | `GET` | `/api/admin/auth/saml/{provider}` | public | Start sign-in. Redirects to the provider |
 | `POST` | `/api/admin/auth/saml/{provider}/acs` | public | Where the provider posts its answer |
 | `GET` | `/api/admin/auth/saml/{provider}/metadata` | public | LyEve's metadata XML for that provider |
-| `GET` | `/api/admin/saml-providers` | `admin` | List providers, including disabled ones |
+| `GET` | `/api/admin/saml-providers` | `admin` | List providers, including disabled ones. `q` keeps the providers whose name or entity ID contains it, without regard to case, and one over 200 characters answers `400` |
 | `POST` | `/api/admin/saml-providers` | `super_admin` | Add a provider. `201` |
 | `PUT` | `/api/admin/saml-providers/{id}` | `super_admin` | Change a provider |
 | `DELETE` | `/api/admin/saml-providers/{id}` | `super_admin` | Remove a provider. `204` |

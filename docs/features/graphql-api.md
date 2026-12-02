@@ -87,6 +87,7 @@ Every type has `id` and, when the content type keeps them, `created_at` and
 | `boolean` | `Boolean` |
 | `datetime` | `DateTime`, an RFC 3339 string |
 | `json` | `JSON`, passed through |
+| `rich_text` with `"format": "document"` | `JSON`, an object holding `document` and `html` |
 | `uid` | `ID` |
 | every other type, such as `text`, `rich_text`, `email`, `url` and `media` | `String` |
 
@@ -98,7 +99,15 @@ an update input is optional. A `belongs_to` relation appears as
 `<field>_id`, the related entry's id, and can be filtered. A create or update
 input sets it under the same `<field>_id`, so an entry you read can be written
 back as it reads. A relation kept on the other content type, such as
-`has_many`, is not part of an input. Every type also has `resolved_locale`,
+`has_many`, is not part of an input.
+
+Every relation field is also served under its own name as the entries it points at: a
+`belongs_to` or `has_one` as one object, and a `has_many` or `many_to_many` as a list, newest
+first, that takes `limit` (default 25, at most 100) and `offset`. Each related entry is read in
+your tenant under the same access rules and field mask as a query of its own type, and leaves
+out deleted entries, and drafts unless you may read that type's drafts. A relation into a
+content type GraphQL does not serve, a `has_one` or `has_many` with no key to read, and a
+`many_to_many` from a type to itself are left out. Every type also has `resolved_locale`,
 set when the read asked for a locale.
 
 A content type's `transports` block decides whether GraphQL serves it: `r`
@@ -243,7 +252,9 @@ The answer is the same `data` as sending the text.
 - `limit` defaults to 50 and is held between 1 and 500. A negative `offset`
   counts as 0.
 - `where` matches fields by equality, combined with AND. `id` and `<field>_id`
-  relations can always be filtered. Media and JSON fields cannot.
+  relations can always be filtered. Media and JSON fields cannot. On a content type with draft
+  and publish, a list holds published entries unless `where` names `_status`, and a status other
+  than `published` is refused unless you may read drafts.
 - `locale`, or an `Accept-Language` header, serves translated fields. See
   [Localization](localization.md).
 

@@ -369,7 +369,7 @@ These routes take a signed-in session. An admin token is refused on them with
 
 | Method | Path | Role | Purpose |
 |---|---|---|---|
-| `GET` | `/api/admin/scim/providers` | `admin` | List connections, paginated |
+| `GET` | `/api/admin/scim/providers` | `admin` | List connections, paginated. `q` keeps the connections whose name contains it, without regard to case, as plain text and never as a SCIM filter. One over 200 characters answers `400` |
 | `POST` | `/api/admin/scim/providers` | `super_admin` | Create a connection. `201` |
 | `GET` | `/api/admin/scim/providers/{id}` | `admin` | Read a connection |
 | `DELETE` | `/api/admin/scim/providers/{id}` | `super_admin` | Remove a connection. `204` |

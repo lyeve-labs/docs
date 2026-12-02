@@ -35,12 +35,14 @@ gates.
 | Feature | Name | Free | Paid part |
 |---|---|---|---|
 | [Access rules](../features/access-rules.md) | `permissions` | Rules for three roles | `rbac-pro` |
+| [AI](../features/ai.md) | `ai` | One AI provider per tenant, with transcripts kept 30 days | `ai-pro` |
 | [Analytics](../features/analytics.md) | `analytics` | The GA4, Mixpanel, Plausible and Segment destinations, one attempt per event, and the delivery log | `analytics-pro` |
 | [API keys](../features/api-keys.md) | `apikey` | Five active keys per tenant, thirty days of each key's request history, no monthly limit per key | `apikey-pro` |
 | [Bulk import](../features/bulk-import.md) | `bulk-import` | Every format, XLSX included, and the trim, lowercase and uppercase transforms | `content-pro` |
 | [Caching](../features/caching.md) | `cache` | One cache provider of any kind, and 10 response cache rules per tenant | `cache-pro` |
 | [Captcha](../features/captcha.md) | `captcha` | One provider for the instance | `multitenant-customization` |
 | [Concurrency tuning](../features/concurrency-tuning.md) | `goroutine-engine` | Every view of the worker pool, the parallel engine, async hooks and task status | `goroutine-engine-pro` |
+| [Connect AI agents through MCP](../features/connect-ai-agents.md) | `mcp` | One connected agent per tenant | `ai-pro` |
 | [Content lifecycle](../features/content-lifecycle.md) | `content` | Everything except releases and comment threads, with [content history](../features/content-history.md) for the content types you choose and the last 30 days of revisions readable | `content-pro` |
 | [Editorial review](../features/editorial-review.md) | `review` | One workflow per tenant, with every stage feature except escalation, quorum and conditions | `review-pro` |
 | [Email](../features/email.md) | `email` | One SMTP provider and five templates per tenant | `email-pro` |
@@ -112,7 +114,6 @@ list:
 | Feature | Name |
 |---|---|
 | [A/B testing](../features/ab-testing.md) | `ab-testing` |
-| [AI](../features/ai.md) | `ai` |
 | [API analytics](../features/api-analytics.md) | `apianalytics` |
 | [Audit log](../features/audit-log.md) | `audit` |
 | [Data export](../features/data-export.md) | `data-export` |
@@ -146,6 +147,7 @@ license opens the part:
 | `synthetic-monitoring-pro` | Synthetic monitoring | More than three probes, and intervals down to 15 seconds. |
 | `rate-limit-pro` | Rate limiting | Custom rate limit rules, changes to the sign-in protections, a tenant's own global limit, address allow and deny lists, and the refusal history. |
 | `rbac-pro` | Access rules | More than three roles that hold rules. |
+| `ai-pro` | AI, MCP server | More than one AI provider and more than one connected agent per tenant, any role connecting an agent, and transcripts kept as long as `AI_TRANSCRIPT_RETENTION` says. |
 | `apikey-pro` | API keys | More than five active keys per tenant, the whole request history, and [monthly request limits](../features/api-key-request-limits.md): setting or raising a key's limit. |
 | `usage-pro` | Usage and quotas | [Tenant quotas](../features/tenant-quotas.md): setting a tenant's request, storage and bandwidth limits, and turning hard limits and blocking on. |
 | `alerts-pro` | Scheduled jobs, error tracking, logs, synthetic monitoring | [Alerts](../features/alerts.md) in Slack, Discord, PagerDuty or a signed webhook, a tenant's own error spike threshold, and error events older than 30 days. |
@@ -164,19 +166,19 @@ license opens the part:
 | `multitenant-customization` | Tenants, captcha, metrics export | LyEve Console branded per tenant, a [captcha provider](../features/captcha.md#give-a-tenant-its-own-captcha) per tenant, and a [metrics destination](../features/metrics-export.md#send-a-tenant-its-own-metrics) per tenant. |
 | `audit-retention` | Audit log | Retention policies and legal holds. A license with `audit` includes it. |
 | `audit-pro` | Audit log | [Streaming the log](../features/audit-log-streaming.md) to Splunk, Datadog or HTTPS. It needs `audit` on the same license, and a license with `audit` does not include it. |
-| `support` | AI | The support desk. It needs `ai` on the same license. |
+| `support` | AI | The support desk. |
 
 A license that carries a free feature's own name opens that feature's paid part
-too: `flow`, `webhook`, `email`, `localization`, `mfa`, `oauth`,
+too: `ai`, `flow`, `webhook`, `email`, `localization`, `mfa`, `oauth`,
 `synthetic-monitoring` and `rate-limit` open their `-pro` part, and `multitenant`
 opens `multitenant-provisioning`, `tenant-backup` and `migration-toolkit`.
 
-These names are in beta: `alerts-pro`, `analytics-pro`, `apikey-pro`,
+These names are in beta: `ai-pro`, `alerts-pro`, `analytics-pro`, `apikey-pro`,
 `audit-pro`, `cache-pro`, `config-sync`, `content-pro`, `flow-pro`,
 `goroutine-engine-pro`, `localization-pro`, `media-pro`, `migration-toolkit`,
 `multitenant-customization`, `multitenant-provisioning`, `request-capture-pro`,
 `review-pro`, `schema-pro`, `support`, `synthetic-monitoring-pro`,
-`tenant-backup` and `usage-pro`. So are these paid features: `ai`, `cluster`,
+`tenant-backup` and `usage-pro`. So are these paid features: `cluster`,
 `data-residency`, `device-fingerprint`, `messagebroker`, `query-monitor`,
 `recommendations` and `saml`. Each works as its page describes, and its fields
 can still change before it is marked stable. Each page says what keeps working

@@ -263,6 +263,12 @@ delivery. On `after_delete`, `data` is the entry as it was. On `after_update`,
 out on the other events. The field lists trim `data` only, so `old_data`
 arrives whole. `timestamp` is RFC 3339 in UTC.
 
+[Access rules](access-rules.md) do not apply to a delivery. `data` and
+`old_data` carry every field, including one a rule hides from a role. The
+delivery history, the delivery search and the dead letters keep those bodies,
+and reading them applies the reader's rules: a content type the reader may not
+read answers with no body, and a field their mask hides is left out.
+
 | Header | When | Value |
 |---|---|---|
 | `Content-Type` | always | `application/json` |
@@ -728,6 +734,10 @@ See [Admin tokens](../how-to/admin-tokens.md).
 | `POST` | `/api/admin/incoming-webhooks` | `super_admin` |
 | `PUT`, `DELETE` | `/api/admin/incoming-webhooks/{id}` | `super_admin` |
 | `POST` | `/api/v1/webhooks/in/{id}` | public |
+
+The webhook and incoming webhook lists take `q`, a search without regard to case, and
+`status`, `enabled` or `disabled`. On the webhook list, `q` matches the name, the URL, an event
+or a content type. A `q` over 200 characters, or another status, answers `400`.
 
 </details>
 
