@@ -39,7 +39,7 @@ An order belongs to a customer, and a shipment belongs to an order.
    Choose **Save**.
 3. Choose **New schema** for `Order`, machine name `orders`. Choose
    **Add relation** and name the field `customer`. Under **Relation**, keep
-   **Belongs to one**, pick **Customer** in **Target schema** and tick **Req**.
+   **Belongs to one**, pick **Customer** in **Target content type** and tick **Req**.
 4. Add a `text` field named `state` and tick **Idx**, then a `number` field
    named `total`. Choose **Save**.
 5. Choose **New schema** for `Shipment`, machine name `shipments`. Add a

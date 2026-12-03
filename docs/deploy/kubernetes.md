@@ -177,7 +177,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.63.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.63.2   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -311,7 +311,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.28.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.29.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -564,6 +564,30 @@ creates its key on the state volume and keeps media on the uploads volume. Use
 while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
 restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
 
+## Upgrading to 0.63.2 and console 0.29.0
+
+Upgrade the engine first and the console once the engine is ready, because console 0.29.0 calls
+routes that only engine 0.63.0 and later serve. Neither release adds a setting or refuses one
+that 0.63.0 and 0.28.0 accept, so the Secret and the ConfigMap stay as they are. From 0.62.0 or
+earlier, roll straight to 0.63.2 and skip 0.63.0 and 0.63.1, which mishandle rich text stored as
+plain text when their first start cleans the stored values: 0.63.0 joins its paragraphs, and
+0.63.1 shows `&lt;` where a `<` was written. Engine 0.63.2 keeps both as written, but it leaves
+the values an earlier 0.63 release already cleaned, so restore those from a backup taken before
+the upgrade, or edit them. Every note in the next section still applies. Console 0.29.0 creates
+a builder site's server key and turns the MCP server on from its own screens.
+[Docker Compose](docker-compose.md#upgrading-to-0632-and-console-0290) lists the rest. Both
+releases still read `ADMIN_CONSOLE_KEY`, and console 0.29.0 is also published under
+`ghcr.io/lyeve-labs/lyeve-admin`, so finish the key rename and the move to
+`ghcr.io/lyeve-labs/lyeve-console` below if you have not. An install made before the rename
+names its console Deployment and container `lyeve-admin`, so use that name in the commands:
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.63.2
+kubectl -n lyeve rollout status deploy/lyeve-core
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.29.0
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
+
 ## Upgrading to 0.63.0
 
 Console 0.28.0 stays the console for engine 0.63.0, so only the engine image changes. The
@@ -653,7 +677,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.28.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
+has received every release through 0.29.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
 install made before the rename names its Deployment and container `lyeve-admin`, so use that
 name in the command:
 

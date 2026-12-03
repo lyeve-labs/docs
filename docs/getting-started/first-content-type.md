@@ -78,7 +78,7 @@ The new Post keeps the Quickstart's two fields and adds two:
 1. In **Schema builder**, choose **Post** in the list of content types.
 2. Choose **Add field**, name it `slug`, keep the type `text` and tick **Idx**.
 3. Choose **Add relation** and name the field `author`. Under **Relation**, keep
-   **Belongs to one**, and pick **Author** in **Target schema**.
+   **Belongs to one**, and pick **Author** in **Target content type**.
 
 ![The schema builder with the Post content type open: its display name, machine name and fields with their types, and the relation panel of the author field.](images/schema-builder.png)
 
@@ -211,7 +211,7 @@ The answer is `200` with `"with_draft_publish": true`.
 
 :::note
 A schema builder that had Post open before this call still holds the definition without drafts.
-A save from it is refused with `Someone changed this schema after you opened it`, and Post
+A save from it is refused with `Someone changed this content type after you opened it`, and Post
 keeps its drafts. Choose **Reload** beside that message, then make your change again.
 :::
 

@@ -294,12 +294,52 @@ docker compose up -d
 ```
 
 `latest` follows every release. For a deliberate upgrade, pin both images to a version tag such
-as `ghcr.io/lyeve-labs/lyeve-core:0.63.0` and `ghcr.io/lyeve-labs/lyeve-console:0.28.0`, and change
+as `ghcr.io/lyeve-labs/lyeve-core:0.63.2` and `ghcr.io/lyeve-labs/lyeve-console:0.29.0`, and change
 the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves, so a new console in front of an older engine shows errors on those
 pages.
+
+### Upgrading to 0.63.2 and console 0.29.0
+
+Upgrade the engine first, then the console. Console 0.29.0's content list filters, its access
+rule checks, its MCP server page and its builder server keys call routes that only engine
+0.63.0 and later serve. Neither release adds a setting or refuses one that 0.63.0 and 0.28.0
+accept. Read these before you start:
+
+- **Go straight to 0.63.2 from 0.62.0 or earlier.** Skip 0.63.0 and 0.63.1. Both clean the
+  stored rich text on their first start, and both mishandle a value stored as plain text, with
+  no HTML tags. Engine 0.63.0 joins its paragraphs into one. Engine 0.63.1 shows `&lt;`, `&gt;`
+  and `&amp;` where `<`, `>` and `&` were written in a value that 0.55 to 0.62 stored escaped.
+  Engine 0.63.2 keeps each run of lines between blank lines as its own paragraph and shows
+  those characters as written. Every note in [the 0.63.0 section](#upgrading-to-0630) below
+  still applies.
+- **Values an earlier 0.63 release cleaned stay as they are.** Neither 0.63.1 nor 0.63.2
+  restores the paragraphs 0.63.0 joined. Engine 0.63.2 leaves the values 0.63.1 already
+  cleaned, because an escaped `&lt;` there cannot be told apart from text that means those
+  characters. Restore such values from a backup taken before the upgrade, or edit them. A value
+  written as HTML, which includes everything typed in LyEve Console, was not affected.
+- **Create each builder site's server key in the console.** Console 0.29.0 adds a **Server
+  keys** card under **Settings > Builder connections**, on the **Builder settings** tab.
+  **Create server key** makes a key that reads the site's pages and its refused form posts,
+  binds it to the site and shows it once. Set it as `LYEVE_API_KEY` on the site's server and
+  deploy, as [Give the site its server key](../builder/forms.md#give-the-site-its-server-key)
+  describes.
+- **Turn on MCP in the console.** Console 0.29.0 adds **Settings > MCP server**, which turns
+  the tenant's MCP server on or off and lists its connected agents, where 0.28.0 left it to
+  the API.
+- **The console key and the image name still apply.** Engine 0.63.2 and console 0.29.0 still
+  read `ADMIN_CONSOLE_KEY`, and console 0.29.0 is also published as
+  `ghcr.io/lyeve-labs/lyeve-admin`, with the same digest. Move to `LYEVE_CONSOLE_KEY` and
+  `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below say.
+
+```bash
+docker compose stop engine
+docker compose pull engine admin
+docker compose up -d --wait engine
+docker compose up -d admin
+```
 
 ### Upgrading to 0.63.0
 
@@ -484,7 +524,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.28.0 so far, and
+names it keeps updating. The old name has received every release through 0.29.0 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 

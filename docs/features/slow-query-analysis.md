@@ -104,7 +104,7 @@ admin. For the API steps, you need a super admin token in `TOKEN`. The
 
 Open **Insight > Observability > Slow queries**. **Captured statements** lists
 the newest entries first. Type part of a path or a statement in the box that
-reads **Statement, caller or tenant on this page** to find one.
+reads **Statement, caller or tenant** to find one.
 
 </div>
 <div data-path="api">
