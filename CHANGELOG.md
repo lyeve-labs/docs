@@ -13,6 +13,7 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 ### Changed
 
 - The event replay, slow query, first content type and custom API pages quote the console 0.29.0 labels for the error filter, the statement search, the relation target and the stale content type warning.
+- The access rules screenshot shows the console 0.29.0 permissions page, with the admin role allowed by default.
 
 ## [0.14.0] - 2026-12-01
 
