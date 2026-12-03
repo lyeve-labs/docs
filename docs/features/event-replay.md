@@ -53,7 +53,7 @@ Open **Insight > Events**. **Recorded**, **With errors** and
 
 Each run is listed with its run name, status, progress and result, and a
 rehearsal is marked **rehearsal**. **Published** lists the log, with a search and
-**Only events with errors**.
+a choice between **All** and **With errors**.
 
 ![The Events page with its three counters, the Replay form with Rehearse first ticked, and three completed runs named search-rebuild: a rehearsal, a real run that replayed three events, and a second real run that skipped all three.](images/event-replay.png)
 
