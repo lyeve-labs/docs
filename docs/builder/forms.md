@@ -236,8 +236,18 @@ site that collected the post. Any other key, a key bound to another site or to n
 included, gets the `404` an unknown ticket gets, and the form comes back empty. A site has one
 server key, and a key serves one site. An admin or a super admin binds it.
 
-On the current release you create and bind the server key with the API. LyEve Console has no
-screen for it.
+<div class="paths">
+<div data-path="console">
+
+In LyEve Console, open **Settings > Builder connections** and choose the **Builder settings**
+tab. On the **Server keys** card, choose the site under **Site** and select **Create server
+key**. The console makes an API key that reads the site's pages and its refused posts, binds it
+to the site and shows it once. Set it as `LYEVE_API_KEY` where the site's server runs and where
+it builds, then deploy. The site's earlier server key keeps working until you delete it on the
+**API keys** page, so delete it after the deploy.
+
+</div>
+<div data-path="api">
 
 Create an API key with the scopes a server that draws pages on request reads:
 
@@ -270,6 +280,9 @@ A key the site already sets as `LYEVE_API_KEY` can be bound instead of a new one
 `LYEVE_FORM_SIGNING_KEY`, the builder's Astro starter signs its forms with a key drawn from
 `LYEVE_API_KEY`, so deploying a new server key also replaces the form signing key, and forms
 drawn before that deploy keep taking posts for an hour.
+
+</div>
+</div>
 
 ## Related
 

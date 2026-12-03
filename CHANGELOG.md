@@ -8,11 +8,14 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 
 ### Added
 
-- The documentation describes engine 0.63.1 and admin console 0.29.0.
+- The documentation describes engine 0.63.2 and admin console 0.29.0.
+- The upgrade notes for Docker, Docker Compose and Kubernetes carry engine 0.63.2 and console 0.29.0: go straight to 0.63.2 from 0.62, and create a site's server key and turn on MCP from the console.
 
 ### Changed
 
 - The event replay, slow query, first content type and custom API pages quote the console 0.29.0 labels for the error filter, the statement search, the relation target and the stale content type warning.
+- The builder forms page creates a site's server key in the console, and the data model page says how a rich text value with no tags is read.
+- The deploy guides say the old console image name received every release through 0.29.0.
 - The access rules screenshot shows the console 0.29.0 permissions page, with the admin role allowed by default.
 
 ## [0.14.0] - 2026-12-01

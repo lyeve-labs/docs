@@ -95,7 +95,7 @@ docker run -d --name lyeve-engine \
   -v lyeve-state:/var/lib/lyeve \
   -v lyeve-uploads:/app/uploads \
   -p 3001:3001 -p 3002:3002 \
-  ghcr.io/lyeve-labs/lyeve-core:0.63.0
+  ghcr.io/lyeve-labs/lyeve-core:0.63.2
 ```
 
 `--memory` caps the engine's memory, and the engine sets Go's soft memory limit to 85% of it, so
@@ -193,6 +193,22 @@ which `docker logs lyeve-engine 2>&1 | grep setup_token` finds. With `LYEVE_SETU
 `token_source` is `env`. The [quickstart](../getting-started/quickstart.md) continues from step
 2.
 
+## Upgrading to 0.63.2 and console 0.29.0
+
+Upgrade the engine before the console, because console 0.29.0 calls routes that only engine
+0.63.0 and later serve. Neither release adds a setting or refuses one that 0.63.0 and 0.28.0
+accept. From 0.62.0 or earlier, go straight to 0.63.2 and skip 0.63.0 and 0.63.1: each of those
+mishandles rich text stored as plain text when its first start cleans the stored values. Engine
+0.63.0 joins the paragraphs, and 0.63.1 shows `&lt;` where a `<` was written. Engine 0.63.2
+keeps the paragraphs and the characters as written, but it leaves the values an earlier 0.63
+release already cleaned, so restore those from a backup taken before the upgrade, or edit them.
+Everything in the next section still applies. Console 0.29.0 creates and binds a builder site's
+server key on the **Builder settings** tab of **Settings > Builder connections**, and turns the
+MCP server on under **Settings > MCP server**. Both releases still read `ADMIN_CONSOLE_KEY`, and
+console 0.29.0 is also published under `ghcr.io/lyeve-labs/lyeve-admin`, so finish the moves
+the 0.62.0 section names if you have not.
+[Docker Compose](docker-compose.md#upgrading-to-0632-and-console-0290) explains each step.
+
 ## Upgrading to 0.63.0
 
 Console 0.28.0 stays the console for engine 0.63.0, so only the engine changes. The release adds
@@ -249,7 +265,7 @@ and a realtime key's content scope.
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so run that image from now
 on. Every 0.25 release is also published under `ghcr.io/lyeve-labs/lyeve-admin` with the same
-tags and digests. The old name has received every release through 0.28.0 so far, and the tags
+tags and digests. The old name has received every release through 0.29.0 so far, and the tags
 already published there stay.
 [Docker Compose](docker-compose.md#upgrading-to-console-0250) has the details.
 
