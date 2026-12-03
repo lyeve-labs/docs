@@ -153,6 +153,8 @@ an import or a flow, and stores the cleaned HTML:
   paragraph.
 - Inline styles, scripts, style sheets, frames, forms and their inputs go. Any other element
   keeps its text.
+- A value with no tags is plain text. Each run of lines between blank lines becomes its own
+  paragraph, and a character reference such as `&lt;` becomes the character it names.
 
 Cleaning cleaned HTML gives the same HTML, so a value you read and write back does not change.
 `null` and the empty string clear the field. An object or a list sent to an `html` field
