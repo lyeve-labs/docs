@@ -62,12 +62,23 @@ its first call, and the list of connected agents shows its first and last use.
 ## Before you start
 
 - You hold `admin` or `super_admin` in the tenant.
-- You have an admin session token in `TOKEN`. The
-  [quickstart](../getting-started/quickstart.md) shows how to get one.
+- For the console steps, you are signed in to LyEve Console. For the API steps, you have an
+  admin session token in `TOKEN`. The [quickstart](../getting-started/quickstart.md) shows how
+  to get one.
 
-Every step on this page is API only on console v0.28.0.
+From console v0.29.0, turning the server on, creating the key, choosing the roles and
+disconnecting an agent are done on **Settings > MCP server** and **Access > API keys**. The
+check in step 4 calls the MCP endpoint as the agent does, so it has no console path.
 
 ## 1. Turn the server on
+
+<div class="paths">
+<div data-path="console">
+
+Open **Settings > MCP server** and switch on **MCP server**. The switch saves at once.
+
+</div>
+<div data-path="api">
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/mcp/settings \
@@ -81,6 +92,9 @@ curl -X PUT http://localhost:3001/api/admin/mcp/settings \
 ```
 
 A field you leave out keeps its value.
+
+</div>
+</div>
 
 While the server is off, both endpoints answer `403` with
 `The MCP server is off for this tenant. An administrator turns it on in the console.`
@@ -96,6 +110,20 @@ The agent's key needs:
 - `openapi.json:read`, so the tools can read the API description.
 - The scopes of what the agent should do, such as `schemas:read` and `content:read`.
 
+<div class="paths">
+<div data-path="console">
+
+1. Open **Access > API keys** and choose **New key**. Enter `coding-agent` in **Name**. Under
+   **Roles**, untick **viewer** and tick **editor**.
+2. Leave **Content** on **Every content type** with **Read** ticked. Open **Content type
+   catalog** and tick **Discover content types**.
+3. Open **API reference** and tick **Read**. Open **MCP** and tick **Create**. The summary reads
+   **4 scopes: content:read, schemas:read, mcp:create, openapi.json:read**.
+4. Choose **Create**, and copy the key from **API key created** into `KEY`. It is shown once.
+
+</div>
+<div data-path="api">
+
 ```bash
 curl -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
@@ -104,6 +132,9 @@ curl -X POST http://localhost:3001/api/admin/api-keys \
 ```
 
 The answer is `201`. Copy `raw_key` into `KEY`. It is shown once.
+
+</div>
+</div>
 
 A key without `openapi.json:read` connects, and every tool answers
 `The API description could not be read with this credential. An API key needs the openapi.json:read scope to read it.`
@@ -121,6 +152,15 @@ keep working when you change the list. With `ai-pro`, the list does not apply.
 
 To let editors connect an agent with their own sign-in, add their role:
 
+<div class="paths">
+<div data-path="console">
+
+On **Settings > MCP server**, under **Roles that can connect an agent**, tick **editor** and
+choose **Save**. The page says **Roles saved.**
+
+</div>
+<div data-path="api">
+
 ```bash
 curl -X PUT http://localhost:3001/api/admin/mcp/settings \
   -H "Authorization: Bearer $TOKEN" \
@@ -130,6 +170,9 @@ curl -X PUT http://localhost:3001/api/admin/mcp/settings \
 
 The list replaces the stored one and holds at most 16 names.
 
+</div>
+</div>
+
 A new agent that signs in as a person who holds none of the roles is refused with `403` and
 `This credential's role cannot connect a new agent in this tenant. An administrator decides in the console which roles may connect an agent.`
 
@@ -137,7 +180,8 @@ A new agent that signs in as a person who holds none of the roles is refused wit
 
 Give the agent the endpoint's address and the key in the `X-API-Key` header. Give the Admin
 API's address only to an agent that needs admin operations, and what it runs there still depends
-on the credential's roles.
+on the credential's roles. In the console, **Settings > MCP server** shows both addresses under
+**Endpoints**, each with a copy button.
 
 To check the connection before you hand the key over, list the tools:
 
@@ -159,8 +203,9 @@ curl -X POST http://localhost:3002/api/v1/mcp \
 ```
 
 The result's text lists operations such as `listContentTypes` on `GET /api/v1/schemas`, each with
-its effect. The agent now shows in `GET /api/admin/mcp/settings/agents`, a key with `kind`
-`api_key` and the key's id.
+its effect. The agent now shows under **Connected agents** on **Settings > MCP server**, named
+**API key** and the first eight characters of the key's id. It shows in
+`GET /api/admin/mcp/settings/agents` too, a key with `kind` `api_key` and the key's id.
 
 ## One connected agent without `ai-pro`
 
@@ -173,7 +218,9 @@ holds the place keeps working, and a new credential is refused with `402`:
 
 `upgrade_url`, repeated in the `X-Upgrade-URL` header, opens the pricing page on `ai-pro`.
 `GET /api/admin/mcp/settings/agents` answers `limit`: `1` with the same `upgrade_url`, and `0`,
-meaning no limit, with `ai-pro`.
+meaning no limit, with `ai-pro`. In the console, **Connected agents** reads
+**You can connect 1 agent.** while the place is free, and **No more connected agents** with
+links to the add-on and the license once it is held.
 
 To make room, [disconnect](#disconnect-an-agent-and-allow-it-again) the agent that holds the
 place. An agent whose key was revoked, disabled or has expired, or whose account was disabled,
@@ -187,6 +234,22 @@ agent is refused.
 
 Disconnecting takes an agent off the MCP server. Its key or account still works everywhere else,
 so revoke the key to stop it everywhere.
+
+<div class="paths">
+<div data-path="console">
+
+1. On **Settings > MCP server**, **Connected agents** lists each agent with its first and last
+   use. A key is named **API key** and the first eight characters of its id, and an account by
+   its email address.
+2. Choose **Disconnect** on the agent's row. The dialog asks, for example,
+   **Disconnect API key eca96a55?**. Choose **Disconnect**. The page says
+   **Agent disconnected.**
+3. While **Keep disconnected agents out** is on, the row stays with a **Disconnected** badge and
+   the time. To allow the agent again, choose **Allow** on its row. The page says
+   **Agent allowed. It connects again on its next call if there is room.**
+
+</div>
+<div data-path="api">
 
 List the agents to find the one to disconnect:
 
@@ -230,8 +293,12 @@ curl -X POST http://localhost:3001/api/admin/mcp/settings/agents/api_key/$KEY_ID
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `204`, and the agent leaves the list. While `keep_disconnected_out` is off, a
-disconnect removes the agent at once.
+The answer is `204`, and the agent leaves the list.
+
+</div>
+</div>
+
+While `keep_disconnected_out` is off, a disconnect removes the agent at once.
 
 A disconnected agent does not count toward the limit. While it is kept out, its calls answer
 `403` with
@@ -239,8 +306,20 @@ A disconnected agent does not count toward the limit. While it is kept out, its 
 Once allowed, it connects as a new agent on its next call, so the limit applies again, and the
 role check too for an agent that signs in as a person.
 
-`keep_disconnected_out` is on by default. To turn it off, send
-`{"keep_disconnected_out": false}` to `PUT /api/admin/mcp/settings`.
+`keep_disconnected_out` is on by default. To turn it off:
+
+<div class="paths">
+<div data-path="console">
+
+On **Settings > MCP server**, switch off **Keep disconnected agents out**.
+
+</div>
+<div data-path="api">
+
+Send `{"keep_disconnected_out": false}` to `PUT /api/admin/mcp/settings`.
+
+</div>
+</div>
 
 ## Settings
 
@@ -254,6 +333,8 @@ tier.
 | `keep_disconnected_out` | Whether a disconnected agent stays out until it is allowed again | `true` |
 
 A body that names none of them, names another field, or lists more than 16 roles answers `400`.
+In the console, **Settings > MCP server** holds each one: the **MCP server** switch,
+**Roles that can connect an agent** and **Keep disconnected agents out**.
 
 <details>
 <summary>MCP routes</summary>

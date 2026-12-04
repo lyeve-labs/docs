@@ -145,7 +145,8 @@ an import or a flow, and stores the cleaned HTML:
 - It keeps paragraphs, headings, bulleted and numbered lists up to four levels deep, one level
   of quote, bold, italic, underline, strike, inline code, code blocks, tables, horizontal rules,
   formulas written in TeX, and images whose address is `https` or a file of the
-  [media library](../features/media.md). An `h1` becomes an `h2`, and `h4` to `h6` become `h3`.
+  [media library](../features/media.md). An image with any other address, such as `http` or a
+  relative path, keeps only its alt text. An `h1` becomes an `h2`, and `h4` to `h6` become `h3`.
 - It keeps a link to an `http`, `https`, `mailto` or `tel` address, a path on the same site or
   an anchor. A link to any other address, such as `javascript:`, keeps its text and loses the
   link.
