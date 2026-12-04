@@ -4,6 +4,13 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [Unreleased]
+
+### Changed
+
+- The connect AI agents page gives the console 0.29.0 steps beside the API ones: turn the MCP server on, create the agent's key, choose the roles that may connect, and disconnect or allow an agent.
+- The data model page says an image in an html rich text value whose address is neither `https` nor a file of the media library keeps only its alt text.
+
 ## [0.15.0] - 2026-12-03
 
 ### Added
