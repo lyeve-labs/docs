@@ -4,6 +4,12 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.15.2] - 2026-12-04
+
+### Changed
+
+- The rate limiting page says the sign-in allowance of 5 attempts per address comes back one attempt every 3 minutes, all 5 after 15 minutes without one, and that a right password counts like a wrong one.
+
 ## [0.15.1] - 2026-12-04
 
 ### Changed
