@@ -192,7 +192,9 @@ gets `429` until its allowance refills.
 
 ## The sign-in protections
 
-The two sign-in routes allow 5 attempts per client address every 15 minutes:
+The two sign-in routes allow 5 attempts per client address, with a right password or a
+wrong one. The allowance comes back one attempt every 3 minutes, so all 5 are back after
+15 minutes without an attempt. The two routes are:
 
 - `POST /api/v1/auth/token`
 - `POST /api/admin/auth/login`
