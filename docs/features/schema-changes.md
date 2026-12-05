@@ -235,7 +235,9 @@ A refused save changes nothing. The Schema builder sends one of the two on every
 
 `PUT /api/admin/schemas/{name}` replaces the definition of a content type that exists and
 answers `404` for one that does not. It takes `super_admin` and ignores both headers. A
-definition it refuses answers `400` with the reason, where `POST` answers `422`.
+definition it refuses answers `400` with the reason, where `POST` answers `422`. The
+answer of a `GET` on the same content type can be sent back as the body: `version` and
+`deprecations` are read-only and ignored.
 
 Both answer `200` with the stored definition, and every save is recorded in the
 [audit log](audit-log.md).
@@ -452,6 +454,7 @@ The two you meet most:
 | Status | Message | Cause |
 |---|---|---|
 | `400` | `invalid JSON` | The body is not JSON. |
+| `400` | `request body carries a field that is not recognized` | `PUT` with a field a definition does not have. |
 | `400` | The reason the definition was refused | `PUT` with an invalid field or option. |
 | `402` | `payment_required` | Saving the canvas layout needs `schema-pro`, or a configuration bundle route needs `config-sync`. |
 | `404` | `schema not found` or `field not found in schema` | Unknown name. |
