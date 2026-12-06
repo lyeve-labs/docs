@@ -454,7 +454,7 @@ matched.
 | Variable | What it does | Default |
 |---|---|---|
 | `TRUSTED_PROXIES` | Comma-separated CIDR ranges allowed to set `X-Forwarded-For`. Empty ignores the header and counts the connecting address. | empty |
-| `RATE_LIMIT_RPS` | A per-address ceiling for every request, set at start. A tenant's own limit takes its place for that tenant's requests. `GET` and `HEAD` requests to `/healthz`, `/readyz` and `/startup` are never counted, so health probes are never limited. `0` turns it off, which production refuses. | `0` |
+| `RATE_LIMIT_RPS` | A per-address ceiling for every request, set at start. A tenant's own limit takes its place for that tenant's requests. `GET` requests to `/healthz`, `/readyz` and `/startup` are never counted, so health probes are never limited. `0` turns it off, which production refuses. | `0` |
 | `RATE_LIMIT_BURST` | Burst for that ceiling. | twice `RATE_LIMIT_RPS` |
 | `RATE_LIMIT_PER_TENANT` | With `RATE_LIMIT_BACKEND=redis`, `true` counts the shared Redis count per tenant and address. The per-address ceiling ignores it, and setting it logs a warning at start. To give a tenant its own limit, [set one](#give-a-tenant-its-own-limit). | `false` |
 | `RATE_LIMIT_BACKEND` | `redis` also counts the ceiling in Redis, shared by every replica. Needs `RATE_LIMIT_RPS` above `0`. | `memory` |
