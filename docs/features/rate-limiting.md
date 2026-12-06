@@ -45,12 +45,13 @@ protections, and a super admin can turn on one global limit.
 | Global | One rate and burst per client address, over every request to every tenant. Ships turned off at 50 per second with a burst of 100. | A super admin turns it on and changes it. |
 | Protection | The built-in limits on sign-in, password reset, magic links and MFA. | Enforced at the shipped values. |
 | Custom | Your own rule for an endpoint pattern, tenant or role. | Cannot be created or edited. |
-| Tenant global | One tenant's own rate and burst per client address, over every request to that tenant. | Cannot be set. |
+| Tenant global | One tenant's own rate and burst per client address, over every request to that tenant, in place of `RATE_LIMIT_RPS` and the global limit. | Cannot be set. |
 | Address lists | Per-tenant allow and deny entries, each an address or a range. | Cannot be added. |
 | Public route | A limit of its own on a public route that runs on the general public limit, such as locale resolve, search or media reads. | Cannot be set. The route keeps the general public limit. |
 
-A request must pass every limit that matches it. There is no switch that turns
-limiting off. To relax a limit, change the rule.
+A request must pass every limit that matches it, except that a tenant's own
+limit takes the place of `RATE_LIMIT_RPS` and the global limit for that
+tenant's requests. There is no switch that turns limiting off. To relax a limit, change the rule.
 
 If the license lapses, everything you already stored keeps being enforced:
 custom rules, the tenant limit and the address entries. You can still list
@@ -291,15 +292,27 @@ curl -X PUT http://localhost:3001/api/admin/rate-limits/tenant-global \
 </div>
 </div>
 
-The tenant limit applies beside the install-wide global limit, and a request
-has to pass both, so the stricter one always wins. An install-wide limit that
-a super admin turns on or lowers later reaches every tenant at once. A tenant
-admin who saves a value looser than an enabled install-wide limit gets `403`,
-because it would never take effect.
+The tenant limit is the one the tenant's requests spend, counted per tenant
+and client address. It takes the place of the per-address `RATE_LIMIT_RPS`
+ceiling and the install-wide global limit for those requests, so each request
+is counted once. With `RATE_LIMIT_BACKEND=redis`, the shared Redis count still
+applies to them.
+
+A tenant limit is never higher than `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST`.
+A stored rate or burst above them counts as the setting's value, so lowering
+either setting reaches every tenant at once. A tenant admin who saves a
+higher value gets `403`, because it would never take effect.
+
+A request is counted against its address until a credential or the tenant's
+own host proves its tenant. When the tenant's limit lets the request through,
+the address gets that request back. A request the tenant's limit refuses stays
+counted against the address. Requests that name no tenant, tenants with no
+limit and tenants whose limit is turned off run on `RATE_LIMIT_RPS` and the
+global limit. So does an address on the tenant's allow list.
 
 `GET` on the same path answers `tenant_global` (or `null`), the
-`install_global` limit beside it, and `licensed`. `DELETE` removes the tenant
-limit and stays free.
+`install_global` limit that applies to the tenant while it has none of its
+own, and `licensed`. `DELETE` removes the tenant limit and stays free.
 
 ## Give a public route its own limit
 
@@ -366,8 +379,8 @@ The answer is `201` with the entry.
 - A deny entry answers `403` with `requests from this address are not allowed`
   to the tenant's requests from that range, except a super admin's.
 - An allow entry wins over a deny entry. It also exempts the address from the
-  tenant's own rules and its tenant limit, never from the install-wide global
-  limit or the sign-in protections.
+  tenant's own rules and its tenant limit, never from `RATE_LIMIT_RPS`, the
+  install-wide global limit or the sign-in protections.
 - An entry that would deny the address you are calling from answers `409`, so
   you cannot lock yourself out. A super admin's entry is saved anyway, because
   a deny entry never refuses a super admin.
@@ -432,16 +445,18 @@ allowed again:
 
 On a sign-in route, the five attempts read `5;w=900` and a remaining count of 4 down
 to 0, and a refused attempt answers `Retry-After: 180`. The headers appear only on a
-request that some limit counted.
+request that some limit counted. A request its tenant's own limit counts carries that
+limit in the headers, not `RATE_LIMIT_RPS`, unless a rule closer to refusing it also
+matched.
 
 ## Settings
 
 | Variable | What it does | Default |
 |---|---|---|
 | `TRUSTED_PROXIES` | Comma-separated CIDR ranges allowed to set `X-Forwarded-For`. Empty ignores the header and counts the connecting address. | empty |
-| `RATE_LIMIT_RPS` | A per-address ceiling for every request, set at start. `0` turns it off, which production refuses. | `0` |
+| `RATE_LIMIT_RPS` | A per-address ceiling for every request, set at start. A tenant's own limit takes its place for that tenant's requests. `GET` and `HEAD` requests to `/healthz`, `/readyz` and `/startup` are never counted, so health probes are never limited. `0` turns it off, which production refuses. | `0` |
 | `RATE_LIMIT_BURST` | Burst for that ceiling. | twice `RATE_LIMIT_RPS` |
-| `RATE_LIMIT_PER_TENANT` | `true` counts that ceiling per tenant and address. | `false` |
+| `RATE_LIMIT_PER_TENANT` | With `RATE_LIMIT_BACKEND=redis`, `true` counts the shared Redis count per tenant and address. The per-address ceiling ignores it, and setting it logs a warning at start. To give a tenant its own limit, [set one](#give-a-tenant-its-own-limit). | `false` |
 | `RATE_LIMIT_BACKEND` | `redis` also counts the ceiling in Redis, shared by every replica. Needs `RATE_LIMIT_RPS` above `0`. | `memory` |
 | `RATE_LIMIT_REDIS_URL` | Redis for the shared count. Falls back to `REDIS_URL`, then `redis://localhost:6379/0`. | unset |
 | `PUBLIC_RATE_LIMITS` | Overrides the per-route limits on public routes. | unset |
@@ -470,7 +485,7 @@ Every route needs the `admin` or `super_admin` role.
 | `GET` | `/api/admin/rate-limits/{id}` | Fetch one rule. | |
 | `PUT` | `/api/admin/rate-limits/{id}` | Update a custom rule. | `rate-limit-pro` |
 | `DELETE` | `/api/admin/rate-limits/{id}` | Delete a custom rule. `204`. | |
-| `GET` | `/api/admin/rate-limits/tenant-global` | The tenant's own limit, the install-wide one and `licensed`. | |
+| `GET` | `/api/admin/rate-limits/tenant-global` | The tenant's own limit, the install-wide one that applies while it has none, and `licensed`. | |
 | `PUT` | `/api/admin/rate-limits/tenant-global` | Set the tenant's limit: `rate`, `burst`, `enabled`. | `rate-limit-pro` |
 | `DELETE` | `/api/admin/rate-limits/tenant-global` | Remove the tenant's limit. | |
 | `GET` | `/api/admin/rate-limits/ip-rules` | The tenant's address entries, `licensed` and `limits.entries`. | |
@@ -513,7 +528,7 @@ Every route needs the `admin` or `super_admin` role.
 | `400` | `cidr must be an address or a CIDR range`, `list must be "allow" or "deny"`, `note contains invalid characters` | An address entry is malformed. |
 | `400` | `hours must be between 1 and 168` | The history range is out of bounds. |
 | `400` | `the history is read for the request's own tenant` | `?tenant=` on the history route. |
-| `403` | `a tenant limit may not be looser than the install-wide limit` | A tenant admin's limit would never take effect. |
+| `403` | `a tenant limit may not be looser than the engine-wide limit` | A tenant admin's rate or burst is above `RATE_LIMIT_RPS` or `RATE_LIMIT_BURST`, so it would never take effect. |
 | `403` | `requests from this address are not allowed` | A deny entry refused the request. |
 | `404` | `address entry not found`, `tenant not found` | Unknown entry, or a tenant the install does not hold. |
 | `409` | `that range is already on the list`, code `rate_limit.duplicate_entry` | The range is already listed. |

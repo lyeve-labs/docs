@@ -292,7 +292,7 @@ names a pooler. The `POOL_HEALTH_*` thresholds are read on every install.
 
 | Variable | What it does | Default |
 |---|---|---|
-| `RATE_LIMIT_PER_TENANT` | `true` counts the global limit per tenant and address instead of per address. | `false` |
+| `RATE_LIMIT_PER_TENANT` | With `RATE_LIMIT_BACKEND=redis`, `true` counts the shared Redis limit per tenant and address instead of per address. `RATE_LIMIT_RPS` itself ignores it, and setting it logs a warning at start. A tenant's own limit is set in [rate limiting](../features/rate-limiting.md#give-a-tenant-its-own-limit). | `false` |
 | `PUBLIC_RATE_LIMITS` | Per-route caps for public routes, comma-separated `METHOD:/pattern=rate:burst` entries using the route pattern exactly as documented, such as `POST:/api/v1/flows/hooks/{flow_id}=20:40`. Entries merge over the built-in table, so a route you do not name keeps its own limit. A malformed entry stops the boot and names the entry. | built-in table |
 | `PUBLIC_RATE_LIMIT_GLOBAL` | Combined per-address cap across every public route, as `rate:burst`. Raise it where many callers share one address: a CDN, a proxy on loopback, a load generator. | `50:100` |
 | `BACKPRESSURE_ENABLED` | Turns load shedding on. See [Scaling](../scaling/index.md). | `false` |

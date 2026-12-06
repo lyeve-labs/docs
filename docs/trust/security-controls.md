@@ -241,7 +241,9 @@ own limiter, each tracking at most 10,000 address and route pairs and dropping
 the least recently used.
 
 **The global limiter** is `RATE_LIMIT_RPS`, a per-address limit on every
-request. Production refuses to start without it. Counts are in memory per
+request but `GET` and `HEAD` to the health probes. A tenant's own limit, never
+higher, takes its place for that tenant's requests. Production refuses to
+start without it. Counts are in memory per
 instance, or shared across replicas with `RATE_LIMIT_BACKEND=redis`, which is
 free.
 

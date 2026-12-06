@@ -186,9 +186,10 @@ RATE_LIMIT_BURST=40
 
 **Why:** one client cannot crowd out the others or hammer an expensive route.
 
-`RATE_LIMIT_RPS` is a per-address ceiling on every request. `0` or unset
-turns it off, which production refuses. `RATE_LIMIT_BURST` defaults to twice
-the rate, and `RATE_LIMIT_PER_TENANT=true` counts per tenant and address.
+`RATE_LIMIT_RPS` is a per-address ceiling on every request but the health
+probes. `0` or unset turns it off, which production refuses.
+`RATE_LIMIT_BURST` defaults to twice the rate. A tenant's own limit takes the
+place of this ceiling for that tenant's requests and is never higher.
 Every install also limits sign-in to 5 attempts per address every 15 minutes.
 See [rate limiting](../features/rate-limiting.md).
 
