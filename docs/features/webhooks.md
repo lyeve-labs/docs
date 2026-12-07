@@ -205,7 +205,7 @@ stores is accepted. The 26th webhook is refused:
 {"error": "cap_exceeded", "cap": "webhook.endpoints", "limit": 25, "current": 25, "upgrade_url": "https://app.lyeve.com/pricing?skus=plugin-webhook-pro&utm_campaign=webhook.endpoints&utm_medium=product&utm_source=admin"}
 ```
 
-`upgrade_url` opens the pricing page on the `webhook-pro` add-on, and the
+`upgrade_url` opens the pricing page on the `webhook-pro` capability, and the
 `X-Upgrade-URL` header carries the same link.
 
 A paid option on a free install answers

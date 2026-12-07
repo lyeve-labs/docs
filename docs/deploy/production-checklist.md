@@ -30,7 +30,7 @@ items marked "refused" itself and will not start until they pass.
 
 - [ ] `LYEVE_CONSOLE_URL` is the console's public `https` URL. [Configuration](../reference/configuration.md#network-and-proxies)
 - [ ] `LYEVE_BASE_URL` is the engine's public URL. [Configuration](../reference/configuration.md#network-and-proxies)
-- [ ] `CORE_INTERNAL_URL` and `CORE_API_INTERNAL_URL` are set on the console. [Docker images](docker.md#the-admin-image)
+- [ ] `CORE_INTERNAL_URL` and `CORE_API_INTERNAL_URL` are set on the console. [Docker images](docker.md#the-console-image)
 - [ ] `CORS_ORIGINS` lists the exact origins of your browser apps (`*` refused). [Secure your instance](../how-to/secure-your-instance.md)
 - [ ] `TRUSTED_PROXIES` names your proxy or load balancer CIDRs. [Secure your instance](../how-to/secure-your-instance.md)
 - [ ] `RATE_LIMIT_RPS` is set (refused unset). [Secure your instance](../how-to/secure-your-instance.md)
