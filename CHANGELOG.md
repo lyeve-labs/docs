@@ -4,6 +4,12 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.15.3] - 2026-12-07
+
+### Changed
+
+- Pages name the browser app LyEve Console and the paid unit a capability, as the rest of LyEve does. The section on the console's image is now "The console image", and every link to it follows. Upgrade notes still name the old image for installs that run it.
+
 ## [0.15.2] - 2026-12-04
 
 ### Changed
