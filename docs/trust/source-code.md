@@ -26,8 +26,8 @@ These parts are commercial, and their source is not public:
   [schema changes](../features/schema-changes.md) and
   [content lifecycle](../features/content-lifecycle.md). Access rules are a
   feature too.
-- **The visual flow and schema editors in the admin image.** They are under
-  the [EULA](https://lyeve.com/legal/eula/), and the admin image ships a summary
+- **The visual flow and schema editors in the LyEve Console image.** They are under
+  the [EULA](https://lyeve.com/legal/eula/), and the LyEve Console image ships a summary
   of it beside the MIT license as `LICENSE-COMMERCIAL.md`.
 - **Any other LyEve code in the images whose source is not public.** It is
   under the [EULA](https://lyeve.com/legal/eula/) too.

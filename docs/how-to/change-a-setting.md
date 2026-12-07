@@ -64,7 +64,7 @@ and the source `default`.
 The console has a few settings of its own, which only the console container reads: `ORIGIN`,
 `CORE_INTERNAL_URL`, `CORE_API_INTERNAL_URL`, `PORT`, `LYEVE_CONSOLE_KEY`, `ADDRESS_HEADER`,
 `XFF_DEPTH` and `SIGN_IN_ORGANIZATION`. They live in the console's environment, and a change
-restarts the console, not the engine. [Docker images](../deploy/docker.md#the-admin-image)
+restarts the console, not the engine. [Docker images](../deploy/docker.md#the-console-image)
 explains each one.
 
 ## 2. Make the change

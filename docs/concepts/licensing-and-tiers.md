@@ -104,7 +104,7 @@ refused:
 ```
 
 `upgrade_url`, repeated in the `X-Upgrade-URL` header, opens the pricing page on
-the plan or the add-on that lifts that ceiling.
+the plan or the capability that lifts that ceiling.
 
 ## What a license adds
 

@@ -246,7 +246,7 @@ keeps it, and an entry shows the moment it is published.
 ### Fetch from a browser
 
 A browser sends no cookie on a cross-origin fetch by default. On the same
-origin as the admin console it sends the session cookie, and the request
+origin as LyEve Console it sends the session cookie, and the request
 answers `400`. Fetch with `credentials: "omit"` there:
 
 ```js

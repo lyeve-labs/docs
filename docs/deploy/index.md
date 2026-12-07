@@ -94,7 +94,7 @@ A small proxy or a Gateway API route does that:
   host.
 - [Kubernetes](kubernetes.md): the same images on a cluster, routed with the Gateway API.
 
-[The admin image](docker.md#the-admin-image) lists the console's settings.
+[The console image](docker.md#the-console-image) lists the console's settings.
 
 ## Before go-live
 

@@ -220,7 +220,7 @@ holds the place keeps working, and a new credential is refused with `402`:
 `GET /api/admin/mcp/settings/agents` answers `limit`: `1` with the same `upgrade_url`, and `0`,
 meaning no limit, with `ai-pro`. In the console, **Connected agents** reads
 **You can connect 1 agent.** while the place is free, and **No more connected agents** with
-links to the add-on and the license once it is held.
+links to the capability and the license once it is held.
 
 To make room, [disconnect](#disconnect-an-agent-and-allow-it-again) the agent that holds the
 place. An agent whose key was revoked, disabled or has expired, or whose account was disabled,
