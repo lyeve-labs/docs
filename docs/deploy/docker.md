@@ -120,7 +120,7 @@ lists every check.
 Email has its own settings on [Email](../features/email.md). Every variable, with its default,
 is on [Configuration](../reference/configuration.md).
 
-## The admin image
+## The console image
 
 | | |
 |---|---|

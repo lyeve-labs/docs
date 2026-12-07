@@ -74,7 +74,7 @@ them in `LYEVE_OVERRIDABLE`, or mark the key `!overridable` in the file. See
 
 ## Try it
 
-For the console steps, you are signed in to the admin console as a super
+For the console steps, you are signed in to LyEve Console as a super
 admin. For the API steps, you need a super admin token in `TOKEN`. The
 [quickstart](../getting-started/quickstart.md) shows how to get one.
 
