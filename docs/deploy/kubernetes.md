@@ -570,9 +570,10 @@ Upgrade the engine first and the console once the engine is ready. Console 0.29.
 front of engine 0.63.2, but only engine 0.64.0 states how long a licensed install blocks an
 address and account pair, so the sign-in page can name those minutes. Neither release adds a
 setting or refuses one that 0.63.2 and 0.29.0 accept, so the Secret and the ConfigMap stay as
-they are. On MySQL, scale the engine to zero before the first 0.64.0 pod starts, because a pod
-of each release takes different lock names and both can run the same scheduled job until the
-earlier pod stops. Then scale it back to the replicas you run, two in the manifest above. From 0.62.0
+they are. On MySQL, scale the engine to zero before the first 0.64.0 pod starts. A pod of each
+release takes different names for the engine's own locks and for the leader lock of
+[scheduled jobs](../features/scheduled-jobs.md), so both can run the same scheduled job until
+the earlier pod stops. Then scale it back to the replicas you run, two in the manifest above. From 0.62.0
 or earlier, roll straight to 0.64.0. Its first start puts back rich text that 0.55 to 0.62
 rewrote, such as a link's `&region` stored as `®ion`, where the stored value is exactly what
 that rewrite made of it. Every note in the next section still applies, with 0.64.0 in place of
@@ -706,7 +707,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.29.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
+has received every release through 0.29.1 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
 install made before the rename names its Deployment and container `lyeve-admin`, so use that
 name in the command:
 

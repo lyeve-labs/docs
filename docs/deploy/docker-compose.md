@@ -304,7 +304,7 @@ pages.
 ### Upgrading to 0.64.0 and console 0.29.1
 
 Neither release adds a setting or refuses one that 0.63.2 and 0.29.0 accept, and the engine
-applies its new migrations on its first start. Read these before you start:
+adds no migration. Read these before you start:
 
 - **Upgrade the engine first, then the console.** Console 0.29.1 also runs in front of engine
   0.63.2. Its sign-in page reads the engine's `Retry-After` after too many attempts and names
@@ -312,11 +312,14 @@ applies its new migrations on its first start. Read these before you start:
   licensed install blocks an address and account pair, 0.63.2 states no wait, and the page says
   sign-in is locked for a while. Engine 0.64.0 states the minutes left in that block too.
 - **On MySQL, stop every engine of an earlier release before the first 0.64.0 engine starts.**
-  Engine 0.64.0 names its leader and scheduled job locks for its database, so two installs whose
-  databases share one MySQL server no longer take each other's locks. An earlier engine takes
-  the old names. While engines of both releases run, each can lead and run the same scheduled
-  job, so a job can run twice until the earlier engine stops. The commands below stop the
-  engine first. If you run more than one engine, stop all of them.
+  Engine 0.64.0 names two kinds of lock for its database: the engine's own leader and
+  scheduled job locks, and the leader lock that picks the one engine that runs your
+  [scheduled jobs](../features/scheduled-jobs.md). Two installs whose databases share one MySQL
+  server no longer take each other's locks. Before, the second install ran no scheduled jobs
+  while the first held the leader lock. An earlier engine takes the old names. While engines of
+  both releases run, each can take the leader locks and run the same scheduled job, so a job
+  can run twice until the earlier engine stops. The commands below stop the engine first. If
+  you run more than one engine, stop all of them.
 - **Go straight to 0.64.0 from 0.62.0 or earlier.** On its first start, engine 0.64.0 puts back
   rich text that 0.55 to 0.62 rewrote soon after its content type was created. Those releases
   read the text the way a browser reads HTML, so a link such as `?a=1&region=eu` was stored as
@@ -574,7 +577,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.29.0 so far, and
+names it keeps updating. The old name has received every release through 0.29.1 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 

@@ -199,8 +199,9 @@ Upgrade the engine before the console. Console 0.29.1 also runs in front of engi
 only engine 0.64.0 states how long a licensed install blocks an address and account pair, so
 the sign-in page can name those minutes. Neither release adds a setting or refuses one that
 0.63.2 and 0.29.0 accept. On MySQL, stop the engine of the earlier release before the 0.64.0
-engine starts, because the two take different lock names and can both run the same scheduled
-job until the earlier one stops. From 0.62.0 or earlier, go straight to 0.64.0. Its first start
+engine starts. The two take different names for the engine's own locks and for the leader lock
+of [scheduled jobs](../features/scheduled-jobs.md), so both can run the same scheduled job until
+the earlier one stops. From 0.62.0 or earlier, go straight to 0.64.0. Its first start
 puts back rich text that 0.55 to 0.62 rewrote, such as a link's `&region` stored as `®ion`,
 where the stored value is exactly what that rewrite made of it. Everything in the next section
 still applies, with 0.64.0 in place of 0.63.2. Clients that read the
@@ -281,7 +282,7 @@ and a realtime key's content scope.
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so run that image from now
 on. Every 0.25 release is also published under `ghcr.io/lyeve-labs/lyeve-admin` with the same
-tags and digests. The old name has received every release through 0.29.0 so far, and the tags
+tags and digests. The old name has received every release through 0.29.1 so far, and the tags
 already published there stay.
 [Docker Compose](docker-compose.md#upgrading-to-console-0250) has the details.
 
