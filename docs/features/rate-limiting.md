@@ -303,6 +303,11 @@ A stored rate or burst above them counts as the setting's value, so lowering
 either setting reaches every tenant at once. A tenant admin who saves a
 higher value gets `403`, because it would never take effect.
 
+Turning on or lowering the install-wide global limit does not lower a tenant's
+own limit, because that limit takes the global limit's place. During an
+incident, only `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST` bound a tenant that set
+its own limit.
+
 A request is counted against its address until a credential or the tenant's
 own host proves its tenant. When the tenant's limit lets the request through,
 the address gets that request back. A request the tenant's limit refuses stays
@@ -454,7 +459,7 @@ matched.
 | Variable | What it does | Default |
 |---|---|---|
 | `TRUSTED_PROXIES` | Comma-separated CIDR ranges allowed to set `X-Forwarded-For`. Empty ignores the header and counts the connecting address. | empty |
-| `RATE_LIMIT_RPS` | A per-address ceiling for every request, set at start. A tenant's own limit takes its place for that tenant's requests. `GET` requests to `/healthz`, `/readyz` and `/startup` are never counted, so health probes are never limited. `0` turns it off, which production refuses. | `0` |
+| `RATE_LIMIT_RPS` | A per-address ceiling for every request, set at start. A tenant's own limit takes its place for that tenant's requests. `GET` requests to `/healthz`, `/readyz` and `/startup` are never counted, so health probes are never limited. `/healthz` and `/readyz` answer from a check at most a second old. `0` turns it off, which production refuses. | `0` |
 | `RATE_LIMIT_BURST` | Burst for that ceiling. | twice `RATE_LIMIT_RPS` |
 | `RATE_LIMIT_PER_TENANT` | With `RATE_LIMIT_BACKEND=redis`, `true` counts the shared Redis count per tenant and address. The per-address ceiling ignores it, and setting it logs a warning at start. To give a tenant its own limit, [set one](#give-a-tenant-its-own-limit). | `false` |
 | `RATE_LIMIT_BACKEND` | `redis` also counts the ceiling in Redis, shared by every replica. Needs `RATE_LIMIT_RPS` above `0`. | `memory` |
