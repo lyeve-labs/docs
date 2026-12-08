@@ -235,7 +235,9 @@ pair is blocked for `brute_force_block_secs`:
 { "error": "too many failed attempts: account temporarily locked", "code": "BRUTE_FORCE_BLOCKED" }
 ```
 
-The status is `429`.
+The status is `429`. It carries `Retry-After`, the seconds left in the block,
+and the [rate limiting](rate-limiting.md) headers, with `RateLimit-Reset` at
+the moment the block ends.
 
 ## Refuse flagged addresses
 
