@@ -263,8 +263,9 @@ you put a flow in front of real traffic.
 
 - **Rate limit.** Counts per tenant, flow, URL or protocol the call arrived
   on, signed-in user and key, where the key defaults to the client address.
-  Every answer carries `RateLimit-Limit`, `RateLimit-Remaining` and
-  `RateLimit-Reset`.
+  Every answer carries the headers [Rate limiting](rate-limiting.md) describes,
+  from whichever of the trigger's limit and the install's limits is nearest to
+  refusing the call.
 - **Cache.** Stores a successful answer for its TTL, per version, URL or
   protocol, user and key, where the key defaults to the full request URI.
   Answers carry `X-Flow-Cache: hit` or `miss`. Publishing clears it.

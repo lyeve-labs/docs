@@ -112,7 +112,8 @@ curl -i -X POST http://localhost:3001/api/admin/auth/login \
 ```
 
 A limited route answers with `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`
-and `RateLimit-Policy`, and the same values as `X-RateLimit-*`.
+and `RateLimit-Policy`, and the same values as `X-RateLimit-*`. When several limits
+count one request, the headers describe the limit nearest to refusing it.
 
 **3. Turn on the global limit.** Only a super admin may do this.
 
@@ -415,14 +416,23 @@ tenant. A super admin reads another tenant's history by naming it in the
 
 ## What a limited client sees
 
-A refused request answers `429` with `Retry-After` in seconds:
+A refused request answers `429` with `Retry-After`, the seconds until a request is
+allowed again:
 
 ```json
 { "error": "rate limit exceeded", "remaining": 0, "limit": 5, "reset_at": "2026-10-01T09:15:00Z" }
 ```
 
-`RateLimit-Policy` is `<burst>;w=1`. The headers appear only on a request that
-some rule matched.
+| Header | Value |
+|---|---|
+| `RateLimit-Limit` | The requests the limit allows when it is full. |
+| `RateLimit-Remaining` | The requests left after this one. |
+| `RateLimit-Reset` | The Unix time, in seconds, when the whole allowance is back. `reset_at` names the same moment. |
+| `RateLimit-Policy` | `<limit>;w=<seconds>`, where the window is the time the limit takes to refill. A limit that never refills sends none. |
+
+On a sign-in route, the five attempts read `5;w=900` and a remaining count of 4 down
+to 0, and a refused attempt answers `Retry-After: 180`. The headers appear only on a
+request that some limit counted.
 
 ## Settings
 
