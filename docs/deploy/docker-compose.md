@@ -294,12 +294,62 @@ docker compose up -d
 ```
 
 `latest` follows every release. For a deliberate upgrade, pin both images to a version tag such
-as `ghcr.io/lyeve-labs/lyeve-core:0.63.2` and `ghcr.io/lyeve-labs/lyeve-console:0.29.0`, and change
+as `ghcr.io/lyeve-labs/lyeve-core:0.64.0` and `ghcr.io/lyeve-labs/lyeve-console:0.29.1`, and change
 the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves, so a new console in front of an older engine shows errors on those
 pages.
+
+### Upgrading to 0.64.0 and console 0.29.1
+
+Neither release adds a setting or refuses one that 0.63.2 and 0.29.0 accept, and the engine
+applies its new migrations on its first start. Read these before you start:
+
+- **Upgrade the engine first, then the console.** Console 0.29.1 also runs in front of engine
+  0.63.2. Its sign-in page reads the engine's `Retry-After` after too many attempts and names
+  the minutes left. Engine 0.63.2 states that wait for the five-attempt limit only. When a
+  licensed install blocks an address and account pair, 0.63.2 states no wait, and the page says
+  sign-in is locked for a while. Engine 0.64.0 states the minutes left in that block too.
+- **On MySQL, stop every engine of an earlier release before the first 0.64.0 engine starts.**
+  Engine 0.64.0 names its leader and scheduled job locks for its database, so two installs whose
+  databases share one MySQL server no longer take each other's locks. An earlier engine takes
+  the old names. While engines of both releases run, each can lead and run the same scheduled
+  job, so a job can run twice until the earlier engine stops. The commands below stop the
+  engine first. If you run more than one engine, stop all of them.
+- **Go straight to 0.64.0 from 0.62.0 or earlier.** On its first start, engine 0.64.0 puts back
+  rich text that 0.55 to 0.62 rewrote soon after its content type was created. Those releases
+  read the text the way a browser reads HTML, so a link such as `?a=1&region=eu` was stored as
+  `?a=1®ion=eu`. A value is restored as it was written only where the stored value is exactly
+  what that rewrite, and the upgrade cleanups after it, would have made of it. A value edited
+  since then, or one that differs for any other reason, is left as it is. An install on a 0.63
+  release gets the same repair on its first 0.64.0 start. Every note in
+  [the 0.63.2 section](#upgrading-to-0632-and-console-0290) below still applies, with 0.64.0 in
+  place of 0.63.2, and so does [the 0.63.0 section](#upgrading-to-0630).
+- **Clients that read the rate-limit headers see new values.** `RateLimit-Reset` stays a Unix
+  timestamp in seconds, and now names when the whole allowance is back. `RateLimit-Remaining`
+  counts the requests left after this one, so the last allowed request reads `0`. `Retry-After`
+  rounds up to the whole second. `RateLimit-Policy` names the time the limit takes to refill,
+  such as `5;w=900` on sign-in, where it read `w=1`. Where more than one limit counts a request,
+  one set of headers comes from the limit nearest to refusing.
+  [What a limited client sees](../features/rate-limiting.md#what-a-limited-client-sees)
+  describes each header.
+- **A content type read with `GET` can be sent back unchanged with `PUT`.**
+  `PUT /api/admin/schemas/{name}` ignores the read-only `version` and `deprecations` fields,
+  where it refused the whole body as `invalid JSON`. A body with any other field a definition
+  does not have answers `400`, as [Save a change](../features/schema-changes.md#save-a-change)
+  describes.
+- **The console key and the image name still apply.** Engine 0.64.0 still reads
+  `ADMIN_CONSOLE_KEY`, and console 0.29.1 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
+  Move to `LYEVE_CONSOLE_KEY` and `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below
+  say.
+
+```bash
+docker compose stop engine
+docker compose pull engine admin
+docker compose up -d --wait engine
+docker compose up -d admin
+```
 
 ### Upgrading to 0.63.2 and console 0.29.0
 

@@ -177,7 +177,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.63.2   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.64.0   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -311,7 +311,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.29.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.29.1   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -563,6 +563,35 @@ creates its key on the state volume and keeps media on the uploads volume. Use
 `strategy: { type: Recreate }`, because a `ReadWriteOnce` claim cannot attach to the new pod
 while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
 restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
+
+## Upgrading to 0.64.0 and console 0.29.1
+
+Upgrade the engine first and the console once the engine is ready. Console 0.29.1 also runs in
+front of engine 0.63.2, but only engine 0.64.0 states how long a licensed install blocks an
+address and account pair, so the sign-in page can name those minutes. Neither release adds a
+setting or refuses one that 0.63.2 and 0.29.0 accept, so the Secret and the ConfigMap stay as
+they are. On MySQL, scale the engine to zero before the first 0.64.0 pod starts, because a pod
+of each release takes different lock names and both can run the same scheduled job until the
+earlier pod stops. Then scale it back to the replicas you run, two in the manifest above. From 0.62.0
+or earlier, roll straight to 0.64.0. Its first start puts back rich text that 0.55 to 0.62
+rewrote, such as a link's `&region` stored as `®ion`, where the stored value is exactly what
+that rewrite made of it. Every note in the next section still applies, with 0.64.0 in place of
+0.63.2. Clients that read the
+[rate-limit headers](../features/rate-limiting.md#what-a-limited-client-sees) see new values,
+and a content type's `GET` answer can be sent back unchanged with
+[`PUT`](../features/schema-changes.md#save-a-change).
+[Docker Compose](docker-compose.md#upgrading-to-0640-and-console-0291) lists the rest. An
+install made before the rename names its console Deployment and container `lyeve-admin`, so use
+that name in the commands:
+
+```bash
+kubectl -n lyeve scale deploy/lyeve-core --replicas=0
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.64.0
+kubectl -n lyeve scale deploy/lyeve-core --replicas=2
+kubectl -n lyeve rollout status deploy/lyeve-core
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.29.1
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
 
 ## Upgrading to 0.63.2 and console 0.29.0
 
