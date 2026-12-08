@@ -4,6 +4,21 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.16.0] - 2026-12-08
+
+### Added
+
+- The documentation describes engine 0.64.0 and console 0.29.1.
+- The upgrade notes for Docker, Docker Compose and Kubernetes carry engine 0.64.0 and console 0.29.1: upgrade the engine first, and on MySQL stop every earlier engine before the first 0.64.0 engine starts, because the engine's own locks and the leader lock for scheduled jobs take new names. The first start puts back rich text that 0.55 to 0.62 rewrote.
+- The rate limiting page has a table of the rate-limit headers and says that the limit nearest to refusing a request writes them, with the values a sign-in route answers.
+
+### Changed
+
+- The flows page points its trigger's rate-limit headers to the rate limiting page.
+- The schema changes page says the answer of a read can be sent back as an update, and lists the refusal of a field a definition does not have.
+- The trusted devices page says a blocked sign-in carries `Retry-After` and the rate-limit headers.
+- The deploy guides pin `0.64.0` and `0.29.1`, and say the old console image name received every release through 0.29.1.
+
 ## [0.15.3] - 2026-12-07
 
 ### Changed
