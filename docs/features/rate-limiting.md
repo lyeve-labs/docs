@@ -295,8 +295,8 @@ curl -X PUT http://localhost:3001/api/admin/rate-limits/tenant-global \
 The tenant limit is the one the tenant's requests spend, counted per tenant
 and client address. It takes the place of the per-address `RATE_LIMIT_RPS`
 ceiling and the install-wide global limit for those requests, so each request
-is counted once. With `RATE_LIMIT_BACKEND=redis`, the shared Redis count still
-applies to them.
+is counted once. With `RATE_LIMIT_BACKEND=redis`, every replica counts it in
+one [shared allowance](#share-the-limits-across-replicas).
 
 A tenant limit is never higher than `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST`.
 A stored rate or burst above them counts as the setting's value, so lowering
@@ -315,9 +315,13 @@ counted against the address. Requests that name no tenant, tenants with no
 limit and tenants whose limit is turned off run on `RATE_LIMIT_RPS` and the
 global limit. So does an address on the tenant's allow list.
 
-`GET` on the same path answers `tenant_global` (or `null`), the
-`install_global` limit that applies to the tenant while it has none of its
-own, and `licensed`. `DELETE` removes the tenant limit and stays free.
+`GET` on the same path answers `tenant_global` (or `null`), `engine_global`
+and `licensed`. `engine_global` is the `RATE_LIMIT_RPS` limit that bounds the
+tenant's own limit and applies to the tenant's requests while it has none,
+with its `rate`, `burst` and `setting`. It is `null` while `RATE_LIMIT_RPS` is
+`0`. The answer also carries `install_global`, the install-wide global limit,
+which is kept for one more release only. `DELETE` removes the tenant limit and
+stays free.
 
 ## Give a public route its own limit
 
@@ -405,8 +409,9 @@ Every install counts refused requests per tenant, per rule or address entry,
 and per minute, and keeps seven days of them. No address is stored. Each
 refusal a tenant's request meets is counted under that tenant, whichever limit
 refused it: its own rules and address entries, the sign-in protections, and
-the install-wide global limit as kind `global`. The limit shared through Redis
-is counted as kind `global` with the rule id `shared`. Reading
+the install-wide global limit as kind `global`. A refusal by the allowance
+shared through Redis is counted under the tenant's own limit when that limit
+refused it, and otherwise as kind `global` with the rule id `shared`. Reading
 them needs `rate-limit-pro`.
 
 <div class="paths">
@@ -461,15 +466,34 @@ matched.
 | `TRUSTED_PROXIES` | Comma-separated CIDR ranges allowed to set `X-Forwarded-For`. Empty ignores the header and counts the connecting address. | empty |
 | `RATE_LIMIT_RPS` | A per-address ceiling for every request, set at start. A tenant's own limit takes its place for that tenant's requests. `GET` requests to `/healthz`, `/readyz` and `/startup` are never counted, so health probes are never limited. `/healthz` and `/readyz` answer from a check at most a second old. `0` turns it off, which production refuses. | `0` |
 | `RATE_LIMIT_BURST` | Burst for that ceiling. | twice `RATE_LIMIT_RPS` |
-| `RATE_LIMIT_PER_TENANT` | With `RATE_LIMIT_BACKEND=redis`, `true` counts the shared Redis count per tenant and address. The per-address ceiling ignores it, and setting it logs a warning at start. To give a tenant its own limit, [set one](#give-a-tenant-its-own-limit). | `false` |
-| `RATE_LIMIT_BACKEND` | `redis` also counts the ceiling in Redis, shared by every replica. Needs `RATE_LIMIT_RPS` above `0`. | `memory` |
+| `RATE_LIMIT_BACKEND` | `redis` counts the ceiling and every tenant's own limit in Redis, shared by every replica. Needs `RATE_LIMIT_RPS` above `0`. | `memory` |
 | `RATE_LIMIT_REDIS_URL` | Redis for the shared count. Falls back to `REDIS_URL`, then `redis://localhost:6379/0`. | unset |
 | `PUBLIC_RATE_LIMITS` | Overrides the per-route limits on public routes. | unset |
 | `PUBLIC_RATE_LIMIT_GLOBAL` | The general public limit, per address over every public route with no limit of its own, as `rate:burst`. Raise it where many callers share one address, such as a proxy or a CDN. | `50:100` |
 
-The shared Redis count is free on every install, and its burst defaults to
-`RATE_LIMIT_RPS`. Without it, each replica keeps its own counters. If you set
-`LYEVE_PLUGINS`, include `rate-limit` in it.
+`RATE_LIMIT_PER_TENANT` is no longer read. An install that set it now counts
+a tenant without its own limit against its address's global allowance, shared
+with the requests that name no tenant. If you set `LYEVE_PLUGINS`, include
+`rate-limit` in it.
+
+## Share the limits across replicas
+
+Each replica keeps its own counters unless `RATE_LIMIT_BACKEND=redis` is set,
+so N replicas admit N times every limit. With it, every replica draws from one
+allowance in Redis, and a client sees the limits one engine would give it:
+
+- The same rate, burst and key as one engine, so the headers and `Retry-After`
+  read the same on every replica.
+- A tenant with its own limit is counted per tenant and address at that limit,
+  never above `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST`.
+- Everyone else is counted per address against `RATE_LIMIT_RPS`. An IPv6
+  client is counted by its /64, so one host cannot spend a fresh allowance from
+  each address in its block.
+
+Two things differ from one engine. A request its tenant's own limit refuses
+spends nothing from the address's shared allowance. A request the instance
+sends to itself is counted under the instance's own address. The shared
+allowance is free on every install.
 
 ## Routes
 
