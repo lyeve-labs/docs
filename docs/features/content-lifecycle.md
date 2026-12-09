@@ -295,9 +295,26 @@ curl "http://localhost:3001/api/admin/content?schema=story&limit=2" \
 Each item in `data` is a whole entry with the fields listed under
 [How it works](#how-it-works), shortened here to a few of them. `total_count` counts every
 entry that matches the filters, not only the ones on this page, so a call with `limit=1` tells
-you how many there are. This
-route filters by content type and status only: `filters[...]` answers `400` and points you to
-the Content API, which filters by field.
+you how many there are.
+
+With `schema`, the list also filters by field, as `filters[<field>]=<value>` or
+`filters[<field>][<op>]=<value>` with the operators that
+[Filter and sort a list](../reference/api-endpoints.md#filter-and-sort-a-list) describes. A
+filter without `schema` answers `400`. `match=any` keeps the entries that pass any one
+condition instead of all of them. `q` keeps the entries whose title or slug contains the text,
+without regard to case, and with `schema` it reads the type's text fields too. `sort=title` or
+`sort=-updated_at` orders the list.
+
+To read a given set of entries of one content type, repeat `filters[id][in]` once for each id,
+up to 50:
+
+```bash
+curl -g "http://localhost:3001/api/admin/content?schema=story&filters[id][in]=9585eff4-7423-45a0-a82f-ea246bf7cdfd&filters[id][in]=200e7e4b-2037-46be-8516-bf3f1243a494" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+An id of another content type or another tenant is left out of the answer. A malformed id, an
+operator other than `eq` and `in`, and more than 50 ids answer `400`.
 
 Read one entry by id with `GET /api/admin/content/{id}`, or by slug with
 `GET /api/admin/content/slug/{slug}`.
@@ -478,7 +495,7 @@ Which content types keep revisions, and for how long, is set under
 
 | Method | Path | Purpose | Grant |
 |---|---|---|---|
-| `GET` | `/api/admin/content` | List entries. `?schema=`, `?status=`, `limit`, `offset`. | `content:read` |
+| `GET` | `/api/admin/content` | List entries. `?schema=`, `?status=`, `filters[...]`, `match`, `q`, `sort`, `limit`, `offset`. | `content:read` |
 | `GET` | `/api/admin/content/rich-text-repairs` | Rich text repairs that have not finished, after a field became `rich_text`: `content_type`, `field`, `phase` (`entries`, `table`, or `refused` for values the cleaning refused), `attempts`, `last_error`, `next_attempt_at`, and `needs_attention` on a refused one, which waits until someone writes those values again. See [Schema changes](schema-changes.md#how-it-works). | `content:read` |
 | `POST` | `/api/admin/content` | Create an entry. | `content:write` |
 | `GET` | `/api/admin/content/{id}` | One entry. | `content:read` |
