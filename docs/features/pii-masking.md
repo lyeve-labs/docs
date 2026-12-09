@@ -287,13 +287,22 @@ tenant deletes its entries.
 | Variable | What it does | Default |
 |---|---|---|
 | `PII_MASK_RETENTION_DAYS` | Days the access log keeps an entry. `0` or less keeps entries forever. | `90` |
+| `PII_MASK_BUFFER_BYTES` | Bytes of a text answer the masking holds and masks whole. A value outside 1 MiB to 64 MiB is moved to the nearer bound, with one warning at start. | `8388608` (8 MiB) |
 
 If you set `LYEVE_PLUGINS`, include `pii-mask`. See
 [Licensing and tiers](../concepts/licensing-and-tiers.md).
 
+An answer larger than `PII_MASK_BUFFER_BYTES` is never sent unmasked. A JSON
+answer is masked value by value as it streams. Any other text answer, such as
+a CSV export, is masked one line at a time as it streams. A JSON answer that is
+malformed past the buffer is cut, and so is an answer with one value or line
+longer than both the buffer and the engine's JSON body limit.
+
 :::caution
-- A response body larger than 2 MiB is masked for its first 2 MiB only. The
-  rest is sent unmasked. Keep personal data out of large payloads.
+- Past the buffer, each rule sees one line at a time. A value that a line
+  break splits is masked in neither line, and a rule that matches across
+  lines, or one anchored to the start or end of the answer, does not match
+  there. Keep personal data out of large payloads.
 - Each enabled rule is another scan of every response, so many rules slow
   responses down.
 :::
