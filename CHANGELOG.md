@@ -4,6 +4,13 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.16.1] - 2026-12-09
+
+### Changed
+
+- The sign-in, password reset and email link screenshots show the pages as a console with its default settings draws them, with no organization field, and their descriptions no longer name the field.
+- The console page says the organization field appears only when the console runs with `SIGN_IN_ORGANIZATION=true`.
+
 ## [0.16.0] - 2026-12-08
 
 ### Added
