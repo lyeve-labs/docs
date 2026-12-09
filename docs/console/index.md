@@ -19,10 +19,11 @@ want.
 Open the console at the address your operator gave you and sign in with your email and
 password. If you have no account, ask an administrator to create one.
 
-![The sign-in form, with email, password, an optional organization, a forgotten password link and a sign-in link by email.](../getting-started/images/sign-in.png)
+![The sign-in form, with email, password, a forgotten password link and a sign-in link by email.](../getting-started/images/sign-in.png)
 
-- **Organization (optional)** stays empty unless your organization's identity provider created
-  your account. Then enter the short name your administrator gave you.
+- **Organization (optional)** appears only when the console runs with
+  `SIGN_IN_ORGANIZATION=true`. Leave it empty unless your organization's identity provider
+  created your account. Then enter the short name your administrator gave you.
 - **Forgot password?** sends a single-use link by email. See
   [Password reset](../features/password-reset.md).
 - **Email me a sign-in link** signs you in without a password where the instance allows it.
