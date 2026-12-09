@@ -45,7 +45,7 @@ the log: without a mail relay the logged link has its token replaced by
 3. Open the link from the email. On **Sign in with your link**, choose
    **Continue** to finish signing in on that device.
 
-![The Sign in with an email link page with an email address entered, the Organization (optional) field and the Email me a link button.](images/magic-link-sign-in.png)
+![The Sign in with an email link page with an email address entered and the Email me a link button.](images/magic-link-sign-in.png)
 
 ## How it works
 

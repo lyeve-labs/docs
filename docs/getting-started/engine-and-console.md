@@ -217,7 +217,7 @@ Open `http://localhost:8080`. A new install sends you to the setup page.
 
 The console signs you in and opens the **Dashboard**. Next time, sign in at the same address:
 
-![The sign-in form, with email, password, an optional organization, a forgotten password link and a sign-in link by email.](images/sign-in.png)
+![The sign-in form, with email, password, a forgotten password link and a sign-in link by email.](images/sign-in.png)
 
 </div>
 <div data-path="api">

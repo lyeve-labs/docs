@@ -53,7 +53,7 @@ sends the token, so a password that is too short does not spend the link. The
 engine then applies the install's password policy, so a `PASSWORD_MIN_LENGTH`
 above 12 asks for more.
 
-![The Reset your password page with an email address entered, the Organization (optional) field and the Email me a reset link button.](images/password-reset.png)
+![The Reset your password page with an email address entered and the Email me a reset link button.](images/password-reset.png)
 
 ## How it works
 
