@@ -68,7 +68,9 @@ there. The edit button on a row changes that limit, and **New rule** adds a
 custom rule. **Right now** lists the callers close to a limit.
 
 **Tenant controls** opens **Tenant rate limits**. **Set a limit** gives the
-tenant a limit of its own. The **Allow list** and **Deny list** each take
+tenant a limit of its own. The page names the engine limit the tenant runs on
+without one, which is also the most its own limit can be, and a new limit
+starts at that value. The **Allow list** and **Deny list** each take
 entries through **New address**. **Refusal history** counts what was refused
 in the **Last hour**, **Last day** or **Last week**.
 

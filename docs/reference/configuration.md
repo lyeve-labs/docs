@@ -20,7 +20,7 @@ Seven variables decide whether the engine starts. Set these first.
 | `ENCRYPTION_KEY` | Encrypts stored credentials with AES-256-GCM. At least 32 characters and different from `JWT_SECRET`. A new value makes the stored credentials unreadable, so generate it once. | required |
 | `APP_ENV` | `production` or `development`. Production refuses a weak configuration, as listed [below](#what-production-refuses). | `production` |
 | `LYEVE_AUDIT_HMAC_KEY` | Key for the audit log's tamper-evident chain. Exactly 64 hex characters. | required in production |
-| `RATE_LIMIT_RPS` | Requests per second per client address for the global limiter. Unset or `0` turns the limiter off, which production refuses. | unset |
+| `RATE_LIMIT_RPS` | Requests per second per client address for the global limiter. A tenant's own [rate limit](../features/rate-limiting.md#give-a-tenant-its-own-limit) replaces it for that tenant's requests and is never higher. Unset or `0` turns the limiter off, which production refuses. | unset |
 | `SECURE_COOKIE` | `true` marks cookies `Secure`, sends HSTS and redirects plain HTTP to HTTPS. Production refuses any other value. | `false` |
 
 A minimal production environment, with each secret generated separately:
