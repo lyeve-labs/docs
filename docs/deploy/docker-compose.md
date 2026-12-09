@@ -294,12 +294,60 @@ docker compose up -d
 ```
 
 `latest` follows every release. For a deliberate upgrade, pin both images to a version tag such
-as `ghcr.io/lyeve-labs/lyeve-core:0.64.0` and `ghcr.io/lyeve-labs/lyeve-console:0.29.1`, and change
+as `ghcr.io/lyeve-labs/lyeve-core:0.65.0` and `ghcr.io/lyeve-labs/lyeve-console:0.30.0`, and change
 the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves, so a new console in front of an older engine shows errors on those
 pages.
+
+### Upgrading to 0.65.0 and console 0.30.0
+
+Neither release adds a setting, and the engine applies its new migrations on its first start.
+Read these before you start:
+
+- **Upgrade the engine first, then the console.** Console 0.30.0 also runs in front of engine
+  0.64.0. Its rate limit pages describe a tenant's own limit as engine 0.65.0 applies it, and
+  in front of 0.64.0 the tenant limit page reads the global limit as before.
+- **A tenant's own rate limit replaces the global one.** With `RATE_LIMIT_RPS` set, a tenant
+  that has its own limit is counted against that limit alone, per tenant and client address,
+  in place of `RATE_LIMIT_RPS` and the install-wide global limit. It never goes above
+  `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST`. Before, it applied beside both and could only be
+  stricter. Review the tenants that set a limit before you upgrade.
+  [Give a tenant its own limit](../features/rate-limiting.md#give-a-tenant-its-own-limit)
+  explains it.
+- **Remove `RATE_LIMIT_PER_TENANT`.** Engine 0.65.0 no longer reads it and logs a warning at
+  start while it is set. A tenant without a limit of its own now shares its client address's
+  allowance with the requests that name no tenant.
+- **With `RATE_LIMIT_BACKEND=redis`, the shared limit refills at `RATE_LIMIT_RPS`.** It admitted
+  `RATE_LIMIT_BURST` requests every second whatever the rate. A `RATE_LIMIT_BURST` well above
+  `RATE_LIMIT_RPS` now refuses sooner, and with `RATE_LIMIT_BURST` unset the shared burst is
+  twice `RATE_LIMIT_RPS`.
+  [Share the limits across replicas](../features/rate-limiting.md#share-the-limits-across-replicas)
+  describes it.
+- **Health probes are never rate limited.** `GET` requests to `/healthz`, `/readyz` and
+  `/startup` no longer spend an address's allowance.
+- **With `device-fingerprint`, sign-in blocks count differently.** Every spelling of one email
+  address counts as one account, and MFA verification, magic links and passkey sign-in are no
+  longer counted. [Block brute force](../features/trusted-devices.md#block-brute-force) lists
+  what each sign-in counts on.
+- **The first start indexes every content entry.** It adds an index on the tenant, the change
+  time and the id, and drops one that index replaces. On an install with many entries, that
+  start takes longer.
+- **From 0.63.2 or earlier, read [the 0.64.0 section](#upgrading-to-0640-and-console-0291) too**,
+  with 0.65.0 in place of 0.64.0. On MySQL, stop every engine of a release before 0.64.0 before
+  the first 0.65.0 engine starts.
+- **The console key and the image name still apply.** Engine 0.65.0 still reads
+  `ADMIN_CONSOLE_KEY`, and console 0.30.0 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
+  Move to `LYEVE_CONSOLE_KEY` and `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below
+  say.
+
+```bash
+docker compose stop engine
+docker compose pull engine admin
+docker compose up -d --wait engine
+docker compose up -d admin
+```
 
 ### Upgrading to 0.64.0 and console 0.29.1
 
@@ -577,7 +625,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.29.1 so far, and
+names it keeps updating. The old name has received every release through 0.30.0 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 

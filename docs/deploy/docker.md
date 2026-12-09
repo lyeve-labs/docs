@@ -95,7 +95,7 @@ docker run -d --name lyeve-engine \
   -v lyeve-state:/var/lib/lyeve \
   -v lyeve-uploads:/app/uploads \
   -p 3001:3001 -p 3002:3002 \
-  ghcr.io/lyeve-labs/lyeve-core:0.64.0
+  ghcr.io/lyeve-labs/lyeve-core:0.65.0
 ```
 
 `--memory` caps the engine's memory, and the engine sets Go's soft memory limit to 85% of it, so
@@ -193,6 +193,18 @@ which `docker logs lyeve-engine 2>&1 | grep setup_token` finds. With `LYEVE_SETU
 `token_source` is `env`. The [quickstart](../getting-started/quickstart.md) continues from step
 2.
 
+## Upgrading to 0.65.0 and console 0.30.0
+
+Upgrade the engine before the console. Console 0.30.0 also runs in front of engine 0.64.0, and
+its tenant limit page then reads the global limit as before. Neither release adds a setting.
+A tenant's own [rate limit](../features/rate-limiting.md#give-a-tenant-its-own-limit) now
+replaces `RATE_LIMIT_RPS` and the global limit for that tenant's requests, where it applied
+beside them, so review the tenants that set one. Remove `RATE_LIMIT_PER_TENANT`, which 0.65.0
+no longer reads and warns about at start. Health probes are never rate limited. The first
+start indexes every content entry, so on an install with many entries it takes longer. From
+0.63.2 or earlier, the next section still applies, with 0.65.0 in place of 0.64.0.
+[Docker Compose](docker-compose.md#upgrading-to-0650-and-console-0300) explains each step.
+
 ## Upgrading to 0.64.0 and console 0.29.1
 
 Upgrade the engine before the console. Console 0.29.1 also runs in front of engine 0.63.2, but
@@ -282,7 +294,7 @@ and a realtime key's content scope.
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so run that image from now
 on. Every 0.25 release is also published under `ghcr.io/lyeve-labs/lyeve-admin` with the same
-tags and digests. The old name has received every release through 0.29.1 so far, and the tags
+tags and digests. The old name has received every release through 0.30.0 so far, and the tags
 already published there stay.
 [Docker Compose](docker-compose.md#upgrading-to-console-0250) has the details.
 

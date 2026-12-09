@@ -177,7 +177,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.64.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.65.0   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -311,7 +311,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.29.1   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.30.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -564,6 +564,31 @@ creates its key on the state volume and keeps media on the uploads volume. Use
 while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
 restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
 
+## Upgrading to 0.65.0 and console 0.30.0
+
+Upgrade the engine first and the console once the engine is ready. Console 0.30.0 also runs in
+front of engine 0.64.0, and its tenant limit page then reads the global limit as before.
+Neither release adds a setting. Remove `RATE_LIMIT_PER_TENANT` from the ConfigMap if you set
+it, because 0.65.0 no longer reads it and warns about it at start. A tenant's own
+[rate limit](../features/rate-limiting.md#give-a-tenant-its-own-limit) now replaces
+`RATE_LIMIT_RPS` and the global limit for that tenant's requests, where it applied beside them,
+so review the tenants that set one. With `RATE_LIMIT_BACKEND=redis`, the shared limit refills
+at `RATE_LIMIT_RPS`, where it admitted `RATE_LIMIT_BURST` requests every second. Probes to
+`/healthz`, `/readyz` and `/startup` are never rate limited. The first start indexes every
+content entry, so on an install with many entries the first pod takes longer to become ready.
+From 0.63.2 or earlier, the next section still applies, with 0.65.0 in place of 0.64.0, so on
+MySQL scale the engine to zero first.
+[Docker Compose](docker-compose.md#upgrading-to-0650-and-console-0300) lists the rest. An
+install made before the rename names its console Deployment and container `lyeve-admin`, so use
+that name in the commands:
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.65.0
+kubectl -n lyeve rollout status deploy/lyeve-core
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.30.0
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
+
 ## Upgrading to 0.64.0 and console 0.29.1
 
 Upgrade the engine first and the console once the engine is ready. Console 0.29.1 also runs in
@@ -707,7 +732,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.29.1 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
+has received every release through 0.30.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
 install made before the rename names its Deployment and container `lyeve-admin`, so use that
 name in the command:
 
