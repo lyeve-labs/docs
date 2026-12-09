@@ -334,7 +334,9 @@ the same slug.
 </details>
 
 Archives and exports contain the tenant's full data, personal data included.
-Store them where only operators can read them.
+Store them where only operators can read them. Each download of an archive
+writes the audit entry `tenant_backup.archive.download`, naming the account
+and the archive.
 
 ## Next
 
