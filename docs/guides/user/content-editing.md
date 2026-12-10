@@ -76,6 +76,11 @@ Each field shows an input that matches its type:
 When the related collection has no entries yet, a relation to one entry asks for the related
 entry's id instead. Create the related entry first, such as the author before the post.
 
+A relation lists the first 50 entries of the related collection. When the collection holds
+more, the field says how many it shows, such as **Showing 50 of 320 entries in author**, and
+an **Entry ID** box beside it takes the ID of any other entry. Choose **Use ID** for a relation
+to one entry, or **Add ID** to add it to a relation to many entries.
+
 ## When a save is refused
 
 The console checks the form before it sends anything, and the server checks it again. If
