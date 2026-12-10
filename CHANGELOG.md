@@ -4,6 +4,27 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.17.0] - 2026-12-10
+
+### Added
+
+- The documentation describes engine 0.65.0 and console 0.30.0.
+- The upgrade notes for Docker, Docker Compose and Kubernetes carry engine 0.65.0 and console 0.30.0: upgrade the engine first, remove `RATE_LIMIT_PER_TENANT`, and expect the first start to index every content entry. A tenant's own rate limit now replaces the global one, and the shared Redis limit refills at the configured rate.
+- The rate limiting page has a section on sharing the limits across replicas with `RATE_LIMIT_BACKEND=redis`, and says the tenant limit answer carries `engine_global`, the `RATE_LIMIT_RPS` limit that applies while a tenant has none.
+- The PII masking page names `PII_MASK_BUFFER_BYTES`, with its 8 MiB default and its 1 MiB to 64 MiB bounds, and says an answer larger than the buffer is masked as it streams and never sent unmasked.
+- The data export page names `DATA_EXPORT_SHARE_LINKS`, off by default.
+
+### Changed
+
+- The rate limiting page says a tenant's own limit replaces `RATE_LIMIT_RPS` and the install-wide global limit, never above `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST`, and that turning on the global limit leaves a tenant's own limit as it was. The configuration reference, the hardening guide and the security controls page say the same.
+- Only a GET to the health probes skips the per-address limit, and the pages no longer name HEAD.
+- The console's tenant limit page is described as stating the engine limit a tenant runs on without one, which is also the most its own limit can be.
+- The trusted devices page says the sign-in guard counts every spelling of one email address as one account, counts a body over 64 KiB on the address, and covers four sign-in routes. MFA verification, email links and passkey sign-in are not counted.
+- The content page says the console's entry list filters by field, searches and sorts once it names a content type, and reads up to 50 entries of one type by id in one request.
+- The content editing guide says a relation field lists the first 50 entries of the related collection and takes the ID of any other entry.
+- The data export page says a finished job's download goes through the signed-in download route on every storage backend, and each download is recorded in the audit log.
+- The deploy guides pin `0.65.0` and `0.30.0`.
+
 ## [0.16.1] - 2026-12-09
 
 ### Changed
