@@ -186,9 +186,10 @@ RATE_LIMIT_BURST=40
 
 **Why:** one client cannot crowd out the others or hammer an expensive route.
 
-`RATE_LIMIT_RPS` is a per-address ceiling on every request. `0` or unset
-turns it off, which production refuses. `RATE_LIMIT_BURST` defaults to twice
-the rate, and `RATE_LIMIT_PER_TENANT=true` counts per tenant and address.
+`RATE_LIMIT_RPS` is a per-address ceiling on every request but the health
+probes. `0` or unset turns it off, which production refuses.
+`RATE_LIMIT_BURST` defaults to twice the rate. A tenant's own limit takes the
+place of this ceiling for that tenant's requests and is never higher.
 Every install also limits sign-in to 5 attempts per address every 15 minutes.
 See [rate limiting](../features/rate-limiting.md).
 
@@ -282,7 +283,7 @@ engine, and what turns on the rest:
 | [Captcha](../features/captcha.md) | Free | A challenge after repeated failed sign-ins. |
 | [Multi-factor authentication](../features/multi-factor-auth.md) | Free. Enrolling a passkey needs `mfa-pro`. | A second step at sign-in, and passkeys. |
 | [Web application firewall](../features/web-application-firewall.md) | `waf` | Blocks SQL injection, XSS, path traversal, command injection and SSRF on both APIs. A blocked request answers `403` with `X-WAF-Block: true`. |
-| [Trusted devices](../features/trusted-devices.md) | `device-fingerprint` | Scores each sign-in for risk, asks for the second factor when it looks risky, and blocks brute force on every sign-in route. |
+| [Trusted devices](../features/trusted-devices.md) | `device-fingerprint` | Scores each sign-in for risk, asks for the second factor when it looks risky, and blocks brute force on password, OAuth, SAML and SCIM sign-in. |
 
 Register firewall exceptions for false positives instead of turning rules off.
 See [licensing and tiers](../concepts/licensing-and-tiers.md) for how a

@@ -80,8 +80,8 @@ history require a second factor whatever the score.
   reputation gate for VPN and proxy addresses.
 - Lifting a brute-force block, as described under
   [review logins](#review-logins), finds no block: the route takes `user_id`
-  as a UUID, while a block is keyed by the email or user name the sign-in
-  sent. A blocked person waits for the block to expire.
+  as a UUID, while a block is keyed by the email address the sign-in sent,
+  in lower case. A blocked person waits for the block to expire.
 - Failures are counted in each replica's memory. With several replicas, each
   one allows its own five failures before it blocks. A block, once made, is
   kept in the shared cache when one is configured. See
@@ -225,11 +225,11 @@ The answer is `204`.
 
 ## Block brute force
 
-The guard covers every sign-in route: password login and token, MFA
-verification, magic link, OAuth, SAML, WebAuthn and SCIM. It counts refused
-attempts (`401` and `403`) per tenant, address and account. After
-`brute_force_max_attempts` failures within `brute_force_window_secs`, that
-pair is blocked for `brute_force_block_secs`:
+The guard covers password sign-in on `/api/admin/auth/login` and
+`/api/v1/auth/token`, OAuth, SAML and SCIM. It counts refused attempts (`401`
+and `403`) per tenant, address and account. After `brute_force_max_attempts`
+failures within `brute_force_window_secs`, that pair is blocked for
+`brute_force_block_secs`:
 
 ```json
 { "error": "too many failed attempts: account temporarily locked", "code": "BRUTE_FORCE_BLOCKED" }
@@ -238,6 +238,24 @@ pair is blocked for `brute_force_block_secs`:
 The status is `429`. It carries `Retry-After`, the seconds left in the block,
 and the [rate limiting](rate-limiting.md) headers, with `RateLimit-Reset` at
 the moment the block ends.
+
+- A password sign-in counts on the account its `email` names. Every spelling
+  of one email address counts as one account, so `Ann@example.com` and
+  `ann@example.com` share a count. A success clears the count of the account
+  that signed in and no other.
+- On a host that names no tenant, a password sign-in whose `tenant` field
+  names a tenant counts on that tenant's account for the email and on the
+  install-wide account for it. A success clears only the named tenant's count.
+  A `tenant` value that is not a tenant's slug counts as naming no tenant.
+- A sign-in body over 64 KiB counts on the account its first 64 KiB names and
+  on the client address. A success with such a body clears nothing.
+- OAuth, SAML and SCIM count on the client address, each apart from the
+  others.
+- MFA verification, magic links and passkey sign-in are not counted, because
+  each limits guessing on its own. See
+  [multi-factor authentication](multi-factor-auth.md),
+  [magic link sign-in](magic-link-sign-in.md) and the
+  [sign-in protections](rate-limiting.md#the-sign-in-protections).
 
 ## Refuse flagged addresses
 

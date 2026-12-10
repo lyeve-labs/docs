@@ -227,10 +227,19 @@ instead.
 `running`, `completed`, `failed` or `canceled`. A job that fails or is canceled keeps the stage
 it stopped at, and `error` says why it failed.
 
-Once `status` is `completed`, `GET .../jobs/{id}/download` answers the file as an attachment
-named after the job. An export sent to S3 downloads the same way: the instance reads the object
-from the bucket with its own credentials and answers the file, so a browser or `curl` needs no
-S3 access. If the object is gone from the bucket, the download answers `404`.
+Once `status` is `completed`, the job's `download_url` is the download route,
+`GET .../jobs/{id}/download`, on every storage backend. It answers the file as an attachment
+named after the job, and a download from local storage carries the content type the export was
+written with, such as `text/csv`. Each download writes the audit entry
+`data_export.job.download`, naming the account and the job. An export sent to S3 downloads the
+same way: the instance reads the object from the bucket with its own credentials and answers
+the file, so a browser or `curl` needs no S3 access. If the object is gone from the bucket, the
+download answers `404`.
+
+Every export to one bucket, key and format writes one object. An S3 export therefore downloads
+only while its object is still the one it wrote, and answers `410` once a later export to the
+same key has written over it. An S3 export that finished on a release older than this check
+answers `410` too. Run the export again to download it.
 
 `POST .../jobs/{id}/cancel` stops a job that is still running.
 
@@ -292,6 +301,7 @@ call them.
 | `DATA_EXPORT_S3_ALLOWED_BUCKETS` | Comma-separated buckets an export may upload to. `my-org-*` matches by prefix and `*` matches every bucket. | empty, so every S3 export is refused |
 | `DATA_EXPORT_S3_ALLOWED_REGIONS` | Comma-separated regions an upload may use. | empty, so any region |
 | `DATA_EXPORT_MAX_CONCURRENT` | Exports that may run at once. | `3` |
+| `DATA_EXPORT_SHARE_LINKS` | On, a finished job's `download_url` is the link the storage backend minted, for handing an export to someone without an account. A fetch of that link is not recorded. Off, it is the download route, which records every download. | `false` |
 
 A schedule's S3 target is checked against the allowlist again every time it runs. If you set
 `LYEVE_PLUGINS` to choose which features start, include `data-export` in it. See
@@ -325,6 +335,7 @@ while the instance runs makes them answer `402` `payment_required`.
 | `409` | `job already in terminal state: <status>` | Cancel on a finished job. |
 | `409` | `export not yet completed (status: <status>)` | Download before the job completes. |
 | `404` | `export object not found` | The file is gone from storage. |
+| `410` | `this export can no longer be served: run the export again` | A later export to the same S3 key wrote over the object, or the S3 export finished on an older release. |
 | `503` | `too many concurrent exports running, try again later` | `DATA_EXPORT_MAX_CONCURRENT` exports are already running. |
 | `400` | `S3 bucket is not a valid bucket name` | The bucket name breaks S3's rules. |
 | `400` | `S3 key must not contain a .. segment` | The key tries to leave the tenant's prefix. |
