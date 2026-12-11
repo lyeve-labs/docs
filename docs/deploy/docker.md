@@ -95,7 +95,7 @@ docker run -d --name lyeve-engine \
   -v lyeve-state:/var/lib/lyeve \
   -v lyeve-uploads:/app/uploads \
   -p 3001:3001 -p 3002:3002 \
-  ghcr.io/lyeve-labs/lyeve-core:0.65.0
+  ghcr.io/lyeve-labs/lyeve-core:0.66.0
 ```
 
 `--memory` caps the engine's memory, and the engine sets Go's soft memory limit to 85% of it, so
@@ -192,6 +192,21 @@ with `{"setup_required":true,"token_source":"log"}`: the token is the one the en
 which `docker logs lyeve-engine 2>&1 | grep setup_token` finds. With `LYEVE_SETUP_TOKEN` set,
 `token_source` is `env`. The [quickstart](../getting-started/quickstart.md) continues from step
 2.
+
+## Upgrading to 0.66.0
+
+Console 0.30.0 stays the console for engine 0.66.0, so only the engine image changes. The
+release adds no setting, refuses none that 0.65.0 accepts and adds no migration. It is built
+with Go 1.27.5, which fixes six standard library advisories the engine reaches. With
+`DATABASE_REPLICA_URL` set, the replica now serves the reads that tolerate lag, where earlier
+releases sent every read to the primary, so check that it is reachable and keeps up. With
+`OTEL_EXPORTER_OTLP_ENDPOINT` set, every database query adds a span to its trace. With
+`RATE_LIMIT_BACKEND=redis`, the engine logs its start line at Info in place of a warning. A
+builder site made from a preset can now add content types and published
+[sample entries](../builder/sites-and-pages.md#sample-entries). From 0.64.0 or earlier, the next
+section still applies. The engine still reads `ADMIN_CONSOLE_KEY`, and console 0.30.0 is also
+published under `ghcr.io/lyeve-labs/lyeve-admin`, so finish the moves the 0.62.0 section names
+if you have not. [Docker Compose](docker-compose.md#upgrading-to-0660) explains each step.
 
 ## Upgrading to 0.65.0 and console 0.30.0
 
