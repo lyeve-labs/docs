@@ -64,8 +64,8 @@ install. Swap in the template you chose.
    keep the slug it fills in, and choose **Create**.
 2. In the editor, choose **More actions** (the `...` button beside **Flows**)
    and then **Use a template**. Each card shows a template's title, and a pro
-   template on an instance without `flow-pro` reads
-   **Not enabled on this instance**.
+   template on an engine without `flow-pro` reads
+   **Not enabled on this engine**.
 3. Choose **Use** on **Send visitors to their region**, then **Save**.
 
 The flow keeps the name and slug you gave it. Nothing is saved until you
