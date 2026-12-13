@@ -456,16 +456,18 @@ name, and the import lists the names the target tenant does not have in
 
 1. Open the flow, choose **More actions** (the `...` button beside **Flows**)
    and then **Export**.
-2. Pick **JSON** or **YAML** and choose **Download JSON** or **Download YAML**.
+2. Choose **JSON** or **YAML**, then **Download JSON** or **Download YAML**.
    The file holds the saved draft, secrets stripped.
 3. To bring a file in, open **Flows** and choose **Import**. Upload it under
    **Definition file**, or paste it under **Or paste the definition**.
-4. Under **Mode**, pick **Create a new flow** or **Replace the draft of an
-   existing flow**, and choose **Import**.
+4. Under **Mode**, choose **Create a new flow** or **Replace the draft of an
+   existing flow**.
+5. For a new flow, enter a **Slug**, or leave it empty to use the slug in the
+   file. To replace a draft, enter the **Slug of the flow to replace**.
+6. Choose **Import**.
 
-The dialog has no slug field. A new flow takes the slug in the file, so edit
-the `slug` line before you import a copy into a tenant that already has the
-flow. A slug that is taken shows `failed to import flow`.
+When another flow already uses the slug, the dialog says so under **Slug**.
+Enter another slug, or choose **Replace that flow's draft** to import over it.
 
 </div>
 <div data-path="api">

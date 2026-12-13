@@ -19,7 +19,7 @@ The same tasks over the Admin API, with every setting, are on [Media](../../feat
 ## Upload files
 
 1. Open **Media library** and choose **Upload files**.
-2. Pick one or more files. The picker offers images, PDFs, video, audio and text files.
+2. Choose one or more files. The picker offers images, PDFs, video, audio and text files.
 3. A message confirms how many were uploaded, such as **Uploaded 2 files**.
 
 Uploads land in the top folder with no alt text. Add both in the file's details, below.
@@ -75,7 +75,7 @@ A media field on an entry stores the file's public path.
 
 1. Publish the file first.
 2. Open the entry. Beside the media field, choose **Choose from library**.
-3. In **Choose a file**, search by file name or alt text and pick the file.
+3. In **Choose a file**, search by file name or alt text and choose the file.
 
 The picker lists published files only. If it says **No published files**, publish one first.
 You can also paste the full address of a file hosted elsewhere into the field.

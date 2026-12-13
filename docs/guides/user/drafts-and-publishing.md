@@ -5,9 +5,9 @@ sidebar:
   order: 3
 ---
 
-In a collection that uses draft and publish, every entry is either a **draft**, **published**
+In a content type that uses draft and publish, every entry is either a **draft**, **published**
 or **archived**. You save work as a draft and publish it when it is ready. When history is on
-for the collection, every change is kept, so you can look back through an entry's history and
+for the content type, every change is kept, so you can look back through an entry's history and
 bring an earlier version back. This page covers those steps in LyEve Console. You need the
 `admin` or `super_admin` role.
 
@@ -15,20 +15,20 @@ What each status means, and how revisions are kept, is explained on
 [the data model](../../concepts/data-model.md#statuses) page. The same steps over the Admin
 API, with archiving and scheduling, are in [Content lifecycle](../../features/content-lifecycle.md).
 
-Your site sees a draft only when its credential may also edit the collection. A site that reads
+Your site sees a draft only when its credential may also edit the content type. A site that reads
 with a read-only key shows published entries alone.
 
 ## See an entry's status
 
-Open **Content**, pick the collection and open the entry. In a collection that uses draft and
+Open **Content**, choose the content type and open the entry. In a content type that uses draft and
 publish:
 
-- The collection's list has a **Status** column.
+- The content type's list has a **Status** column.
 - The entry page shows the status in a badge at the top, beside **Publish** or **Unpublish**.
 
-![The Post collection's entries. The Status column shows one draft and three published entries.](images/entry-list.png)
+![The Post content type's entries. The Status column shows one draft and three published entries.](images/entry-list.png)
 
-A collection without draft and publish shows no status and no publish buttons. Its entries
+A content type without draft and publish shows no status and no publish buttons. Its entries
 are live as soon as they are saved.
 
 ## Publish an entry
@@ -47,11 +47,11 @@ keep editing before it goes live. Publishing it again records a new publish time
 
 ## Look back through the history
 
-When history is on for the collection, every save, publish and restore that changes the entry
+When history is on for the content type, every save, publish and restore that changes the entry
 keeps a revision of it. A save that changes nothing keeps none. History is off until an
-administrator turns it on under **Settings > Content history**, for every collection or the
+administrator turns it on under **Settings > Content history**, for every content type or the
 ones they choose. [Content history](../../features/content-history.md) explains the settings
-and how long revisions are kept. When the collection keeps no history, the entry page says
+and how long revisions are kept. When the content type keeps no history, the entry page says
 **History is off for this type** and an administrator sees a link to turn it on.
 
 To read the revisions:

@@ -32,7 +32,7 @@ PostgreSQL, MySQL and SQL Server.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Schema builder** and choose **New schema**.
+1. Open **Schema builder** and choose **New content type**.
 2. Enter `Author` in **Display name** and `author` in **Machine name**.
 3. Choose **Add field**, name it `name`, keep the type `text` and tick **Req**.
 4. Choose **Add field**, name it `bio` and keep the type `text`.

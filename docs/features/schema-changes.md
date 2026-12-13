@@ -59,7 +59,7 @@ API steps, you need a token in `TOKEN` for one. The
 <div class="paths">
 <div data-path="console">
 
-1. Open **Schema builder** and choose **New schema**.
+1. Open **Schema builder** and choose **New content type**.
 2. Enter `Note` in **Display name** and `note` in **Machine name**.
 3. Choose **Add field**, name it `title`, keep the type `text` and tick **Req**.
 4. Choose **Add field** and name it `color`.

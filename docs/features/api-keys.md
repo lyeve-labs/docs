@@ -42,7 +42,7 @@ Open **Access > API keys**. A super admin sees every key in the tenant with its
 roles, scopes, status, expiry and **Usage (this month)**. **All**, **Active**
 and **Revoked** narrow the list.
 
-1. Choose **New key**. Give it a **Name** and pick its **Roles**, which start
+1. Choose **New key**. Give it a **Name** and choose its **Roles**, which start
    with **viewer** ticked. Choose under **Access** what it may reach on each
    part of the Content API. The form lists the scopes it will grant. A key
    that creates, updates or deletes content needs **editor**, and the form
