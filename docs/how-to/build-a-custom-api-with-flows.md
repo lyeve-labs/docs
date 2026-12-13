@@ -436,11 +436,10 @@ Download the flow as YAML, then import it as a new draft under another slug.
 <div data-path="console">
 
 1. Open the flow, choose **More actions** (the `...` button beside **Flows**)
-   and then **Export**. Pick **YAML** and choose **Download YAML**.
-2. In the downloaded `orders-with-customer.yaml`, change the line
-   `slug: orders-with-customer` to `slug: orders-v2`. The import dialog has no
-   slug field of its own.
-3. Open **Flows**, choose **Import**, upload the file and choose **Import**.
+   and then **Export**. Choose **YAML**, then **Download YAML**.
+2. Open **Flows**, choose **Import** and upload `orders-with-customer.yaml`.
+3. Keep **Create a new flow**, enter `orders-v2` in **Slug** and choose
+   **Import**.
 
 The editor opens on `orders-v2` as a draft.
 
