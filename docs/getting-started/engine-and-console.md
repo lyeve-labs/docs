@@ -280,7 +280,7 @@ feature that is not running says so and how to turn it on.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Schema builder** and choose **New schema**.
+1. Open **Schema builder** and choose **New content type**.
 2. Enter a display name, such as `Post`, and a machine name, such as `post`. The machine name
    is the name the APIs use.
 3. Choose **Add field** for each field. Give `title` the type `text` and tick **Req**, and

@@ -89,7 +89,7 @@ The answer is `200` with the same settings.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Schema builder** and choose **New schema**.
+1. Open **Schema builder** and choose **New content type**.
 2. Enter `News` in **Display name** and `news` in **Machine name**.
 3. Choose **Add field**, name it `title` and tick its **i18n** box, **Translated per locale**.
 4. Choose **Add field**, name it `text` and tick its **i18n** box.

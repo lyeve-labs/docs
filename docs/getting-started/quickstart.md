@@ -169,7 +169,7 @@ A content type is a name and a list of fields.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Schema builder** and choose **New schema**.
+1. Open **Schema builder** and choose **New content type**.
 2. Enter `Post` in **Display name** and `post` in **Machine name**. The machine name is the
    name the APIs use.
 3. Choose **Add field**, name it `title`, keep the type `text` and tick **Req**.
