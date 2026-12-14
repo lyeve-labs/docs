@@ -313,8 +313,8 @@ and refuses none that 0.30.0 accepts. Read these before you start:
   proxy's private address, as the Compose file's `http://proxy:8080` does.
 - **Leave the console's own headers in place.** The email template preview now loads in a
   frame from the console's address, under a policy of its own. A proxy that sets
-  `X-Frame-Options` or a `Content-Security-Policy` on every console response replaces them,
-  and the preview then stays empty. The Caddyfile above sets neither.
+  `X-Frame-Options: DENY`, or a `Content-Security-Policy` with `frame-ancestors 'none'`, on
+  every console response replaces them, and the preview then stays empty. The Caddyfile above sets neither.
 - **A style element no longer applies.** The console's content security policy refuses every
   style element and allows inline style attributes only. A style element a proxy writes into
   console pages no longer changes them. Brand the console under

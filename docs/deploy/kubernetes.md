@@ -638,8 +638,8 @@ reach the engine through its own public address: keep `CORE_INTERNAL_URL` and
 cluster. A console whose engine address is `https://admin.example.com` answers setup with `503`
 and sign-in with `500`, so add the proxy before you upgrade if your Deployment still names
 the admin host there. The email template preview now loads in a frame from the console's
-address under a policy of its own, so a Gateway filter that sets `X-Frame-Options` or a
-`Content-Security-Policy` on console responses leaves it empty. The webhook form offers only
+address under a policy of its own, so a Gateway filter that sets `X-Frame-Options: DENY`, or a
+`Content-Security-Policy` with `frame-ancestors 'none'`, on console responses leaves it empty. The webhook form offers only
 the `after_` events, because a webhook saved with a `before_` event never sent a delivery.
 [Docker Compose](docker-compose.md#upgrading-to-console-0310) lists the rest. An install made
 before the rename names its console Deployment and container `lyeve-admin`, so use that name

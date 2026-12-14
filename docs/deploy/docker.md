@@ -200,8 +200,8 @@ older engine the 0.66.0 section below comes first. It adds no setting and refuse
 0.30.0 accepts. The console still cannot reach the engine through its own public address, so
 keep `CORE_INTERNAL_URL` and `CORE_API_INTERNAL_URL` on a proxy inside your network. The email
 template preview now loads in a frame from the console's address under a policy of its own, so
-a proxy that sets `X-Frame-Options` or a `Content-Security-Policy` on every console response
-leaves it empty. The console refuses every style element, so one a proxy writes into its pages
+a proxy that sets `X-Frame-Options: DENY`, or a `Content-Security-Policy` with
+`frame-ancestors 'none'`, on every console response leaves it empty. The console refuses every style element, so one a proxy writes into its pages
 no longer applies. The webhook form offers only the `after_` events, because a webhook saved
 with a `before_` event never sent a delivery, so give any such webhook the `after_` event it
 was meant for. Console 0.31.0 is also published under `ghcr.io/lyeve-labs/lyeve-admin`.
