@@ -78,8 +78,9 @@ entry's id instead. Create the related entry first, such as the author before th
 
 A relation lists the first 50 entries of the related content type. When the content type holds
 more, the field says how many it shows, such as **Showing 50 of 320 entries in author**, and
-an **Entry ID** box beside it takes the ID of any other entry. Choose **Use ID** for a relation
-to one entry, or **Add ID** to add it to a relation to many entries.
+typing in the field searches every entry of the content type, not only the first 50. An
+**Entry ID** box beside the field takes the ID of any other entry. Choose **Use ID** for a
+relation to one entry, or **Add ID** to add it to a relation to many entries.
 
 ## When a save is refused
 
