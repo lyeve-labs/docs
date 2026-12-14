@@ -4,6 +4,21 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.19.0] - 2026-12-14
+
+### Added
+
+- The documentation describes console 0.31.0 beside engine 0.66.0.
+- The upgrade notes for Docker, Docker Compose and Kubernetes have a section for console 0.31.0. It runs in front of engine 0.66.0 and adds no setting. Keep the console's engine address on a proxy inside your network. A proxy that sets `X-Frame-Options: DENY`, or a `Content-Security-Policy` with `frame-ancestors 'none'`, on every console response leaves the email template preview empty. A style element a proxy writes into console pages no longer applies, and a webhook saved with a before event never fired, so give it the matching after event.
+- The content editing guide says a relation field searches its whole content type as you type, and what a failed search shows.
+- The console page says what sign out shows when the engine cannot end the session.
+
+### Changed
+
+- The Kubernetes guide runs a small proxy in the cluster for the console's calls to the engine, because current console releases cannot use the console's own public address for setup or sign-in.
+- The webhooks page lists only the `after_` events the console offers.
+- The deploy guides pin console `0.31.0`.
+
 ## [0.18.0] - 2026-12-14
 
 ### Added
