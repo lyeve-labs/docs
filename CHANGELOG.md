@@ -4,6 +4,23 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.18.0] - 2026-12-14
+
+### Added
+
+- The documentation describes engine 0.66.0 and console 0.30.0.
+- The upgrade notes for Docker, Docker Compose and Kubernetes carry engine 0.66.0 and keep console 0.30.0. The engine is built with Go 1.27.5, which fixes six standard library advisories. A configured read replica now serves the reads that tolerate lag, every database query adds a span while tracing is on, the Redis rate limit start line is logged at Info, and builder presets add sample entries.
+- The builder's sites page says when a preset makes the content types its lists read and fills them with published sample entries, that anyone can read those entries through delivery, and what happens when the tenant already has a type of that name.
+
+### Changed
+
+- The read replica section names the dashboard's entry counts and last change times among the reads sent to the replica, no longer names the content type list, and says a replica connection closes after an hour or five idle minutes.
+- The tracing section says a trace holds a span for each database query, with the first 80 characters of its statement and none of its values.
+- The builder's entry list section says a list over a type with a position field shows its entries by position.
+- The guides list the viewer role beside editor, admin and super admin, call a content type a content type, and name the New content type button and the template lock badge as the console shows them.
+- The flow import dialog's slug field is described.
+- The deploy guides pin `0.66.0` and `0.30.0`.
+
 ## [0.17.0] - 2026-12-10
 
 ### Added
