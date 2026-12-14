@@ -87,8 +87,10 @@ The **Entry list** block lists pages by default. To list entries instead, open i
    value it **Equals**.
 3. Set **Entries to show**, from 1 to 48.
 
-The list shows the newest entries first, and it has no other sort. **How many** applies only to
-a list of pages.
+The list shows the newest entries first. When the content type has a `position` field, as the
+sample types a [preset](sites-and-pages.md#sample-entries) makes do, the list shows its entries by
+`position`, lowest first, and the entries without one after them. It has no other sort. **How
+many** applies only to a list of pages.
 
 A list takes up to four filters. Each matches one field to one value of up to 255 bytes, and
 names a field only once. The value is written the way the field's type reads, such as `true` for

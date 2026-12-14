@@ -294,12 +294,54 @@ docker compose up -d
 ```
 
 `latest` follows every release. For a deliberate upgrade, pin both images to a version tag such
-as `ghcr.io/lyeve-labs/lyeve-core:0.65.0` and `ghcr.io/lyeve-labs/lyeve-console:0.30.0`, and change
+as `ghcr.io/lyeve-labs/lyeve-core:0.66.0` and `ghcr.io/lyeve-labs/lyeve-console:0.30.0`, and change
 the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves, so a new console in front of an older engine shows errors on those
 pages.
+
+### Upgrading to 0.66.0
+
+Console 0.30.0 stays the console for engine 0.66.0, so only the engine changes. The release adds
+no setting, refuses none that 0.65.0 accepts and adds no migration. Read these before you start:
+
+- **Upgrade for the Go fixes.** Engine 0.66.0 is built with Go 1.27.5, which fixes six standard
+  library advisories the engine reaches, in HTTP/2, host names, multipart forms, JSON decoding
+  and media type parsing. Five of them are excessive CPU or memory use.
+- **With `DATABASE_REPLICA_URL` set, the replica now serves reads.** Earlier releases logged a
+  warning at start and sent every read to the primary. Engine 0.66.0 sends the reads that
+  tolerate lag to the replica, as [Read replicas](../scaling/index.md#read-replicas) describes,
+  so check that the replica is reachable and keeps up before you upgrade. Its connections close
+  after an hour, or after five minutes idle.
+- **With `OTEL_EXPORTER_OTLP_ENDPOINT` set, every database query adds a span.** Earlier releases
+  recorded none, so the collector now receives more spans for the same traffic.
+  [Tracing under load](../scaling/index.md#tracing-under-load) says what a span holds and how
+  to sample fewer traces.
+- **With `RATE_LIMIT_BACKEND=redis`, the start line is Info.** The engine no longer warns at
+  every start that the setting needs a plugin. It logs at Info that its own per-address limit
+  counts in each process, beside the limit shared in Redis. An alert on the old warning stops
+  firing.
+- **Builder presets add sample entries.** A site made from a preset whose pages list entries
+  also makes content types such as `menu_items`, `services` or `projects`, and fills them with
+  published entries anyone can read through delivery. A tenant that already has a content type
+  of that name in another form is refused.
+  [Sample entries](../builder/sites-and-pages.md#sample-entries) lists the rules.
+- **Two fixes need nothing from you.** On MySQL, a content type rename no longer deadlocks with
+  another tenant's entry saves. With a replica attached, the DDL preview reads the definitions
+  it compares from the primary, so a preview made just after a save matches what the next save
+  does.
+- **From 0.64.0 or earlier, read [the 0.65.0 section](#upgrading-to-0650-and-console-0300)
+  too.** Its notes apply to 0.66.0 as well.
+- **The console key and the image name still apply.** Engine 0.66.0 still reads
+  `ADMIN_CONSOLE_KEY`, and console 0.30.0 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
+  Move to `LYEVE_CONSOLE_KEY` and `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below
+  say.
+
+```bash
+docker compose pull engine
+docker compose up -d --wait engine
+```
 
 ### Upgrading to 0.65.0 and console 0.30.0
 

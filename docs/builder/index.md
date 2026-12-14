@@ -26,7 +26,8 @@ connection and ending one.
 ## What you make
 
 - **Sites**: one per website. A site starts empty or from a preset, a sample site with its
-  pages, shared sections and a theme.
+  pages, shared sections and a theme, and [sample entries](sites-and-pages.md#sample-entries)
+  where its pages list them.
 - **Pages**: each at its own path in its site. A page keeps a draft apart from what is live,
   so saving never changes what visitors see.
 - **Sections**: parts you place on many pages, such as a header or a footer.

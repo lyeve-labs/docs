@@ -22,8 +22,9 @@ ceiling.
 :::tip[Best for]
 - **A site made of blocks.** Lay out pages from headings, text, images, card grids, galleries
   and forms, and keep a draft apart from what is live.
-- **Starting from a sample.** Begin a site from the Blog, Marketplace, Portfolio or Business
-  landing preset, each with its pages, two shared sections and a theme.
+- **Starting from a sample.** Begin a site from a preset for a blog, a shop, a portfolio, a
+  business, an event, a restaurant or homes, each with its pages, shared sections and a theme,
+  and sample entries where its pages list them.
 - **Pages that show your content.** List a content type's entries on a page, give each entry a
   page of its own, and take form posts into a content type or a flow.
 - **One place for content and pages.** The pages live beside the rest of your content, under
