@@ -112,11 +112,13 @@ need it to stay in step with each other.
 ## Read replicas
 
 Set `DATABASE_REPLICA_URL` to a read replica of your database. The instance
-sends a few reads that tolerate lag to the replica, such as the content type
-list and the dashboard figures, and everything else, content reads included,
-to the primary. `DATABASE_REPLICA_MAX_CONNS`
-caps that pool (default `30`). If the replica cannot be reached at boot, the
-instance logs a warning and reads from the primary.
+sends a few reads that tolerate lag to the replica, such as the entry counts
+and last change times the dashboard shows, and everything else, content types
+and content reads included, to the primary. `DATABASE_REPLICA_MAX_CONNS`
+caps that pool (default `30`). A replica connection is closed after an hour,
+or after five minutes idle, whatever the primary's pool settings say. If the
+replica cannot be reached at boot, the instance logs a warning and reads from
+the primary.
 
 For database high availability, use your database's own tooling: Patroni for
 PostgreSQL, InnoDB Cluster for MySQL, or Always On availability groups for SQL
@@ -235,6 +237,10 @@ both. On Kubernetes that is `terminationGracePeriodSeconds`, which defaults to
 | `OTEL_EXPORTER_OTLP_INSECURE` | `true` sends to the collector without TLS. Any other value keeps TLS. | `false` |
 | `TRACING_SAMPLING_RATE` | Share of traces kept, `0.0` to `1.0`. A value outside that range stops the boot. | `1.0` |
 | `TRACING_TENANT_SAMPLING_RATES` | Per-tenant overrides as comma-separated `tenant=rate` pairs. A malformed pair stops the boot. | unset |
+
+A trace holds a span for the request and one for each database query it runs.
+A query's span carries the first 80 characters of its statement, never the
+values sent with it.
 
 The default keeps every trace. That suits one replica. Behind real traffic,
 lower it, or the collector becomes the bottleneck. Metrics go out separately,

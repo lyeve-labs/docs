@@ -177,7 +177,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.65.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.66.0   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -563,6 +563,25 @@ creates its key on the state volume and keeps media on the uploads volume. Use
 `strategy: { type: Recreate }`, because a `ReadWriteOnce` claim cannot attach to the new pod
 while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
 restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
+
+## Upgrading to 0.66.0
+
+Console 0.30.0 stays the console for engine 0.66.0, so only the engine image changes. The
+release adds no setting, refuses none that 0.65.0 accepts and adds no migration, so the Secret
+and the ConfigMap stay as they are. It is built with Go 1.27.5, which fixes six standard library
+advisories the engine reaches. With `DATABASE_REPLICA_URL` set, the replica now serves the reads
+that tolerate lag, where earlier releases sent every read to the primary, so check that it is
+reachable from the pods and keeps up. With `OTEL_EXPORTER_OTLP_ENDPOINT` set, every database
+query adds a span to its trace. With `RATE_LIMIT_BACKEND=redis`, the engine logs its start line
+at Info in place of a warning. A builder site made from a preset can now add content types and
+published [sample entries](../builder/sites-and-pages.md#sample-entries).
+[Docker Compose](docker-compose.md#upgrading-to-0660) lists the rest. From 0.64.0 or earlier,
+the next section still applies:
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.66.0
+kubectl -n lyeve rollout status deploy/lyeve-core
+```
 
 ## Upgrading to 0.65.0 and console 0.30.0
 

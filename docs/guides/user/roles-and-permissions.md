@@ -1,6 +1,6 @@
 ---
 title: Users, roles and permissions
-description: Create accounts, choose each person's role and see what every role may do. Pick the right credential for a person, an app, a script or a service.
+description: Create accounts, choose each person's role and see what every role may do. Choose the right credential for a person, an app, a script or a service.
 sidebar:
   order: 5
 ---
@@ -25,20 +25,21 @@ People can also sign in through an identity provider or a magic link. See
 
 ## Roles
 
-A role is a name on an account. Three names have built-in meaning:
+A role is a name on an account. The console offers four:
 
 | Role | Reach | What it may do |
 |---|---|---|
 | `super_admin` | Every tenant | Everything: users and their roles, access rules, sign-in providers, the license, tenants and every setting. Never limited by an access rule. |
 | `admin` | Its own tenant | Run the tenant in the console: content types, content, media, flows, API keys and its own admin tokens. Reads and writes every content type, in the console and on the Content API, until an access rule names `admin`. From then on that rule decides. |
 | `editor` | Its own tenant | Create, change, publish and delete entries through the Content API, where an access rule allows it. A user created without a role gets this one. |
+| `viewer` | Its own tenant | Reaches content only through the access rules written for it, like a role of your own. The console offers it for accounts and keys that only read. |
 
 Any other role name is yours to define. It opens no admin route on its own,
 and reaches content only through the access rules written for it.
 
 :::caution
 A fresh install has no access rules, so admins and super admins read and
-write every content type, and an `editor` or a role of your own reaches none.
+write every content type, and an `editor`, a `viewer` or a role of your own reaches none.
 Write rules before you hand out accounts, and give `admin` a rule on any
 content type an admin should not read and write in full. See
 [access rules](../../features/access-rules.md#try-it).
