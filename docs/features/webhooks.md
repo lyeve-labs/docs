@@ -49,9 +49,8 @@ deliveries that ran out of attempts.
 
 **New webhook** asks for a **Name**, a **URL**, a **Signing secret**, the
 **Events** and the **Content types**, with the template and filters under
-**Delivery options**. The **Events** list also offers `before_create`,
-`before_update` and `before_delete`, which never send a delivery, so tick the
-`after_` events.
+**Delivery options**. The **Events** list offers `after_create`,
+`after_update` and `after_delete`.
 
 Open **Delivery > Incoming webhooks** for the endpoints other services post to.
 Each one shows its content type, the address to post to and whether it is
