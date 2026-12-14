@@ -4,16 +4,6 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
-## [0.17.1] - 2026-12-14
-
-### Changed
-
-- The flow import steps describe the console's import drawer as it is: it has a Slug field, and a slug another flow already uses offers to replace that flow's draft.
-- The flow templates page quotes the lock text the console shows, "Not enabled on this engine".
-- The getting started and user guide pages name the "New content type" button, which used to read "New schema".
-- The user guides say "content type" where they said "collection", matching the console's column and box labels, and "choose" where they said "pick".
-- The roles section lists the four roles the console offers: viewer, editor, admin and super admin.
-
 ## [0.18.0] - 2026-12-14
 
 ### Added
