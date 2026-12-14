@@ -30,9 +30,11 @@ Every value marked `# cluster-specific` must be replaced before you apply the ma
 |---|---|---|---|
 | `lyeve-core` | `ghcr.io/lyeve-labs/lyeve-core` | 3001, 3002 | The Gateway: `/api` on the admin host, everything on the API host |
 | `lyeve-console` | `ghcr.io/lyeve-labs/lyeve-console` | 3002 | The Gateway: the admin host |
+| `lyeve-engine-proxy` | `caddy:2` | 8080 | The console's server, inside the cluster only |
 
-Both Services are `ClusterIP`. Only the Gateway faces the internet. Give port 3001 no public
-host or `LoadBalancer` of its own: the admin host routes `/api/admin` to it, which is all the console needs.
+Every Service is `ClusterIP`. Only the Gateway faces the internet. Give port 3001 no public
+host or `LoadBalancer` of its own: the admin host routes `/api/admin` to it for the browser, and
+the engine proxy does for the console's server.
 
 ## What more than one replica needs
 
@@ -311,15 +313,14 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.30.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.31.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
             - { name: ORIGIN, value: "https://admin.example.com" }                 # cluster-specific
-            # Must route /api/admin to port 3001 and the rest of /api to 3002.
-            # The admin host on the Gateway does.
-            - { name: CORE_INTERNAL_URL, value: "https://admin.example.com" }      # cluster-specific
-            - { name: CORE_API_INTERNAL_URL, value: "https://admin.example.com" }  # cluster-specific
+            # The engine proxy below, inside the cluster. Never the public address.
+            - { name: CORE_INTERNAL_URL, value: "http://lyeve-engine-proxy.lyeve.svc:8080" }
+            - { name: CORE_API_INTERNAL_URL, value: "http://lyeve-engine-proxy.lyeve.svc:8080" }
             - { name: ADDRESS_HEADER, value: "X-Forwarded-For" }
             - { name: XFF_DEPTH, value: "1" }
             - name: LYEVE_CONSOLE_KEY
@@ -343,11 +344,74 @@ spec:
     - { name: http, port: 80, targetPort: http }
 ```
 
-The console's server sends every `/api/*` call to `CORE_INTERNAL_URL`. A base of
-`http://lyeve-core.lyeve.svc:3001` would send Content API calls to the Admin API listener, which
-answers them with `404`, so point it at the admin host, which routes by path.
-`CORE_API_INTERNAL_URL` is where the API reference page sends the calls it runs under `/api/v1`.
-The console refuses to start without it, so it names the same host.
+The console reaches the engine inside the cluster, never through its own public address. Its
+server sends every `/api/*` call to `CORE_INTERNAL_URL`, and the API reference page sends the
+calls it runs under `/api/v1` to `CORE_API_INTERNAL_URL`. The console refuses to start without
+the second one. Both name a small proxy that routes `/api/admin` to port 3001 and the rest of
+`/api` to 3002, and tells the engine the browser's side was HTTPS. The `lyeve-core` Service
+cannot take its place: each of its ports serves only half of `/api`, and with
+`SECURE_COOKIE=true` the engine answers a plain HTTP call with a redirect.
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lyeve-engine-proxy
+  namespace: lyeve
+data:
+  Caddyfile: |
+    :8080 {
+      handle /api/admin/* {
+        reverse_proxy lyeve-core.lyeve.svc:3001 {
+          header_up X-Forwarded-Proto https
+        }
+      }
+      handle {
+        reverse_proxy lyeve-core.lyeve.svc:3002 {
+          header_up X-Forwarded-Proto https
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lyeve-engine-proxy
+  namespace: lyeve
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: lyeve-engine-proxy }
+  template:
+    metadata:
+      labels: { app: lyeve-engine-proxy }
+    spec:
+      containers:
+        - name: caddy
+          image: caddy:2
+          ports:
+            - { name: http, containerPort: 8080 }
+          volumeMounts:
+            - { name: config, mountPath: /etc/caddy }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { memory: 128Mi }
+      volumes:
+        - name: config
+          configMap: { name: lyeve-engine-proxy }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lyeve-engine-proxy
+  namespace: lyeve
+spec:
+  selector: { app: lyeve-engine-proxy }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+```
+
+Give the proxy no route on the Gateway. Only the console's server calls it.
 
 The console runs as one replica. It renews a session by trading the session's refresh token
 with the engine. A token traded again within ten seconds gets the same new token, so two
@@ -564,10 +628,32 @@ creates its key on the state volume and keeps media on the uploads volume. Use
 while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
 restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
 
+## Upgrading to console 0.31.0
+
+Console 0.31.0 runs in front of engine 0.66.0, so only the console image changes, and from an
+older engine the 0.66.0 section below comes first. It adds no setting and refuses none that
+0.30.0 accepts, so the Secret and the ConfigMap stay as they are. The console still cannot
+reach the engine through its own public address: keep `CORE_INTERNAL_URL` and
+`CORE_API_INTERNAL_URL` on the [engine proxy](#console-deployment-and-service) inside the
+cluster. A console whose engine address is `https://admin.example.com` answers setup with `503`
+and sign-in with `500`, so add the proxy before you upgrade if your Deployment still names
+the admin host there. The email template preview now loads in a frame from the console's
+address under a policy of its own, so a Gateway filter that sets `X-Frame-Options: DENY`, or a
+`Content-Security-Policy` with `frame-ancestors 'none'`, on console responses leaves it empty. The webhook form offers only
+the `after_` events, because a webhook saved with a `before_` event never sent a delivery.
+[Docker Compose](docker-compose.md#upgrading-to-console-0310) lists the rest. An install made
+before the rename names its console Deployment and container `lyeve-admin`, so use that name
+in the commands:
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.31.0
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
+
 ## Upgrading to 0.66.0
 
-Console 0.30.0 stays the console for engine 0.66.0, so only the engine image changes. The
-release adds no setting, refuses none that 0.65.0 accepts and adds no migration, so the Secret
+Console 0.30.0 also runs in front of engine 0.66.0, so this step changes only the engine image,
+and [console 0.31.0](#upgrading-to-console-0310) follows it. The release adds no setting, refuses none that 0.65.0 accepts and adds no migration, so the Secret
 and the ConfigMap stay as they are. It is built with Go 1.27.5, which fixes six standard library
 advisories the engine reaches. With `DATABASE_REPLICA_URL` set, the replica now serves the reads
 that tolerate lag, where earlier releases sent every read to the primary, so check that it is
@@ -751,7 +837,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.30.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
+has received every release through 0.31.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
 install made before the rename names its Deployment and container `lyeve-admin`, so use that
 name in the command:
 

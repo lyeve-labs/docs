@@ -294,17 +294,52 @@ docker compose up -d
 ```
 
 `latest` follows every release. For a deliberate upgrade, pin both images to a version tag such
-as `ghcr.io/lyeve-labs/lyeve-core:0.66.0` and `ghcr.io/lyeve-labs/lyeve-console:0.30.0`, and change
+as `ghcr.io/lyeve-labs/lyeve-core:0.66.0` and `ghcr.io/lyeve-labs/lyeve-console:0.31.0`, and change
 the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves, so a new console in front of an older engine shows errors on those
 pages.
 
+### Upgrading to console 0.31.0
+
+Console 0.31.0 runs in front of engine 0.66.0, so only the console changes. It adds no setting
+and refuses none that 0.30.0 accepts. Read these before you start:
+
+- **Upgrade the engine to 0.66.0 first.** From an older engine, follow
+  [the 0.66.0 section](#upgrading-to-0660) and the ones it names, then come back here.
+- **Keep the engine address inside the network.** The console still cannot reach the engine
+  through its own public address, so `CORE_INTERNAL_URL` and `CORE_API_INTERNAL_URL` name the
+  proxy's private address, as the Compose file's `http://proxy:8080` does.
+- **Leave the console's own headers in place.** The email template preview now loads in a
+  frame from the console's address, under a policy of its own. A proxy that sets
+  `X-Frame-Options: DENY`, or a `Content-Security-Policy` with `frame-ancestors 'none'`, on
+  every console response replaces them, and the preview then stays empty. The Caddyfile above sets neither.
+- **A style element no longer applies.** The console's content security policy refuses every
+  style element and allows inline style attributes only. A style element a proxy writes into
+  console pages no longer changes them. Brand the console under
+  [Settings > Customization](../features/tenants.md#brand-the-console-per-tenant) instead.
+- **Check webhooks that name a before event.** The webhook form offers only `after_create`,
+  `after_update` and `after_delete`. A webhook saved with `before_create`, `before_update` or
+  `before_delete` never sent a delivery for that event, so give it the `after_` event it was
+  meant for.
+- **Sign out says when it fails.** When the engine cannot end a session, the console keeps the
+  person signed in, says so and offers **Try again**, where it showed the sign-in page while
+  the session still worked.
+- **The image name still applies.** Console 0.31.0 is also published as
+  `ghcr.io/lyeve-labs/lyeve-admin`. Move to `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0
+  notes below say.
+
+```bash
+docker compose pull admin
+docker compose up -d admin
+```
+
 ### Upgrading to 0.66.0
 
-Console 0.30.0 stays the console for engine 0.66.0, so only the engine changes. The release adds
-no setting, refuses none that 0.65.0 accepts and adds no migration. Read these before you start:
+Console 0.30.0 also runs in front of engine 0.66.0, so this step changes only the engine, and
+[console 0.31.0](#upgrading-to-console-0310) follows it. The release adds no setting, refuses
+none that 0.65.0 accepts and adds no migration. Read these before you start:
 
 - **Upgrade for the Go fixes.** Engine 0.66.0 is built with Go 1.27.5, which fixes six standard
   library advisories the engine reaches, in HTTP/2, host names, multipart forms, JSON decoding
@@ -667,7 +702,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.30.0 so far, and
+names it keeps updating. The old name has received every release through 0.31.0 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 

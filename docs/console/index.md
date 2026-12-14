@@ -71,6 +71,10 @@ authentication** and **Trusted devices** where those features run, a link to thi
 documentation, and **Sign out**. For an account that may apply schema migrations, the header
 also shows how many are pending, and choosing it lists them.
 
+When the engine cannot end your session, **Sign out** says so and keeps you signed in, with a
+**Try again** button. The console signs you out once the engine ends the session, or answers
+that it was already over.
+
 ## What each role can do
 
 The console shows each person the screens their role may open. Three roles have built-in
