@@ -193,10 +193,24 @@ which `docker logs lyeve-engine 2>&1 | grep setup_token` finds. With `LYEVE_SETU
 `token_source` is `env`. The [quickstart](../getting-started/quickstart.md) continues from step
 2.
 
+## Upgrading to console 0.31.0
+
+Console 0.31.0 runs in front of engine 0.66.0, so only the console image changes, and from an
+older engine the 0.66.0 section below comes first. It adds no setting and refuses none that
+0.30.0 accepts. The console still cannot reach the engine through its own public address, so
+keep `CORE_INTERNAL_URL` and `CORE_API_INTERNAL_URL` on a proxy inside your network. The email
+template preview now loads in a frame from the console's address under a policy of its own, so
+a proxy that sets `X-Frame-Options` or a `Content-Security-Policy` on every console response
+leaves it empty. The console refuses every style element, so one a proxy writes into its pages
+no longer applies. The webhook form offers only the `after_` events, because a webhook saved
+with a `before_` event never sent a delivery, so give any such webhook the `after_` event it
+was meant for. Console 0.31.0 is also published under `ghcr.io/lyeve-labs/lyeve-admin`.
+[Docker Compose](docker-compose.md#upgrading-to-console-0310) explains each step.
+
 ## Upgrading to 0.66.0
 
-Console 0.30.0 stays the console for engine 0.66.0, so only the engine image changes. The
-release adds no setting, refuses none that 0.65.0 accepts and adds no migration. It is built
+Console 0.30.0 also runs in front of engine 0.66.0, so this step changes only the engine image,
+and [console 0.31.0](#upgrading-to-console-0310) follows it. The release adds no setting, refuses none that 0.65.0 accepts and adds no migration. It is built
 with Go 1.27.5, which fixes six standard library advisories the engine reaches. With
 `DATABASE_REPLICA_URL` set, the replica now serves the reads that tolerate lag, where earlier
 releases sent every read to the primary, so check that it is reachable and keeps up. With
@@ -309,7 +323,7 @@ and a realtime key's content scope.
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so run that image from now
 on. Every 0.25 release is also published under `ghcr.io/lyeve-labs/lyeve-admin` with the same
-tags and digests. The old name has received every release through 0.30.0 so far, and the tags
+tags and digests. The old name has received every release through 0.31.0 so far, and the tags
 already published there stay.
 [Docker Compose](docker-compose.md#upgrading-to-console-0250) has the details.
 
