@@ -313,7 +313,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.30.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.31.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -628,10 +628,32 @@ creates its key on the state volume and keeps media on the uploads volume. Use
 while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
 restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
 
+## Upgrading to console 0.31.0
+
+Console 0.31.0 runs in front of engine 0.66.0, so only the console image changes, and from an
+older engine the 0.66.0 section below comes first. It adds no setting and refuses none that
+0.30.0 accepts, so the Secret and the ConfigMap stay as they are. The console still cannot
+reach the engine through its own public address: keep `CORE_INTERNAL_URL` and
+`CORE_API_INTERNAL_URL` on the [engine proxy](#console-deployment-and-service) inside the
+cluster. A console whose engine address is `https://admin.example.com` answers setup with `503`
+and sign-in with `500`, so add the proxy before you upgrade if your Deployment still names
+the admin host there. The email template preview now loads in a frame from the console's
+address under a policy of its own, so a Gateway filter that sets `X-Frame-Options: DENY`, or a
+`Content-Security-Policy` with `frame-ancestors 'none'`, on console responses leaves it empty. The webhook form offers only
+the `after_` events, because a webhook saved with a `before_` event never sent a delivery.
+[Docker Compose](docker-compose.md#upgrading-to-console-0310) lists the rest. An install made
+before the rename names its console Deployment and container `lyeve-admin`, so use that name
+in the commands:
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.31.0
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
+
 ## Upgrading to 0.66.0
 
-Console 0.30.0 stays the console for engine 0.66.0, so only the engine image changes. The
-release adds no setting, refuses none that 0.65.0 accepts and adds no migration, so the Secret
+Console 0.30.0 also runs in front of engine 0.66.0, so this step changes only the engine image,
+and [console 0.31.0](#upgrading-to-console-0310) follows it. The release adds no setting, refuses none that 0.65.0 accepts and adds no migration, so the Secret
 and the ConfigMap stay as they are. It is built with Go 1.27.5, which fixes six standard library
 advisories the engine reaches. With `DATABASE_REPLICA_URL` set, the replica now serves the reads
 that tolerate lag, where earlier releases sent every read to the primary, so check that it is
@@ -815,7 +837,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.30.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
+has received every release through 0.31.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
 install made before the rename names its Deployment and container `lyeve-admin`, so use that
 name in the command:
 
