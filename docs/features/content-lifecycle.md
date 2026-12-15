@@ -65,11 +65,17 @@ This creates a draft, publishes it, rolls it back and schedules it. For the cons
 you are signed in to the console. For the API steps, you need a token in `TOKEN`. The
 [quickstart](../getting-started/quickstart.md) shows how to get one.
 
-**1. Create a `story` content type with draft and publish.** Only the API turns on drafts and
-publishing. The Schema builder in console v0.25.0 has no switch for them, so run this call
-even when you follow the console steps after it.
-[Turn on drafts and publishing](../getting-started/first-content-type.md#5-turn-on-drafts-and-publishing)
-shows how to get a token with your console account:
+**1. Create a `story` content type with draft and publish.**
+
+<div class="paths">
+<div data-path="console">
+
+Open **Schema builder** and choose **New content type**. Enter `Story` in **Display name** and
+`story` in **Machine name**. Choose **Add field** for a field `title` of type `text` with
+**Req** ticked, and again for a field `body` of type `rich_text`. Open **Table settings**, tick **Draft and publish**, and choose **Save**.
+
+</div>
+<div data-path="api">
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/schemas \
@@ -77,6 +83,9 @@ curl -X POST http://localhost:3001/api/admin/schemas \
   -H "Content-Type: application/json" \
   -d '{"name": "story", "with_draft_publish": true, "fields": [{"name": "title", "field_type": "text", "required": true}, {"name": "body", "field_type": "rich_text"}]}'
 ```
+
+</div>
+</div>
 
 **2. Keep history for the `story` type.** History is off on a new install, so without this
 step the entry keeps no revisions.

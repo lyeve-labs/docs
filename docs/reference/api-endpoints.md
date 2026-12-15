@@ -314,7 +314,7 @@ Each group below is folded. Open the one you need.
 | `POST` | `/api/admin/schemas/{name}/apply-pending` | `super_admin`, signed-in session | Run the queued changes for one content type |
 | `GET` | `/api/admin/migrate` | `super_admin` | Every queued change on the instance |
 | `POST` | `/api/admin/migrate/apply` | `super_admin`, signed-in session | Run every queued change |
-| `POST` | `/api/admin/schemas/migrate` | `super_admin` | Run every queued change |
+| `POST` | `/api/admin/schemas/migrate` | `super_admin`, signed-in session | Run every queued change |
 | `GET` | `/api/admin/schemas/export` | `admin` | Download every content type as a bundle |
 | `POST` | `/api/admin/schemas/import` | `super_admin` | Load a bundle. See [Moving content types between projects](content-type-portability.md) |
 | `GET`, `POST` | `/api/admin/schemas/presets` | `admin` | List presets, or save one of your own. Saving needs the `schema-pro` feature |

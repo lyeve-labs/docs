@@ -339,6 +339,19 @@ give the route a [limit of its own](rate-limiting.md#give-a-public-route-its-own
 `translation_status` and the resolved `title`, `body` and `meta`. When the entry has no translation at all, `title` is empty and
 `body` is `{}`. An empty `locale` means `en`.
 
+The route serves only a published entry of a content type that an
+[access rule](access-rules.md) for the `@anonymous` role lets read, and only when the entry
+meets that rule's row condition. Any other entry answers `404`. The answer leaves out the
+fields the rule's mask names and every field the content type marks private. Writing a rule for
+`@anonymous` needs no license, and the role does not count toward the roles that hold rules:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/permissions \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"role": "@anonymous", "schema_name": "news", "actions": ["read"]}'
+```
+
 ## Flows
 
 The `localization.resolve` node reads an entry in a locale. It is free.
