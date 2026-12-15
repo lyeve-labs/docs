@@ -184,6 +184,8 @@ YAML** shows the draft as YAML, and **Hide YAML** folds it away. **Put on
 canvas** stays disabled while a problem remains, and the card says why. Ask
 the assistant to fix the problems, and it drafts again.
 
+![The flow editor for Order digest with the assistant panel open on the right. Under the prompt, a card titled "Flow draft, 3 nodes" carries a No problems badge and the Put on canvas, Show YAML and Discard buttons, while the canvas still holds only the API request trigger.](images/build-a-flow-with-the-assistant.png)
+
 </div>
 <div data-path="api">
 
