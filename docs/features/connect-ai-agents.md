@@ -279,7 +279,8 @@ curl -X POST http://localhost:3002/api/v1/mcp \
 ```
 
 On the free tier an agent can start a site only while the tenant has none, so the second free
-site stays a person's.
+site stays a person's. The last free page of a site and of the tenant stays a person's too, so an
+agent's new page is refused once the site holds 9 pages or the tenant 19.
 
 ## Disconnect an agent and allow it again
 

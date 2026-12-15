@@ -153,6 +153,7 @@ curl http://localhost:3002/api/v1/builder/agent/sites \
 |---|---|
 | A field marked **Private** or **No AI** | Left out of every read. A draft that writes a marked field, a page's blocks or the theme's tokens, is refused with `403` and the code `field_withheld` |
 | Sites on the free tier | An agent can start a site only while the tenant has none. The second free site stays a person's, so a draft site past that is refused with `402` and `cap_exceeded` naming `builder.sites`. A license with `builder-pro` lifts it |
+| Pages on the free tier | The last free page of a site and the tenant's last free page stay a person's too. An agent's page is refused with `402` and `cap_exceeded` while the site holds 9 pages, naming `builder.site-pages`, or the tenant holds 19, naming `builder.pages`. A license with `builder-pro` lifts it |
 | Writes a minute | Each API key, and each person across their sessions, may save as many drafts a minute as **Writes a minute for each connection** allows, `120` by default. Past it the answer is `429` with `Retry-After` |
 | Bytes an hour | Each API key, and each person across their sessions, may send 64 MiB of drafts an hour. Past it the answer is `429` with `Retry-After` |
 | A page changed since it was read | A save names the page's revision it read as `base_revision`, and a page that changed since answers `409`. Read the page again and retry |
