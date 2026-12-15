@@ -63,10 +63,13 @@ install. Swap in the template you chose.
 1. Open **Flows** and choose **New flow**. Enter `Geo redirect` in **Name**,
    keep the slug it fills in, and choose **Create**.
 2. In the editor, choose **More actions** (the `...` button beside **Flows**)
-   and then **Use a template**. Each card shows a template's title, and a pro
-   template on an engine without `flow-pro` reads
-   **Not enabled on this engine**.
-3. Choose **Use** on **Send visitors to their region**, then **Save**.
+   and then **Use a template**. Each card shows a template's title and, after
+   **Needs**, the datasources, variables and secret variables it expects, each
+   linking to the page that sets it up. A pro template on an instance whose
+   license lacks `flow-pro` reads **Not included in your license**.
+3. Choose **Use** on **Send visitors to their region**.
+4. Select the trigger on the canvas, type `example.com` in **Redirect hosts**
+   and press Enter. Then choose **Save**.
 
 The flow keeps the name and slug you gave it. Nothing is saved until you
 choose **Save**.
@@ -89,14 +92,21 @@ nightly-sheet-export	pro	false
 edge-geo-redirect	free	true
 ```
 
+Each template also lists `needs`, what it expects the tenant to have set up,
+one `kind:name` entry each: `datasource`, `variable`, `secret` for a secret
+variable, or `capability`, such as `secret:import_feed_token` or
+`capability:flow-pro`.
+
 The create body takes only `name`, `slug`, `description` and `definition`, so
-pick those out of the list:
+pick those out of the list, and add `example.com` to the trigger's
+`redirect_hosts`:
 
 ```bash
 curl -s http://localhost:3001/api/admin/flows/templates \
   -H "Authorization: Bearer $TOKEN" \
   | jq '.data[] | select(.id == "edge-geo-redirect")
-        | {name: .name, slug: .definition.slug, description: .description, definition: .definition}' \
+        | {name: .name, slug: .definition.slug, description: .description,
+           definition: (.definition | .trigger.config.redirect_hosts = ["example.com"])}' \
   | curl -X POST http://localhost:3001/api/admin/flows \
       -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
@@ -117,7 +127,7 @@ take a second copy.
 
 On the **Test** tab below the canvas, add `"headers": {"cf-ipcountry": "DE"}`
 to the JSON in **Trigger** and choose **Run test**. The run reads
-`succeeded`. Choose the `pick` step to see its output,
+**Succeeded**. Choose the **Pick a destination** step to see its output,
 `{"to": "https://example.com/de"}`.
 
 </div>
@@ -160,7 +170,10 @@ The answer is `200` with `"status": "active"`.
 </div>
 
 **4. Call it.** This template is public, so it answers on the public URL with
-no credentials. The call is the same on both paths. From the console, the
+no credentials. It redirects to `example.com`, which the trigger lists under
+redirect hosts. Without that entry the run fails and the call answers `500`,
+because a flow redirects only to the host it was called at or to a host its
+trigger lists. The call is the same on both paths. From the console, the
 flow's id is the last part of the editor's address, after `/admin/flows/`:
 
 ```bash
@@ -188,6 +201,11 @@ datasources. Create them before you test:
 
 Only the `admin` and `super_admin` roles manage variables and datasources, from
 a signed-in session. See [connect outside systems](../features/flows.md#connect-outside-systems).
+The same holds for testing and publishing a flow that names a datasource, reads
+a secret variable or a variable that does not exist yet, or calls with
+`auth: variable`. An editor, an admin token or an API key gets `403`, so for
+those templates run the API steps with the session token an admin gets from
+`POST /api/admin/auth/login`.
 
 ## What to know about each template
 
@@ -315,7 +333,8 @@ Both answer at `/api/v1/flows/p/{flow_id}`. Serve them at `/sitemap.xml` and
 Answers `302` to the page for the country in `cf-ipcountry`, which Cloudflare
 sends, and to `https://example.com/` for every other country. Edit the country
 map in the **Pick a destination** node, and change the header name for another
-CDN.
+CDN. List each host the map names under **Redirect hosts** on the trigger, or
+in `redirect_hosts` over the API.
 
 ### `review-workflow`
 

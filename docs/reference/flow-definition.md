@@ -179,6 +179,13 @@ reads `$env` is refused with `$env is not available, name the value instead`,
 and a draft that holds one cannot be published. Read a tenant value through
 `vars` instead.
 
+The expressions of one run build at most 64 MiB of values and take at most 50 million steps
+between them, and they stop when the run times out. Past either bound the node fails with a
+message naming the bound. The expressions of every run on a server also share one memory
+ceiling, 256 MiB unless `FLOW_EXPRESSION_MEMORY_BYTES` sets another number of bytes, and the
+runs of one tenant hold at most half of it. A node that finds the ceiling in use fails with
+`the server's expression memory is in use`, and the flow can run again once other runs end.
+
 | Name | Value |
 | --- | --- |
 | `trigger` | The trigger envelope, below |
@@ -425,12 +432,13 @@ Inputs: none. Outputs: `out`.
 | `cache.key` | expression | no |  | Expression that picks the cache entry, such as trigger.query.customer_id. Default is the request path and query. The surface and the signed-in user are always part of the entry. |
 | `cache.ttl` | duration | yes |  | How long an answer is served from cache. |
 | `method` | one of `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `ANY` | no | `ANY` | HTTP method the flow accepts. ANY accepts every method. |
-| `path` | string | no |  | A URL of your own on the API server, such as /api/v1/orders/sync. It starts with /api/, is literal and unique across the instance, and cannot be under /api/admin or on a path the instance already serves, which always wins over it. Needs the flow-pro capability. Public REST flows only: nothing checks credentials at a path of your own. |
+| `path` | string | no |  | A URL of your own on the API server, such as /api/v1/orders/sync. It starts with /api/, is literal and unique across the instance, and cannot be under /api/admin or on a path the instance already serves, which always wins over it. Needs the flow-pro capability. Public REST flows only: nothing checks credentials at a path of your own. It answers only on its tenant's host. |
 | `protocols` | list of one of `rest`, `graphql`, `grpc`, `realtime` | no | `[rest]` | Which protocols may start the flow. REST is the flow's URLs and is free. GraphQL (the runFlow mutation), gRPC (FlowService.Run) and realtime (a flow.run message on the socket) need the flow-pro capability. Default is REST only. |
 | `rate_limit` | object | no |  | Token bucket per key. |
 | `rate_limit.key` | expression | no |  | Expression that picks the bucket, such as trigger.ip. Default is the client IP. The surface and the signed-in user are always part of the bucket. |
 | `rate_limit.per` | duration | yes |  | Window length, such as 1m. |
 | `rate_limit.requests` | integer | yes |  | Requests allowed per window. |
+| `redirect_hosts` | list of strings | no |  | Other hosts the response may redirect to, such as shop.example.com, or shop.example.com:8443 with a port. Exact names only, with no wildcard. A redirect to a path or to the host the flow was called at is always allowed, and one to any other host fails the run. |
 
 Side effects: None.
 Tier: free.
@@ -461,14 +469,15 @@ Tier: free.
 
 #### `trigger.webhook`
 
-Webhook. Starts the flow when an external system posts to the flow's hook URL. The sender signs the raw body with HMAC-SHA256 using the shared secret and sends the hex digest in the X-Flow-Signature header. A request with a missing or wrong signature is refused before the flow runs. Keep the secret in a secret variable and reference it with an expression, so an export never carries it.
+Webhook. Starts the flow when an external system posts to the flow's hook URL. The sender signs the raw body with HMAC-SHA256 using the shared secret and sends the hex digest in the X-Flow-Signature header. A sender that also sends X-Flow-Timestamp, the Unix time in seconds, signs the timestamp, a period and the body, and its request is refused more than five minutes from the server's clock, so a captured delivery cannot be replayed. A request with a missing or wrong signature is refused before the flow runs. Keep the secret in a secret variable and reference it with an expression, so an export never carries it.
 
 Inputs: none. Outputs: `out`.
 
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `body_limit` | integer | no |  | Largest request body in bytes. Default and at most 1 MiB. Set it lower to refuse large bodies sooner. |
-| `path` | string | no |  | A URL of your own on the API server, such as /api/v1/orders/sync. It starts with /api/, is literal and unique across the instance, and cannot be under /api/admin or on a path the instance already serves, which always wins over it. Needs the flow-pro capability. The signature is checked there as on the hook URL. |
+| `path` | string | no |  | A URL of your own on the API server, such as /api/v1/orders/sync. It starts with /api/, is literal and unique across the instance, and cannot be under /api/admin or on a path the instance already serves, which always wins over it. Needs the flow-pro capability. The signature is checked there as on the hook URL. It answers only on its tenant's host. |
+| `require_timestamp` | boolean | no |  | Refuse a request that has no X-Flow-Timestamp header. Turn it on once the sender signs a timestamp: without it, a captured delivery can be sent again with its timestamp moved into the body. |
 | `secret` | string | yes |  | Shared HMAC secret. Use {{ vars.<name> }} with a secret variable. |
 
 Side effects: None.
@@ -571,7 +580,7 @@ Inputs: `in` (accepts several edges). Outputs: `out`.
 
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `auth` | one of `caller`, `variable` | yes |  | Whose credential the call carries: caller (the HTTP request that started the run) or variable (a secret variable). |
+| `auth` | one of `caller`, `variable` | yes |  | Whose credential the call carries: caller (the HTTP request that started the run) or variable (a secret variable). Caller is refused on a public trigger. |
 | `fields` | list of strings | no |  | Fields to fill. Default every field the node may fill except json fields. |
 | `instructions` | string | no |  | Guidance for every field, beside each field's help text. |
 | `schema` | string | yes |  | Content type whose fields are filled. |
@@ -857,14 +866,14 @@ Nodes that reach another system: the instance's own API, another flow, or a chat
 
 #### `api.call`
 
-Call own API. Calls this instance's own API: content, every other API route and other flows, under that route's own permission, license and rate checks. Give a path under /api/. The admin surface is refused. The run's tenant travels with the call. Auth caller forwards the Authorization header, API key and cookies of the request that started the run, so the call acts as that user (HTTP triggers only). Auth variable sends a secret variable as a bearer token or an API key, which is how a scheduled or event flow calls a protected route. A JSON body is encoded and a JSON answer decoded. The output is { status, headers, body }. A non-2xx answer fails the node unless allow_failure is set. Calls that reach a flow again stop at five hops.
+Call own API. Calls this instance's own API: content, every other API route and other flows, under that route's own permission, license and rate checks. Give a path under /api/. The admin surface is refused. The run's tenant travels with the call. Auth caller forwards the Authorization header, API key and cookies of the request that started the run, so the call acts as that user (HTTP triggers that are not public only). It forwards no credential from a public or webhook URL. Auth variable sends a secret variable as a bearer token or an API key, which is how a scheduled or event flow calls a protected route. A JSON body is encoded and a JSON answer decoded. The output is { status, headers, body }. A non-2xx answer fails the node unless allow_failure is set. Calls that reach a flow again stop at five hops.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `allow_failure` | boolean | no |  | Return a non-2xx answer as output instead of failing the node. |
-| `auth` | one of `none`, `caller`, `variable` | no | `none` | Whose credential the call carries: none, caller (the Authorization header, API key and cookies of the HTTP request that started the run) or variable (a secret variable). |
+| `auth` | one of `none`, `caller`, `variable` | no | `none` | Whose credential the call carries: none, caller (the Authorization header, API key and cookies of the HTTP request that started the run) or variable (a secret variable). Caller is refused on a public trigger. |
 | `body` | any | no |  | Request body. An object or list is sent as JSON, a string as is. |
 | `headers` | map of strings | no |  | Extra request headers. Authorization, Cookie, X-API-Key, X-Tenant-ID and X-CSRF-Token are refused here, because auth sets them. |
 | `method` | one of `GET`, `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE` | no |  | HTTP method. Default GET. |
@@ -1237,14 +1246,14 @@ config:
 
 #### `response`
 
-Response. Ends the run and, on an HTTP trigger, answers the caller with this status, these headers and this body. A body that is exactly one expression keeps its type, so {{ input }} returns the upstream list as JSON. Nothing after this node runs. A flow with an HTTP trigger and no response answers 200 with the last output.
+Response. Ends the run and, on an HTTP trigger, answers the caller with this status, these headers and this body. A body that is exactly one expression keeps its type, so {{ input }} returns the upstream list as JSON. Nothing after this node runs. A flow with an HTTP trigger and no response answers 200 with the last output. The answer keeps the engine's security headers and is served under a content security policy with sandbox, so an HTML body is static markup that runs no script, submits no form and applies no inline style.
 
 Inputs: `in` (accepts several edges). Outputs: none.
 
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `body` | any | no |  | Response body. {{ input }} sends the upstream output. |
-| `headers` | map of strings | no |  | Response headers. |
+| `headers` | map of strings | no |  | Response headers. Only Content-Type, Cache-Control, Content-Disposition, Content-Language, ETag, Last-Modified, Vary and Location are sent, and any other is dropped. A Location on a host the trigger does not allow fails the run. |
 | `status` | integer | no |  | HTTP status. Default 200. |
 
 Side effects: None.

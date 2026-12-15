@@ -260,7 +260,7 @@ published.
 <div data-path="console">
 
 On the **Test** tab below the canvas, add `"query": {"state": "open"}` to the
-JSON in **Trigger** and choose **Run test**. The run reads `succeeded`, with
+JSON in **Trigger** and choose **Run test**. The run reads **Succeeded**, with
 the steps `trigger`, `orders`, `shipments`, `join` and `respond` listed beside
 it. Choose a step to see what went in and what came out.
 
