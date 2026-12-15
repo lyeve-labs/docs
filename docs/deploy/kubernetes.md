@@ -179,7 +179,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.66.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.67.0   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -313,7 +313,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.31.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.33.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -628,6 +628,33 @@ creates its key on the state volume and keeps media on the uploads volume. Use
 while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
 restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
 
+## Upgrading to engine 0.67.0 and console 0.33.0
+
+Upgrade the engine first and the console once the engine is ready. Console 0.33.0 drafts flows
+in the assistant panel only with engine 0.67.0, and an older engine refuses every assistant
+prompt sent while a flow is open. The engine adds one optional setting for the ConfigMap,
+`FLOW_EXPRESSION_MEMORY_BYTES`, the memory the flow expressions of every run in a pod share,
+256 MiB by default. Before you upgrade, find each published flow whose public API request
+trigger reaches an `api.call` or `content.fill` node with `auth: caller`, and switch the node to
+`auth: none` or `auth: variable`: such a flow fails when it runs on 0.67.0. A flow answer now
+keeps the engine's security headers and is served under a sandboxed content security policy,
+so purge what a CDN cached from flows before the upgrade. Testing or publishing a flow that
+reaches a datasource or a secret needs an admin signed in, not a token. The upgrade removes the
+`before_` events from stored webhooks. With `SECURE_COOKIE=true` behind a Gateway that ends TLS,
+the engine's calls to its own API now pass whether or not `TRUSTED_PROXIES` lists loopback.
+Since console 0.32.0 the console also reaches the engine through its own public address, and
+the [engine proxy](#console-deployment-and-service) inside the cluster stays the shorter hop.
+[Docker Compose](docker-compose.md#upgrading-to-engine-0670-and-console-0330) lists the rest. An
+install made before the rename names its console Deployment and container `lyeve-admin`, so use
+that name in the commands:
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.67.0
+kubectl -n lyeve rollout status deploy/lyeve-core
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.33.0
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
+
 ## Upgrading to console 0.31.0
 
 Console 0.31.0 runs in front of engine 0.66.0, so only the console image changes, and from an
@@ -837,7 +864,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.31.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
+has received every release through 0.33.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
 install made before the rename names its Deployment and container `lyeve-admin`, so use that
 name in the command:
 
