@@ -31,7 +31,7 @@ A role is a name on an account. The console offers four:
 |---|---|---|
 | `super_admin` | Every tenant | Everything: users and their roles, access rules, sign-in providers, the license, tenants and every setting. Never limited by an access rule. |
 | `admin` | Its own tenant | Run the tenant in the console: content types, content, media, flows, API keys and its own admin tokens. Reads and writes every content type, in the console and on the Content API, until an access rule names `admin`. From then on that rule decides. |
-| `editor` | Its own tenant | Create, change, publish and delete entries through the Content API, where an access rule allows it. A user created without a role gets this one. |
+| `editor` | Its own tenant | Create, change, publish and delete entries through the Content API, where an access rule allows it. |
 | `viewer` | Its own tenant | Reaches content only through the access rules written for it, like a role of your own. The console offers it for accounts and keys that only read. |
 
 Any other role name is yours to define. It opens no admin route on its own,
