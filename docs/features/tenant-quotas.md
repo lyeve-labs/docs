@@ -211,14 +211,16 @@ the edit button on a row opens the same form:
   limit unchecked.
 - **Hard limit** and **Block the tenant past a limit**. A quota blocks only with both on.
   Otherwise the page says the quota is reported and never enforced.
-- **Grace period (hours)**, **Warn at 80%** and **Warn at 90%**. A blank **Grace period**
-  saves `0`, and the engine blocks at once whatever the field's hint says.
+- **Grace period (hours)**, **Warn at 80%** and **Warn at 90%**. A new quota opens at 24
+  hours, and a blank **Grace period** saves 24. A `0` you type saves as `0`, and the engine then
+  blocks the tenant the moment it passes a hard limit.
 
 The edit button and the edit form's **Delete** work only on the quota of the tenant you are
 signed in to, because the list shows only that one. The edit form's **Delete** removes the
-quota. The list's **API calls** and **Bandwidth**
-columns count requests made with an API key only, as the page says, while a hard limit counts
-every request the tenant makes.
+quota. **Usage this month**, above the quotas, lists the API calls, storage and bandwidth of
+each tenant you can see, with or without a quota. Its **API calls** and **Bandwidth** columns,
+and the list's, count requests made with an API key only, as the page says, while a hard limit
+counts every request the tenant makes.
 
 </div>
 <div data-path="api">

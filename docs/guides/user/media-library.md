@@ -19,15 +19,16 @@ The same tasks over the Admin API, with every setting, are on [Media](../../feat
 ## Upload files
 
 1. Open **Media library** and choose **Upload files**.
-2. Choose one or more files. The picker offers images, PDFs, video, audio and text files.
+2. Choose one or more files. The picker offers images, PDFs, video, audio and text files, and
+   no SVG files. The page states the default limit, a file up to 10.0 MB.
 3. A message confirms how many were uploaded, such as **Uploaded 2 files**.
 
 Uploads land in the top folder with no alt text. Add both in the file's details, below.
 
 Each file is checked as it arrives. A file whose content does not match its type is refused,
 and SVG files are always refused. A file is limited to 100 MiB by default, but the server
-refuses a request over 10 MiB unless your operator raises that limit too. Images get
-thumbnails on their own.
+refuses a request over 10 MiB unless your operator raises that limit too. A file over a limit
+gets a message that names the file and the limit. Images get thumbnails on their own.
 
 ## Import a file from another site
 

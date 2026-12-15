@@ -335,7 +335,7 @@ super admin:
 3. Under **Channels**, enter `ops@example.com` in **Email**, then choose **Create**.
 
 The rule is listed with **On** and **1 email**. Without `alerts-pro`, the Slack, Discord,
-webhook and PagerDuty fields say they are not enabled on this instance.
+webhook and PagerDuty fields say they are not included in your license.
 
 </div>
 <div data-path="api">
