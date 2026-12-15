@@ -40,7 +40,7 @@ It offers three tools:
 
 | Tool | What it does |
 |---|---|
-| `search_api` | Finds up to 8 operations for a few words, such as `list content types` |
+| `search_api` | Finds up to 8 operations for a few words, such as `list content types`, for a tag, such as `Builder`, or for both. Each result names its tags |
 | `describe_api` | Shows one operation's parameters, body, effect and roles, and whether `call_api` runs it for this credential |
 | `call_api` | Calls one operation as the credential and returns the engine's answer |
 
@@ -52,6 +52,10 @@ It offers three tools:
 - It does not name a field marked **Private** or **No AI**.
 - It does not start a call to an AI model, which would send data to the model's provider.
 - An admin operation arrives through the Admin API's endpoint.
+
+It also offers resources that describe the site builder, and a prompt that gives an agent the
+order of steps to build a site, as [Build a site with an agent](#build-a-site-with-an-agent)
+describes.
 
 A refused call comes back to the agent as a tool result that says why. A request sent from a web
 page on another origin is refused with `403`.
@@ -230,6 +234,53 @@ The license is read on every request, so a new license lifts the limit with no r
 `ai-pro` lapses, every connected agent keeps working, whatever its roles, and only the next new
 agent is refused.
 
+## Build a site with an agent
+
+An agent can build a site in the [builder](builder.md) as drafts a person reviews and publishes.
+It reads and saves through the builder's agent operations, which `search_api` lists with the tag
+`Builder`, under the rules in
+[Let an agent build a site](../builder/assistant.md#let-an-agent-build-a-site): an editor's
+rights, a write limit and a byte limit for each key, and nothing that publishes, deletes or
+archives. The builder must be turned on for the tenant, and the agent's key needs the scopes
+that page names besides `mcp:create`.
+
+The server describes the builder to the agent as resources, which the agent lists with
+`resources/list` and `resources/templates/list` and reads with `resources/read`:
+
+| Resource | What it holds |
+|---|---|
+| `lyeve://builder/page-format` | How a page's document is written, with the JSON Schema every saved document meets |
+| `lyeve://builder/presets` | The sample sites a new site can start from and the blocks they use |
+| `lyeve://builder/sites/{site}/blocks` | Every block the site draws, with what each one is for, its versions, variants and props |
+| `lyeve://builder/sites/{site}/theme-tokens` | The theme's token values, the tokens the site draws, the default colors and the fonts |
+| `lyeve://builder/sites/{site}/pages/{page}` | One page with its draft document |
+
+A resource is read with the agent's own credential, and a field marked **Private** or **No AI**
+is left out of it, as it is from a tool result. A resource longer than 32 KiB arrives in parts of
+at most 32 KiB. Each part names its number, the count of parts and the address of the next one,
+and the parts joined in order are the resource. A part read after the resource changed is
+refused, and the agent starts again from the first part.
+
+The prompt `build-a-site` gives the agent the order of steps: read the limits, the page format,
+the presets and the site's blocks, start a draft site or work in one, plan, add pages and
+sections, change blocks on the page's current revision, set the theme, and report each block it
+placed and why. It takes two arguments:
+
+| Argument | Meaning |
+|---|---|
+| `brief` | Required. What the site is for and who it serves, up to 4000 characters |
+| `site` | The id of a site to work in. Leave it out to start a new draft site |
+
+```bash
+curl -X POST http://localhost:3002/api/v1/mcp \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc": "2.0", "id": 3, "method": "prompts/get", "params": {"name": "build-a-site", "arguments": {"brief": "A site for a bakery with its menu and opening hours"}}}'
+```
+
+On the free tier an agent can start a site only while the tenant has none, so the second free
+site stays a person's.
+
 ## Disconnect an agent and allow it again
 
 Disconnecting takes an agent off the MCP server. Its key or account still works everywhere else,
@@ -369,3 +420,5 @@ In the console, **Settings > MCP server** holds each one: the **MCP server** swi
 - [AI](ai.md): what is free and what `ai-pro` adds.
 - [API keys](api-keys.md): roles, scopes and revoking a key.
 - [AI assistant](ai-assistant.md): the assistant inside LyEve Console.
+- [Build with the assistant](../builder/assistant.md): the builder's assistant and its agent
+  operations.
