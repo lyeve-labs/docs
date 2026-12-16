@@ -509,7 +509,7 @@ Each feature lists its own settings on its page. Find a variable here by its pre
 | Realtime | `REALTIME_*` | [Realtime](../features/realtime.md) |
 | Message brokers | `EVENT_BUS`, `NATS_*`, `KAFKA_*`, `RABBITMQ_*` | [Message broker events](../features/message-broker-events.md) |
 | Outbound webhooks | `WEBHOOK_ALLOWED_PRIVATE_NETWORKS` | [Webhooks](../features/webhooks.md) |
-| Flows | `FLOW_RUN_RETENTION`, `FLOW_CRON_ENABLED` | [Flows](../features/flows.md) |
+| Flows | `FLOW_RUN_RETENTION`, `FLOW_CRON_ENABLED`, `FLOW_EXPRESSION_MEMORY_BYTES` | [Flows](../features/flows.md), [Flow definition format](flow-definition.md#expressions) |
 | Metrics export | `METRICS_*` other than `METRICS_TOKEN` | [Metrics export](../features/metrics-export.md) |
 | Error alerts | `ERROR_TRACKING_*`, `SLACK_WEBHOOK_URL`, `DISCORD_WEBHOOK_URL` | [Error tracking](../features/error-tracking.md) |
 | Analytics | `ANALYTICS_*` | [Analytics](../features/analytics.md) |

@@ -192,8 +192,10 @@ A `relation` field takes `relation_to`, the content type it points at, and a
 | `has_one`, `has_many` | On the other side, in a `belongs_to` field there that points back here. | Follows that `belongs_to`. |
 
 - A `belongs_to` is the only kind where `required` means anything.
-- A value sent for a `has_one` or `has_many` is ignored. Set the link on the other entry. To
-  list an author's posts, give `author` a `has_many` field with `relation_to: "post"`.
+- A `has_one` or `has_many` is set on the other entry. To list an author's posts, give
+  `author` a `has_many` field with `relation_to: "post"`. A write that sends a value for one
+  is accepted when the value equals what a read returns, so an entry read with `populate`
+  saves back unchanged. Any other value answers `422` naming the field.
 - A `has_one` or `has_many` reads the key a `belongs_to` on the other content type holds
   when it points back here. With one such `belongs_to`, its key is read, whatever the field is
   called, so the blog's works whether the post's field is `author` or `writer`. With two, name
@@ -224,9 +226,12 @@ on the other type is left out either way. The
 [public delivery routes](../features/content-delivery.md#the-url-grammar) keep their own,
 smaller limits.
 
-A `many_to_many` is
-read with `GET /api/v1/content/{type}/{id}/relations/{field}` and replaced with `PUT` on the
-same path and `{"ids": ["<id>", "<id>"]}`.
+A `many_to_many` is written with the entry. On a create, an update or a bulk create, send the
+field as a list of ids, or of entries as `populate` returns them, and the links are written in
+the same transaction as the entry. An update that names the field replaces its links. The
+links are also read with `GET /api/v1/content/{type}/{id}/relations/{field}` and replaced with
+`PUT` on the same path and `{"ids": ["<id>", "<id>"]}`. A `many_to_many` from a content type
+to itself keeps no links, and a value sent for one answers `422` naming the field.
 
 Relations behave the same on PostgreSQL, MySQL and SQL Server.
 

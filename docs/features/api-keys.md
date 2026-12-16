@@ -46,7 +46,8 @@ and **Revoked** narrow the list.
    with **viewer** ticked. Choose under **Access** what it may reach on each
    part of the Content API. The form lists the scopes it will grant. A key
    that creates, updates or deletes content needs **editor**, and the form
-   refuses it without that role.
+   refuses it without that role. As the drawer says, a viewer or editor key
+   uses only the content types that a rule on the **Permissions** page allows.
 2. Set **Expires** and the **Request limits** if the key needs them, then
    choose **Create**.
 3. Copy the key from **API key created**. It is not shown again.

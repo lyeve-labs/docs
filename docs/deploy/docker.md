@@ -95,7 +95,7 @@ docker run -d --name lyeve-engine \
   -v lyeve-state:/var/lib/lyeve \
   -v lyeve-uploads:/app/uploads \
   -p 3001:3001 -p 3002:3002 \
-  ghcr.io/lyeve-labs/lyeve-core:0.66.0
+  ghcr.io/lyeve-labs/lyeve-core:0.67.0
 ```
 
 `--memory` caps the engine's memory, and the engine sets Go's soft memory limit to 85% of it, so
@@ -192,6 +192,27 @@ with `{"setup_required":true,"token_source":"log"}`: the token is the one the en
 which `docker logs lyeve-engine 2>&1 | grep setup_token` finds. With `LYEVE_SETUP_TOKEN` set,
 `token_source` is `env`. The [quickstart](../getting-started/quickstart.md) continues from step
 2.
+
+## Upgrading to engine 0.67.0 and console 0.33.0
+
+Upgrade the engine image first, then the console image. Console 0.33.0 drafts flows in the
+assistant panel only with engine 0.67.0, and an older engine refuses every assistant prompt sent
+while a flow is open. The engine adds one optional setting, `FLOW_EXPRESSION_MEMORY_BYTES`, the
+memory the flow expressions of every run on a server share. Before you upgrade, find each
+published flow whose public API request trigger reaches an `api.call` or `content.fill` node with
+`auth: caller`, and switch the node to `auth: none` or `auth: variable`: such a flow fails when
+it runs on 0.67.0. A flow answer now keeps the engine's security headers, passes on only the
+headers that describe it, and is served under a sandboxed content security policy. Testing or
+publishing a flow that reaches a datasource or a secret needs an admin signed in, not a token.
+The upgrade removes the `before_` events from stored webhooks, and a stateless engine does not
+start while a webhook it declares names one. A `many_to_many` field in an entry's data is now
+written with the entry, and content type saves refuse repeated field names, relations with no
+target and a few reserved names. With search on Elasticsearch or Meilisearch, rebuild the index
+once so a field marked private leaves it. Since console 0.32.0 the console also reaches the engine
+through its own public address, though a proxy inside your network stays the shorter hop.
+Engine 0.67.0 still reads `ADMIN_CONSOLE_KEY`, and console 0.33.0 is also published under
+`ghcr.io/lyeve-labs/lyeve-admin`.
+[Docker Compose](docker-compose.md#upgrading-to-engine-0670-and-console-0330) explains each step.
 
 ## Upgrading to console 0.31.0
 
@@ -323,7 +344,7 @@ and a realtime key's content scope.
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so run that image from now
 on. Every 0.25 release is also published under `ghcr.io/lyeve-labs/lyeve-admin` with the same
-tags and digests. The old name has received every release through 0.31.0 so far, and the tags
+tags and digests. The old name has received every release through 0.33.0 so far, and the tags
 already published there stay.
 [Docker Compose](docker-compose.md#upgrading-to-console-0250) has the details.
 

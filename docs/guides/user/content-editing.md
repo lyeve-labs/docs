@@ -38,8 +38,8 @@ Open **Content** in the sidebar. The page lists every content type in your tenan
 4. Choose **Create**.
 
 You return to the content type's list, with the new entry at the top. In a content type that uses
-draft and publish, the entry starts as a draft. See
-[Drafts and publishing](drafts-and-publishing.md).
+draft and publish, the entry starts as a draft, as the form says beside **Create**: you publish
+it from the entry's page. See [Drafts and publishing](drafts-and-publishing.md).
 
 ## How the console names an entry
 
@@ -106,6 +106,8 @@ Open the entry from its content type, change the fields and choose **Save**. Whe
 for the content type, each save that changes something is kept as a revision, so you can look
 back at earlier versions and restore one. The entry page shows
 when the entry was created and, if the content type keeps it, when it was last updated.
+**API address** holds the address your site or app reads the entry from on the Content API,
+with a copy button.
 [Drafts and publishing](drafts-and-publishing.md) covers publishing and the revision history.
 
 ![An entry open in the editor: its status and Unpublish button, its history, the review card and its fields.](images/entry-editor.png)

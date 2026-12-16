@@ -30,7 +30,9 @@ password. If you have no account, ask an administrator to create one.
   See [Magic link sign-in](../features/magic-link-sign-in.md).
 - A **Sign in with** button appears for each identity provider your instance is set up for.
   See [Sign-in options](../integrations/oauth-sso.md).
-- After several failed attempts the form can ask you to complete a captcha.
+- After several failed attempts the form can ask you to complete a captcha. A refused sign-in
+  says that sign-in pauses for a while after several failed attempts, so stop and wait, or
+  reset your password, rather than retry a password you know is right.
 
 A new install has no accounts yet. Its console opens a setup page that asks for the setup token
 and creates the first super admin, as [Installation](../getting-started/installation.md)
@@ -64,12 +66,21 @@ Below them, the rest of the screens are grouped by the question you are asking:
 
 A screen is listed only while the feature behind it runs for your tenant, and only for the
 roles that may open it. A screen for a feature that is not running says so and how to turn it
-on.
+on. A feature your license does not include reads **Not included in your license**. An admin or
+a super admin then gets a link to the license page, and anyone else is told to ask a super
+admin. A limit that is full states the limit.
 
 Your account menu in the header holds **Account and appearance**, **Two-factor
 authentication** and **Trusted devices** where those features run, a link to this
 documentation, and **Sign out**. For an account that may apply schema migrations, the header
 also shows how many are pending, and choosing it lists them.
+
+**What's new** in the header lists what shipped in each engine and console release, newest
+first, with links to the documentation for each change and to the full changelog. A dot marks
+it until you open a release you have not seen. The notes come with the console, so opening
+them contacts no server. A console with a custom brand shows no **What's new**. On a phone,
+**What's new** moves into the account menu and its dot shows on your avatar, and the theme is
+set under **Account and appearance**.
 
 When the engine cannot end your session, **Sign out** says so and keeps you signed in, with a
 **Try again** button. The console signs you out once the engine ends the session, or answers

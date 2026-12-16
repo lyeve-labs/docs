@@ -14,7 +14,7 @@ follow the request id into the engine's log, which names the cause.
 |---|---|---|
 | `401` `authentication required` | No credential, or the token expired. A token lasts 15 minutes by default | Sign in again, or trade your `refresh_token` at `POST /api/admin/auth/refresh` |
 | `401` `session invalidated` | The account's password was set again, its sessions were ended, or it was deleted | Sign in again |
-| `401` `Invalid email or password.` with the right password | Five failed sign-ins within 15 minutes locked the account. A lock answers exactly like a wrong password, and the log says `login refused: account is locked out` | Wait for the 15 minutes to pass |
+| `401` `Invalid email or password.` with the right password | Five failed sign-ins within 15 minutes locked the account. A lock answers exactly like a wrong password, and the log says `login refused: account is locked out` | Wait for the 15 minutes to pass, or reset the password: a confirmed reset or a password change lifts the lock. The console says that sign-in pauses after several failed attempts |
 | `401` `API keys with an admin role are not accepted on the admin API. Use an admin token.` | An API key holding `admin` or `super_admin` called the Admin API | Use an [admin token](../../how-to/admin-tokens.md) |
 | `401` `Admin tokens are accepted on the admin API only.` | An admin token called the Content API or a public route | Use an [API key](../../features/api-keys.md) or a session token there |
 | `401` `invalid metrics token` | `METRICS_TOKEN` is set, and the bearer token sent to `/api/admin/metrics` is not it. This includes a super admin's own session token | Send `METRICS_TOKEN` |

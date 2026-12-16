@@ -390,13 +390,23 @@ free, as described in [Keep the content model and flows in Git](../how-to/schema
 
 ## Limits
 
-`PUT /api/admin/schemas/{name}` and `POST /api/admin/schemas/migrate` share a budget of ten
-calls per tenant in any five minutes. Past it the answer is `429` with a `Retry-After`
-header:
+Every route that changes a content type spends one budget per tenant, 2,000 changes in any
+five minutes. A save, a delete, a rename, the abandon of a rename and each run of queued
+changes count one change. A preset apply, a preset import and a configuration bundle apply
+count one change for each content type they create or change, and are refused whole once the
+budget cannot cover them. Reads and previews spend nothing. Past the budget the answer is `429`
+with a `Retry-After` header:
 
 ```json
-{ "error": "schema mutation rate limit exceeded", "retry_after": 120 }
+{ "error": "content type mutation rate limit exceeded", "retry_after": 120 }
 ```
+
+A save that would take a content type's table past what the database allows is refused with
+`422` before anything changes. The limits are the database's own: on PostgreSQL 1,600
+columns, on MySQL 1,017 columns, 64 indexes and its row sizes, and on SQL Server 1,024
+columns, 999 indexes and an 8,060-byte row. Content types of the same name in other tenants
+share the table, so their fields count too. A save that takes a table no further past a limit
+still goes through, so a table already past one still takes relabels and removals.
 
 When two replicas apply a change to the same content type at once, one answers `503` with
 `Retry-After: 1`. Send the request again.
@@ -432,8 +442,8 @@ takes a signed-in session.
 | `GET` | `/api/admin/schemas/{name}/history` | `super_admin` | The statements recorded for a content type, newest first, and how many are pending. |
 | `POST` | `/api/admin/schemas/{name}/apply-pending` | `super_admin` | Apply one content type's queue. |
 | `GET` | `/api/admin/migrate` | `super_admin` | Every queued statement, by content type. |
-| `POST` | `/api/admin/migrate/apply` | `super_admin` | Apply every queue. |
-| `POST` | `/api/admin/schemas/migrate` | `super_admin` | Apply every queue and report the count. |
+| `POST` | `/api/admin/migrate/apply` | `super_admin`, signed-in session | Apply every queue. Writes an audit entry naming the caller. |
+| `POST` | `/api/admin/schemas/migrate` | `super_admin`, signed-in session | Apply every queue and report the count. Writes an audit entry naming the caller. |
 | `GET`, `PUT` | `/api/admin/schemas/canvas-layout` | `admin` | Read or save the canvas layout. Saving needs `schema-pro`. |
 | `POST` | `/api/admin/config-sync/export`, `.../diff`, `.../apply` | `super_admin` | Export, compare or apply a configuration bundle. Needs `config-sync`. See [Promote configuration](promote-configuration.md). |
 | `GET` | `/api/v1/schemas`, `/api/v1/schemas/{name}` | signed in | Read content types from the Content API. The list holds only the types the caller may read, and a read of any other answers `403`. |
@@ -446,7 +456,7 @@ The two you meet most:
 
 - `422` with the reason, such as an invalid name or an unknown `field_type`, when
   `POST /api/admin/schemas` refuses a definition. Nothing changes.
-- `429` `schema mutation rate limit exceeded` past ten changes in five minutes.
+- `429` `content type mutation rate limit exceeded` past 2,000 changes in five minutes.
 
 <details>
 <summary>Every error these routes return</summary>
@@ -467,11 +477,13 @@ The two you meet most:
 | `412` | `a content type of this name already exists, and this write was sent to create one only`, code `SCHEMA_EXISTS` | `POST` with `If-None-Match: *` names a content type that exists. |
 | `412` | `the content type changed since the version this write was sent with: read it again and make the change on what it holds now`, code `SCHEMA_VERSION_MISMATCH` | `POST` or a field rename with `If-Match` names a version the content type is no longer at. |
 | `413` | `layout too large` | The canvas layout is over 256 KiB. |
-| `422` | `invalid schema: ...` | `POST` with an invalid name, field or option. |
+| `422` | `invalid schema: ...` | `POST` with an invalid name, field or option, two fields of one name in any case, or a relation field with no `relation_to`. |
+| `422` | `This name is reserved for content types LyEve manages. Choose another name.`, code `schema_name_reserved` | A create or rename onto a reserved name, among them `presets`, `export`, `import` and `migrate`. A tenant that already holds one of these four keeps it. |
+| `422` | A message that names the database's limit the table would pass | A save that would take the table past the database's column, index or row size limit. Nothing changes. |
 | `422` | `schema migration failed` | The database refused the change, such as stored values that do not convert to a new field type. Nothing changes. |
 | `422` | `new_name is required` or `new_name must differ from current name` | Bad rename body. |
 | `422` | `content must be hard or soft` | Bad `content` on delete. |
-| `429` | `schema mutation rate limit exceeded` | Over ten changes in five minutes. |
+| `429` | `content type mutation rate limit exceeded` | Over 2,000 changes in five minutes. |
 | `503` | `another instance is applying DDL for this schema; retry in 1s` | Another replica is changing the same content type. Retry. |
 | `503` | `a lock on this schema's tables is held elsewhere: retry in a few seconds` | An abandon waited on a lock another session holds. Retry after the `Retry-After` seconds. |
 | `503` | A static message | The database could not be reached. |
