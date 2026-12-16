@@ -154,12 +154,15 @@ told to turn it on in AI settings, and anyone else to ask an administrator.
 
 ## In the builder
 
-The [builder](builder.md) has an **Assistant** tab of its own. It reads the open site, its pages,
-sections, theme and content types, and proposes changes to the open page's draft, which you
-apply in the editor. It needs the same provider, budget and switches as the panel in
-LyEve Console. Nothing that publishes, unpublishes, archives or deletes is offered to it. While a
-content type marks a page's blocks **Private** or **No AI**, the assistant does not see them and
-does not offer a draft save, because a save writes the whole page.
+The [builder](builder.md) has an assistant of its own: an **Assistant** button in its header
+on every screen with a site open. It starts draft sites, adds pages and sections, changes
+blocks and sets the theme, and shows each change before you apply it. It needs the same
+provider, budget and switches as the panel in LyEve Console. Nothing it makes is published.
+[Build with the assistant](../builder/assistant.md) covers it.
+
+The panel in LyEve Console can work on your builder sites too. Ask it to read a site or to add a
+page, and it runs the builder's agent operations as you, held to what an editor may do. Each
+one saves a draft, and publishing stays with a person in the builder.
 
 ## Ask from the API
 
@@ -239,6 +242,7 @@ Each conversation is kept as a transcript of kind `engine_assistant` while trans
 - [AI](ai.md): providers, budgets, prompts, transcripts and the tenant's switches.
 - [Schema changes](schema-changes.md): where a content type's fields, help text and marks are
   set.
-- [Builder](builder.md): the app whose **Assistant** tab works on a page's draft.
+- [Build with the assistant](../builder/assistant.md): the builder's assistant and the agent
+  operations.
 - [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md): a flow drafted
   from a description, put on the canvas and refined.
