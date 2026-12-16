@@ -314,8 +314,8 @@ Both live on the trigger.
 <div data-path="console">
 
 Choose the **API request** node. In the **Inspector**, under **Cache**, enter
-`30s` in **ttl**. Under **Rate limit**, enter `120` in **requests** and `1m`
-in **per**. Choose **Save**.
+`30s` in **TTL**. Under **Rate limit**, enter `120` in **Requests** and `1m`
+in **Per**. Choose **Save**.
 
 </div>
 <div data-path="api">
