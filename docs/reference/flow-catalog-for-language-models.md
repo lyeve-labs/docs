@@ -48,11 +48,11 @@ Open **Flows** and choose **Import**. Paste the YAML under
 
 The editor opens on the new draft. A definition with a problem keeps the
 dialog open under **Fix the problems in the definition.**, with one line per
-problem naming the node, the key and what is wrong. A type marked `Tier: pro`
-on an instance without `flow-pro` reads
-**One element uses what this instance does not enable**, followed by the node
-and the reason. Paste those lines back to the model and ask it to fix the
-named key.
+problem naming the node, the key and what is wrong. A node whose type is
+marked `Tier: pro` reads
+**Load orders uses a feature your license does not include.** on an engine
+whose license lacks `flow-pro`, with that node's name in place of Load orders.
+Paste the problem lines back to the model and ask it to fix the named key.
 
 </div>
 <div data-path="api">
