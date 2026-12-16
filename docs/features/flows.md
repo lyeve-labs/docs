@@ -40,7 +40,9 @@ node types on the left, the canvas in the middle and the **Inspector** for the
 selected node on the right. **Save** keeps the draft and **Publish** makes it a
 new version. Below the canvas, the **Test** tab runs the draft on a trigger
 payload you edit, and **Runs** lists every run with its status, kind and
-duration.
+duration. With the [AI](ai.md) feature, the console's
+[assistant](ai-assistant.md#on-a-flow) works on the open flow from its panel
+on the right, for anyone who may edit the flow.
 
 ![The editor for the Hello flow, published as version 1, with an API request trigger joined to a response node named greet, the Inspector showing the trigger, and two succeeded runs under Runs, one live and one test.](images/flows.png)
 
@@ -183,7 +185,7 @@ curl "http://localhost:3002/api/v1/flows/hello?name=Ada" \
 |---|---|---|
 | A template | One of the eighteen starter flows is close to what you need. | [Flow templates](../how-to/flow-templates.md) |
 | The canvas | You want to see the steps as you build them. | [Build a custom API with flows](../how-to/build-a-custom-api-with-flows.md) |
-| The assistant | You would rather describe the flow in plain words and edit the draft. Needs the [AI](ai.md) feature. | [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md) |
+| The assistant | You would rather describe the flow in plain words, then put the draft on the canvas and edit it. Needs the [AI](ai.md) feature. | [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md) |
 | A file in your repository | Flows should be reviewed and promoted like code. | [Schema and flows as code](../how-to/schema-and-flows-as-code.md) |
 
 Every option produces the same definition. The
