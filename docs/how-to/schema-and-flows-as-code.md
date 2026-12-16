@@ -52,7 +52,9 @@ with a second factor, and the answer carried a challenge instead. Finish it as
 several tenants, add `-H "X-Tenant-ID: acme"` to each call to act in that
 tenant. For the export and the flow steps alone, an
 [admin token](admin-tokens.md) with `schemas:read`, `flows:read` and
-`flows:write` works too, in the tenant it was issued for.
+`flows:write` works too, in the tenant it was issued for. Publishing a flow that
+names a datasource, reads a secret variable or calls with `auth: variable` is
+the exception: it needs an admin's session, and a token gets `403`.
 
 </div>
 </div>

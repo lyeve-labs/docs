@@ -32,8 +32,11 @@ PostgreSQL, MySQL and SQL Server.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Schema builder** and choose **New content type**.
-2. Enter `Author` in **Display name** and `author` in **Machine name**.
+1. Open **Schema builder** and choose **New content type**. **New content type** on the
+   **Dashboard** opens the same blank content type.
+2. Enter `Author` in **Display name** and `author` in **Machine name**. Under the machine
+   name the builder shows the API path the content type will answer on,
+   `/api/v1/content/author`, and each field carries one line on what its type holds.
 3. Choose **Add field**, name it `name`, keep the type `text` and tick **Req**.
 4. Choose **Add field**, name it `bio` and keep the type `text`.
 5. Choose **Save**.
@@ -172,48 +175,18 @@ covers renames and removals.
 
 ## 5. Turn on drafts and publishing
 
-With drafts on, each post carries a status: `draft`, `published` or `archived`. Only the API
-turns drafts on: the schema builder in console v0.25.0 has no switch for them. If you followed
+With drafts on, each post carries a status: `draft`, `published` or `archived`. If you followed
 the API steps, `post-schema.json` turned them on in step 4, so go on to step 6.
 
-From the console path, run two commands. They use the address of
-[Run the engine and the console together](engine-and-console.md). An engine on its own takes
-the same calls on port 3001. Sign in with your console account and keep the token:
+From the console path:
 
-```bash
-curl -X POST http://localhost:8080/api/admin/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email": "you@example.com", "password": "<your password>"}'
+1. In **Schema builder**, choose **Post** in the list of content types.
+2. Open **Table settings** and tick **Draft and publish**.
+3. Choose **Save**.
 
-export TOKEN="<the token from the answer>"
-```
-
-Then save Post again with drafts turned on:
-
-```bash
-curl -X POST http://localhost:8080/api/admin/schemas \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-        "name": "post",
-        "display_name": "Post",
-        "with_draft_publish": true,
-        "fields": [
-          { "name": "title", "field_type": "text", "required": true },
-          { "name": "body", "field_type": "rich_text" },
-          { "name": "slug", "field_type": "text", "indexed": true },
-          { "name": "author", "field_type": "relation", "relation_type": "belongs_to", "relation_to": "author" }
-        ]
-      }'
-```
-
-The answer is `200` with `"with_draft_publish": true`.
-
-:::note
-A schema builder that had Post open before this call still holds the definition without drafts.
-A save from it is refused with `Someone changed this content type after you opened it`, and Post
-keeps its drafts. Choose **Reload** beside that message, then make your change again.
-:::
+Entries already saved stay published, so the Quickstart's first post is now `published`. Once
+Post is saved with drafts, the box stays ticked and cannot be cleared, because turning drafts
+off would serve every draft.
 
 ## 6. Write an author and a post
 
@@ -355,9 +328,10 @@ Your account may read drafts, so a draft comes back as well. A caller who may no
 gets `404` for one.
 
 :::tip[A post with several authors]
-Give `author` the `relation_type` `many_to_many` instead. The authors are then set with
-`PUT /api/v1/content/post/{id}/relations/author` and a body of `{"ids": [...]}`, which
-answers `204`, and read with `GET` on the same path. [The data model](../concepts/data-model.md)
+Give `author` the `relation_type` `many_to_many` instead. Send the authors' ids as a list in
+`author`, such as `"author": ["<id>", "<id>"]`, when you create or update the post. They can
+also be set with `PUT /api/v1/content/post/{id}/relations/author` and a body of
+`{"ids": [...]}`, which answers `204`, and read with `GET` on the same path. [The data model](../concepts/data-model.md)
 describes each kind of relation and what deleting an entry does to it.
 :::
 

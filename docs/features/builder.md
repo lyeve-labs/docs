@@ -239,5 +239,5 @@ Tailwind's stock colors, such as `bg-red-500`, draw nothing: a site's colors are
   connection.
 - [Sites and pages](../builder/sites-and-pages.md) and [Publish](../builder/publishing.md):
   working in the builder and making a change live.
-- [AI assistant](ai-assistant.md): the builder's **Assistant** tab, which needs an AI
-  provider.
+- [Build with the assistant](../builder/assistant.md): the builder's assistant, which needs an AI
+  provider, and how an outside agent builds a site as drafts.

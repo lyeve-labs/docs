@@ -38,8 +38,24 @@ Open a content type to see its entries, the most recently changed first.
 - The pager under the table moves between pages and shows the total.
 - The **Content type** box at the top jumps to another content type without going back.
 
-The entry list has no status filter and no sort. To find entries by their words, or to narrow
-by status, use search.
+Narrow and order the list from the controls above it:
+
+- **Search entries.** Type in the search box. The list keeps the entries whose title, slug or
+  text fields contain your words, in any case.
+- **Status.** On a content type with draft and publish, choose **All**, **Draft**,
+  **Published** or **Archived**.
+- **Add filter.** Pick a **Field**, a **Condition** such as **is**, **contains**, **is any
+  of**, **is after** or **is empty**, and a **Value**. The list updates as soon as the row is
+  complete. A relation field also offers the fields of the content type it points to, such as
+  `author.name`. With two or more filters, **Show entries that match** chooses **All filters**
+  or **Any filter**. **Clear filters** removes them.
+- **Sort.** Choose a column header to sort by it, and choose it again to reverse the order.
+  The list starts with the most recently updated entry.
+- **Columns.** Choose which fields show as columns.
+
+The address of the page holds the whole view, so a link you share opens the same list. The
+console also remembers the last view of each content type in your browser, and **Reset view**
+goes back to the plain list. Search, filters and sort skip the fields your role may not read.
 
 ## Search by words
 
@@ -68,8 +84,9 @@ The **Search** page holds the settings that shape every search in your tenant.
 - **Public search.** Under **Searchable by anyone**, check each content type your site may search
   without signing in, and choose **Save**. Your site's developer then calls the public search
   route described on [Search](../../features/search.md#let-anyone-search-your-site). A public
-  search matches every field of a listed content type, and its snippets can quote any of them, so
-  list only content types whose fields may all be public.
+  search matches every field of a listed content type except the fields marked private, and its
+  snippets can quote any field it matches, so list only content types whose other fields may all
+  be public.
 
 **Last 30 days** shows how many searches ran and how many found nothing. A `super_admin` also
 sees **Rebuild index**, which is needed once after your operator moves search to

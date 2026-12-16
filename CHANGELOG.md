@@ -4,6 +4,25 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.20.0] - 2026-12-16
+
+### Added
+
+- The documentation describes engine 0.67.0 and console 0.33.0.
+- The upgrade notes for Docker, Docker Compose and Kubernetes have a section for engine 0.67.0 and console 0.33.0. Upgrade the engine first. Switch public flows off caller credentials before the upgrade. Flow answers keep the engine's security headers and redirect only to the host they were called at or a host their trigger lists. Testing or publishing a flow that reaches credentials needs an admin session, and `FLOW_EXPRESSION_MEMORY_BYTES` sets the memory flow expressions share.
+- A builder page describes the assistant drafting sites, pages, sections and theme changes, and an outside agent building a site as drafts through the builder's agent operations or over MCP.
+- The flow guide describes drafting a flow in the console's assistant panel.
+- The entry list guide describes search, the status filter, field filters, sort, columns and saved views.
+
+### Changed
+
+- The flow definition reference describes the headers a flow answer keeps, `redirect_hosts`, `require_timestamp` and the expression memory limits. The custom API guide's redirect example lists its host.
+- The content guides describe relation writes, the schema limits, **Draft and publish** under **Table settings**, and the API address on a new entry.
+- The console pages describe What's new, the user form, the license wording, quota grace and the media upload limit.
+- The roles guide no longer names editor as the role of a user created without one.
+- The source code page points questions and suggestions at GitHub Discussions and keeps the issue trackers for bugs.
+- The deploy guides pin `0.67.0` and `0.33.0`.
+
 ## [0.19.0] - 2026-12-14
 
 ### Added

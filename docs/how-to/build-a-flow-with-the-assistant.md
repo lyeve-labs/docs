@@ -1,24 +1,27 @@
 ---
 title: Build a flow with the assistant
-description: "Describe a flow in plain words in the flow editor, then read the validated draft and accept it onto the canvas. Refine it and ask about any node."
+description: "Describe a flow in plain words in the console's assistant, then read the validated draft and put it on the canvas. Refine it and ask about any node."
 sidebar:
   order: 11
 ---
 
 > **Included free** on every install.
 
-Instead of dragging nodes onto the canvas, you can tell the flow editor what
+Instead of dragging nodes onto the canvas, you can tell the assistant what
 you want and get a draft back. This guide builds one flow that way: when a
 support ticket is created, classify it and email the right team. The assistant
 drafts against your instance's own node catalog and checks every draft before
-you see it. It never saves or publishes anything: you accept, save, test and
-publish, as with a flow you drew by hand.
+you see it. It never saves or publishes anything: you put the draft on the
+canvas, then save, test and publish, as with a flow you drew by hand.
 
 ## Before you start
 
 - **AI is set up.** The tenant's AI switch is on
   on the **Settings** tab of **Operations > AI**, and the tenant has an
-  enabled provider. See [AI](../features/ai.md#connect-a-provider).
+  enabled provider. See [AI](../features/ai.md#connect-a-provider). In the
+  console the [assistant](../features/ai-assistant.md#what-it-needs) needs its
+  own switch on too, and a monthly budget on the provider for anyone below
+  admin.
 - **The nodes you ask for are licensed.** The example uses `email.send`,
   which needs `flow-pro`. The assistant may draft a node
   your license does not cover, and then saving the flow answers `402`. See
@@ -26,8 +29,9 @@ publish, as with a flow you drew by hand.
 - **An email sender** is configured, for the example's mail. See
   [email](../features/email.md).
 - **A `tickets` content type** with `subject` and `body` fields.
-- **For the console steps**, you are signed in to LyEve Console as an
-  admin. **For the API steps**, you need an admin token in `TOKEN` and `jq`.
+- **For the console steps**, you are signed in to LyEve Console with a role
+  that may edit the flow. The assistant offers drafts only to a person who
+  may save them. **For the API steps**, you need an admin token in `TOKEN` and `jq`.
   The [quickstart](../getting-started/quickstart.md) shows how to get a
   token.
 
@@ -36,18 +40,18 @@ publish, as with a flow you drew by hand.
 <div class="paths">
 <div data-path="console">
 
-Open **Flows** in the console and open a flow, new or existing. The
-drawer below the canvas has the tabs **Test**, **Runs**, **Assistant** and
-**Guide**. **Assistant** opens with a box headed "Describe the flow" and a
-note saying what is sent: the flow on the canvas, the node catalog and your
-prompt, to the provider configured for this tenant.
+Open **Flows** in the console and open a flow, new or existing. Choose
+**Assistant** in the console's header. The assistant panel opens on the right,
+beside the canvas. Each time you send a message from the flow's page, the
+panel sends the flow on the canvas, saved or not, the node you have selected
+and the problems the editor shows.
 
-What the tab says after you press **Send** tells you what is missing:
+A flow larger than 256 KiB is sent without its definition. The panel then
+says "This flow is too large for the assistant to read, so your message was
+sent without it."
 
-| The tab says | What to fix |
-|---|---|
-| "The assistant is switched off" | The tenant's AI switch is off on the **Settings** tab of **Operations > AI**. |
-| "The assistant is not available" | Read the message under it. `no enabled AI provider configured` means the tenant needs an enabled provider. |
+When the panel refuses a message, it says what is missing. See
+[what the assistant needs](../features/ai-assistant.md#what-it-needs).
 
 </div>
 <div data-path="api">
@@ -66,8 +70,8 @@ With the tenant's AI switch off, the assistant answers `404` with
 </div>
 </div>
 
-The [web application firewall](../features/web-application-firewall.md)
-skips the `catalog` field on both assistant routes, so only your prompt or the
+Over the API, the [web application firewall](../features/web-application-firewall.md)
+skips the `catalog` field on both flow assistant routes, so only your prompt or the
 flow definition can trip a rule. A URL that names a private IP address, for
 example, trips `SSRF-004`. If the firewall refuses the request with `403` and
 `request blocked by WAF`, read the rule ids on `/api/admin/ai/assist/flow` in
@@ -90,9 +94,9 @@ everything else, with the ticket's subject in the email subject.
 <div class="paths">
 <div data-path="console">
 
-Type it in the box and press **Send**. The panel shows "Drafting the flow"
-while the provider answers, then a line with the model, the tokens and the
-estimated cost of the turn.
+Type it under **Message** and press Enter. While the assistant works, the
+panel names each step. Under the answer it shows the model, the tokens used
+and the estimated cost.
 
 </div>
 <div data-path="api">
@@ -166,20 +170,21 @@ edges:
 <div class="paths">
 <div data-path="console">
 
-The draft is shown read-only under **Draft**, beside your prompt. Under it,
-the panel either says "This draft has no problems." or lists what is
-still wrong. Each line names the node, or `flow`, with the path to the
-setting, then the problem:
+The draft arrives in the panel as a card titled with its size, such as
+"Flow draft, 5 nodes", the trigger counted. A badge reads **No problems**, or
+the number of problems with the list under it. Each line names the node, or
+`flow`, with the path to the setting, then the problem:
 
 ```text
 email_billing/config/to   required
 ```
 
-Clicking a line brings that part of the draft into view, and selects the node
-on the canvas when one with that id is there. **Accept** stays disabled while
-a problem remains, and says why.
+Choose a line that names a node to select that node on the canvas. **Show
+YAML** shows the draft as YAML, and **Hide YAML** folds it away. **Put on
+canvas** stays disabled while a problem remains, and the card says why. Ask
+the assistant to fix the problems, and it drafts again.
 
-![The flow editor's Assistant tab with the YAML draft of Route new tickets, the note that the validator accepts this draft, and the Accept and Discard buttons, under a canvas that still holds only the trigger.](images/build-a-flow-with-the-assistant.png)
+![The flow editor for Order digest with the assistant panel open on the right. Under the prompt, a card titled "Flow draft, 3 nodes" carries a No problems badge and the Put on canvas, Show YAML and Discard buttons, while the canvas still holds only the API request trigger.](images/build-a-flow-with-the-assistant.png)
 
 </div>
 <div data-path="api">
@@ -200,22 +205,25 @@ The assistant gets one repair pass: the problems go back to the model once,
 and whatever remains is shown rather than hidden.
 
 :::caution[Email addresses with PII masking]
-With [PII masking](../features/pii-masking.md) licensed, the draft comes back
-with every email address replaced by `[redacted-email]`, in the console and
-over the API. A draft you accept and save keeps `[redacted-email]` as the
+With [PII masking](../features/pii-masking.md) licensed, a draft from the
+API comes back with every email address replaced by `[redacted-email]`. A draft you accept and save keeps `[redacted-email]` as the
 recipient. Put the real addresses back in the inspector, or in the
 definition, before you save.
 :::
 
-## 4. Accept it
+## 4. Put it on the canvas
 
 <div class="paths">
 <div data-path="console">
 
-Press **Accept**. The draft replaces what is on the canvas, and the editor
-says "Draft accepted. Save to keep it." The flow keeps its own slug. Nothing
-is stored until you press **Save**, and leaving the page without saving drops
-the draft. **Discard** closes the draft and the conversation instead.
+Choose **Put on canvas**. The draft replaces what is on the canvas as one
+change, so Ctrl+Z takes it back. The flow keeps its own slug. Nothing is
+stored until you press **Save**, and the card says "On the canvas. Save the
+flow to keep it." **Discard** drops the draft and leaves the canvas as it
+was.
+
+A draft goes only onto the flow it was asked about. On another page the card
+says "Open the flow this draft is for to put it on the canvas."
 
 </div>
 <div data-path="api">
@@ -254,10 +262,11 @@ email subject.
 <div class="paths">
 <div data-path="console">
 
-After the first answer the box reads "Refine the draft". Type the change and
-press **Send**. Each answer is checked the same way and replaces the draft in
-the panel. The canvas changes only when you accept. **Start over** clears the
-conversation.
+Type the change in the same conversation and press Enter. The panel sends
+the flow as it is on the canvas, so put the first draft there before you ask
+for changes to it. Each answer is checked the same way and arrives as a new
+card. The canvas changes only when you put a draft on it. The **New
+conversation** button starts over.
 
 </div>
 <div data-path="api">
@@ -276,12 +285,13 @@ curl -X POST http://localhost:3001/api/admin/ai/assist/flow \
   --data-binary @refine.json -o answer.json
 ```
 
-</div>
-</div>
+Refining over the API needs the tenant to store transcripts, because the
+conversation is kept as one. With storage off, the answer carries no
+`conversation_id`, and each prompt starts fresh from the definition it is
+sent.
 
-Refining needs the tenant to store transcripts, because the conversation is
-kept as one. With storage off, the answer carries no `conversation_id`, and
-each prompt starts fresh from the definition it is sent.
+</div>
+</div>
 
 ## 6. Ask about a node or a problem
 
@@ -289,11 +299,16 @@ each prompt starts fresh from the definition it is sent.
 <div data-path="console">
 
 - **A node.** Select it on the canvas and press the wand button in the
-  inspector, "Ask the assistant about this node". The answer appears under
-  "About" and the node's name.
+  inspector, "Ask the assistant about this node". The panel opens with
+  "Explain the" and the node's name in the message box.
 - **A problem.** Open the problem count in the toolbar, such as
   **1 problem**. "Fix these before publishing" lists each problem with a
-  wand button beside it. Press it to ask the assistant about that problem.
+  wand button beside it. Press it, and the panel opens with "How do I fix
+  this problem?" and the problem in the message box.
+
+The question goes after anything you had already typed, and nothing is sent
+until you press Enter. You can also ask in your own words about the node you
+have selected.
 
 </div>
 <div data-path="api">
@@ -324,15 +339,16 @@ means and how to fix it. The assistant never changes the canvas for you.
 ## What is recorded, and what is sent
 
 Every draft, follow-up and question is part of a transcript of kind
-`flow_assistant`, with the prompt, the answer, the model, the tokens, the
+`flow_assistant`, and a conversation in the console's panel is also kept as
+one of kind `engine_assistant`, with the prompt, the answer, the model, the tokens, the
 latency and the estimated cost of each turn. Read them on the
 **Transcripts** tab of **Operations > AI**, or with
 `GET /api/admin/ai/transcripts?kind=flow_assistant`. They follow the
 retention, switches and privacy handling on the
 [AI](../features/ai.md#read-and-recap-transcripts) page.
 
-The request to your provider carries the tenant's `flow_assistant` prompt, the
-node catalog, the definition on the canvas, your prompt, the earlier turns of
+The request to your provider carries the tenant's `flow_assistant` prompt,
+your own text for it included, the node catalog, the definition on the canvas, your prompt, the earlier turns of
 the conversation and any problems found in the draft. Content entries,
 provider keys and other tenants' flows never go. See
 [what never leaves your instance](../features/ai.md#what-never-leaves-your-instance).

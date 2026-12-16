@@ -33,8 +33,6 @@ AI is in beta, and the assistant with it.
 :::note[Use something else when]
 - Your own code drafts, rewrites or translates entries. Call the content assistant route, as
   [AI](ai.md#use-ai-from-the-api) describes.
-- You want a flow from a description. The flow editor has its own assistant, covered in
-  [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md).
 :::
 
 ## What it needs
@@ -94,6 +92,26 @@ A field's help text guides the value it suggests. In the schema builder, open a 
 text and write up to 500 characters. Editors see it under the field, and the assistant follows
 it.
 
+## On a flow
+
+With a flow open in the editor, the assistant drafts and explains that flow, for a person who may
+edit it. Each message carries the flow on the canvas, saved or not, the node you have selected and
+the problems the editor shows. A flow larger than 256 KiB goes without its definition, and the
+panel says so.
+
+- **Draft a flow.** Describe the flow, or the change you want. The draft arrives as a card such as
+  "Flow draft, 5 nodes", with its problems listed. Choose a problem that names a node to select
+  that node. **Put on canvas** replaces the flow on the canvas as one change, which Ctrl+Z takes
+  back, and nothing is saved until you choose **Save**. It stays disabled while a problem remains.
+  **Show YAML** shows the draft as YAML, and **Discard** drops it.
+- **Explain a node or a problem.** Select a node and choose "Ask the assistant about this node" in
+  the inspector, or the same button beside a problem in the toolbar's problem list. The panel opens
+  with the question in the message box, after anything you had typed, for you to send or change.
+
+The drafts follow the tenant's prompt for the flow assistant, edited or not, as
+[set the prompts](ai.md#set-the-prompts) describes. [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md)
+walks through one flow from a description to a published version.
+
 ## Keep a field from the assistant
 
 In the schema builder, the **No AI** column marks a field the assistant never reads or fills.
@@ -136,12 +154,15 @@ told to turn it on in AI settings, and anyone else to ask an administrator.
 
 ## In the builder
 
-The [builder](builder.md) has an **Assistant** tab of its own. It reads the open site, its pages,
-sections, theme and content types, and proposes changes to the open page's draft, which you
-apply in the editor. It needs the same provider, budget and switches as the panel in
-LyEve Console. Nothing that publishes, unpublishes, archives or deletes is offered to it. While a
-content type marks a page's blocks **Private** or **No AI**, the assistant does not see them and
-does not offer a draft save, because a save writes the whole page.
+The [builder](builder.md) has an assistant of its own: an **Assistant** button in its header
+on every screen with a site open. It starts draft sites, adds pages and sections, changes
+blocks and sets the theme, and shows each change before you apply it. It needs the same
+provider, budget and switches as the panel in LyEve Console. Nothing it makes is published.
+[Build with the assistant](../builder/assistant.md) covers it.
+
+The panel in LyEve Console can work on your builder sites too. Ask it to read a site or to add a
+page, and it runs the builder's agent operations as you, held to what an editor may do. Each
+one saves a draft, and publishing stays with a person in the builder.
 
 ## Ask from the API
 
@@ -221,4 +242,7 @@ Each conversation is kept as a transcript of kind `engine_assistant` while trans
 - [AI](ai.md): providers, budgets, prompts, transcripts and the tenant's switches.
 - [Schema changes](schema-changes.md): where a content type's fields, help text and marks are
   set.
-- [Builder](builder.md): the app whose **Assistant** tab works on a page's draft.
+- [Build with the assistant](../builder/assistant.md): the builder's assistant and the agent
+  operations.
+- [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md): a flow drafted
+  from a description, put on the canvas and refined.

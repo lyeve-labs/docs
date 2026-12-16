@@ -41,6 +41,10 @@ A page can also draw from your engine and post to it.
 and [Take form posts](forms.md) puts a form on a page that saves each post in a content type or
 starts a flow.
 
+[Build with the assistant](assistant.md) covers the assistant that proposes sites, pages,
+sections, blocks and theme changes as drafts, and how an outside agent builds a site the same
+way.
+
 ## What is free
 
 Every tenant may keep, at no charge:

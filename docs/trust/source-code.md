@@ -95,8 +95,10 @@ The other nine are the client libraries and the UI kit, each published on npm:
 - **The MIT license covers the engine and admin code**, including the right to
   modify and redistribute it. Read it, fork it and file bugs in
   [lyeve-core](https://github.com/lyeve-labs/lyeve-core/issues) and
-  [lyeve-console](https://github.com/lyeve-labs/lyeve-console/issues). Support
-  requests go through [lyeve.com/contact](https://lyeve.com/contact/).
+  [lyeve-console](https://github.com/lyeve-labs/lyeve-console/issues). Ask
+  questions and suggest changes in
+  [GitHub Discussions](https://github.com/lyeve-labs/lyeve-core/discussions).
+  Support requests go through [lyeve.com/contact](https://lyeve.com/contact/).
 - **The client libraries are fully open.** You can read, fork and build every
   library your application links against.
 

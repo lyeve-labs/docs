@@ -29,7 +29,10 @@ publish:
 ![The Post content type's entries. The Status column shows one draft and three published entries.](images/entry-list.png)
 
 A content type without draft and publish shows no status and no publish buttons. Its entries
-are live as soon as they are saved.
+are live as soon as they are saved. An administrator turns it on in the schema builder, under
+**Table settings**, with **Draft and publish**. Entries already saved stay published, and once
+the content type is saved with it, the box stays on, because turning it off would serve every
+draft.
 
 ## Publish an entry
 

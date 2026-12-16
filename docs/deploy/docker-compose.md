@@ -294,12 +294,94 @@ docker compose up -d
 ```
 
 `latest` follows every release. For a deliberate upgrade, pin both images to a version tag such
-as `ghcr.io/lyeve-labs/lyeve-core:0.66.0` and `ghcr.io/lyeve-labs/lyeve-console:0.31.0`, and change
+as `ghcr.io/lyeve-labs/lyeve-core:0.67.0` and `ghcr.io/lyeve-labs/lyeve-console:0.33.0`, and change
 the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves, so a new console in front of an older engine shows errors on those
 pages.
+
+### Upgrading to engine 0.67.0 and console 0.33.0
+
+Upgrade the engine first, then the console. Console 0.33.0 drafts flows in the assistant panel
+only with engine 0.67.0, and an older engine refuses every assistant prompt sent while a flow is
+open. Console 0.32.0 also runs in front of engine 0.66.0. The engine adds one optional setting,
+`FLOW_EXPRESSION_MEMORY_BYTES`, and refuses a few definitions that 0.66.0 accepted. Read these
+before you start:
+
+- **Switch public flows off caller credentials first.** A published flow whose API request
+  trigger is public, and whose `api.call` or `content.fill` node uses `auth: caller`, fails each
+  time it runs after the upgrade. It answers again once its author switches the node to
+  `auth: none` or `auth: variable` and publishes it, so find such flows and switch them before
+  you upgrade. Saving, testing or publishing one now answers `422`. A public URL, a webhook URL
+  and a custom path forward no visitor's credential to a node.
+- **Flow answers keep the engine's headers.** A response node passes on only `Content-Type`,
+  `Cache-Control`, `Content-Disposition`, `Content-Language`, `ETag`, `Last-Modified`, `Vary`
+  and `Location`. Every flow answer is served under a content security policy with `sandbox`, so
+  an HTML page a flow serves runs no script, submits no form and applies no inline style. A
+  flow redirects only to the host it was called at or to a host its trigger lists in
+  `redirect_hosts`, and any other redirect fails the run. An answer a CDN cached before the
+  upgrade keeps the old headers until it expires or you purge it.
+- **Testing or publishing a flow that reaches credentials needs an admin session.** A flow that
+  names a datasource, reads a secret variable or calls with `auth: variable` is tested and
+  published by an admin or a super admin signed in. An editor, an admin token or an API key
+  gets `403`, so a pipeline that publishes such flows with a token signs in instead. A flow
+  published before the upgrade keeps running.
+- **Flow expressions share a memory ceiling.** The expressions of every run on a server share
+  256 MiB unless `FLOW_EXPRESSION_MEMORY_BYTES` sets another number of bytes, one tenant's runs
+  hold at most half of it, and one run builds at most 64 MiB in at most 50 million steps.
+  [Expressions](../reference/flow-definition.md#expressions) has the details.
+- **A webhook trigger can require a signed timestamp.** A sender that signs `X-Flow-Timestamp`
+  is refused more than five minutes from the server's clock. Turn on `require_timestamp` once
+  every sender signs one. Senders without a timestamp keep working while it is off.
+- **Webhooks name only the events they are sent.** The upgrade removes `before_create`,
+  `before_update` and `before_delete` from stored webhooks, and a webhook left with no event
+  fires on nothing, as before. The admin routes answer `400` for any other name, a
+  configuration bundle that names one applies nothing, and an engine in
+  [stateless mode](stateless-mode.md) does not start while a webhook it declares names one.
+- **A many-to-many field is written with the entry.** A create, an update or a bulk create on
+  the Content API whose data holds a `many_to_many` field now writes its links, and an update
+  replaces them, where the field was dropped. A client that sends such a field with old ids
+  now changes the links, so check what it sends. A `has_one` or `has_many` value that differs
+  from what a read returns answers `422`, where it was dropped.
+  [Relations](../concepts/data-model.md#relations) has the rules.
+- **Content type saves refuse more.** Two fields of one name in any case, a relation field
+  with no `relation_to`, the names `presets`, `export`, `import` and `migrate`, and a save that
+  would take a table past the database's limits answer `422`. A stored definition that repeats
+  a field name is repaired at start, keeping the first field of the name. Every content type
+  change, presets and bundles included, spends a budget of 2,000 per tenant in five minutes and
+  answers `429` past it. See [Schema changes](../features/schema-changes.md#limits).
+- **Public reads leave private fields out.** Public search never matches, quotes or indexes a
+  field marked private, and the translation resolve route never serves one. With search on
+  Elasticsearch or Meilisearch, choose **Rebuild index** on **Search** once after the upgrade.
+- **The translation resolve route serves without a license again.** It serves what an
+  `@anonymous` read rule opens, and writing that rule needs no license. See
+  [Localization](../features/localization.md#resolve-an-entry-without-signing-in).
+- **Behind a proxy that ends TLS, the engine's calls to itself work.** With
+  `SECURE_COOKIE=true` and a `TRUSTED_PROXIES` that leaves out loopback, a call the engine makes
+  to its own API, such as the console assistant reading the API description, was redirected to
+  HTTPS. It now reaches the engine with no change from you.
+- **Two more fixes need nothing from you.** A confirmed password reset or a password change
+  lifts the sign-in lockout on the account, on every replica. Two refreshes of the tenant usage
+  and activity rollups that overlap no longer fail or store a tenant's row twice.
+- **The console reaches the engine through its own public address again.** Since console
+  0.32.0, a `CORE_INTERNAL_URL` that names the console's public address finishes setup and signs
+  in. The Compose file's `http://proxy:8080` keeps the hop inside the network, so leave it.
+- **The console screens change.** The flow editor's **Assistant** tab is gone, and the
+  assistant panel in the header drafts and explains flows. **What's new** in the header lists
+  each release. A quota saved with a blank grace period gets 24 hours, where it stored 0 and
+  blocked a tenant at once, so check the quotas saved that way. A feature your license does not
+  include reads **Not included in your license**.
+- **The console key and the image name still apply.** Engine 0.67.0 still reads
+  `ADMIN_CONSOLE_KEY`, and console 0.33.0 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
+  Move to `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below say.
+
+```bash
+docker compose pull engine
+docker compose up -d engine
+docker compose pull admin
+docker compose up -d admin
+```
 
 ### Upgrading to console 0.31.0
 
@@ -702,7 +784,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.31.0 so far, and
+names it keeps updating. The old name has received every release through 0.33.0 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 
