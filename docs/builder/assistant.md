@@ -83,6 +83,11 @@ In the page or section editor, a change to what the editor holds lands there as 
 and so does a whole **Apply all**, so one **Undo** takes it back. The editor saves your own
 unsaved work first.
 
+In a window narrower than 1024 pixels the editor is not open, so each applied card offers
+**Undo** instead, and the last card of an **Apply all** offers **Undo all**. It puts the page
+back as it was before you applied the change. When the page changed since, the change is not
+undone, and the card says so.
+
 When the page, section or theme changed after the assistant read it, the change is not applied,
 and the card says so. Ask the assistant again, and it proposes the change against what is there
 now.
