@@ -7,7 +7,7 @@ sidebar:
 
 This is the shortest path from nothing to your first entry. You start a database and the
 engine on Docker, then take each step in LyEve Console or with `curl`. You need Docker,
-`curl` and `openssl`.
+`curl` and `openssl`. The console steps also need the Docker Compose plugin and port 8080 free.
 
 The API steps call the two APIs the engine serves: the Admin API on port 3001 and the Content
 API on port 3002. [Core concepts](../concepts/index.md#the-two-apis) explains the split. The
@@ -51,7 +51,9 @@ The first start creates the tables, so give it a few seconds.
 <div class="paths">
 <div data-path="console">
 
-Open the console. A new install sends you to the setup page, which asks for the setup token
+Open `http://localhost:8080`, where the stack from
+[Run the engine and the console together](engine-and-console.md) serves the console. The engine
+from step 0 on this page runs no console. A new install sends you to the setup page, which asks for the setup token
 and the first administrator's email address and password. If it says the console cannot reach
 the engine, the engine is still starting.
 
@@ -96,7 +98,8 @@ letter, a lower-case letter and a digit, and not on the list of common passwords
 
 1. On the setup page, paste the token into **Setup token**. With the Compose file from
    [Run the engine and the console together](engine-and-console.md), the token is the
-   `SETUP_TOKEN` line of its `.env`.
+   `SETUP_TOKEN` line of its `.env`, which the Compose file passes to the engine as
+   `LYEVE_SETUP_TOKEN`.
 2. Enter your email address in **Email**, and the password in **Password** and again in
    **Confirm password**.
 3. Choose **Create super admin account**.

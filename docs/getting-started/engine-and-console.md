@@ -7,7 +7,8 @@ sidebar:
 
 This page starts the whole product on your computer: the engine, the console, a
 PostgreSQL database and a small proxy that puts all of them on one address. After the files are
-written, everything happens in the browser. It takes about fifteen minutes.
+written, everything happens in the browser. It takes about five minutes, reading included, and
+most of the wait is the first download of the images.
 
 You need Docker with Compose (Docker Desktop, or Docker Engine with the Compose plugin),
 `openssl`, and port 8080 free on your computer. To run the same stack on a server with TLS,
@@ -173,12 +174,14 @@ two-factor seeds and provider credentials, so a new value later makes them unrea
 ## 3. Start the stack
 
 ```bash
-docker compose up -d
+docker compose up -d --wait --wait-timeout 180
 docker compose ps
 ```
 
-The first start pulls four images, then the engine creates its tables. When `docker compose ps`
-shows every service running and the engine `(healthy)`, ask the engine whether it is ready for
+The first start pulls four images, then the engine creates its tables. `--wait` keeps the command
+running until every service is up and the engine reports `(healthy)`, which takes about half a
+minute after the containers start. If the engine turns unhealthy, or three minutes pass, the
+command stops with an error instead. Once it returns, ask the engine whether it is ready for
 setup:
 
 ```bash
@@ -189,8 +192,8 @@ curl http://localhost:8080/api/admin/setup
 {"token_source":"env","setup_required":true}
 ```
 
-`setup_required` stays `true` until the first administrator exists. If `curl` cannot connect, give
-the engine a few more seconds, then read `docker compose logs engine`.
+`setup_required` stays `true` until the first administrator exists. If the wait stopped with an
+error or `curl` cannot connect, read `docker compose logs engine`.
 
 ## 4. Create the first administrator
 
