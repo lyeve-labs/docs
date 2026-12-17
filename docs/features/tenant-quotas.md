@@ -118,9 +118,9 @@ curl -X PUT http://localhost:3001/api/admin/quotas/quotatest \
        "grace_period_hours": 0}'
 ```
 
-A grace period of `0` blocks at the first request over the limit. Without the field it is
-`24`. The answer is the quota, with `"requests_limit": 5`, `"grace_period_hours": 0` and
-`"blocked_at": null`.
+A grace period of `0` blocks at the first request over the limit. A new quota sent without the
+field gets `24`. The answer is the quota, with `"requests_limit": 5`, `"grace_period_hours": 0`
+and `"blocked_at": null`.
 
 </div>
 </div>
