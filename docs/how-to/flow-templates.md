@@ -226,7 +226,7 @@ call it 120 times a minute.
 [Build a custom API with flows](build-a-custom-api-with-flows.md) builds a
 smaller version step by step, on an `orders` type whose field is `state`. To
 run this template on those types, open the `orders` node and change both
-`status:` keys in **filters** to `state:`. Without the change, a test fails
+`status:` keys in **Filters** to `state:`. Without the change, a test fails
 with `unknown filter field "status"`. The query parameter stays `?status=`.
 
 ### `bulk-import`

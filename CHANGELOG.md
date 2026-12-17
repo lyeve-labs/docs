@@ -4,6 +4,14 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.20.1] - 2026-12-17
+
+### Fixed
+
+- The localization page shows how to open a content type to the public resolve route in the console beside the API call. It says the rule takes a super admin in a signed-in session, and that a rule on `*` opens every content type.
+- The quick start states the five minutes a cold run takes, names the console's address, waits for a healthy engine with Compose's own wait, and lists what the console path needs.
+- The flow guides name the inspector fields the way the flow editor labels them, and quote the sentence the editor shows when a license does not cover a node.
+
 ## [0.20.0] - 2026-12-16
 
 ### Added

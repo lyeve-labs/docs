@@ -122,7 +122,7 @@ The answer is `201` with the new flow. Copy its `id` into `FLOW_ID`.
 
 1. In the **Palette**, under **Output**, choose **Response**. The node joins
    the trigger on the canvas.
-2. In the **Inspector**, set **body** to
+2. In the **Inspector**, set **Body** to
    `{"message": "Hello {{ trigger.query.name ?? 'world' }}"}`, then choose
    **Save**.
 3. On the **Test** tab below the canvas, add `"query": {"name": "Ada"}` to the
