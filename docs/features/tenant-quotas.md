@@ -74,7 +74,7 @@ block away from your real traffic.
 
 Open **Operations > Tenants** and choose **New tenant**. Enter `quotatest` in **Slug** and
 `Quota test` in **Display name**, then choose **Create**. The page confirms
-**Created Quota test**.
+**Quota test created.**
 
 </div>
 <div data-path="api">
@@ -100,7 +100,9 @@ The answer is `201` with the tenant. Copy its `id` into `TENANT_ID`.
 2. Enter `quotatest` in **Tenant** and `5` in **API calls a month**.
 3. Turn on **Hard limit** and **Block the tenant past a limit**. A quota blocks only with
    both on.
-4. Choose **Create**.
+4. Enter `0` in **Grace period (hours)**, so the block falls at the first request over the
+   limit. The field opens at `24`.
+5. Choose **Create**.
 
 The page confirms **Quota saved for quotatest.** The **Quotas** list shows only the quota of
 the tenant you are signed in to, so this one does not appear in it.
@@ -112,10 +114,13 @@ the tenant you are signed in to, so this one does not appear in it.
 curl -X PUT http://localhost:3001/api/admin/quotas/quotatest \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"requests_limit": 5, "is_hard_limit": true, "block_on_exceeded": true}'
+  -d '{"requests_limit": 5, "is_hard_limit": true, "block_on_exceeded": true,
+       "grace_period_hours": 0}'
 ```
 
-The answer is the quota, with `"requests_limit": 5` and `"blocked_at": null`.
+A grace period of `0` blocks at the first request over the limit. Without the field it is
+`24`. The answer is the quota, with `"requests_limit": 5`, `"grace_period_hours": 0` and
+`"blocked_at": null`.
 
 </div>
 </div>
