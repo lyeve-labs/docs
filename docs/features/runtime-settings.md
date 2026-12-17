@@ -3,6 +3,7 @@ title: Runtime settings
 description: "See the CPU threads, memory limit, GC target and database pool the engine runs with and why, and with a license change them on every replica."
 sidebar:
   order: 33
+capability_of: goroutine-engine
 ---
 
 > **Included free** on every install, with every value in force and where it comes from, for a super admin. Saving a change, the presets and the recommendations need a license with the `goroutine-engine-pro` feature. See [pricing](https://lyeve.com/pricing/).
