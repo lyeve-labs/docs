@@ -342,8 +342,28 @@ give the route a [limit of its own](rate-limiting.md#give-a-public-route-its-own
 The route serves only a published entry of a content type that an
 [access rule](access-rules.md) for the `@anonymous` role lets read, and only when the entry
 meets that rule's row condition. Any other entry answers `404`. The answer leaves out the
-fields the rule's mask names and every field the content type marks private. Writing a rule for
-`@anonymous` needs no license, and the role does not count toward the roles that hold rules:
+fields the rule's mask names and every field the content type marks private. A rule on `*`
+opens every content type.
+
+Writing a rule for `@anonymous` takes a super admin in a signed-in session and needs no
+license. An admin token cannot write it.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Access > Permissions** and choose **New role**.
+2. Enter `@anonymous` in **Role name** and choose **Create**. The role starts with a rule on
+   every content type that grants nothing.
+3. On the `@anonymous` row, choose **+**, pick the content type in **Resource**, tick **Read**
+   and choose **Create**. To hide fields from visitors, list them in **Field mask**.
+
+When the page shows the role ceiling in place of **New role**, write the rule with the API,
+which does not count `@anonymous` against the ceiling.
+
+</div>
+<div data-path="api">
+
+You need a super admin's token from signing in, in `TOKEN`.
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/permissions \
@@ -351,6 +371,11 @@ curl -X POST http://localhost:3001/api/admin/permissions \
   -H "Content-Type: application/json" \
   -d '{"role": "@anonymous", "schema_name": "news", "actions": ["read"]}'
 ```
+
+Add `"field_mask"` to hide fields, or use `"schema_name": "*"` to open every content type.
+
+</div>
+</div>
 
 ## Flows
 
@@ -392,7 +417,7 @@ cannot call them.
 | `POST` | `/api/admin/translations/bulk-export` | Export translations. |
 | `GET`, `PUT` | `/api/admin/localization/locales` | Locale settings. |
 | `GET` | `/api/admin/localization/rich-text-repairs` | Translation repairs that have not finished, after a field became `rich_text`: `content_type`, `field`, `attempts`, `last_error`, `next_attempt_at`. |
-| `GET`, `POST` | `/api/v1/localization/resolve` | Resolve one entry, with no credential. |
+| `GET`, `POST` | `/api/v1/localization/resolve` | Resolve one published entry an `@anonymous` read rule opens, with no credential. |
 
 </details>
 
