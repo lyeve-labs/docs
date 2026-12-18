@@ -4,6 +4,14 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.20.2] - 2026-12-18
+
+### Fixed
+
+- The tenant quotas walk-through sets a grace period of 0 in the console and API steps, so the tenant is blocked at the first request over its limit, as the page shows. A new quota saved without a grace period gets 24 hours, and the page says so.
+- The tenant quotas walk-through names the console's confirmation for a new tenant as it reads, and names console 0.33.0 as the release whose quota form cannot lift a block.
+- The tenant quotas page shows the status answer for a tenant with no quota.
+
 ## [0.20.1] - 2026-12-17
 
 ### Fixed
