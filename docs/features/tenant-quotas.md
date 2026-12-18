@@ -325,6 +325,9 @@ usage and state:
 }
 ```
 
+A tenant with no quota gets `{"message": "no quota defined: unlimited"}`
+instead.
+
 ## Check a quota in a flow
 
 The `usage.quota_check` node reads where the run's tenant stands without using
