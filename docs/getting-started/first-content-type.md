@@ -6,43 +6,51 @@ sidebar:
 ---
 
 This tutorial grows the `post` content type from the [Quickstart](quickstart.md) into a small
-blog. You add an `author` content type, link each post to its author, turn on drafts and
-publishing, and read a post back with its author in one call. Along the way you preview a
+blog. A content type is one kind of content, such as a post, and each item of it is an entry.
+
+You add an `author` content type and link each post to its author. You turn on drafts and
+publishing. Then you read a post back with its author in one call. Along the way you preview a
 change before you apply it, the way you would on a live site.
 
-You describe the shape of the content and the engine creates the storage for it in your
-database. You never write SQL or a migration file, and the same definition works on
-PostgreSQL, MySQL and SQL Server.
+You describe the shape of the content, and the engine creates the storage for it in your
+database. You never write SQL or a migration file. The same definition works on PostgreSQL,
+MySQL and SQL Server.
 
 ## Before you start
 
-- You did step 4 of the Quickstart, or you start here: applying the definition in step 4
-  below creates `post` when it does not exist yet.
+- You did step 4 of the Quickstart, which created `post`. On the API path you can also start
+  here: applying the definition in step 4 below creates `post` when it does not exist yet.
 - Changing content types takes the `admin` or `super_admin` role. Writing entries also works
-  as an `editor`.
-- For the console steps, you are signed in to LyEve Console. Its **Schema builder** edits
-  each content type in a list. With Schema Pro the same editor also opens from a visual canvas
-  of every content type.
-- For the API steps, `TOKEN` holds a token for an `admin` or `super_admin` account. Steps 2
-  and 3 of the [Quickstart](quickstart.md#2-create-the-first-administrator) get one. The
-  commands run from one directory, because step 2 saves a file there.
+  with the `editor` role.
+- For the console steps, you are signed in to LyEve Console. Its **Schema builder** is the
+  screen where you define content types, and every step here uses its **List** view. Its
+  **Canvas** view, a diagram of every content type, needs a license with the `schema-pro`
+  feature ([Schema changes](../features/schema-changes.md#work-on-the-schema-canvas)).
+- For the API steps, the shell variable `TOKEN` holds a token for an `admin` or `super_admin`
+  account. Steps 2 and 3 of the [Quickstart](quickstart.md#2-create-the-first-administrator)
+  get one. Run the commands from one directory, because step 2 saves a file there.
 
 ## 1. Add the Author content type
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Schema builder** and choose **New content type**. **New content type** on the
-   **Dashboard** opens the same blank content type.
-2. Enter `Author` in **Display name** and `author` in **Machine name**. Under the machine
-   name the builder shows the API path the content type will answer on,
-   `/api/v1/content/author`, and each field carries one line on what its type holds.
-3. Choose **Add field**, name it `name`, keep the type `text` and tick **Req**.
-4. Choose **Add field**, name it `bio` and keep the type `text`.
-5. Choose **Save**.
+1. Open **Schema builder** in the menu and choose **New content type** in the toolbar. The
+   **New content type** button on the **Dashboard** opens the same blank content type.
+2. Enter `Author` in **Display name** and `author` in **Machine name**. Below them the builder
+   shows the path the content type will answer on: `API path: /api/v1/content/author`.
+3. Choose **Add field**. Type `name` in the new row, keep the type `text` and tick the box
+   under **Req**, which makes the field required. The line under the row, `Plain text of any
+   length.`, says what the type holds.
+4. Choose **Add field** again. Type `bio` and keep the type `text`.
+5. Choose **Save** in the toolbar.
+
+A **Saved** badge appears beside the name, and the list on the left shows **Author**.
 
 </div>
 <div data-path="api">
+
+Send the definition to the Admin API:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/schemas \
@@ -58,32 +66,48 @@ curl -X POST http://localhost:3001/api/admin/schemas \
       }'
 ```
 
-The answer is `200` with the stored definition.
+The answer is `200` with the stored definition:
+
+```json
+{
+  "name": "author",
+  "display_name": "Author",
+  "fields": [
+    {"name": "id", "field_type": "uid", "required": true, "unique": true, "indexed": true, "system": true},
+    {"name": "name", "field_type": "text", "required": true, "unique": false, "indexed": false},
+    {"name": "bio", "field_type": "text", "required": false, "unique": false, "indexed": false}
+  ],
+  "version": "db1b0cce370d651ac5cf526db19768e1"
+}
+```
 
 </div>
 </div>
 
-The display name is the label the console shows. A required `name` refuses an author
-with no name.
+The display name is the label the console shows. The machine name is the name the APIs use.
+Because `name` is required, an author with no name is refused with `422` and the message
+`The field name is required.`
 
 ## 2. Describe the new Post
 
-The new Post keeps the Quickstart's two fields and adds two:
+The new Post keeps the Quickstart's two fields, `title` and `body`, and adds two:
 
 | What is new | What it does |
 |---|---|
-| `slug`, indexed | Finding a post by its slug stays fast as the blog grows |
-| `author` | A `belongs_to` relation: each post points at one entry of `author` |
+| `slug`, indexed | A slug is the short name in a post's address. The index keeps a search by slug fast as the blog grows. |
+| `author` | A relation: a field that points at entries of another content type. As a `belongs_to` relation, it points each post at one `author` entry. |
 
 <div class="paths">
 <div data-path="console">
 
 1. In **Schema builder**, choose **Post** in the list of content types.
-2. Choose **Add field**, name it `slug`, keep the type `text` and tick **Idx**.
-3. Choose **Add relation** and name the field `author`. Under **Relation**, keep
-   **Belongs to one**, and pick **Author** in **Target content type**.
+2. Choose **Add field**. Type `slug`, keep the type `text` and tick the box under **Idx**,
+   which indexes the field.
+3. Choose **Add relation** and type `author` as the field name. A panel opens under the row.
+4. Under **Relation**, keep **Belongs to one**. In **Target content type**, pick **Author**.
 
-![The schema builder with the Post content type open: its display name, machine name and fields with their types, and the relation panel of the author field.](images/schema-builder.png)
+The panel now says what saving creates: a column `author_id` on the Post table, a foreign key
+to Author and an index.
 
 </div>
 <div data-path="api">
@@ -104,7 +128,8 @@ Save this as `post-schema.json`:
 }
 ```
 
-`with_draft_publish` also turns on drafts and publishing, which step 5 explains.
+The file also sets `with_draft_publish`, which turns on drafts and publishing. Step 5
+explains them.
 
 </div>
 </div>
@@ -114,13 +139,18 @@ Save this as `post-schema.json`:
 
 ## 3. Preview the change
 
-Ask what the new definition would change before you apply it.
+A preview lists the SQL statements that applying the change would run, without running them.
 
 <div class="paths">
 <div data-path="console">
 
-Choose **Preview DDL**. Each statement shows the SQL a save would run, and **Down SQL** shows
-the SQL that undoes it. Choose **Close** when you have read them.
+1. Choose **Preview DDL** in the toolbar. DDL is the SQL that creates and changes tables.
+2. Read the statements. Under each one, **Down SQL** shows the SQL that undoes it.
+3. Choose **Close**.
+
+In this release, **Preview DDL** on a content type that is already saved, such as Post, shows
+`invalid JSON: decode JSON: json: unknown field "version"` instead of the statements. Saving
+still works. To read the statements, use the Engine API path of this step.
 
 </div>
 <div data-path="api">
@@ -132,23 +162,43 @@ curl -X POST http://localhost:3001/api/admin/schemas/post/preview-ddl \
   -d @post-schema.json
 ```
 
-The answer is `{"statements": [...]}`, each with a `description`, the `sql` an apply would
-run and the `down_sql` that undoes it. The file also turns on drafts, so the API's preview adds
-a status column.
+The answer is `200` with a list of `statements`. Each one has a `description`, the `sql` an
+apply would run, and the `down_sql` that undoes it. The first one reads:
+
+```json
+{
+  "statements": [
+    {
+      "description": "add column _post.slug",
+      "sql": "ALTER TABLE \"_post\" ADD COLUMN IF NOT EXISTS \"slug\" TEXT",
+      "down_sql": "ALTER TABLE \"_post\" DROP COLUMN IF EXISTS \"slug\""
+    }
+  ]
+}
+```
+
+Six more statements follow. Because the file also turns on drafts, one of them adds a
+`_status` column.
 
 </div>
 </div>
 
-For this change you see a column for `slug` and its index, and for the author a column, a step that clears links to authors that do not exist, a foreign
-key and an index. Nothing changes until you apply.
+For this change the statements:
+
+- add a `slug` column and its index,
+- add an `author_id` column,
+- clear any `author_id` that points at an author that does not exist,
+- add a foreign key from `author_id` to Author, and an index on it.
+
+Nothing changes until you apply.
 
 ## 4. Apply it
 
 <div class="paths">
 <div data-path="console">
 
-Choose **Save**. The badge beside the name reads **Saved**. The Post has no drafts yet, and
-step 5 turns them on.
+Choose **Save** in the toolbar. The badge beside the name reads **Saved**. Post has no drafts
+yet, and step 5 turns them on.
 
 </div>
 <div data-path="api">
@@ -160,8 +210,28 @@ curl -X POST http://localhost:3001/api/admin/schemas \
   -d @post-schema.json
 ```
 
-The answer is `200` with the definition as stored. The Quickstart's first post, written before
-drafts were on, is now `published`. Applying the same file again changes nothing.
+The answer is `200` with the definition as stored:
+
+```json
+{
+  "name": "post",
+  "display_name": "Post",
+  "fields": [
+    {"name": "id", "field_type": "uid", "required": true, "unique": true, "indexed": true, "system": true},
+    {"name": "title", "field_type": "text", "required": true, "unique": false, "indexed": false},
+    {"name": "body", "field_type": "rich_text", "required": false, "unique": false, "indexed": false},
+    {"name": "slug", "field_type": "text", "required": false, "unique": false, "indexed": true},
+    {"name": "author", "field_type": "relation", "required": false, "unique": false, "indexed": false, "relation_to": "author", "relation_type": "belongs_to"},
+    {"name": "author_id", "field_type": "uid", "required": false, "unique": false, "indexed": true, "system": true}
+  ],
+  "with_draft_publish": true,
+  "version": "e941a95b88bff840c859af445bda4970"
+}
+```
+
+The engine added the system field `author_id`, which holds the `id` of each post's author.
+The Quickstart's first post, written before drafts were on, is now `published`. Applying the
+same file again changes nothing.
 
 </div>
 </div>
@@ -175,10 +245,11 @@ covers renames and removals.
 
 ## 5. Turn on drafts and publishing
 
-With drafts on, each post carries a status: `draft`, `published` or `archived`. If you followed
-the API steps, `post-schema.json` turned them on in step 4, so go on to step 6.
+With drafts on, each post carries a status: `draft`, `published` or `archived`. Only published
+entries are served to readers who cannot read drafts. If you followed the API steps,
+`post-schema.json` turned drafts on in step 4, so go on to step 6.
 
-From the console path:
+In the console:
 
 1. In **Schema builder**, choose **Post** in the list of content types.
 2. Open **Table settings** and tick **Draft and publish**.
@@ -193,20 +264,21 @@ off would serve every draft.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Content**, choose **Author** and then **New entry**.
-2. Enter `Ada Lovelace` in **Name** and `Writes about engines.` in **Bio**, then choose
-   **Create**.
-3. Open **Content > Post** and choose **New entry**.
-4. Enter a **Title**, a **Slug** such as `notes-on-the-engine` and some text in **Body**.
+1. Open **Content** in the menu, choose **Author** in the list of content types, and choose
+   **New entry**.
+2. Enter `Ada Lovelace` in **Name** and `Writes about engines.` in **Bio**. Choose **Create**.
+3. Open **Content**, choose **Post**, and choose **New entry**.
+4. Enter a **Title**, a **Slug** such as `notes-on-the-engine`, and some text in **Body**.
 5. In **Author**, type part of the name and pick **Ada Lovelace**.
 6. Choose **Create**.
 
-A post created in the console starts as a draft. Open it and choose **Publish** to publish it.
+The Post list shows the new post with the status `draft`, because a post created in the
+console starts as a draft. Open it and choose **Publish** to publish it.
 
 </div>
 <div data-path="api">
 
-Create the author:
+Create the author through the Content API:
 
 ```bash
 curl -X POST http://localhost:3002/api/v1/content/author \
@@ -215,7 +287,22 @@ curl -X POST http://localhost:3002/api/v1/content/author \
   -d '{"data": {"name": "Ada Lovelace", "bio": "Writes about engines."}}'
 ```
 
-The answer is `201` with the new entry. Copy its `id`:
+The answer is `201` with the new entry:
+
+```json
+{
+  "id": "89e03de1-e456-460e-b773-3c751b0cd57c",
+  "data": {
+    "bio": "Writes about engines.",
+    "id": "89e03de1-e456-460e-b773-3c751b0cd57c",
+    "name": "Ada Lovelace"
+  },
+  "created_at": "2026-12-19T06:48:22.742016Z",
+  "updated_at": "2026-12-19T06:48:22.742016Z"
+}
+```
+
+Copy the `id` from your answer into a shell variable:
 
 ```bash
 export AUTHOR_ID="<the id from the answer>"
@@ -237,13 +324,33 @@ curl -X POST http://localhost:3002/api/v1/content/post \
       }'
 ```
 
+The answer is `201` with the new post:
+
+```json
+{
+  "id": "d439e120-482e-46e2-8691-ae2903ef0a42",
+  "data": {
+    "_status": "published",
+    "author_id": "89e03de1-e456-460e-b773-3c751b0cd57c",
+    "body": "<p>A first look.</p>",
+    "id": "d439e120-482e-46e2-8691-ae2903ef0a42",
+    "slug": "notes-on-the-engine",
+    "title": "Notes on the engine"
+  },
+  "created_at": "2026-12-19T06:48:22.767049Z",
+  "updated_at": "2026-12-19T06:48:22.767049Z"
+}
+```
+
+The link to the author is stored as `author_id`. `_status` is the post's status. A post
+created through the Content API takes the `_status` its `data` names, such as
+`"_status": "draft"`, and is published when it names none.
+
+Copy the post's `id` into a shell variable too:
+
 ```bash
 export POST_ID="<the id from the answer>"
 ```
-
-The answer carries the link as `author_id` under `data`, and `_status` is `published`. A post
-created through the Content API takes the `_status` its `data` names, such as `"_status": "draft"`,
-and is published when it names none.
 
 </div>
 </div>
@@ -253,9 +360,10 @@ and is published when it names none.
 <div class="paths">
 <div data-path="console">
 
-1. Open the post from **Content > Post** and choose **Unpublish**. Its status in the list
-   reads `draft`.
-2. The **Draft** and **Published** filters above the list show the entries in each status.
+1. Open **Content**, choose **Post**, and open the post. Choose **Unpublish**. The post's
+   status in the list reads `draft`.
+2. Above the list, choose **Draft** or **Published** to see only the entries in that status.
+   **All** shows every entry again.
 3. Open the post again and choose **Publish**.
 
 </div>
@@ -266,13 +374,34 @@ curl -X PUT http://localhost:3002/api/v1/content/post/$POST_ID/unpublish \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `204` with no body. The post is a draft now, so a plain list leaves it out:
-`GET /api/v1/content/post` returns published entries only. To see the drafts, filter on the
-status. The `-g` flag stops `curl` from reading the square brackets as a pattern:
+The answer is `204` with no body. The post is a draft now, so a plain list,
+`GET /api/v1/content/post`, leaves it out. A plain list returns published entries only.
+
+To see the drafts, filter on the status. The `-g` flag stops `curl` from reading the square
+brackets as a pattern:
 
 ```bash
 curl -g "http://localhost:3002/api/v1/content/post?filters[_status]=draft" \
   -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `200` with the drafts:
+
+```json
+[
+  {
+    "id": "d439e120-482e-46e2-8691-ae2903ef0a42",
+    "data": {
+      "_status": "draft",
+      "author_id": "89e03de1-e456-460e-b773-3c751b0cd57c",
+      "body": "<p>A first look.</p>",
+      "slug": "notes-on-the-engine",
+      "title": "Notes on the engine"
+    },
+    "created_at": "2026-12-19T06:48:22.767049Z",
+    "updated_at": "2026-12-19T06:48:22.785466Z"
+  }
+]
 ```
 
 Publish it again:
@@ -282,7 +411,7 @@ curl -X PUT http://localhost:3002/api/v1/content/post/$POST_ID/publish \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `204`, and the post is back in the list.
+The answer is `204`, and the post is back in the plain list.
 
 </div>
 </div>
@@ -290,9 +419,11 @@ The answer is `204`, and the post is back in the list.
 ## 8. Read a post with its author
 
 Reading a post together with its author is a Content API call, the one a site or an app
-makes. The console shows the author's name in the **Author** column of the Post list instead.
+makes. In the console, the Post list shows the author's name in its **Author** column
+instead.
 
-Find the post by its slug, and ask for the author to come with it:
+Find the post by its slug, and ask for the author to come with it. `populate=author` puts the
+author's entry into the answer:
 
 ```bash
 curl -g "http://localhost:3002/api/v1/content/post?filters[slug]=notes-on-the-engine&populate=author" \
@@ -302,36 +433,37 @@ curl -g "http://localhost:3002/api/v1/content/post?filters[slug]=notes-on-the-en
 ```json
 [
   {
-    "id": "4769807e-2cbe-487b-be6f-1c87aabfbaa3",
+    "id": "d439e120-482e-46e2-8691-ae2903ef0a42",
     "data": {
-      "title": "Notes on the engine",
-      "slug": "notes-on-the-engine",
-      "body": "<p>A first look.</p>",
       "_status": "published",
-      "author_id": "6c5b5d81-fa95-448d-ab1f-385bfad85209",
       "author": {
-        "id": "6c5b5d81-fa95-448d-ab1f-385bfad85209",
-        "name": "Ada Lovelace",
         "bio": "Writes about engines.",
-        "created_at": "2026-10-02T05:06:55.656177Z",
-        "updated_at": "2026-10-02T05:06:55.656177Z"
-      }
+        "created_at": "2026-12-19T06:48:22.742016Z",
+        "id": "89e03de1-e456-460e-b773-3c751b0cd57c",
+        "name": "Ada Lovelace",
+        "updated_at": "2026-12-19T06:48:22.742016Z"
+      },
+      "author_id": "89e03de1-e456-460e-b773-3c751b0cd57c",
+      "body": "<p>A first look.</p>",
+      "slug": "notes-on-the-engine",
+      "title": "Notes on the engine"
     },
-    "created_at": "2026-10-02T05:06:55.693943Z",
-    "updated_at": "2026-10-02T05:07:03.696363Z"
+    "created_at": "2026-12-19T06:48:22.767049Z",
+    "updated_at": "2026-12-19T06:48:22.809981Z"
   }
 ]
 ```
 
 `GET /api/v1/content/post/$POST_ID` reads one post by its `id`, and takes `populate` too.
-Your account may read drafts, so a draft comes back as well. A caller who may not read drafts
+Your account may read drafts, so it reads a draft as well. A caller who may not read drafts
 gets `404` for one.
 
 :::tip[A post with several authors]
 Give `author` the `relation_type` `many_to_many` instead. Send the authors' ids as a list in
-`author`, such as `"author": ["<id>", "<id>"]`, when you create or update the post. They can
-also be set with `PUT /api/v1/content/post/{id}/relations/author` and a body of
-`{"ids": [...]}`, which answers `204`, and read with `GET` on the same path. [The data model](../concepts/data-model.md)
+`author`, such as `"author": ["<id>", "<id>"]`, when you create or update the post.
+
+`PUT /api/v1/content/post/{id}/relations/author` with a body of `{"ids": [...]}` replaces the
+list and answers `204`. `GET` on the same path reads it. [The data model](../concepts/data-model.md)
 describes each kind of relation and what deleting an entry does to it.
 :::
 
