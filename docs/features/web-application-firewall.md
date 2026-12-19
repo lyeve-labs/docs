@@ -230,11 +230,14 @@ You need an admin token in `TOKEN`. The
        {"count": 1, "rule_id": "SSRF-002", "rule_name": "Metadata service endpoints"}
      ],
      "total": 30,
-     "total_rules": 37
+     "total_rules": 37,
+     "window_days": 30
    }
    ```
 
-   `total` counts every logged match in your tenant, and `last_24h` the ones
+   `total`, `by_category`, `by_severity` and `top_rules` count your tenant's
+   logged matches from the last 30 days, which `window_days` names. The
+   window is fixed and takes no parameter. `last_24h` counts the matches
    from the last day. `total_rules` and `enabled_rules` count the built-in
    rules and your custom ones.
 
@@ -396,6 +399,23 @@ The violation list takes these query parameters:
   `2026-12-01T00:00:00Z`. A value in another form is ignored.
 - `limit` sets the page size, 50 by default and at most 500. `offset` skips
   that many entries.
+
+The firewall keeps every logged violation until something deletes it. To
+delete old entries on a schedule, set `WAF_VIOLATION_RETENTION_DAYS` to the
+number of days to keep:
+
+```bash
+WAF_VIOLATION_RETENTION_DAYS=90
+```
+
+With a value above zero, the instance deletes older violations at start and
+then every hour. The sweep covers every tenant, and also the entries from
+requests that matched no tenant, which the route above cannot reach. Unset,
+`0`, a negative value or a value that is not a number keeps every entry. A
+value that is not a number also logs a warning at start.
+
+Each entry stores the client IP address of the request, which is personal
+data. Choose a retention period that fits your privacy obligations.
 
 ## Settings
 
