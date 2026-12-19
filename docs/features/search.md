@@ -487,6 +487,12 @@ Reporting searches and clicks yourself is API only. Both routes answer `202`:
 A click is kept only when it matches a logged search with the same `query_text` and
 `session_id`. The summary does not count clicks.
 
+The instance keeps every recorded search until you set a retention period. Set
+`SEARCH_ANALYTICS_RETENTION_DAYS` to the number of days to keep, and older
+searches are deleted at start and every hour after, for every tenant. A click
+goes with the search it belongs to. Unset, `0`, a negative value or a value that
+is not a number keeps every search.
+
 ## Use Elasticsearch or Meilisearch
 
 1. Set `SEARCH_PROVIDER` and the settings for that backend from [Settings](#settings).
@@ -543,6 +549,7 @@ On the database backend a rebuild is rarely needed. On PostgreSQL it answers:
 | `SEARCH_MEILI_INDEX_PREFIX` | Prefix for Meilisearch index names. | `lyeve` |
 | `SEARCH_MEILI_API_KEY` | Meilisearch API key. | unset |
 | `SEARCH_REINDEX_BATCH_SIZE` | Changes sent to the external index per batch. | `200` |
+| `SEARCH_ANALYTICS_RETENTION_DAYS` | Days of recorded searches to keep. Older ones are deleted every hour. See [See what readers search for](#see-what-readers-search-for). | keep every search |
 | `SEARCH_ALLOWED_PRIVATE_NETWORKS` | Private, loopback or link-local networks the search engine may be reached on, as CIDRs or addresses, comma-separated. | unset |
 
 Search needs a license with `search`. If you set `LYEVE_PLUGINS` to choose which features
