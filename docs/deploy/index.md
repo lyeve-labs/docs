@@ -5,18 +5,22 @@ sidebar:
   order: 1
 ---
 
-LyEve ships as two container images. You run each one where it fits, next to a database you
-provide.
+LyEve ships as two container images. You run each one on a host of your choice, next to a
+database you provide.
 
-| Image | What it is | Listens on |
+| Image | What it is | Port inside the container |
 |---|---|---|
-| `ghcr.io/lyeve-labs/lyeve-core` | The engine: the Admin API and the Content API | `3001` (Admin API), `3002` (Content API) |
-| `ghcr.io/lyeve-labs/lyeve-console` | LyEve Console, a Node server that calls the engine for the browser | `3002` |
+| `ghcr.io/lyeve-labs/lyeve-core` | The engine. It serves the Admin API and the Content API | `3001` (Admin API), `3002` (Content API) |
+| `ghcr.io/lyeve-labs/lyeve-console` | LyEve Console, the web screens for administrators. Its Node server calls the engine for the browser | `3002` |
 
-The engine is a long-running server. It keeps a pool of database connections open, holds its
-signing key, and applies its migrations when it starts. A platform that starts a process per
-request, such as Vercel Functions, Cloudflare Workers or Netlify Functions, cannot host it.
-[Concepts](../concepts/index.md) explains what each API is for.
+The Admin API is where you manage content types, users and settings. The Content API is
+where your sites and apps read and write entries. [Concepts](../concepts/index.md) explains
+each one.
+
+The engine is a long-running server. It keeps a pool of database connections open and holds
+the key that signs sign-in tokens. It also updates its database tables each time it starts.
+A platform that starts a process per request cannot host it. Vercel Functions, Cloudflare
+Workers and Netlify Functions are such platforms.
 
 ## Compare the hosts
 
@@ -26,7 +30,7 @@ request, such as Vercel Functions, Cloudflare Workers or Netlify Functions, cann
 | Docker Compose | The whole stack on one server: engine, console, Postgres and TLS | One machine, so no failover | [Docker Compose](docker-compose.md) |
 | Kubernetes | Several replicas, rolling deploys and a cluster you already run | More than one replica needs Redis, an S3 bucket and a shared signing key | [Kubernetes](kubernetes.md) |
 | Google Cloud Run | An engine that scales to zero and bills per request | One API per service, cold starts, and a new signing key per instance | [Cloud Run](engine-cloud-run.md) |
-| Fly.io | Both APIs public from one small Machine | Usage is billed, the Admin API answers on port 8443, and each Machine start signs everyone out unless a volume keeps the signing key and `CACHE_DRIVER=redis` and `REDIS_URL` point at a Redis | [Fly.io](engine-fly.md) |
+| Fly.io | Both APIs public from one small Machine | Usage is billed, and the Admin API answers on port 8443. A Machine start signs everyone out unless a volume keeps the signing key and a Redis keeps the sessions | [Fly.io](engine-fly.md) |
 | Railway | Both APIs from one service, with a volume for the signing key | No lasting free plan, usage is billed | [Railway](engine-railway.md) |
 | Render | A free engine for a demo or staging | One API per service, and a free service spins down and signs everyone out | [Render](engine-render.md) |
 | Free-tier stack | An engine and a database at $0 a month | Cold starts, tight connection limits, and no free host for the console | [Free-tier stack](free-tier-overview.md) |
@@ -42,8 +46,9 @@ request, such as Vercel Functions, Cloudflare Workers or Netlify Functions, cann
 
 ## Supported databases
 
-The engine stores everything in one database. It reads the type from the scheme of
-`DATABASE_URL` and creates its tables on first start.
+The engine stores everything in one database. You give it the address in the `DATABASE_URL`
+setting. The engine picks the database type from the start of that URL, its scheme, and
+creates its tables on first start.
 
 | Database | `DATABASE_URL` form |
 |---|---|
@@ -51,15 +56,17 @@ The engine stores everything in one database. It reads the type from the scheme 
 | MySQL 8.0.14 or later, or 8.4 | `mysql://user:pass@tcp(host:3306)/lyeve`, with the host in `tcp(...)` |
 | SQL Server 2019 or later, and Azure SQL | `sqlserver://user:pass@host:1433?database=lyeve` |
 
-On MySQL the engine gives a new database the `utf8mb4_unicode_ci` collation and adds
+On MySQL, the engine gives an empty database the `utf8mb4_unicode_ci` collation. It also adds
 `parseTime=true` to the URL itself. See
 [What the engine sets on MySQL](../getting-started/installation.md#what-the-engine-sets-on-mysql).
 
-SQL Server needs read committed snapshot isolation turned on before it takes traffic. See
-[Installation](../getting-started/installation.md).
+SQL Server needs read committed snapshot isolation turned on before it takes traffic. The
+engine does not turn it on for you. When it is off, the engine logs the `ALTER DATABASE`
+statement that turns it on. See [Installation](../getting-started/installation.md).
 
-Use a dedicated database user. A production engine refuses to start as `postgres` on
-PostgreSQL, `root` on MySQL or `sa` on SQL Server.
+Use a dedicated database user. The engine runs in production mode unless `APP_ENV` is set to
+`development`. In production mode it refuses to start as `postgres` on PostgreSQL, `root` on
+MySQL or `sa` on SQL Server.
 
 The blog has a guide for each database, from creating it and its user to the first start:
 [PostgreSQL](https://lyeve.com/blog/headless-cms-on-postgresql/),
@@ -85,10 +92,18 @@ The console is a long-running Node server. It ships as the container image
 [`lyeve-console`](https://github.com/lyeve-labs/lyeve-console). Vercel and Cloudflare Pages run
 neither a container image nor a long-running server, so neither runs the console as it ships.
 
-Run the image as its own service on a host that runs containers.
-The console's server sends every `/api` call to one base URL, `CORE_INTERNAL_URL`, so that URL
-must route `/api/admin` to the engine's port `3001` and every other `/api` path to port `3002`.
-A small proxy inside the network does that, never the console's own public address:
+Run the image as its own service on a host that runs containers. Then give it two settings
+that say where the engine is:
+
+- `CORE_INTERNAL_URL`: the base URL that takes every `/api` call from the console's server.
+  It must route `/api/admin` to the engine's port `3001` and every other `/api` path to port
+  `3002`.
+- `CORE_API_INTERNAL_URL`: the base URL for the Content API calls the console's API reference
+  page runs. Set it to the same URL. The console refuses to start when it is unset or names
+  the console itself.
+
+A small proxy inside your network gives both settings one URL. Never point them at the
+console's own public address. Two guides set this up:
 
 - [Docker Compose](docker-compose.md): the engine, the console, Postgres and a TLS proxy on one
   host.
