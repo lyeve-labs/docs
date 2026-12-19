@@ -5,24 +5,34 @@ sidebar:
   order: 1
 ---
 
-This guide is for the people who work in LyEve Console: editors who write and publish
-content, and administrators who manage content types, users and roles. It needs no code. If you
-run the server, see the [Operator guide](../operator/index.md). If you call the APIs from your
-own code, see the [Developer guide](../developer/index.md).
+This guide is for the people who work in LyEve Console, the web screen for managing content.
+Administrators write and publish content there, and manage content types, users and roles. It
+needs no code. If you run the server, see the [Operator guide](../operator/index.md). If you call
+the APIs from your own code, see the [Developer guide](../developer/index.md).
 
 ## Signing in
 
 ![The console's sign-in form, with email, password, a forgotten password link and a sign-in link by email.](../../getting-started/images/sign-in.png)
 
-Open the console at the address your operator gave you and sign in with your email and
-password. If you have no account, ask an administrator to create one. Below the form you can
-choose **Forgot password?** or **Email me a sign-in link**, and a **Sign in with** button
-appears for each identity provider your instance is set up for. After several failed attempts
-the form can ask you to complete a captcha.
+1. Open the console at the address your operator gave you. The **Sign in to your account**
+   form appears.
+2. Enter your **Email** and **Password**, then choose **Sign in**. The console opens the
+   **Dashboard**, or the page you were trying to reach.
 
-A new install has no accounts yet. Its console opens a setup page that asks for the setup token
-and creates the first administrator, as [Installation](../../getting-started/installation.md)
-describes.
+If you have no account, ask an administrator to create one. The form also offers these choices:
+
+- **Forgot password?** opens **Reset your password**, which emails you a link to choose a new
+  password.
+- **Email me a sign-in link** signs you in from a link in your email, with no password. It
+  appears only when your instance has sign-in links turned on.
+- A **Sign in with** button appears for each identity provider your instance is set up for.
+
+After several failed attempts, the form can ask you to complete a captcha before it signs you in.
+
+A new install has no accounts yet. Its console opens the **Set up LyEve** page instead. That page
+asks for the setup token. The engine prints that token in its log when it starts, or reads it
+from `LYEVE_SETUP_TOKEN` when the operator set one. The page then creates the first super admin, as
+[Installation](../../getting-started/installation.md) describes.
 
 ## Your first hour
 
@@ -59,9 +69,11 @@ describes.
 | Automate a task without code | [Flows](../../features/flows.md) |
 | Export or erase one person's data | [Data protection](../../trust/data-protection.md) |
 
-A screen appears in the sidebar only while the feature behind it runs for your tenant, and some
-screens appear only for an `admin` or a `super_admin`. Working with entries in the console takes
-the `admin` or `super_admin` role. The `editor` role writes through the Content API.
+A screen appears in the sidebar only while the feature behind it runs for your tenant. A tenant
+is one organization's separate space on the instance. Some screens appear only for an `admin` or
+a `super_admin`. The **Content** screen is one of them, so working with entries in the console
+takes one of those two roles. A user with the `editor` role writes entries through the Content
+API instead.
 
 ## Related
 
