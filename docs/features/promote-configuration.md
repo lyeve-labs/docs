@@ -1,6 +1,6 @@
 ---
 title: Promote configuration
-description: "Move content types, flows, access rules, webhooks and settings from one instance to another as one bundle. Export, compare, dry run and apply it."
+description: "Move content types, flows, permission rules, webhooks and settings from one instance to another as one bundle. Export, compare, dry run and apply it."
 sidebar:
   order: 66
 capability_of: schema
@@ -9,11 +9,12 @@ capability_of: schema
 > **Requires** a license with the `config-sync` feature. See [pricing](https://lyeve.com/pricing/).
 
 Build on staging, then make production match it in one step. An export writes
-an instance's configuration to one bundle file: content types, flows, access
-rules, webhooks and a short list of settings. Apply that file on another
-instance and it creates, updates and, if you ask, deletes until the two match.
-Before anything is written you can compare the bundle with the target and dry
-run the apply. Content entries, media and users stay where they are.
+an instance's configuration to one bundle file. A bundle is a JSON file that
+holds content types, flows, permission rules, webhooks and a short list of
+settings. Apply that file on another instance and it creates, updates and, if
+you ask, deletes until the two match. Before anything is written you can
+compare the bundle with the target and dry run the apply. Content entries,
+media and users stay where they are.
 
 :::caution[Beta]
 This capability is in beta. It works as this page describes, and its fields can
@@ -23,8 +24,8 @@ still change before it is marked stable.
 :::tip[Best for]
 - **Promoting staging to production.** Every content type, flow, rule and
   webhook you built goes across in one call, webhook secrets included.
-- **A release gate in CI.** `lyevectl config diff` exits `1` when production
-  has drifted from the file, so a pipeline can stop or apply.
+- **A release gate in CI.** The compare route answers how many items would
+  change, so a pipeline can stop when production has drifted, or apply.
 - **Standing up a new instance.** Apply the bundle of an existing one to start
   from the same configuration.
 - **Reviewing a change before it lands.** The plan lists each item that would
@@ -43,30 +44,38 @@ still change before it is marked stable.
 
 - Both instances need a license that carries `config-sync`. Export, compare
   and apply each check it.
-- Sign in as a `super_admin`. These routes take a signed-in session only: an
-  admin token is refused with `403` and an API key cannot call the Admin API.
-  An apply writes access rules, which is why a token may not.
-- If you set `LYEVE_PLUGINS`, keep `schema` in it, and `flow`, `permissions`
-  and `webhook` for the sections they hold. An instance exports only the
+- Sign in as a `super_admin`. These routes take a signed-in session only. An
+  admin token is refused with `403`, and an API key cannot call the Admin API.
+  An apply writes permission rules, which is why a token may not.
+- If you set `LYEVE_PLUGINS`, keep `schema` in it. Keep `flow`, `permissions`
+  and `webhook` too for the sections they hold. An instance exports only the
   sections it runs, and refuses a section it has nothing to apply to.
 
 ## Try it
 
-This exports an instance, compares the file with the same instance, and dry runs it, so no
-bundle is applied. Step 3 creates a webhook and step 5 deletes it, so the instance ends as it
-started. Run it on an install whose license carries `config-sync`. For the console
-steps, you are signed in to LyEve Console as a super admin. For the API steps, you need
-the super admin's token in `TOKEN`. The [quickstart](../getting-started/quickstart.md) shows
-how to get one. The API steps use `jq` to build the request bodies.
+This exports an instance and compares the file with the same instance. It
+then dry runs the apply, so no bundle is applied. Step 3 creates a webhook and
+step 5 deletes it, so the instance ends as it started.
 
-**1. Export the configuration with a passphrase.**
+- Run it on an install whose license carries `config-sync`.
+- For the console steps, sign in to LyEve Console as a super admin.
+- For the API steps, put the super admin's token in `TOKEN`. The
+  [quickstart](../getting-started/quickstart.md#3-sign-in) shows how to get one.
+- The API steps use `jq` to build the request bodies and to read the answers.
+
+**1. Export the configuration with a passphrase.** The passphrase seals the
+webhook secrets in the file. Choose one of at least 12 characters and keep it
+in your secret store.
 
 <div class="paths">
 <div data-path="console">
 
-Open **Settings > Config sync**. Under **Export this instance**, enter a **Passphrase** and
-choose **Export**. The page says **The bundle is ready.** Choose the download link under it
-to save the bundle as `lyeve-config-<date>.json`.
+1. Open **Settings > Config sync**.
+2. Under **Export this engine**, enter a **Passphrase**.
+3. Choose **Export**.
+
+The page says **The bundle is ready.** and lists the sections it holds. Choose
+the **Download** button under it to save the bundle as `lyeve-config-<date>.json`.
 
 </div>
 <div data-path="api">
@@ -80,9 +89,15 @@ curl -X POST http://localhost:3001/api/admin/config-sync/export \
 jq '{format, version, sections: (.sections | keys)}' bundle.json
 ```
 
+`-o` saves the answer, which is the bundle, as `bundle.json`. The `jq` line
+prints its format, version and sections:
+
 ```json
 { "format": "lyeve-config", "version": 2, "sections": ["flows", "permissions", "schemas", "settings", "webhooks"] }
 ```
+
+The file also carries `source`, the instance it came from, `exported_at`,
+`sealing` and `mac`, which [How secrets travel](#how-secrets-travel) explains.
 
 </div>
 </div>
@@ -92,87 +107,119 @@ jq '{format, version, sections: (.sections | keys)}' bundle.json
 <div class="paths">
 <div data-path="console">
 
-1. Under **Apply a bundle**, choose the file in **Bundle file**. The page shows the file,
-   where it was exported from, when, and which sections it holds.
+1. Under **Apply a bundle**, choose the file in **Bundle file**. The page shows
+   the file, where it was exported from, when, and which sections it holds.
 2. Enter the same **Passphrase**.
 3. Choose **Compare**.
+
+The plan appears under **What applying does** and says **This engine already
+matches the bundle.**
 
 </div>
 <div data-path="api">
 
-Wrap the file in a compare request:
+Wrap the file in a compare request, send it, and print the totals:
 
 ```bash
 jq -n --slurpfile b bundle.json \
   '{passphrase: "a long passphrase from your secret store", bundle: $b[0]}' > plan.json
-curl -X POST http://localhost:3001/api/admin/config-sync/diff \
+curl -s -X POST http://localhost:3001/api/admin/config-sync/diff \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d @plan.json
+  -d @plan.json | jq '{changes, problems}'
 ```
 
-The answer lists every section, with `"changes": 0` and `"problems": 0`.
+```json
+{ "changes": 0, "problems": 0 }
+```
+
+The full answer also lists each section under `sections`, with every item and
+its `action`, here `unchanged`.
 
 </div>
 </div>
 
-The instance already matches its own export, so nothing changes. In the console, the plan
-under **What applying does** lists each section with how many items it creates, updates,
-deletes and leaves unchanged, and a row for each item that changes, with the fields an update
+The instance already matches its own export, so nothing changes. The plan
+lists each section with how many items it creates, updates, deletes and leaves
+unchanged. Each item that changes gets a row, with the fields an update
 touches. A problem stops the apply, and the plan names the item.
 
-![The Apply a bundle form with a bundle file loaded and its passphrase entered, above the plan under What applying does, which says this instance already matches the bundle and lists each section as unchanged.](images/promote-configuration.png)
+![The Apply a bundle form with a bundle file loaded. Below it, What applying does says this engine already matches the bundle and lists each section as unchanged.](images/promote-configuration.png)
 
-**3. Add something the bundle does not name, then compare with prune.** Create a webhook
-called `extra`, as on [Webhooks](webhooks.md), then compare again.
+**3. Add something the bundle does not name, then compare with prune.** Prune
+means the target also deletes what the bundle does not name. Create a webhook
+called `extra`, then compare again with prune on. Its URL must resolve to a
+public address, as on [Webhooks](webhooks.md).
 
 <div class="paths">
 <div data-path="console">
 
-Tick **Delete items not in the bundle** and choose **Compare**. Under **Webhooks**, the
-plan lists `outbound:extra` with the change **Delete**.
+1. Open **Delivery > Webhooks** and choose **New webhook**.
+2. Enter `extra` in **Name** and `https://example.com/hooks/lyeve` in **URL**.
+3. Under **Events**, tick `after_create`, then choose **Create**.
+4. Open **Settings > Config sync** again. Choose the **Bundle file** and enter
+   the **Passphrase**, as in step 2.
+5. Tick **Delete items not in the bundle** and choose **Compare**.
+
+Under **Webhooks**, the plan shows **1 delete** and lists `outbound:extra` with
+the change **Delete**.
 
 </div>
 <div data-path="api">
 
 ```bash
-jq '. + {prune: true}' plan.json > prune.json
-curl -X POST http://localhost:3001/api/admin/config-sync/diff \
+curl -s -X POST http://localhost:3001/api/admin/webhooks \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d @prune.json
+  -d '{"name": "extra", "url": "https://example.com/hooks/lyeve", "events": ["after_create"]}' \
+  | jq '{name, enabled}'
+jq '. + {prune: true}' plan.json > prune.json
+curl -s -X POST http://localhost:3001/api/admin/config-sync/diff \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @prune.json \
+  | jq '{changes, webhooks: [.sections.webhooks.changes[] | select(.action != "unchanged")]}'
 ```
 
-The webhooks section lists `{"key": "outbound:extra", "action": "delete"}` and
-`"changes": 1`.
+The first answer is the new webhook. The second is the plan, cut down to the
+webhooks that change:
+
+```json
+{ "name": "extra", "enabled": true }
+{ "changes": 1, "webhooks": [{ "key": "outbound:extra", "action": "delete" }] }
+```
 
 </div>
 </div>
 
 Without prune the plan lists nothing, because an apply only creates and updates by default.
 
-**4. Dry run the apply.**
+**4. Dry run the apply.** A dry run runs every check an apply runs and writes
+nothing.
 
 <div class="paths">
 <div data-path="console">
 
-Untick **Delete items not in the bundle**, which is still ticked from step 3, and choose
-**Dry run**. The page shows **Dry run: what applying would do** and **Nothing was written.**,
-with the plan from step 2.
+Untick **Delete items not in the bundle**, which is still ticked from step 3,
+and choose **Dry run**. The page shows **Dry run: what applying would do** and
+**Nothing was written.**, with the plan from step 2.
 
 </div>
 <div data-path="api">
 
 ```bash
 jq '. + {dry_run: true}' plan.json > dry.json
-curl -X POST http://localhost:3001/api/admin/config-sync/apply \
+curl -s -X POST http://localhost:3001/api/admin/config-sync/apply \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d @dry.json
+  -d @dry.json | jq '{applied, dry_run, changes: .plan.changes}'
 ```
 
-The answer carries the plan with `"applied": false` and `"dry_run": true`. Nothing was
-written.
+```json
+{ "applied": false, "dry_run": true, "changes": 0 }
+```
+
+The full answer carries the plan under `plan`. Nothing was written.
 
 </div>
 </div>
@@ -182,21 +229,28 @@ written.
 <div class="paths">
 <div data-path="console">
 
-Open **Delivery > Webhooks**, choose the delete button on the `extra` row, and confirm
-**Delete** in **Delete webhook extra**.
+1. Open **Delivery > Webhooks**.
+2. On the `extra` row, choose the trash icon, **Delete extra**.
+3. Choose **Delete** in **Delete webhook extra?** to confirm.
+
+The row leaves the table.
 
 </div>
 <div data-path="api">
 
-`GET /api/admin/webhooks` lists the webhooks. Copy the `id` of `extra` into `WEBHOOK_ID`,
-then:
+Find the webhook's `id` in the list, then delete it:
 
 ```bash
-curl -X DELETE http://localhost:3001/api/admin/webhooks/$WEBHOOK_ID \
+WEBHOOK_ID=$(curl -s http://localhost:3001/api/admin/webhooks \
+  -H "Authorization: Bearer $TOKEN" | jq -r '.data[] | select(.name == "extra") | .id')
+curl -s -o /dev/null -w '%{http_code}\n' -X DELETE \
+  http://localhost:3001/api/admin/webhooks/$WEBHOOK_ID \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `204`.
+```text
+204
+```
 
 </div>
 </div>
@@ -208,27 +262,38 @@ On the target instance, compare the bundle first, then apply it.
 <div class="paths">
 <div data-path="console">
 
-1. Under **Apply a bundle**, choose the **Bundle file** and enter its **Passphrase**.
-2. Tick **Delete items not in the bundle** if the target should lose what only it
-   holds. See [Deleting what the bundle does not name](#deleting-what-the-bundle-does-not-name).
-3. Choose **Apply**, then **Apply** again in **Apply this bundle?** to confirm.
+1. Open **Settings > Config sync**.
+2. Under **Apply a bundle**, choose the **Bundle file** and enter its **Passphrase**.
+3. Tick **Delete items not in the bundle** if the target should lose what only
+   it holds. See [Deleting what the bundle does not name](#deleting-what-the-bundle-does-not-name).
+4. Choose **Apply**, then **Apply** again in **Apply this bundle?** to confirm.
 
-The page says **Applied. This instance now matches the bundle.**
+The page says **Applied. This engine now matches the bundle.** Below it,
+**Content types written** and **Sections written** name what the apply wrote.
 
 </div>
 <div data-path="api">
 
-Send the compare request to the apply route, with `prune` if the target should lose what only
-it holds:
+Send the compare request to the apply route. Use `prune.json` if the target
+should lose what only it holds, or `plan.json` if not:
 
 ```bash
-curl -X POST http://localhost:3001/api/admin/config-sync/apply \
+curl -s -X POST http://localhost:3001/api/admin/config-sync/apply \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d @prune.json
+  -d @prune.json \
+  | jq '{applied, schemas_applied, sections_applied, changes: .plan.changes}'
 ```
 
-The answer has `"applied": true`, the plan, and the sections it wrote.
+On the instance from [Try it](#try-it), nothing changes, so the answer reads:
+
+```json
+{ "applied": true, "schemas_applied": null, "sections_applied": ["flows", "permissions", "settings", "webhooks"], "changes": 0 }
+```
+
+`schemas_applied` names the content types the apply wrote, and is absent when
+it wrote none. `sections_applied` names the other sections it wrote. The full
+answer also carries the plan.
 
 </div>
 </div>
@@ -239,7 +304,7 @@ The answer has `"applied": true`, the plan, and the sections it wrote.
 |---|---|---|
 | Content types | Every content type and its fields, in the order they depend on each other. | the content type's name |
 | Flows | Each flow's definition. It arrives as a draft, and the version already published on the target keeps running until you publish the new one. | the flow's slug |
-| Access rules | Each rule a role holds on a resource. | `editor on articles` |
+| Permission rules | Each rule a role holds on a resource. | `editor on post` |
 | Webhooks | Outbound webhooks with their options, and incoming webhooks. Signing secrets and header values travel sealed. | `outbound:<name>`, `incoming:<name>` |
 | Settings | The settings below, when they were saved in the console. | the setting's name |
 
@@ -276,75 +341,16 @@ Give the same passphrase on the target. A wrong one is refused before any
 section is read. On apply, each secret is opened and stored under the target
 instance's own encryption, so the two instances never share a key.
 
-The passphrase also keys a check over every section, so a file edited after it
-was exported is refused before anything is planned. The file's `sealing` object
-names the method, PBKDF2-SHA256 with 600,000 iterations and AES-256-GCM, and
-the salt.
+The passphrase also keys a check over every section, stored as `mac`. A file
+edited after it was exported is refused before anything is planned. The file's
+`sealing` object names the method and the salt. The method is PBKDF2-SHA256
+with 600,000 iterations, and AES-256-GCM.
 
 Anyone holding both the file and the passphrase can read every webhook secret
 in it. Keep the passphrase in a secret store, apart from the file, and keep
 the file out of public places. Every export is recorded in the
 [audit log](audit-log.md) as `config_sync.export`, and every apply as
 `config_sync.apply`, or `config_sync.apply_partial` when it stopped part way.
-
-## From the command line
-
-`lyevectl config pull`, `config diff` and `config push` do the same from a
-terminal or a CI job. Sign in to each instance first, since these routes need
-a session:
-
-```bash
-lyevectl login --admin-url https://staging.example.com
-lyevectl login --admin-url https://production.example.com
-```
-
-Give the passphrase with `--passphrase` or `LYEVE_CONFIG_PASSPHRASE`:
-
-```bash
-export LYEVE_CONFIG_PASSPHRASE='a long passphrase from your secret store'
-
-# Write the staging configuration to a file (default lyeve-config.json).
-lyevectl config pull staging.json --admin-url https://staging.example.com
-
-# What would change on production.
-lyevectl config diff staging.json --admin-url https://production.example.com
-
-# Every check an apply runs, and nothing written.
-lyevectl config push staging.json --admin-url https://production.example.com --dry-run
-
-# Apply it.
-lyevectl config push staging.json --admin-url https://production.example.com
-```
-
-| Command | Flags |
-|---|---|
-| `config pull [file]` | `--section` exports only the named section, repeat it for more: `schemas`, `flows`, `permissions`, `webhooks`, `settings` |
-| `config diff [file]` | `--prune` lists what the target holds and the file does not name as deletions. `--json` prints the plan as JSON |
-| `config push [file]` | `--dry-run` prints the plan and writes nothing. `--prune` deletes what the file does not name. `--json` prints the result as JSON |
-
-Each takes the usual connection flags, such as `--admin-url` and `--tenant`.
-`lyevectl config validate` still checks the local environment, as
-`lyevectl validate` does.
-
-The exit code is meant for a pipeline:
-
-| Exit | `config diff` | `config push` |
-|---|---|---|
-| `0` | The target already matches | Applied, or nothing to apply |
-| `1` | There are changes, none refused | |
-| `2` | The target would refuse the bundle. Each reason is listed | Refused before anything was written |
-| `3` | No plan could be made: the file is unreadable, the passphrase does not open it, or the instance did not answer | The file could not be read, or a write failed part way |
-
-A gate that fails a release when production has drifted from staging:
-
-```bash
-lyevectl config diff staging.json --admin-url https://production.example.com
-case $? in
-  0) echo "in sync" ;;
-  1) lyevectl config push staging.json --admin-url https://production.example.com ;;
-  *) exit 1 ;;
-esac
-```
 
 ## Over the API
 
@@ -356,8 +362,11 @@ All three routes take a JSON body and answer JSON.
 | `POST` | `/api/admin/config-sync/diff` | `passphrase`, `bundle` and optional `prune`. Answers the plan and writes nothing |
 | `POST` | `/api/admin/config-sync/apply` | `passphrase`, `bundle`, optional `prune` and optional `dry_run` |
 
-An export request is limited to 16 KiB. A compare or apply request, bundle
-included, is limited to 8 MiB.
+The section names are `schemas`, `flows`, `permissions`, `webhooks` and
+`settings`. An export request is limited to 16 KiB. A compare or apply
+request, bundle included, is limited to 8 MiB.
+
+This exports staging and dry runs the file on production:
 
 ```bash
 curl -X POST https://staging.example.com/api/admin/config-sync/export \
@@ -374,8 +383,9 @@ curl -X POST https://production.example.com/api/admin/config-sync/apply \
   -d @-
 ```
 
-`$SESSION` is the token `POST /api/admin/auth/login` returns for a
-`super_admin`.
+`$SESSION` and `$SESSION_PROD` are the tokens `POST /api/admin/auth/login`
+returns for a `super_admin` on each instance. `$LYEVE_CONFIG_PASSPHRASE` holds
+the passphrase.
 
 <details>
 <summary>What a plan and an apply answer</summary>
@@ -388,13 +398,13 @@ A plan names every section in the bundle:
     "schemas": {
       "changes": [
         {"key": "articles", "action": "update"},
-        {"key": "legacy", "action": "unchanged", "note": "only on this instance, and kept: config sync never drops a content type"}
+        {"key": "legacy", "action": "unchanged", "note": "only on this engine, and kept: config sync never drops a content type"}
       ],
       "ddl": {"articles": ["ALTER TABLE ..."]}
     },
     "flows": {
-      "changes": [{"key": "notify-editors", "action": "create"}],
-      "problems": [{"key": "sync-crm", "message": "uses a trigger or node that needs flow-pro on this instance", "feature": "feature:flow-pro"}]
+      "changes": [{"key": "notify-editors", "action": "create", "note": "arrives as a draft: publish it on this engine to run it"}],
+      "problems": [{"key": "sync-crm", "message": "uses a trigger or node that needs flow-pro on this engine", "feature": "feature:flow-pro"}]
     }
   },
   "changes": 2,
@@ -403,9 +413,9 @@ A plan names every section in the bundle:
 ```
 
 `action` is `create`, `update`, `delete` or `unchanged`, and `changes` counts
-everything that is not `unchanged`. When a license limit is the cause, a
-problem's `feature` names the feature that would lift it, as
-`feature:<name>`.
+everything that is not `unchanged`. An update also lists `fields`, the fields
+it touches. When a license limit is the cause, a problem's `feature` names the
+feature that would lift it, as `feature:<name>`.
 
 An apply answers the plan with what it wrote:
 
@@ -449,16 +459,25 @@ If step 2 or 3 fails, the answer says where it stopped and what it kept:
 ```
 
 `schemas_applied` lists the content types that were written and stay.
-`not_applied` lists the sections left as they were. The console and
-`lyevectl config push` show the same. Fix the cause and apply the same bundle
-again: what already matches is left alone.
+`not_applied` lists the sections left as they were. The console shows the same
+under **The apply stopped at**, with **Stopped at**, **Applied and kept** and
+**Not applied**. Fix the cause and apply the same bundle again: what already
+matches is left alone.
 
 ## Deleting what the bundle does not name
 
-By default an apply only creates and updates. With `prune`, or **Delete what
-the bundle does not name** in the console, the target also deletes the flows,
-access rules and webhooks the bundle does not name, in the sections the bundle
-carries. A section the bundle leaves out is not touched.
+By default an apply only creates and updates. Prune is `prune` in the API and
+**Delete items not in the bundle** in the console. With it, the target also
+deletes what the bundle does not name, in the sections the bundle carries:
+
+- flows
+- permission rules
+- webhooks
+- the settings in the table above that were saved in the console
+
+A section the bundle leaves out is not touched. The console's description of
+the checkbox names only flows, permission rules and webhooks, but saved
+settings are deleted too.
 
 Content types are never deleted, because deleting one deletes its content and
 a bundle carries none to put back. A content type only the target holds is
@@ -467,12 +486,12 @@ listed as `unchanged` with a note saying it was kept.
 ## Limits on the target
 
 The target's own license decides what it can take. A bundle from an instance
-with more features is planned against the target's limits, and each one it
+with more features is planned against the target's limits. Each limit it
 exceeds is a problem that names the feature:
 
 - More flows than the free limit, or a flow with a trigger or node that needs
   it, needs `flow-pro`.
-- Access rules held by more roles than the free tier allows need `rbac-pro`.
+- Permission rules held by more roles than the free tier allows need `rbac-pro`.
 - A payload template, a filter or a retry policy on an outbound webhook, any
   incoming webhook, and more outbound webhooks than the free limit need
   `webhook-pro`.
@@ -505,13 +524,15 @@ The ones you are most likely to meet:
 | `400` | `body must be a JSON object with a passphrase and a bundle` | The compare or apply body does not parse. |
 | `400` | `no bundle in the request body` | Send the file's contents as `bundle`. |
 | `400` | `unknown section: <name>` | An export named a section this instance does not have. |
+| `400` | `content type definitions belong to a tenant, and the request names none` | The bundle carries content types and the request has no tenant. Send `X-Tenant-ID` with the tenant's slug. |
 | `402` | `payment_required`, naming `feature:config-sync` | The license does not carry `config-sync`. |
 | `403` | `This route needs a signed-in session.` | An admin token called the route. Sign in as a person. |
 | `409` | The apply answer, with `failed` | A section refused a write part way. See [How an apply runs](#how-an-apply-runs). |
 | `413` | `the bundle is too large` | The request passed 8 MiB. Export fewer sections with `sections` and apply them one at a time. |
 | `422` | `not a configuration bundle` | The file is something else, such as a content type export. |
-| `422` | `bundle version 3 is not one this instance reads (it reads 2)` | The bundle came from a newer release. Upgrade the target first. |
-| `422` | `bundle version 1 carries no integrity check, so this instance refuses it. Export it again from the source instance` | The bundle came from an older release. Export it again. |
+| `422` | `bundle version 3 is not one this engine reads (it reads 2)` | The bundle came from a newer release. Upgrade the target first. |
+| `422` | `bundle version 1 carries no integrity check, so this engine refuses it. Export it again from the source engine` | The bundle came from an older release. Export it again. |
+| `422` | `the bundle names no version, so its integrity cannot be checked. Export it again from the source engine` | The file has no `version`. Export it again. |
 | `422` | `the passphrase does not open this bundle` | Use the passphrase the bundle was exported with. |
 | `422` | `the bundle's sealing is not readable` | The file was changed or cut short. Export it again. |
 | `422` | `the bundle was changed after it was exported, or its MAC is missing, so it is refused` | A section was edited after export. Export it again. |

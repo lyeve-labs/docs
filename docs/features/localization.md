@@ -52,22 +52,27 @@ If none has a translation, the source fields come back unchanged and `resolved_l
 default locale. A French translation with a title and no body serves the French title and the
 source body. The id, content type, slug, status, timestamps and authors are never replaced.
 
+A translation in `draft` status is served only to a reader who may read drafts of that content
+type. Every other reader skips it as if it were missing.
+
 ## Try it
 
-For the console steps, you are signed in to LyEve Console as an `admin` or
-`super_admin`. For the API steps, you need a token in `TOKEN` for one. The
-[quickstart](../getting-started/quickstart.md) shows how to get one.
+For the console steps, sign in to LyEve Console as an `admin` or `super_admin`. For the API
+steps, keep a sign-in token for one of them in `TOKEN`.
+[Sign in](../getting-started/quickstart.md#3-sign-in) in the quickstart shows how to get it.
 
 **1. Turn on French beside English.**
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Settings > Locales**. **Default locale** is `en` until you change it.
-2. Under **Enabled locales**, enter `fr` in **Add locale** and choose **Add locale**.
+1. In the navigation, open **Settings** and choose **Locales**. **Default locale** shows `en`
+   until you change it.
+2. Under **Enabled locales**, enter `fr` in **Add locale**, then choose **Add locale**. A `fr`
+   tag joins `en (default)`.
 3. Choose **Save**. The page confirms **Locales saved.**
 
-![The Locales settings page. English is the default locale, German, French and Italian are enabled, and the fallback chain holds German.](images/localization.png)
+![The Locales settings page after step 1. The default locale is en, the enabled locales are en (default) and fr, and the fallback chain is empty.](images/localization-french.png)
 
 </div>
 <div data-path="api">
@@ -79,7 +84,11 @@ curl -X PUT http://localhost:3001/api/admin/localization/locales \
   -d '{"default_locale": "en", "enabled_locales": ["en", "fr"], "fallback_chain": []}'
 ```
 
-The answer is `200` with the same settings.
+The answer is `200` with the settings now stored:
+
+```json
+{"default_locale":"en","enabled_locales":["en","fr"],"fallback_chain":[]}
+```
 
 </div>
 </div>
@@ -91,9 +100,11 @@ The answer is `200` with the same settings.
 
 1. Open **Schema builder** and choose **New content type**.
 2. Enter `News` in **Display name** and `news` in **Machine name**.
-3. Choose **Add field**, name it `title` and tick its **i18n** box, **Translated per locale**.
-4. Choose **Add field**, name it `text` and tick its **i18n** box.
-5. Choose **Save**.
+3. Choose **Add field**. Enter `title` in the new row's field name box and leave its type as
+   **text**.
+4. Tick the row's **i18n** box. Its tooltip reads **Translated per locale**.
+5. Choose **Add field** again, enter `text`, and tick its **i18n** box.
+6. Choose **Save** in the toolbar.
 
 </div>
 <div data-path="api">
@@ -105,6 +116,9 @@ curl -X POST http://localhost:3001/api/admin/schemas \
   -d '{"name": "news", "fields": [{"name": "title", "field_type": "text", "localized": true}, {"name": "text", "field_type": "text", "localized": true}]}'
 ```
 
+The answer is `200` with the stored definition. Each of your two fields carries
+`"localized": true`, and the engine adds a system `id` field before them.
+
 </div>
 </div>
 
@@ -113,9 +127,10 @@ curl -X POST http://localhost:3001/api/admin/schemas \
 <div class="paths">
 <div data-path="console">
 
-Open **Content**, pick **news** and choose **New entry**. Enter `Hello` in **Title** and
-`First article.` in **Text**, then choose **Create**. Choose the entry's title in the list to
-open it.
+1. Open **Content**, pick **news** and choose **New entry**.
+2. Enter `Hello` in **Title** and `First article.` in **Text**.
+3. Choose **Create**.
+4. Choose **Hello** in the list to open the entry. Its id is the line under the title.
 
 </div>
 <div data-path="api">
@@ -127,27 +142,42 @@ curl -X POST http://localhost:3001/api/admin/content \
   -d '{"schema": "news", "slug": "hello-article", "title": "Hello", "body": {"text": "First article."}, "status": "published"}'
 ```
 
+The answer is `201` with the new entry. These are the fields this page uses:
+
+```json
+{"id":"56ec0b2b-0cad-4a94-81b4-b4eb7d453cc6","schema":"news","slug":"hello-article","title":"Hello","body":{"text":"First article."},"status":"published"}
+```
+
+It also carries the authors, the revision number and the timestamps.
+
 </div>
 </div>
 
-Copy the entry's `id` into `ENTRY`. The console shows it under the title.
+Keep the entry's id in `ENTRY` for the next steps. It is `id` in the API answer, and the
+line under the title on the console's entry page. Replace the placeholder with it:
+
+```bash
+export ENTRY="<the entry id>"
+```
 
 **4. Add the French translation.**
 
 <div class="paths">
 <div data-path="console">
 
-On the entry's page, the **Translations** card has a tab for each enabled locale other than
-the default.
+Scroll down the entry's page to the **Translations** card. It has a tab for each enabled
+locale other than the default.
 
 1. Open the **fr** tab. It reads **Not started** and **0 of 2 fields written**.
-2. Enter `Bonjour` in **TITLE** and `Premier article.` in **TEXT**, then choose **Save**. The
-   translation is now a **Draft**.
-3. Choose **Mark translated**.
+2. Enter `Bonjour` in **title** and `Premier article.` in **text**.
+3. Choose **Save**. The status turns to **Draft**.
+4. Choose **Mark translated**. The status turns to **Translated**.
 
-An empty field names the locale a reader gets instead.
+Under an empty field, a note says what a reader of that locale gets instead. Before the first
+save it names the locale the fallback chain reaches. Once the locale has a translation, a field
+it leaves empty is served from the source.
 
-![The Translations card of an entry, on the fr tab. The French translation is a draft with 2 of 3 fields written. The title and summary are in French, and the empty body notes that a French reader gets it in German.](images/localization-entry.png)
+![The Translations card of an entry, on the fr tab. The French translation is a draft with 2 of 3 fields written. The title and summary are in French, and the note under the empty body says French readers see the source.](images/localization-entry.png)
 
 </div>
 <div data-path="api">
@@ -159,16 +189,20 @@ curl -X POST http://localhost:3001/api/admin/content/$ENTRY/translations \
   -d '{"locale": "fr", "title": "Bonjour", "body": {"title": "Bonjour", "text": "Premier article."}, "translation_status": "translated"}'
 ```
 
-The answer is `201` with the translation's `locale`, `title`, `body` and
-`translation_status`.
+The answer is `201` with the stored translation:
+
+```json
+{"id":"e324a099-818c-4f11-8e6c-44984f3ea832","entry_id":"56ec0b2b-0cad-4a94-81b4-b4eb7d453cc6","locale":"fr","title":"Bonjour","body":{"text":"Premier article.","title":"Bonjour"},"meta":{},"translation_status":"translated"}
+```
+
+It also carries `tenant_id`, the authors and the timestamps.
 
 </div>
 </div>
 
-**5. Read the entry as a Canadian French reader would.** This is a Content API read, the
-call your site makes, whichever way you wrote the entry. It needs a token in `TOKEN`.
-[Turn on drafts and publishing](../getting-started/first-content-type.md#5-turn-on-drafts-and-publishing)
-shows how to get one with your console account:
+**5. Read the entry as a Canadian French reader would.** This is a Content API read, the call
+your site makes, whichever way you wrote the entry. The sign-in token in `TOKEN` works here
+too. A site uses an [API key](api-keys.md) instead.
 
 ```bash
 curl "http://localhost:3002/api/v1/content/news/$ENTRY?locale=fr-CA" \
@@ -176,16 +210,12 @@ curl "http://localhost:3002/api/v1/content/news/$ENTRY?locale=fr-CA" \
 ```
 
 ```json
-{
-  "id": "8c2b6f10-3d4e-4a57-9b81-0c2d3e4f5a67",
-  "data": { "title": "Bonjour", "text": "Premier article." },
-  "created_at": "2026-10-02T09:30:00Z",
-  "updated_at": "2026-10-02T09:30:00Z",
-  "resolved_locale": "fr"
-}
+{"id":"56ec0b2b-0cad-4a94-81b4-b4eb7d453cc6","data":{"text":"Premier article.","title":"Bonjour"},"created_at":"2026-12-18T04:45:13.285405Z","updated_at":"2026-12-18T04:45:13.286526Z","resolved_locale":"fr"}
 ```
 
-There is no `fr-CA` translation, so the French one is served.
+There is no `fr-CA` translation, so the French one is served. `resolved_locale` names the
+locale the fields came from. The same call without `?locale=` answers the English fields and
+no `resolved_locale`.
 
 **6. See how far each locale has got.**
 
@@ -203,10 +233,17 @@ curl "http://localhost:3001/api/admin/content/$ENTRY/translations?schema=news" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer lists the translations, the `localized_fields`, and a `completeness` entry per
-locale with `done`, `total` and `missing`. Here `done` is `2` of `2` and `missing` is empty.
-A translated field counts once it is in `body`, which is why step 4 sends the title there as
-well as beside it.
+The answer lists the translations under `data`, with `total_count`, `limit` and `offset`.
+Because the call names the content type in `?schema=`, it adds the translated fields and one
+`completeness` entry per locale:
+
+```json
+{"localized_fields":["text","title"],"completeness":[{"locale":"fr","done":2,"total":2,"missing":[]}]}
+```
+
+`done` counts the translated fields the locale has written, out of `total`. `missing` names the
+fields still empty. A field counts once it is in the translation's `body`, which is why step 4
+sends the title there as well as beside it.
 
 </div>
 </div>
@@ -216,9 +253,9 @@ well as beside it.
 In the Schema builder, tick the field's **i18n** box, **Translated per locale**. Over the API,
 add `"localized": true` to a field in the content type. Only `text`, `rich_text` and `url`
 fields can be localized, and never a `unique` one. The console turns the box off for every
-other field, and a content type that tries over the API answers `422`,
-such as `field_type "number" cannot be localized (allowed: rich_text, text, url)`. Marking a
-field changes no stored data. It decides which fields the console's **Translations** card
+other field. Over the API, such a content type answers `422`, for example
+`invalid content type: field "price": validation error: field_type "number" cannot be localized (allowed: rich_text, text, url)`.
+Marking a field changes no stored data. It decides which fields the console's **Translations** card
 offers and what completeness counts.
 
 ## Read content in a locale
@@ -253,24 +290,37 @@ after a license lapses keeps every locale and translation, and can still update,
 delete, export and resolve them.
 
 ```json
-{"error": "cap_exceeded", "cap": "localization.locales", "limit": 2, "current": 2, "upgrade_url": ""}
+{"cap":"localization.locales","current":2,"error":"cap_exceeded","limit":2,"upgrade_url":"https://app.lyeve.com/pricing?skus=plugin-localization-pro&utm_campaign=localization.locales&utm_medium=product&utm_source=admin"}
 ```
+
+`limit` is the ceiling and `current` is how many locales the tenant holds. `upgrade_url` is the
+pricing page that sells the lift, and the `X-Upgrade-URL` header carries it too.
 
 Every other part of localization is free.
 
 <div class="paths">
 <div data-path="console">
 
-Open **Settings > Locales**. Set the **Default locale**, add each language under
-**Enabled locales** with **Add locale**, build the **Fallback chain** in order with
-**Append**, then choose **Save**. A locale past the ceiling shows
-**No more locales on this engine** with the count, and nothing is saved.
+1. Open **Settings > Locales**.
+2. Enter the source language's code in **Default locale**.
+3. Under **Enabled locales**, enter each code in **Add locale** and choose **Add locale**. The
+   **x** on a tag removes it.
+4. Under **Fallback chain**, pick a locale in **Append a locale** and choose **Append**. Repeat
+   in the order readers should fall back. The arrows move a locale up or down.
+5. Choose **Save**.
+
+![The Locales settings page. English is the default locale, German, French and Italian are enabled, and the fallback chain holds German.](images/localization.png)
+
+A save past the ceiling shows **No more locales** and
+**You're using 2 of 2 locales.**, and nothing is saved.
 
 </div>
 <div data-path="api">
 
-Read and change the locale settings with `GET` and `PUT` `/api/admin/localization/locales`.
-A write past the ceiling answers the `402` above.
+Read the locale settings with `GET /api/admin/localization/locales`. Change them with `PUT` on
+the same path and a body holding all three settings, as in step 1 of "Try it". A write past the
+ceiling answers the `402` above. A body that breaks a rule in the table below answers `400`
+with the reason, such as `default_locale must be one of enabled_locales`.
 
 </div>
 </div>
@@ -289,8 +339,9 @@ In the console, each tab of an entry's **Translations** card writes the translat
 locale, as in step 4. Deleting a translation, the field-by-field view below and the bulk
 export and import are API only.
 
-`POST /api/admin/content/{id}/translations` creates one. `locale` and `title` are required, and
-`translation_status` is `draft` (the default), `translated` or `outdated`. A second translation
+`POST /api/admin/content/{id}/translations` creates one. `locale` is required, and so is
+`title` when the content type's title field is required. `translation_status` is `draft` (the
+default), `translated` or `outdated`. A second translation
 in the same locale answers `409`. `PUT .../translations/{locale}` changes only the fields you
 send, and `DELETE` removes one.
 
@@ -302,15 +353,11 @@ curl "http://localhost:3001/api/admin/content/$ENTRY/translations/fr-CA/resolved
 ```
 
 ```json
-{
-  "locale": "fr-CA",
-  "chain": ["fr-CA", "fr", "en"],
-  "fields": [
-    {"field": "text", "from": "fr", "source": false},
-    {"field": "title", "from": "", "source": true}
-  ]
-}
+{"chain":["fr-CA","fr","en"],"fields":[{"field":"text","from":"fr","source":false},{"field":"title","from":"fr","source":false}],"locale":"fr-CA"}
 ```
+
+`chain` is the order this read tries. For each translated field, `from` names the locale that
+supplies it. `source` is `true` when no translation does and the reader gets the source value.
 
 This route reads the fields in each translation's `body`. A title held only in the
 translation's `title` is reported as coming from the source, although reads serve it.
@@ -324,9 +371,9 @@ For a translation agency, `POST /api/admin/translations/bulk-export` takes
 
 When an entry is updated and a field a translation carries changes, every translation that
 carried that field is marked `outdated`. A status change or a slug edit leaves translations
-alone. An editor sees the status in the **Translations** card and clears it with **Mark
-translated**, or over the API by updating the translation with
-`"translation_status": "translated"`.
+alone. An editor sees **Outdated** on the locale's tab in the **Translations** card. After reviewing
+the text, they clear it with **Mark translated**. Over the API, update the translation with
+`PUT .../translations/{locale}` and `{"translation_status": "translated"}`.
 
 ## Resolve an entry without signing in
 
@@ -334,16 +381,24 @@ translated**, or over the API by updating the translation with
 `{"entry_id", "locale"}`, resolves one entry with no credential, on the tenant's own host. It
 runs on the general public limit, 50 requests a second per address with bursts of 100 unless
 `PUBLIC_RATE_LIMIT_GLOBAL` changes it. A site that resolves a locale on every page load can
-give the route a [limit of its own](rate-limiting.md#give-a-public-route-its-own-limit). The answer carries the source
-`entry` without its fields, `requested_locale`, `resolved_locale`, `fallback_chain`,
-`translation_status` and the resolved `title`, `body` and `meta`. When the entry has no translation at all, `title` is empty and
-`body` is `{}`. An empty `locale` means `en`.
+give the route a [limit of its own](rate-limiting.md#give-a-public-route-its-own-limit).
 
-The route serves only a published entry of a content type that an
-[access rule](access-rules.md) for the `@anonymous` role lets read, and only when the entry
-meets that rule's row condition. Any other entry answers `404`. The answer leaves out the
-fields the rule's mask names and every field the content type marks private. A rule on `*`
-opens every content type.
+For the entry from "Try it", `?entry_id=$ENTRY&locale=fr-CA` answers:
+
+```json
+{"entry":{"id":"56ec0b2b-0cad-4a94-81b4-b4eb7d453cc6","schema":"news","slug":"hello-article","status":"published","published_at":"2026-12-18T04:45:13.285391Z","current_rev":2,"created_at":"2026-12-18T04:45:13.285405Z","updated_at":"2026-12-18T04:45:22.689565Z"},"resolved_locale":"fr","requested_locale":"fr-CA","fallback_chain":["fr-CA","fr","en"],"translation_status":"translated","title":"Bonjour","body":{"text":"Premier article.","title":"Bonjour"},"meta":{}}
+```
+
+`entry` is the source entry without its fields. `title`, `body` and `meta` come from the
+translation in `resolved_locale`. A draft translation is never served here. When no locale on
+the chain has a translation, `title` is empty, `body` is `{}` and `translation_status` is
+`draft`. An empty `locale` means `en`.
+
+The route serves only a published entry. Its content type must have an
+[access rule](access-rules.md) that lets the `@anonymous` role read, and the entry must meet
+that rule's row condition. Any other entry answers `404` `content not found`. The answer leaves
+out the fields the rule's mask names and every field the content type marks private. A rule
+on `*` opens every content type.
 
 Writing a rule for `@anonymous` takes a super admin in a signed-in session and needs no
 license. An admin token cannot write it.
@@ -432,15 +487,19 @@ A write that would add a third locale without `localization-pro` answers `402`
 | Status | Message | Cause |
 |--------|---------|-------|
 | `400` | `invalid query parameter: locale` | `?locale=` is not a language tag. |
-| `400` | `locale is required`, `title is required` | A translation is missing a field. |
+| `400` | `locale is required`, `title is required` | A translation is missing its locale, or a title its content type requires. |
 | `400` | `entry_id is required`, `entry_id query parameter is required`, `invalid entry_id` | Resolve without a valid entry id. |
 | `400` | `localizations array is required and must not be empty` | Empty bulk import. |
-| `400` | `name the schema the entry belongs to` | The resolved-fields route without `schema`. |
+| `400` | `name the content type the entry belongs to` | The resolved-fields route without `schema`. |
+| `400` | `the entry belongs to another content type` | `schema` names a content type other than the entry's. |
 | `400` | A message naming the problem | Locale settings that break a rule above. |
 | `402` | `cap_exceeded` | The write would add a locale past the free ceiling. |
-| `404` | `translation not found`, `content not found` | Wrong id or locale. |
+| `404` | `content entry not found` | No entry has that id in this tenant. |
+| `404` | `translation not found` | The entry has no translation in that locale. |
+| `404` | `content not found` | Resolve of an entry that is not published or that no `@anonymous` read rule opens. |
 | `409` | `translation already exists for this locale` | Use `PUT` to change it. |
 | `503` | `localization unavailable` | The translations could not be read during a content read. |
+| `503` | `content could not be read right now, try again later` | Resolve could not read the entry or the access rules. |
 
 </details>
 

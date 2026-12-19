@@ -13,13 +13,24 @@ capability_of: goroutine-engine
 fields can still change before it is marked stable.
 :::
 
-The engine picks four runtime values from the machine it runs on: how many CPU
-threads it schedules on, its soft memory limit, the garbage collector's target
-and the size of its database pool. Runtime settings show each value in force
-and where it came from. With `goroutine-engine-pro`, a super admin can change
-them while the engine runs, start from a preset for one server or for
-replicas, and read recommendations worked out from the machine and the
+The engine picks four runtime values from the machine it runs on:
+
+- **CPU threads**: how many CPU threads it schedules work on.
+- **Soft memory limit**: the memory size at which Go's garbage collector
+  starts working harder to stay under it.
+- **GC target**: how far the heap may grow before the next garbage
+  collection, as a percentage.
+- **Database pool**: how many database connections each replica opens.
+
+A replica is one running copy of the engine. Several replicas can share one
 database.
+
+Runtime settings show each value in force and where it came from. With
+`goroutine-engine-pro`, a super admin can also:
+
+- change the values while the engine runs,
+- start from a preset for one server or for several replicas,
+- read recommendations worked out from the machine and the database.
 
 :::tip[Best for]
 - **Running on one large server.** Let the engine use the memory it has, with
@@ -53,30 +64,34 @@ lists the variables and the order the engine reads them in.
 
 ## Where each value comes from
 
-Each value names its source:
+The console shows each value's source below it. The API answers it in
+`source`, with the variable or key in `variable` when the deployment set it.
 
-| Source | Means |
-|---|---|
-| Environment variable | A variable the deployment sets, such as `GOMEMLIMIT`. The value is pinned. |
-| Configuration file | A key in `lyeve.yaml`. The value is pinned. |
-| Console setting | A value saved in the console or with the API. |
-| Container limit | The container's CPU or memory limit. |
-| This machine | The machine's CPUs or memory, with no container limit below them. |
-| Default | The engine's default. |
-| Changed on the running engine | Something changed the value after the engine applied it, such as a [collector change](request-profiling.md) made over the API. |
+| Console shows | `source` | Means |
+|---|---|---|
+| **Environment variable** and its name | `environment` | A variable the deployment sets, such as `GOMEMLIMIT`. The value is pinned. |
+| **Configuration file key** and its name | `file` | A key in `lyeve.yaml`. The value is pinned. |
+| **Console setting** | `console` | A value saved in the console or with the API. |
+| **Container limit** | `container` | The container's CPU or memory limit. |
+| **This machine** | `machine` | The machine's CPUs or memory, with no container limit below them. |
+| **Default** | `default` | The engine's default. |
+| **Changed on the running engine** | `running` | Something changed the value after the engine applied it, such as a [collector change](request-profiling.md) made over the API. |
 
-A pinned value cannot be saved from the console or the API. The console shows
-the field read only and names the variable or the key, and says to change it
-where the engine is deployed and restart. `GOMAXPROCS`, `GOMEMLIMIT` and `GOGC`
-always pin their value, because Go reads them itself. `CPU_QUOTA`,
-`MEMORY_LIMIT_BYTES` and `DATABASE_MAX_CONNECTIONS` pin theirs unless you name
-them in `LYEVE_OVERRIDABLE`, or mark the key `!overridable` in the file. See
-[change a setting](../how-to/change-a-setting.md).
+A pinned value cannot be saved from the console or the API. The console
+shows the field read only and names the variable or the key. It tells you to
+change the value where the engine is deployed, then restart the engine.
+
+- `GOMAXPROCS`, `GOMEMLIMIT` and `GOGC` always pin their value, because Go
+  reads them itself.
+- `CPU_QUOTA`, `MEMORY_LIMIT_BYTES` and `DATABASE_MAX_CONNECTIONS` pin their
+  value unless you name them in `LYEVE_OVERRIDABLE`, or tag the key
+  `!overridable` in the file. See [change a
+  setting](../how-to/change-a-setting.md).
 
 ## Try it
 
-For the console steps, you are signed in to LyEve Console as a super
-admin. For the API steps, you need a super admin token in `TOKEN`. The
+The console steps need you signed in to LyEve Console as a super admin. The
+API steps need a super admin token in `TOKEN`. The
 [quickstart](../getting-started/quickstart.md) shows how to get one.
 
 **1. See the values in force.**
@@ -84,13 +99,26 @@ admin. For the API steps, you need a super admin token in `TOKEN`. The
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Observability** and find **Runtime and scaling**. **CPU
-threads**, **Soft memory limit**, **GC target** and **Database pool** each show
-the value **In force**, with its source below it. **Machine and database** shows
-what the engine read: **CPU limit**, **Host cores**, **Memory limit**, **Host
-memory**, **Database connection limit**, **Database connections open**,
-**Database cores** and **Shared cache**. A value the engine could not read says
-why instead of showing 0.
+1. Open **Insight > Observability**.
+2. Choose the **Goroutine engine** tab.
+3. Scroll to **Runtime and scaling**.
+
+You see four cards: **CPU threads**, **Soft memory limit**, **GC target** and
+**Database pool**. Each card shows its value under **In force**, with its
+source below it, such as **This machine** or **Default**.
+
+![The Runtime and scaling panel on the Goroutine engine tab: Recommendations with Replicas and Database cores, Start from set to In force, and the CPU threads and Soft memory limit cards, each with its value in force and a Recommended line.](images/runtime-settings.png)
+
+**Machine and database** shows what the engine read about where it runs:
+
+- **CPU limit** and **Memory limit**: the container's limits.
+- **Host cores** and **Host memory**: the machine's CPUs and memory.
+- **Database connection limit**, **Database connections open** and
+  **Database cores**: what the database reports about itself.
+- **Shared cache**: whether every replica shares one cache.
+
+A value the engine could not read shows **Not available** and the reason,
+never 0.
 
 An admin who is not a super admin sees **Only a super admin can see the
 runtime settings.** in place of the panel.
@@ -103,38 +131,104 @@ curl http://localhost:3001/api/admin/runtime/settings \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer carries `revision`, `licensed`, `settings`, `facts` and `replicas`.
-Each setting names its `source`, and its `variable` when the deployment set it.
-On a container with a 2 CPU limit, the CPU threads read:
+On a machine with 16 cores, 60.7 GiB of memory and no container limits, the
+answer starts like this:
 
 ```json
-{ "value": 2, "mode": "automatic", "source": "container", "pinned": false, "live": true, "start_only": false }
+{
+  "available": true,
+  "licensed": true,
+  "stored": true,
+  "revision": 0,
+  "settings": {
+    "cpu": { "value": 16, "mode": "automatic", "source": "machine", "pinned": false, "live": true, "start_only": false },
+    "memory": { "value": 55415234560, "mode": "automatic", "ratio": 0.85, "source": "machine", "pinned": false, "live": true, "start_only": false }
+  },
+  "replicas": { "count": 1, "known": false, "attached": true, "applied": 1 }
+}
 ```
 
-`source` is one of `environment`, `file`, `console`, `container`, `machine`,
-`default` or `running`.
+- `licensed` is `true` when your license lets you save changes.
+- `revision` counts the saves so far. You send it back when you save.
+- `settings` also holds `gc_percent`, `database_max_connections` and the
+  three values that apply only at start.
+- `source` says where a value came from. `variable` names the variable or
+  key when the deployment set it.
+- `facts` holds what the engine read about the machine and the database.
+  An unread fact has `"known": false` and a `reason`.
 
 </div>
 </div>
 
-**2. Change a value.** This needs a license with `goroutine-engine-pro`.
+**2. Read the recommendations.** This needs a license with
+`goroutine-engine-pro`.
 
 <div class="paths">
 <div data-path="console">
 
-Under **Soft memory limit**, choose **Share** and enter `80` in **Share of limit
-(%)**. Under **Database pool**, enter `40` in **Connections per replica**.
-Choose **Save settings**. The panel says **Settings saved.**, and each value
-**In force** shows **Console setting** as its source.
-
-Without the license, the panel says that changing these settings needs a
-license, and the fields stay read only.
+1. In **Runtime and scaling**, read the line that starts with
+   **Recommended:** under each of the four cards. It gives the value and the
+   reason for it.
+2. If the panel shows **Replicas** or **Database cores**, the engine could
+   not read that number. Enter it and choose **Recalculate**.
+3. Under **Start from**, choose **One server** or **Replicas**. The fields
+   fill with that preset. Nothing is saved yet.
 
 </div>
 <div data-path="api">
 
-Send the `revision` you read with the values you change. A setting you leave
-out keeps its value, and `null` puts the default back.
+Pass `replicas` and `database_cores` when the engine cannot read them. Both
+are optional whole numbers of 1 or more.
+
+```bash
+curl "http://localhost:3001/api/admin/runtime/recommendations?replicas=3&database_cores=8" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The recommended pool for three replicas on a database with 8 cores and a
+limit of 97 connections:
+
+```json
+{
+  "value": 6,
+  "rule": "R4",
+  "reason": "The database's cores serve fewer connections than its connection limit leaves each replica, so the pool follows the cores.",
+  "reason_code": "pool_cores_cap",
+  "params": { "database_cores": 8, "pool": 6, "replicas": 3, "share": 17 },
+  "inputs": { "connection_limit": 97, "database_cores": 8, "database_cores_typed": true, "replicas": 3, "share": 17 }
+}
+```
+
+That object is `recommended.database_max_connections`. The answer also
+carries `facts`, the `one_server` and `several_replicas` values under
+`presets`, the other three `recommended` values, and `warnings`.
+
+</div>
+</div>
+
+**3. Change a value.** This needs a license with `goroutine-engine-pro`.
+
+<div class="paths">
+<div data-path="console">
+
+1. In the **Soft memory limit** card, choose **Share**.
+2. Enter `80` in **Share of limit (%)**.
+3. In the **Database pool** card, enter `40` in **Connections per replica**.
+4. Choose **Save settings**.
+
+The panel says **Settings saved.** The **Soft memory limit** and **Database
+pool** cards show **Console setting** under **In force**. A pool that takes
+more than a third of the database's connections also shows a warning.
+
+Without the license, the panel says your license does not include tuning
+the runtime settings. The fields stay read only and **Save settings** is
+turned off.
+
+</div>
+<div data-path="api">
+
+Send the `revision` from step 1 with only the values you change. A setting
+you leave out keeps its value. `null` puts the default back.
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/runtime/settings \
@@ -143,8 +237,21 @@ curl -X PUT http://localhost:3001/api/admin/runtime/settings \
   -d '{"revision": 0, "memory": {"mode": "ratio", "ratio": 0.8}, "database_max_connections": 40}'
 ```
 
-The answer is `200` with the same body as the read, with the new revision.
-Without the license it is `402`.
+The answer is `200` with the same body as step 1 and the next revision:
+
+```json
+{
+  "revision": 1,
+  "settings": {
+    "memory": { "value": 52155514880, "mode": "ratio", "ratio": 0.8, "source": "console", "pinned": false, "live": true, "start_only": false },
+    "database_max_connections": { "value": 40, "source": "console", "pinned": false, "live": false, "start_only": false }
+  },
+  "warning": "a pool of 40 connections claims more than a third of the 97 the database accepts, so 2 replicas fill it"
+}
+```
+
+`warning` appears only when the new pool takes more than a third of the
+database's connections. Without the license, the answer is `402`.
 
 </div>
 </div>
@@ -158,36 +265,43 @@ Without the license it is `402`.
 | **GC target** | `-1` or more. `100` is the default. | `"gc_percent": 200` |
 | **Database pool** | 5 to 10,000 connections per replica. | `"database_max_connections": 40` |
 
-**Automatic** and **Share** follow the container's or the machine's memory as
-it changes. A **Fixed** size is capped at that memory, and a size at or above
-it counts as no limit, because the system stops the engine before Go's limit
-is reached.
+In the console, a **Fixed** memory size is entered in **Size (MB)**, and the
+GC target in **Target (%)**.
 
-The GC target and the soft memory limit work together. A target of `-1` turns
-collection off, and a target above `1000` lets the heap grow far past what it
-uses. Both need a soft memory limit below the container's or the machine's
-memory, and removing the limit is refused while either is set.
+**Automatic** and **Share** follow the container's or the machine's memory as
+it changes. A **Fixed** size is capped at that memory. A size at or above it
+counts as no limit, because the system stops the engine before Go's limit is
+reached.
+
+The GC target and the soft memory limit work together:
+
+- A target of `-1` turns collection off.
+- A target above `1000` lets the heap grow far past what it uses.
+- Both need a soft memory limit below the container's or the machine's
+  memory.
+- While either is set, removing the limit is refused.
 
 The panel also shows the replica database pool, backpressure and the
-connection pooler under **Applied when the engine starts**. Those apply only
-at start, and are set with their variables. See
-[scale and tune](../scaling/index.md).
+connection pooler under **Applied when the engine starts**. They apply only
+at start, and their variables set them. See [scale and
+tune](../scaling/index.md).
 
 ## Saving and replicas
 
-A saved setting applies at once on the replica that saved it, and again every
-time a replica starts, after the environment and the file are read. A pinned
-value keeps the deployment's value.
+A saved setting applies at once on the replica that saved it. It applies
+again every time a replica starts, after the engine reads the environment
+and the file. A pinned value keeps the deployment's value.
 
 Every replica that shares the database takes the change:
 
 - With [replication](replication.md), each replica applies it within about a
-  second, and the panel says **Applied on 2 of 3 replicas** until all of them
-  have.
-- Without it, each replica picks the change up within a minute.
+  second. Until all of them have, the panel says, for example, **Applied on 2
+  of 3 replicas.**
+- Without replication, each replica picks the change up within a minute.
 
-An engine that runs without a database applies the change and stores nothing,
-so the change lasts until it restarts. The panel says so when you save.
+An engine that runs without a database applies the change and stores
+nothing, so the change lasts until it restarts. The panel says so when you
+save.
 
 ## Presets and recommendations
 
@@ -202,27 +316,34 @@ With the license, **Start from** offers three choices:
 A preset fills the fields and saves nothing. A pinned field keeps its value.
 Review the values and choose **Save settings**.
 
-**Recommendations** says why each value fits. They are worked out from:
+The **Recommended:** line under each card says why its value fits. The
+values come from these rules:
 
-- **The machine.** CPU threads stay **Automatic**, and the soft memory limit is
-  85% of the container's limit or the machine's memory.
-- **The database.** Each replica's pool is a share of 80% of the database's
-  connection limit, split across the replicas, plus one more for a rolling
-  update when there are several, less two for the engine's own sessions. It is capped at what the
-  database's cores can serve, and it is never below 5.
-- **The number of replicas.** On one server with a memory limit, the GC target
-  is `200`, so the collector runs less often while the limit still caps memory.
-  With several replicas it stays at `100`.
+- **CPU threads** stay **Automatic**.
+- **Soft memory limit** is 85% of the container's limit or the machine's
+  memory.
+- **GC target** is `200` on one server with a memory limit, so the collector
+  runs less often while the limit still caps memory. With several replicas it
+  stays at `100`.
+- **Database pool** starts from 80% of the database's connection limit. That
+  is split across the replicas, counting one more replica for a rolling
+  update when there are several. Two connections are kept back for the
+  engine's own sessions.
+
+The pool is then capped at what the database's cores can serve. When the
+cores are unknown, the cap is the default of 25. The pool is never below 5.
 
 When the engine cannot read the database's cores, or does not know how many
 replicas run, the panel asks for them in **Database cores** and **Replicas**.
 Choose **Recalculate** to update the recommendations. Without the replica
 count, the recommendations assume one replica.
 
-The recommendations also warn when each replica's share falls below 5
-connections, when a pool takes more than a third of the database's connections,
-when several replicas run without [replication](replication.md), and when each
-replica keeps its own cache.
+The **Recommendations** card shows a warning when:
+
+- each replica's share of the database falls below 5 connections,
+- a pool takes more than a third of the database's connections,
+- several replicas run without [replication](replication.md),
+- several replicas each keep their own cache.
 
 Reading the database's figures can need a grant on the engine's database
 account: `pg_read_all_stats` on PostgreSQL, or `VIEW SERVER STATE` on SQL
@@ -240,8 +361,8 @@ visible. The rest does not work:
 - Saved settings are not applied when the engine starts, and the log names
   `goroutine-engine-pro`.
 
-When a license lapses, the values a replica applied stay until it restarts, and
-the next save answers `402`.
+When a license lapses, each replica keeps the values it applied until it
+restarts. The next save answers `402`.
 
 ## Routes
 
@@ -256,8 +377,8 @@ shape the `PUT` takes, with a `reason`.
 
 ## Errors
 
-A refusal below that names a `code` carries it beside an English `error`, and
-the code does not change.
+A refusal below that names a `code` carries it beside an English `error`.
+The code does not change from one release to the next.
 
 | Status | `code` | When |
 |---|---|---|
@@ -267,19 +388,21 @@ the code does not change.
 | `409` | `setting_pinned` | The deployment pins a value you sent. `variable` names it, and `source` is `environment` or `file`. |
 | `409` | `runtime_settings_unavailable` | This engine offers no runtime settings. |
 | `409` | `scaling_primitive_missing` | You sent a database pool to an engine without a database. |
-| `413` | | The body is larger than 4 KiB. |
+| `413` | `payload_too_large` | The body is larger than 4 KiB. |
 | `422` | `revision_required` | The body has no revision. |
 | `422` | `nothing_to_change` | The body names no setting. |
 | `422` | `setting_shape_invalid`, `setting_mode_unknown` | A setting has the wrong shape or an unknown `mode`. `field` names it. |
-| `422` | `setting_out_of_bounds` | A value is outside its range. `field`, `min` and `max` give the range. |
-| `422` | `cpu_threads_above_cores` | More threads than the machine has cores. |
-| `422` | `gc_off_needs_memory_limit`, `gc_above_max_needs_memory_limit` | A GC target of `-1` or above `1000` without a soft memory limit below the memory. |
+| `422` | `setting_out_of_bounds` | A value is outside its range. `field` names it, `min` gives the lowest value, and `max` the highest when there is one. A memory value also carries `mode`. |
+| `422` | `cpu_threads_above_cores` | More threads than the machine has cores. `threads` and `cores` give both numbers. |
+| `422` | `gc_off_needs_memory_limit`, `gc_above_max_needs_memory_limit` | A GC target of `-1` or above `1000` without a soft memory limit below the memory. `gc_percent` names the target you sent, and the second code also carries `max_gc_percent`. |
 | `422` | `setting_refused` | The running engine refused a value the checks above passed. `field` names it. |
 | `422` | | `replicas` or `database_cores` on the recommendations is not a whole number of 1 or more. |
 | `503` | | The stored settings could not be read or saved. |
 
+A pool of `2` connections is refused like this:
+
 ```json
-{ "error": "database_max_connections must be between 5 and 10000", "code": "setting_out_of_bounds", "field": "database_max_connections", "min": 5, "max": 10000 }
+{ "code": "setting_out_of_bounds", "error": "database_max_connections must be between 5 and 10000", "field": "database_max_connections", "max": 10000, "min": 5 }
 ```
 
 ## Related

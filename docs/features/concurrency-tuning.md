@@ -12,11 +12,11 @@ sidebar:
 fields can still change before it is marked stable.
 :::
 
-Your instance hands background work to a shared pool of workers, runs some
-work in parallel, such as cache warmup and dashboard queries, and can run the
-hooks that follow a save in the background. Concurrency tuning shows how busy
-each of these is. With `goroutine-engine-pro`, a super admin can resize them
-without a restart.
+Your instance hands background work to a shared pool of workers. It runs some
+work in parallel, such as cache warmup and dashboard queries. It can also run
+the hooks that follow a save in the background. Concurrency tuning shows how
+busy each of these is. With `goroutine-engine-pro`, a super admin can resize
+them without a restart.
 
 :::tip[Best for]
 - **Explaining slow requests when the database is not the cause.** See whether
@@ -48,33 +48,39 @@ without a restart.
 | **Async hooks** | Runs after-save hooks on the pool instead of inside the request. | Off, 8 workers, a queue of 1024, 5 second timeout |
 | **Tracker** | Counts the background tasks the instance runs, by name and by feature. | |
 
-Each replica has its own set. A change made over the API is stored and
-reaches every replica, and each replica applies it again when it starts.
+An after-save hook is work a feature runs after a record is saved. Each
+replica (one running copy of the engine) has its own pool, parallel engine
+and hook queue. A change made over the API is stored
+and reaches every replica. Each replica applies it again when it starts.
 There are no per-tenant limits.
 
-In LyEve Console, these live under **Insight > Observability**, in the **Goroutine engine**
-section. **Tracker**, **Worker pool**, **Parallel engine** and **Async hooks** give the same
-numbers as the reads below, and **Goroutines by owner** lists the live tasks of each feature
-with the age of the oldest. Below them, **Resize the pool**, **Parallel engine** and **Async
-hooks** change the settings with **Apply**. The section notes that changes apply to every
-replica and stay after a restart.
+In LyEve Console, open **Insight > Observability** and select the
+**Goroutine engine** tab. Its **Tracker**, **Worker pool**, **Parallel
+engine** and **Async hooks** cards show the same numbers as the API reads
+below. **Goroutines by owner** lists the live tasks of each feature, with the
+age of the oldest. Below them, the **Resize the pool**, **Parallel engine**
+and **Async hooks** forms change the settings, each with its own **Apply**.
 
 ## Try it
 
-For the console steps, you are signed in to the console. For the API steps, you need
-an admin token in `TOKEN`. The [quickstart](../getting-started/quickstart.md) shows how to get
-one.
+For the console steps, sign in to the console as an admin. For the API steps,
+put an admin token in `TOKEN`. The [quickstart](../getting-started/quickstart.md)
+shows how to get one. Step 4 needs a super admin and a license with
+`goroutine-engine-pro`.
 
 **1. Read the worker pool.**
 
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Observability** and find **Goroutine engine**. **Worker pool** shows
-**Size** `100`, **Active**, **Waiting**, **Completed**, **Failed**, **Dropped**, **Avg
-latency** and **Task timeout** `30 s`.
+1. Open **Insight > Observability**.
+2. Select the **Goroutine engine** tab.
 
-![The Goroutine engine section with the tracker, a worker pool of 100 with nothing waiting, the parallel engine at 4 at once, async hooks off, and the live tasks of the review feature.](images/concurrency-tuning.png)
+The **Worker pool** card shows **Size** `100` and **Task timeout** `30 s`. It
+also shows **Active**, **Waiting**, **Completed**, **Failed**, **Dropped** and
+**Avg latency**. [Read the numbers](#read-the-numbers) says what each one means.
+
+![The Goroutine engine tab with the tracker, a worker pool of 100 with nothing waiting, the parallel engine at 4 at once, and async hooks off.](images/concurrency-tuning.png)
 
 </div>
 <div data-path="api">
@@ -85,8 +91,11 @@ curl http://localhost:3001/api/admin/debug/goroutines/pool \
 ```
 
 ```json
-{ "size": 100, "active": 0, "waiting": 0, "completed": 3, "failed": 0, "dropped": 0, "avg_latency": "127.377427ms", "task_timeout": "30s" }
+{"size":100,"active":0,"waiting":0,"completed":0,"failed":0,"dropped":0,"avg_latency":"0s","task_timeout":"30s"}
 ```
+
+`size` is the number of workers. The counters count from the last start of
+this replica, so yours show the work your instance has done.
 
 </div>
 </div>
@@ -96,7 +105,8 @@ curl http://localhost:3001/api/admin/debug/goroutines/pool \
 <div class="paths">
 <div data-path="console">
 
-**Parallel engine** shows **Max concurrent** `4` and **Timeout** `30 s`.
+On the same tab, the **Parallel engine** card shows **Max concurrent** `4` and
+**Timeout** `30 s`.
 
 </div>
 <div data-path="api">
@@ -107,8 +117,12 @@ curl http://localhost:3001/api/admin/debug/goroutines/parallel \
 ```
 
 ```json
-{ "max_concurrent": 4, "timeout": "30s" }
+{"max_concurrent":4,"timeout":"30s","lifecycle":false}
 ```
+
+`max_concurrent` is how many tasks run at once. `lifecycle` is `true` when
+features warm their caches and stop in parallel, which
+`GOROUTINE_ENGINE_ENABLED` turns on at start.
 
 </div>
 </div>
@@ -118,8 +132,9 @@ curl http://localhost:3001/api/admin/debug/goroutines/parallel \
 <div class="paths">
 <div data-path="console">
 
-**Async hooks** shows **Enabled** **Off**, **Workers** `8`, **Queue size** `1024`,
-**Timeout** `5 s`, and **Queued**, **Running**, **Overflow** and **Dropped**.
+On the same tab, the **Async hooks** card shows **Enabled** `Off`, **Workers**
+`8`, **Queue size** `1024` and **Timeout** `5 s`. It also shows **Queued**,
+**Running**, **Overflow** and **Dropped**.
 
 </div>
 <div data-path="api">
@@ -130,26 +145,36 @@ curl http://localhost:3001/api/admin/debug/goroutines/async-hooks \
 ```
 
 ```json
-{ "enabled": false, "workers": 8, "queue_size": 1024, "timeout": "5s", "queued": 0, "running": 0, "overflow": 0, "dropped": 0 }
+{"enabled":false,"workers":8,"queue_size":1024,"timeout":"5s","queued":0,"running":0,"overflow":0,"dropped":0}
 ```
 
+`enabled` is `false`, so after-save hooks run inside the request that saved
+the record.
+
 </div>
 </div>
 
-**4. Grow the pool.** This needs a super admin and a license with `goroutine-engine-pro`.
+**4. Grow the pool.**
 
 <div class="paths">
 <div data-path="console">
 
-Under **Resize the pool**, enter `200` in **Pool size** and choose **Apply**. The form says
-**Applied.** and **The change applies to every replica and stays after a restart.**, and
-**Worker pool** shows
-**Size** `200`. The **Parallel engine** form beside it takes **Max concurrent** and
-**Timeout**, and the **Async hooks** form takes **Workers**, **Queue size**, **Timeout** and
-**Run hooks asynchronously**, each with its own **Apply**.
+1. On the **Goroutine engine** tab, find the **Resize the pool** form.
+2. Enter `200` in **Pool size**.
+3. Select **Apply**.
 
-Without the license, the section says that changing these settings needs a license, and the
-three forms are turned off.
+The form shows **Applied.** and then **The change applies to every replica and
+stays after a restart.** The **Worker pool** card now shows **Size** `200`.
+
+The **Parallel engine** form takes **Max concurrent** and **Timeout**. The
+**Async hooks** form takes **Workers**, **Queue size**, **Timeout** and **Run
+hooks asynchronously**.
+
+The forms are turned off when you cannot change these settings, and the tab
+says why:
+
+- An admin who is not a super admin sees **Only a super admin can change these.**
+- Without the license, the tab shows **Your license does not include tuning the goroutine engine. You can still see the readings above.**
 
 </div>
 <div data-path="api">
@@ -161,12 +186,18 @@ curl -X PUT http://localhost:3001/api/admin/debug/goroutines/pool \
   -d '{"size": 200}'
 ```
 
-The answer is `200` with the pool's new state, `"size": 200` among it. A size above 4096
-answers `422` with `worker pool size must be between 1 and 4096`. Without the license the
-answer is `402`.
+```json
+{"size":200,"active":0,"waiting":0,"completed":0,"failed":0,"dropped":0,"avg_latency":"0s","task_timeout":"30s"}
+```
+
+The answer is `200 OK` with the pool's new state. A size above 4096 answers
+`422` with `worker pool size must be between 1 and 4096`. Without the license
+the answer is `402`.
 
 </div>
 </div>
+
+**5. Set the pool back.** Repeat step 4 with `100`, the default size.
 
 ## Read the numbers
 
@@ -176,15 +207,16 @@ answer is `402`.
 | Pool `failed` | Tasks that ran and failed. A bigger pool does not help. |
 | Pool `dropped` | Tasks that never started, because their caller gave up before a worker was free. Read this before you raise the size. |
 | Async hooks `overflow` | Hooks that found the queue full and ran inside the request instead. |
+| Async hooks `dropped` | Hooks that waited longer than the timeout for a worker and never ran. |
 | Status `by_owner` | Live tasks and the oldest one's age, per feature. A count that only grows is a leak. |
 
 ## Change a setting
 
 Writes need a super admin and a license with `goroutine-engine-pro`. The
-pool write needs `size`. In the other two, a
-field you leave out keeps its value. Durations are strings such as `30s` or
-`5m`. Each write answers the new state and is
-recorded in the [audit log](audit-log.md) with the values before and after.
+pool write needs `size`. In the other two writes, a field you leave out keeps
+its value. Durations are strings such as `30s` or `5m`. Each write answers the
+new state. Each write is also recorded in the [audit log](audit-log.md) with
+the values before and after.
 
 | Request | Body | Allowed values |
 |---|---|---|
@@ -196,12 +228,13 @@ Growing the pool lets waiting work start at once. Shrinking it lets running
 work finish. Switching async hooks on or off applies from the next hook.
 
 A change made over the API is stored, so it outlasts a restart and reaches
-every replica. Each other replica takes it within about a second with
-[replication](replication.md), and within a minute without. At start,
-`GOROUTINE_ENGINE_POOL_SIZE`, `ASYNC_HOOKS_ENABLED` and `ASYNC_HOOK_TIMEOUT`
-win over a stored value when the environment sets them. An engine that runs
-without a database stores nothing, so there a change lasts until it
-restarts.
+every replica. With [replication](replication.md), each other replica takes
+it within about a second. Without it, each replica takes it within a minute.
+
+At start, an environment variable wins over a stored value for the same
+setting. That holds for `GOROUTINE_ENGINE_POOL_SIZE`, `ASYNC_HOOKS_ENABLED`
+and `ASYNC_HOOK_TIMEOUT`. An engine that runs without a database stores
+nothing, so there a change lasts until it restarts.
 
 ## Without the license
 
@@ -212,19 +245,19 @@ Every view keeps working. The changes do not:
 - `GET /api/admin/debug/goroutines/tuning` answers `{"licensed": false}`, so a
   script can check before it writes.
 - The four variables under [settings](#settings) are ignored. The instance
-  logs a warning naming `goroutine-engine-pro` and starts with the defaults: a
-  pool of 100 workers, after-save hooks run in order inside the request, and
-  features warm their caches and stop one at a time.
+  logs a warning naming `goroutine-engine-pro` and starts with the defaults.
+  The pool has 100 workers, and after-save hooks run inside the request.
+  Features warm their caches and stop one at a time.
 
-When a license lapses, the running settings stay until the next restart, and
-the next write answers `402`.
+When a license lapses, the running settings stay until the next restart. The
+next write answers `402`.
 
 ## Settings
 
-These set the starting values. The first four need a license with
-`goroutine-engine-pro`. Without it they are ignored with a warning in the log,
-and the defaults apply. With it, a value that does not parse or is out of
-range is logged and skipped, and the others still apply.
+These environment variables set the starting values. The first four need a
+license with `goroutine-engine-pro`. Without it they are ignored with a
+warning in the log, and the defaults apply. With it, a value that does not
+parse or is out of range is logged and skipped. The others still apply.
 
 | Variable | What it does | Default | Needs |
 |---|---|---|---|
@@ -235,9 +268,11 @@ range is logged and skipped, and the others still apply.
 | `DB_WARMUP_PARALLELISM` | How many tasks the parallel engine runs at once. Must be positive. | `4` | Free |
 
 A `DB_WARMUP_PARALLELISM` that does not parse, or is not positive, stops the
-boot with a message naming the variable. Concurrency tuning runs on every install. If you set
-`LYEVE_PLUGINS` to choose which features start, include `goroutine-engine` in
-it. See [licensing and tiers](../concepts/licensing-and-tiers.md).
+boot with a message naming the variable.
+
+Concurrency tuning runs on every install. If you set `LYEVE_PLUGINS` to
+choose which features start, include `goroutine-engine` in it. See
+[licensing and tiers](../concepts/licensing-and-tiers.md).
 
 ## Routes
 
@@ -245,7 +280,7 @@ it. See [licensing and tiers](../concepts/licensing-and-tiers.md).
 |---|---|---|---|
 | `GET` | `/api/admin/debug/goroutines/status` | Admin | `total`, `runtime_total`, `by_source`, `by_owner`, `max_goroutines`, `leak_threshold`. |
 | `GET` | `/api/admin/debug/goroutines/pool` | Admin | `size`, `active`, `waiting`, `completed`, `failed`, `dropped`, `avg_latency`, `task_timeout`. |
-| `GET` | `/api/admin/debug/goroutines/parallel` | Admin | `max_concurrent`, `timeout`. |
+| `GET` | `/api/admin/debug/goroutines/parallel` | Admin | `max_concurrent`, `timeout`, `lifecycle`. |
 | `GET` | `/api/admin/debug/goroutines/async-hooks` | Admin | `enabled`, `workers`, `queue_size`, `timeout`, `queued`, `running`, `overflow`, `dropped`. |
 | `GET` | `/api/admin/debug/goroutines/tuning` | Admin | `licensed`: whether the writes below are allowed. |
 | `PUT` | `/api/admin/debug/goroutines/pool` | Super admin, with `goroutine-engine-pro` | Resize the pool. |
@@ -258,11 +293,11 @@ it. See [licensing and tiers](../concepts/licensing-and-tiers.md).
 |---|---|
 | `400` | `invalid JSON`, also sent for a field the route does not take. |
 | `402` | `payment_required`, naming `feature:goroutine-engine-pro`, on any write without the license. |
-| `409` | `async hooks need a worker pool, and this install runs without one` |
-| `422` | `nothing to change: set max_concurrent or timeout` (or `workers, queue_size, timeout or enabled`) |
-| `422` | `timeout must be a duration such as 30s` |
+| `409` | The engine runs without the part the route changes, such as `this engine runs without a worker pool`. |
+| `422` | `nothing to change: set max_concurrent or timeout`, or `nothing to change: set workers, queue_size, timeout or enabled` on the async hooks route. |
+| `422` | `timeout must be a duration such as 30s` on the parallel route, and `such as 5s` on the async hooks route. |
 | `422` | A value outside the allowed range. The message states the range. |
-| `503` | The change applied on this replica but could not be stored, so it lasts only until the restart. |
+| `503` | `the change applies to this replica but could not be stored, so it lasts until the engine restarts` |
 
 ## Related
 

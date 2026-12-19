@@ -7,12 +7,15 @@ sidebar:
 
 > **Included free** on every install, with rules for up to three roles. More roles need a license with the `rbac-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
-An access rule says what one role may do with one resource. It names the role,
+A role is a name an account or an API key carries, such as `editor`. An
+access rule says what one role may do with one resource. It names the role,
 the resource, the actions allowed, and the fields removed from what that role
-reads. Rules apply to people who sign in, in LyEve Console or with a
-session token, and to API keys through the roles each key carries.
+reads.
+
+Rules apply to people who sign in, in LyEve Console or with a session token.
+They also apply to API keys, through the roles each key carries.
 [Where rules apply](#where-rules-apply) lists the screens and routes that
-follow them, and the two that do not.
+follow them, and the two features that do not.
 
 :::tip[Best for]
 - **Editors who must not delete.** Give `editor` `read` and `update` on
@@ -34,21 +37,35 @@ follow them, and the two that do not.
 
 ## In the console
 
-Open **Access > Permissions**. Only a super admin sees the page. Each role is a
-row, and expanding it lists its rules: **Every content type** for the `*` rule, then
-one row per content type or flow. A filled dot is an action the rule allows,
-and **Field mask** lists the fields the role does not read.
+Open **Access > Permissions**. Only a super admin sees this page.
 
-- **New role** adds a role. It starts with no actions anywhere, and it counts
-  toward the [role ceiling](#the-role-ceiling) at once. At the ceiling the
-  page says **3 of 3 roles** and offers no **New role**.
-- The plus button on a role's row adds a rule, and the pencil edits one. The
-  rule form has a checkbox per action and a **Field mask** box for
-  comma-separated field names.
-- **Show resources with no rule** lists the content types and flows a role has
-  no rule for.
+The table has one row per role. A badge beside the role says where it
+stands:
 
-![Access > Permissions with a support role that reads every content type and updates author, and a viewer role with an empty Every content type rule that reads post without its body.](images/access-rules.png)
+- **Exempt** on `super_admin`, which no rule limits.
+- **Allowed by default** on `admin` while no rule names it.
+- **No rules** on a role that is denied everything.
+- **1 rule**, **2 rules** and so on, counting the rules the role holds.
+
+Expand a role to see its rules. **Every content type** is the `*` rule. Below
+it comes one row per content type or flow the role has a rule for. A filled
+dot marks an action the rule allows. **Field mask** lists the fields the role
+does not read.
+
+- **New role** adds a role. It starts with one rule on **Every content type**
+  that allows nothing. The role counts toward the
+  [role ceiling](#the-role-ceiling) at once. At the ceiling the page shows
+  **3 of 3 roles** and hides **New role**.
+- The plus button on a role's row adds a rule. The pencil edits a rule, and the
+  trash button removes it. The rule form has a checkbox per action and a
+  **Field mask** box for comma-separated field names.
+- **Show resources with no rule** also lists the content types and flows a
+  role has no rule for.
+
+The **Resource** list offers content types and flows. A rule on a review is
+written with the Engine API.
+
+![Access > Permissions with a reader role whose rule on post allows Read and masks body, and a support role that reads every content type and also updates author.](images/access-rules.png)
 
 ## How it works
 
@@ -74,13 +91,14 @@ The resource is one of:
 
 | Resource | Written as |
 |---|---|
-| One content type | Its name, such as `articles` |
+| One content type | Its machine name, such as `articles` |
 | Every content type | `*` |
 | Flows | `flows` for every flow in the tenant, or `flow:<slug>` for one |
 | Reviews | `reviews` for every review definition, or `review:<slug>` for one |
 
-`activate` publishes, disables, rolls back, runs, tests and invokes a flow, and
-moves an entry through a review. On a content type it is refused with `422`.
+On a flow, `activate` publishes, disables, rolls back, runs, tests and invokes
+it. On a review, it moves an entry through the review. On a content type it is
+refused with `422`.
 
 ### How rules combine
 
@@ -106,36 +124,43 @@ Three answers are fixed:
 The admin default hides no field and lifts none. A user holding `admin` and
 `support` still has every field hidden that `support` hides.
 
-A fresh install has no rules, so admins and super admins read and write every
-content type, and every other role reads none until you write rules for it.
+A fresh install has no rules. Admins and super admins read and write every
+content type. Every other role reads none until you write rules for it.
 
 ## Where rules apply
 
-Each of these asks the rules for the caller's roles and leaves out the fields
-the caller's masks hide:
+Each of these asks the rules about the caller's roles. Each leaves out the
+fields the caller's masks hide.
 
 - **The Content API**, over REST, GraphQL and gRPC.
-- **The content screens in LyEve Console.** Each content route asks for its
-  content type and action, and answers `403` when the rules refuse it. A
-  hidden field is left out of entries, lists, revisions and the activity
-  feed, and a filter, a sort or a search on it answers `403`.
+- **The content screens in LyEve Console.** Only admins and super admins open
+  them, so a rule that names `admin` is what limits them there. Each content
+  route asks for its content type and action, and answers `403` when the rules
+  refuse it. A hidden field is left out of entries, lists, revisions and the
+  activity feed. A filter, a sort or a search on it answers `403`.
 - **Search in the console.** Hits come only from content types the role may
   read. A search with text also leaves out a content type that hides any field
   from the role, because the index cannot tell which field a word matched.
+- **Realtime events.** A stream leaves out events about a content type the
+  caller may not read.
 - **Data export.** An export that names a content type the role may not read
   is refused. One that names none exports the content types the role may
   read. A scheduled export runs as the account that saved it last, with that
   account's roles read again at each run.
-- **Translations.** Each route asks about the entry's content type, and the
+- **Translations.** Each route asks about the entry's content type. The
   translation of a hidden field is neither served nor written.
 - **Bulk import.** An import needs `create` on its content type, and `update`
   in upsert mode. A rollback needs `delete`. A mapped column or an upsert key
   on a hidden field is refused.
 - **Trending recommendations.** The list holds only entries of content types
-  the caller may read, and leaves out a title or slug the mask hides.
+  the caller may read. It leaves out a title or slug the mask hides.
+- **[Flows](flows.md).** A flow's content nodes and its content event triggers
+  act as the account that published the flow, under that account's rules and
+  field masks. Its roles are read when the run reaches them, so a publisher
+  demoted since the publish grants less.
 
 An API key with the `admin` or `super_admin` role answers to its role and not
-to its scopes, so it reaches every content type its role reaches, within the
+to its scopes. It reaches every content type its role reaches, within the
 key's own list of content types. See [API keys](api-keys.md).
 
 Two features act on entries without asking the rules:
@@ -146,15 +171,26 @@ Two features act on entries without asking the rules:
   [webhooks](webhooks.md#what-your-endpoint-receives) describes. Reading the
   delivery history and the dead letters does apply the reader's rules.
 - **Reviews.** A review stage lets its required role move an entry through
-  that stage, including the publish or unpublish the review makes, without
-  the `update` rule on the entry's content type. The caller needs `activate`
-  on the [review](editorial-review.md), and the stage's role to approve,
-  reject or request changes.
+  that stage, including the publish or unpublish the review makes. The caller
+  needs no `update` rule on the entry's content type. It needs `activate` on
+  the [review](editorial-review.md), and the stage's role to approve, reject
+  or request changes.
+
+Rules for the reserved role `@anonymous` decide what a visitor who is not
+signed in may read. The public routes of [localization](localization.md) read
+them, and so does a [public search](search.md#limit-what-a-public-search-matches)
+whose rule takes its source from access rules. Such a rule:
+
+- belongs to the tenant it was written in,
+- takes a content type or `*`, and only the `read` action,
+- cannot mask `title`, which a visitor always reads,
+- may carry `row_condition`, a field name mapped to the values an entry must
+  hold to be shown. It takes at most 8 fields and 20 values a field.
 
 ## Try it
 
 This gives a `viewer` role the titles of the `post` content type from the
-[quickstart](../getting-started/quickstart.md), with the body hidden, and
+[quickstart](../getting-started/quickstart.md), with the body hidden. It then
 creates an account that holds only that role. `viewer` has no rights of its
 own on the engine, and it is one of the four roles the console's user form
 offers. Sign in as a super admin first.
@@ -162,16 +198,22 @@ offers. Sign in as a super admin first.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Access > Permissions**. If the page says **3 of 3 roles**, the
+1. Open **Access > Permissions**. If the page shows **3 of 3 roles**, the
    instance is at its [role ceiling](#the-role-ceiling) and takes no new role.
-2. Choose **New role**, enter `viewer` in **Role name** and choose **Create**.
-   The role's row appears with an empty **Every content type** rule.
-3. Choose the plus button on the `viewer` row. In **Resource**, pick `post`.
-   Tick **Read**, enter `body` in **Field mask** and choose **Create**. The row
-   now says **2 rules**.
-4. Open **Access > Users** and choose **New user**. Enter `viewer@example.com`
-   in **Email** and `Viewer-Account-2026` in **Password**. Under **Roles**,
-   untick **editor**, tick **viewer** and choose **Create**.
+2. Choose **New role**. Enter `viewer` in **Role name** and choose **Create**.
+   The `viewer` row appears with the badge **1 rule**. That rule is on
+   **Every content type** and allows nothing.
+3. Choose the plus button on the `viewer` row. The form
+   **Rule for viewer on a new resource** opens.
+4. In **Resource**, pick `post`. Under the actions, tick **Read**.
+5. Enter `body` in **Field mask** and choose **Create**. The `viewer` row now
+   says **2 rules**.
+6. Open **Access > Users** and choose **New user**. Enter
+   `viewer@example.com` in **Email** and `Viewer-Account-2026` in
+   **Password**.
+7. Under **Roles**, **Viewer** is ticked already. Leave it as the only ticked
+   role and choose **Create**. The account appears in the list with the role
+   `viewer`.
 
 </div>
 <div data-path="api">
@@ -185,11 +227,14 @@ You need a super admin token in `TOKEN`. The quickstart shows how to get one.
      -H "Authorization: Bearer $TOKEN"
    ```
 
+   A fresh install without `rbac-pro` answers:
+
    ```json
-   { "roles": { "limit": 3, "current": 0 } }
+   {"roles":{"limit":3,"current":0}}
    ```
 
-   A `limit` of `0` means no ceiling.
+   `limit` is the role ceiling, and `0` means no ceiling, as on a license with
+   `rbac-pro`. `current` counts the roles that already hold a rule.
 
 2. Write the rule:
 
@@ -201,19 +246,12 @@ You need a super admin token in `TOKEN`. The quickstart shows how to get one.
    ```
 
    ```json
-   {
-     "id": "72a42ef6-948b-445b-80df-b315e1480f8f",
-     "role": "viewer",
-     "schema_name": "post",
-     "actions": ["read"],
-     "field_mask": ["body"],
-     "created_at": "2026-10-01T09:30:00Z",
-     "tenant_id": ""
-   }
+   {"id":"0caf2dfb-3127-4c1b-bfbc-40f350258cec","role":"viewer","schema_name":"post","actions":["read"],"field_mask":["body"],"created_at":"2026-12-18T08:54:33.174821Z","tenant_id":""}
    ```
 
-   The answer is `200`. Sending a rule for the same role and resource again
-   replaces it.
+   The answer is `200`. `id` names the rule for a later delete. An empty
+   `tenant_id` means the rule applies in every tenant. Sending a rule for the
+   same role and resource again replaces it.
 
 3. Create an account that holds only the `viewer` role:
 
@@ -224,30 +262,44 @@ You need a super admin token in `TOKEN`. The quickstart shows how to get one.
      -d '{"email": "viewer@example.com", "password": "Viewer-Account-2026", "roles": ["viewer"]}'
    ```
 
-   The answer is `201` with the new user.
+   The answer is `201` with the new user:
+
+   ```json
+   {"created_at":"2026-12-18T08:54:33.23003Z","disabled":false,"email":"viewer@example.com","id":"988de1fa-29b2-4ba2-8117-c8344909d203","roles":["viewer"],"tenant_id":"default","tenant_local":false}
+   ```
 
 </div>
 </div>
 
 Then read posts as that account. Reading content is a Content API call, so
-both paths end here. Sign in as the account and keep its token:
+both paths end here.
 
-```bash
-curl -X POST http://localhost:3001/api/admin/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email": "viewer@example.com", "password": "Viewer-Account-2026"}'
-```
+1. Sign in as the account:
 
-Copy `token` into `VIEWER_TOKEN`, then read:
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"email": "viewer@example.com", "password": "Viewer-Account-2026"}'
+   ```
 
-```bash
-curl http://localhost:3002/api/v1/content/post \
-  -H "Authorization: Bearer $VIEWER_TOKEN"
-```
+   The response carries the account's session token in `token`. It also
+   carries `refresh_token`, `csrf_token` and the `user`.
 
-Every entry comes back with `title` and without `body`. A role that no rule
-names, other than `admin` and `super_admin`, gets `403` with
-`permission denied` instead.
+2. Copy `token` into `VIEWER_TOKEN`, then read:
+
+   ```bash
+   curl http://localhost:3002/api/v1/content/post \
+     -H "Authorization: Bearer $VIEWER_TOKEN"
+   ```
+
+   Every entry comes back with `title` and without `body`:
+
+   ```json
+   [{"id":"504b0a4a-27e0-4547-a72d-31607134fda2","data":{"title":"Hello, LyEve"},"created_at":"2026-12-17T14:47:21.577827Z","updated_at":"2026-12-17T14:47:21.577827Z"}]
+   ```
+
+A role that no rule names, other than `admin` and `super_admin`, gets `403`
+with `permission denied` instead.
 
 ## Shut a role out of one content type
 
@@ -257,10 +309,11 @@ for the same role.
 <div class="paths">
 <div data-path="console">
 
-On **Access > Permissions**, choose the plus button on the role's row and pick
-the content type in **Resource**. Leave every action clear and choose
-**Create**. Before you create it, the form says **This rule blocks** the role,
-and that the role is denied every action on that content type.
+1. On **Access > Permissions**, choose the plus button on the role's row.
+2. Pick the content type in **Resource** and leave every action clear. The
+   form warns **This rule blocks** the role, and says the role is denied every
+   action on that content type.
+3. Choose **Create**.
 
 </div>
 <div data-path="api">
@@ -282,9 +335,9 @@ To open it again, delete the rule or write it again with the actions you want.
 
 ## Rules and tenants
 
-A rule on a flow or review belongs to the tenant it was written in. A content
-type rule and the `*` rule apply in every tenant. A tenant's own rule on a
-resource takes the place of the shared one.
+A rule on a flow or review belongs to the tenant it was written in, and so
+does every rule for `@anonymous`. Any other content type rule or `*` rule
+applies in every tenant.
 
 Renaming a flow keeps its access. Deleting a flow deletes its rules, so a new
 flow with the same slug starts with none. Deleting a tenant deletes the rules
@@ -307,16 +360,17 @@ Access rules run on every install. If you set `LYEVE_PLUGINS`, include
 
 ## The role ceiling
 
-Without `rbac-pro`, the rules a tenant sees may name three different roles, and
-a license without `rbac-pro` does not raise that number. A rule for a fourth
+Without `rbac-pro`, the rules a tenant sees may name three different roles. A
+license without `rbac-pro` does not raise that number. A rule for a fourth
 role answers `402`:
 
 ```json
-{ "error": "cap_exceeded", "cap": "rbac.roles", "limit": 3, "current": 3, "upgrade_url": "https://app.lyeve.com/pricing?skus=plugin-rbac-pro&utm_campaign=rbac.roles&utm_medium=product&utm_source=admin" }
+{"cap":"rbac.roles","current":3,"error":"cap_exceeded","limit":3,"upgrade_url":"https://app.lyeve.com/pricing?skus=plugin-rbac-pro&utm_campaign=rbac.roles&utm_medium=product&utm_source=admin"}
 ```
 
 Editing a rule for a role that already has one is always allowed, because it
 adds no role. An install already past the ceiling keeps every role it has.
+Rules for `@anonymous` never count.
 
 ## Routes
 
@@ -354,8 +408,16 @@ refused with `403 This route needs a signed-in session.`
 | `403` | `This route needs a signed-in session.` | An admin token called a rule route. |
 | `404` | `permission not found` | No rule has that id in your tenant. |
 | `422` | `role and schema_name are required` | A required field is empty. |
-| `422` | `invalid resource: a schema name, *, flows, flow:<slug>, reviews or review:<slug>` | `flow:` or `review:` with no slug, or a slug that is not valid. Any other name is stored as given. |
+| `422` | `invalid resource: a content type name, *, flows, flow:<slug>, reviews or review:<slug>` | The name is not a valid content type name, or `flow:` or `review:` has no slug or a slug that is not valid. |
 | `422` | `invalid action: <action>` | The action is unknown, or `activate` on a content type. |
+| `422` | `role names holding @ are reserved` | A new role's name holds `@`. |
+| `422` | `row_condition is accepted only on the @anonymous role` | The rule sends `row_condition` for another role. |
+| `400` | `rules for @anonymous belong to one tenant, and this request has none` | A rule for `@anonymous` sent with no tenant. |
+| `422` | `the @anonymous role takes a content type name or *` | A rule for `@anonymous` on a flow or review. |
+| `422` | `the @anonymous role may only read` | A rule for `@anonymous` with an action other than `read`. |
+| `422` | `the @anonymous role always reads the title, so its field_mask cannot name it` | The mask of a rule for `@anonymous` names `title`. |
+| `422` | A message that starts `row_condition` | The condition has more than 8 fields, a field with no values or more than 20, or a name or value over 255 characters. |
+| `503` | `database error` or `failed to save permission` | The database did not answer. |
 
 </details>
 

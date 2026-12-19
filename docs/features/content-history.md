@@ -35,34 +35,42 @@ activity log records who changed which entry, when, from where and which fields.
 
 Open **Settings > Content history**. You need the `admin` or `super_admin` role.
 
+![The Content history settings page, with Keep versions for set to Selected types and the Landing page type ticked.](images/content-history-settings.png)
+
 - Under **History**, **Keep versions for** is **Off**, **All types** or **Selected types**.
   With **Selected types**, tick the types in **Content types that keep history**.
-- **Keep each version for** is **Forever** or a number of days, and **Keep at most, per
-  entry** is **Unlimited** or a number of versions.
-- Under **Activity**, **Record who changed which entry** turns the activity log on or off,
-  with its own **Keep activity for**.
-- **Storage** shows how much the stored versions take, beside what the same versions would
-  take as full copies, with **Prune now** and **Delete history** for one content type.
+- **Keep each version for** is **Forever** or **A number of days**.
+- **Keep at most, per entry** is **Unlimited** or **A number of versions**.
+- Under **Activity**, **Record who changed which entry** turns the activity log **On** or
+  **Off**. **Keep activity for** sets how long its rows stay.
+- **Storage** shows how much the stored versions take. It also offers **Prune now**, and
+  **Delete history** for one content type.
 
-When a setting is fixed by the server's environment, a banner says so and its control
-cannot be changed. On an entry whose type keeps no history, the entry page says
-**History is off for this type** and links an administrator to these settings.
+When the server's environment fixes a setting, a banner says so, and you cannot change that
+control. On an entry whose type keeps no history, the entry page shows
+the note **History is off for this type**. An administrator also sees **Turn it on in settings**, a
+link to this page.
 
 Read the activity log under **Insight > Content activity**.
 
 ## How it works
 
-A version is recorded when an entry of a type that keeps history changes: on a save in the
-console, a write on the Admin API or the Content API, GraphQL or gRPC, a bulk import, a flow,
-a release or a scheduled publish. The numbered revisions, comparing and restoring work as
-described in [Content lifecycle](content-lifecycle.md#compare-and-roll-back-revisions).
+A version is recorded when an entry of a type that keeps history changes. That covers these
+writers:
+
+- a save in the console, or a write on the Admin API
+- a write on the Content API, GraphQL or gRPC
+- a bulk import, a flow, a release or a scheduled publish
+
+The numbered revisions, comparing and restoring work as described in
+[Content lifecycle](content-lifecycle.md#compare-and-roll-back-revisions).
 
 History stays small:
 
 - **A save that changes nothing stores nothing.** It records no version and does not move
   the entry's revision number.
 - **An edit stores only the fields that changed.** Every field you did not touch is shared
-  with the version before it, so changing a title on a long article stores the title.
+  with the version before it. Changing the title of a long article stores the title.
 - **A change of status alone stores no field values.** Publishing in LyEve Console, in a
   release or on a schedule records a version that points at values already stored. A publish
   or unpublish made by another writer, such as the Content API, GraphQL, gRPC, a flow or an
@@ -71,9 +79,13 @@ History stays small:
   values the old one held.
 - **Values are compressed** when that makes them smaller.
 
-An entry's `current_rev` moves on every real change, whether history is on or not, so
-version numbers can skip. They skip where history was off for the type, where only the slug
-or the schedule changed, and where retention removed older versions.
+An entry's `current_rev` is its revision number. It moves on every real change, whether
+history is on or not, so version numbers can skip. They skip where history was off for the
+type, where only the slug or the schedule changed, and where retention removed older
+versions.
+
+Turning history on records versions from the next change. The entry as it stood before is not
+kept, so an entry's oldest version is its first change after history was turned on.
 
 Turning history off stops recording new versions and keeps the ones already stored. They
 stay readable and restorable until retention or **Delete history** removes them. Deleting an
@@ -92,7 +104,7 @@ type stays selected under its new name, and a deleted one leaves the list.
 
 A new install and a new tenant start with history off. When you upgrade, a tenant that
 already holds content keeps history on for every content type, so nothing it did before the
-upgrade changes. Its retention values stay unset, which means the environment defaults
+upgrade changes. Its retention values stay unset. Unset means the environment defaults
 below, and forever when those are unset too.
 
 ## Settings
@@ -110,27 +122,36 @@ Five environment variables set history for the whole instance. Set them on the e
 `off` and `on` lock the matching control in the console. With `CONTENT_HISTORY=on`, a
 tenant cannot turn history off or narrow it to some types, but it still sets its own
 retention. A `PUT` that asks for a locked value other than the one in effect answers `409`.
-The three `KEEP` variables are defaults and lock nothing: a tenant's own choice wins over
-them. A value the engine cannot read, such as `yes` or `-1`, is ignored with a warning in
-the log, and the default applies.
+The three `KEEP` variables are defaults and lock nothing, so a tenant's own choice wins over
+them. The engine ignores a value it cannot read, such as `yes` or `-1`. It logs a warning,
+and the default applies.
 
 ## Try it
 
-This turns history on for one content type, edits an entry and reads what was kept. For the
-console steps, you are signed in to the console with the `admin` or `super_admin` role.
-For the API steps, the settings routes need a signed-in session, so put the token from your
-login answer in `TOKEN`, as the [quickstart](../getting-started/quickstart.md) shows. An
-[admin token](../how-to/admin-tokens.md) cannot change these settings.
+This turns history on for one content type, edits an entry and reads what was kept. It uses
+the `story` content type and the entry that [Content lifecycle](content-lifecycle.md#try-it)
+creates, so run steps 1 to 3 of that page before this one.
+
+For the console steps, sign in to the console with the `admin` or `super_admin` role.
+
+For the API steps, the settings routes need a signed-in session. Sign in as the
+[quickstart](../getting-started/quickstart.md) shows, and put the token from the sign-in
+answer in `TOKEN`. An [admin token](../how-to/admin-tokens.md) cannot change these
+settings.
 
 **1. Read the settings.**
 
 <div class="paths">
 <div data-path="console">
 
-Open **Settings > Content history**. On a new install, **Keep versions for** reads **Off**,
-**Keep each version for** reads **Forever**, **Keep at most, per entry** reads **Unlimited**,
-and **Record who changed which entry** reads **On**. A banner names any setting the server's
-environment fixes.
+Open **Settings > Content history**. On a new install, the page shows these values:
+
+- **Keep versions for** reads **Off**.
+- **Keep each version for** reads **Forever**.
+- **Keep at most, per entry** reads **Unlimited**.
+- **Record who changed which entry** reads **On**.
+
+A banner names any setting the server's environment fixes.
 
 </div>
 <div data-path="api">
@@ -139,6 +160,8 @@ environment fixes.
 curl http://localhost:3001/api/admin/content/history/settings \
   -H "Authorization: Bearer $TOKEN"
 ```
+
+On a new install, the answer is:
 
 ```json
 {
@@ -158,8 +181,10 @@ curl http://localhost:3001/api/admin/content/history/settings \
 }
 ```
 
-`locked` names the fields the environment fixes, `env` holds `CONTENT_HISTORY` and
-`CONTENT_ACTIVITY`, and `defaults` holds the three `KEEP` variables.
+`locked` names the fields the environment fixes. `env` holds the values of
+`CONTENT_HISTORY` and `CONTENT_ACTIVITY`. `defaults` holds the three `KEEP` variables.
+After a save, `updated_by` is the id of the account that saved and `updated_at` is the
+time.
 
 </div>
 </div>
@@ -171,12 +196,15 @@ curl http://localhost:3001/api/admin/content/history/settings \
 
 On **Settings > Content history**, under **History**:
 
-1. Set **Keep versions for** to **Selected types**, and tick **story** in **Content types
-   that keep history**.
-2. Set **Keep each version for** to **A number of days**, and enter `90` in **Days**.
-3. Set **Keep at most, per entry** to **A number of versions**, and enter `20` in
+1. Set **Keep versions for** to **Selected types**.
+2. In **Content types that keep history**, tick **Story**. Each box shows a
+   type's display name, and **Story** is the display name of the `story` type.
+3. Set **Keep each version for** to **A number of days**, and enter `90` in **Days**.
+4. Set **Keep at most, per entry** to **A number of versions**, and enter `20` in
    **Versions**.
-4. Choose **Save**.
+5. Choose **Save**.
+
+A notice reads **Content history settings saved.**
 
 </div>
 <div data-path="api">
@@ -188,25 +216,50 @@ curl -X PUT http://localhost:3001/api/admin/content/history/settings \
   -d '{"history_mode": "selected", "schemas": ["story"], "keep_days": 90, "keep_versions": 20}'
 ```
 
-The answer has the same shape as the read. A field you leave out keeps its value.
+The answer has the same shape as the read, with the new values:
+
+```json
+{
+  "settings": {
+    "history_mode": "selected",
+    "schemas": ["story"],
+    "keep_days": 90,
+    "keep_versions": 20,
+    "activity_enabled": true,
+    "activity_keep_days": 0,
+    "updated_by": "59086821-48e8-48e8-bc9b-ed367570f029",
+    "updated_at": "2026-12-17T16:26:45.31347Z"
+  },
+  "locked": [],
+  "env": { "history": "console", "activity": "console" },
+  "defaults": { "keep_days": 0, "keep_versions": 0, "activity_keep_days": 0 }
+}
+```
+
+A field you leave out keeps its value.
 
 </div>
 </div>
 
-**3. Edit a `story` entry and list its versions.** Use an entry such as the one
-[Content lifecycle](content-lifecycle.md#try-it) creates.
+**3. Edit a `story` entry and list its versions.**
 
 <div class="paths">
 <div data-path="console">
 
-Open **Content**, pick **story** and open the entry. Change **Title** to `Hello again` and
-choose **Save**, then choose **History**. The **Revision history** panel lists the new version
-first. Saving the same title again adds no version.
+1. Open **Content** and pick **story**.
+2. Choose the entry's title to open it.
+3. Change **Title** to `Hello again` and choose **Save**.
+4. Choose **History**. The button shows the number of versions, such as **History (2)**.
+
+The **Revision history** panel opens beside the entry and lists the new version first.
+Each row shows when it was saved and the fields it holds. Saving the same title again adds
+no version.
 
 </div>
 <div data-path="api">
 
-Put the entry's id in `ENTRY_ID`:
+Put the entry's id in `ENTRY_ID`. It is the `id` in the answer that created the entry. The
+console also shows it under the entry's title.
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/content/$ENTRY_ID \
@@ -218,9 +271,28 @@ curl http://localhost:3001/api/admin/content/$ENTRY_ID/revisions \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The list carries `"history_enabled": true`, and each version names its `action`, such as
-`updated`, and its `source`, here `console`, which the Admin API records as the console
-does. Sending the same title again adds no version.
+The first call answers with the whole entry. The second lists the versions newest first.
+Here are the fields this step is about:
+
+```json
+{
+  "data": [
+    { "revision_num": 2, "title": "Hello again", "action": "updated", "source": "console" },
+    { "revision_num": 1, "title": "Hello", "action": "created", "source": "console" }
+  ],
+  "total_count": 2,
+  "limit": 50,
+  "offset": 0,
+  "hidden_older": 0,
+  "window_days": null,
+  "history_enabled": true
+}
+```
+
+`history_enabled` says the entry's type records new versions. `action` says what each
+version did. `source` is `console`, because the Admin API records its writes as the console
+does. Each version also carries its `id`, `entry_id`, `tenant_id`, `body`, `meta`, `status`,
+`change_note`, `created_by` and `created_at`. Sending the same title again adds no version.
 
 </div>
 </div>
@@ -230,10 +302,13 @@ does. Sending the same title again adds no version.
 <div class="paths">
 <div data-path="console">
 
-On **Settings > Content history**, **Storage** shows what the versions take under
-**Stored**, what the same versions would take whole under **As full copies**, and counts
-**Versions** and **Earlier revisions**, the revisions recorded before your instance stored
-history this way.
+On **Settings > Content history**, **Storage** shows four figures:
+
+- **Stored** is what the versions take.
+- **As full copies** is what the same versions would take if each were stored whole.
+- **Versions** counts the versions, with the time of the oldest.
+- **Earlier revisions** counts the revisions recorded before your instance stored history
+  this way.
 
 </div>
 <div data-path="api">
@@ -244,16 +319,21 @@ curl http://localhost:3001/api/admin/content/history/usage \
 ```
 
 ```json
-{"commits": 1, "objects": 2, "stored_bytes": 412, "logical_bytes": 1730, "legacy_rows": 0, "legacy_bytes": 0, "oldest_at": "2026-10-22T09:14:03Z"}
+{"commits": 4, "objects": 2, "stored_bytes": 896, "logical_bytes": 522, "legacy_rows": 0, "legacy_bytes": 0, "oldest_at": "2026-12-17T17:11:49.834241Z"}
 ```
 
-`commits` counts versions, `stored_bytes` is what they take, and `logical_bytes` is what
-the same versions would take as full copies. `legacy_rows` and `legacy_bytes` count the
-revisions recorded before your instance stored history this way. Retention removes those
-too. `oldest_at` is the time of the oldest version.
+- `commits` counts versions, and `oldest_at` is the time of the oldest one.
+- `stored_bytes` is what the versions take, and `logical_bytes` is what they would take as
+  full copies.
+- `objects` counts the field values stored apart from the versions that point at them.
+- `legacy_rows` and `legacy_bytes` count the revisions recorded before your instance stored
+  history this way. Retention removes those too.
 
 </div>
 </div>
+
+On a few short entries, as here, the stored size can be larger than the full copies. The
+saving shows on long entries that change a little at a time.
 
 ## Retention
 
@@ -279,15 +359,15 @@ Retention never removes:
   names, whichever tenant the hold was set in.
 - Any version of an entry an active legal hold names.
 
-A legal hold that names no actor and no single resource id covers the tenant's content as a
-whole when its resource type is empty or `content_entry`. Such a hold can still be limited to
-an action or a time window. While one is active, retention deletes nothing in the tenant,
-neither versions nor activity rows, and the daily run skips the tenant.
+A legal hold can cover the tenant's content as a whole. Such a hold names no actor and no
+single resource id, and its resource type is empty or `content_entry`. It can still be
+limited to an action or a time window. While one is active, retention deletes nothing in the
+tenant, neither versions nor activity rows, and the daily run skips the tenant.
 
-Retention runs on its own a minute after the engine starts and then every 24 hours, on one
-engine at a time when you run several. It also covers a tenant whose history is now off,
-with that tenant's last retention values, and the revisions recorded before your instance
-stored history this way.
+Retention runs on its own a minute after the engine starts and then every 24 hours. When you
+run several engines, one runs it at a time. It also covers a tenant whose history is now
+off, with that tenant's last retention values. It covers the revisions recorded before your
+instance stored history this way too.
 
 ### Prune now
 
@@ -297,20 +377,28 @@ Prune now runs retention for your tenant at once, instead of waiting for the dai
 <div data-path="console">
 
 On **Settings > Content history**, under **Storage**, choose **Prune now**. The page says
-how many versions, earlier revisions and activity rows it removed, or how many so far while
-pruning continues in the background.
+how many versions, earlier revisions and activity rows it removed. A long run says how many
+so far, and that pruning continues in the background.
 
 </div>
 <div data-path="api">
 
-Send `POST /api/admin/content/history/prune` with `{}`. It answers what it removed:
-
-```json
-{"commits": 140, "legacy_rows": 12, "activity_rows": 0, "done": true}
+```bash
+curl -X POST http://localhost:3001/api/admin/content/history/prune \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{}'
 ```
 
-`commits` counts the versions removed, `legacy_rows` the revisions recorded before your
-instance stored history this way, and `activity_rows` the activity rows removed.
+It answers what it removed. Here nothing was old enough to remove:
+
+```json
+{"activity_rows": 0, "commits": 0, "done": true, "legacy_rows": 0}
+```
+
+`commits` counts the versions removed, and `activity_rows` the activity rows removed.
+`legacy_rows` counts the revisions removed that were recorded before your instance stored
+history this way.
 
 </div>
 </div>
@@ -329,9 +417,12 @@ stay as they are. The deleted versions cannot be recovered.
 <div class="paths">
 <div data-path="console">
 
-On **Settings > Content history**, under **Storage**, pick the type in **Content type** and
-choose **Delete history**. The dialog asks **Delete every version of** the type, and
-**Delete** confirms it. When a legal hold kept some versions, the page says how many.
+1. On **Settings > Content history**, under **Storage**, pick the type in **Content type**.
+2. Choose **Delete history**.
+3. The dialog asks **Delete every version of** the type. Choose **Delete** to confirm.
+
+A notice says how many versions it deleted. When a legal hold kept some versions, the page
+says how many.
 
 </div>
 <div data-path="api">
@@ -342,25 +433,37 @@ curl -X DELETE "http://localhost:3001/api/admin/content/history?schema=story" \
 ```
 
 ```json
-{"commits": 312, "held": 4}
+{"commits": 2, "held": 0}
 ```
 
-`held` counts the versions a legal hold kept.
+`commits` counts the versions deleted, and `held` counts the versions a legal hold kept.
 
 </div>
 </div>
 
-Versions a legal hold kept stay until the hold is lifted. The delete
-is recorded in the activity log. While a legal hold covers the tenant's content as a whole, the
-delete removes nothing and answers `409`.
+Versions a legal hold kept stay until the hold is lifted. The delete is recorded in the
+activity log. While a legal hold covers the tenant's content as a whole, the delete removes
+nothing and answers `409`.
 
 ## Compare and restore versions
 
-Open an entry and choose **History** to list its versions, then **Restore** to bring one
-back. On the Admin API, `GET /api/admin/content/{id}/revisions` lists them,
-`GET /api/admin/content/{id}/diff?from=1&to=3` compares two, and
-`POST /api/admin/content/{id}/rollback` restores one. A restore takes the old version's
-title, body, meta and status, and is recorded as a new version when history is on.
+To bring back an earlier version in the console:
+
+1. Open the entry and choose **History**. The **Revision history** panel lists its versions.
+2. Choose the version you want. A **Restore** button appears under it.
+3. Choose **Restore**. When the entry holds unsaved changes, a dialog warns that they are
+   lost. Choose **Restore** again to confirm.
+
+A notice reads **Revision 2 restored.**, with the number of the version you chose.
+
+The Admin API has three routes for this:
+
+- `GET /api/admin/content/{id}/revisions` lists the versions.
+- `GET /api/admin/content/{id}/diff?from=1&to=3` compares two.
+- `POST /api/admin/content/{id}/rollback` restores one.
+
+A restore takes the old version's title, body, meta and status. It is recorded as a new
+version when history is on.
 [Content lifecycle](content-lifecycle.md#compare-and-roll-back-revisions) covers each route.
 
 The Content API keeps its own versions of an entry, each taken before an update when history
@@ -370,10 +473,16 @@ empty when the type has no stored versions.
 
 ### How far back you can read
 
-Without `content-pro`, you list, read, compare and restore the versions of the last 30 days,
-plus the newest version of each entry whatever its age. Older versions are kept for as long
-as your retention says, and reading them answers `402` naming `feature:content-pro`. With
-`content-pro` every kept version reads at once. A license that lapses deletes nothing.
+Without `content-pro`, you list, read, compare and restore the versions of the last 30 days.
+You also read the newest version of each entry, whatever its age. Older versions are kept
+for as long as your retention says:
+
+- The list leaves them out. `hidden_older` counts them and `window_days` is `30`.
+- Reading, comparing or restoring one answers `402` with `"error": "payment_required"` and
+  `"feature": "feature:content-pro"`.
+
+With `content-pro`, every kept version reads at once and `window_days` is `null`. A license
+that lapses deletes nothing.
 
 ## Activity log
 
@@ -385,32 +494,65 @@ apart from history, so it can stay on while history is off. It is on by default.
 | Field | Values |
 |---|---|
 | `action` | `created`, `updated`, `published`, `unpublished`, `deleted`, `rollback`, `scheduled_publish`, `scheduled_unpublish`, and `history_settings` and `history_deleted` for the settings |
-| `source` | `console` for the console and the Admin API, `api` for the Content API and for a status change another feature makes through it, such as an approval, `graphql`, `grpc`, `bulk-import` for a bulk import's direct writes, `import` for an entry another feature saves through the content screens' writer, `flow`, `release`, `schedule`, and `backfill` for an entry the content screens picked up after another writer created it |
+| `source` | Where the change came from. See the list below |
 | `actor_id`, `actor_email` | Who made the change, or `null` when no one is known |
 | `actor_kind` | How the writer signed in: `user` for a session, `admin_token` or `api_key`. `null` when the writer is unknown |
 | `fields` | The names of the fields that changed |
 | `revision_num` | The version history recorded, or `null` |
 
+Each row also carries its `id`, `tenant_id`, `schema_name`, `entry_id`, `entry_title`,
+`entry_exists` and `created_at`.
+
+The `source` values:
+
+- `console` for the console and the Admin API.
+- `api` for the Content API, and for a status change another feature makes through it, such
+  as an approval.
+- `graphql` and `grpc`.
+- `bulk-import` for a bulk import's direct writes.
+- `import` for an entry another feature saves through the content screens' writer.
+- `flow`, `release` and `schedule`.
+- `backfill` for an entry the content screens picked up after another writer created it.
+
 Who a row names:
 
 - A change from the console or with a session names that person.
 - A change with an [admin token](../how-to/admin-tokens.md) names the token's owner.
-- A change with an [API key](api-keys.md) names the key's id, and `actor_email` is `null`
+- A change with an [API key](api-keys.md) names the key's id. `actor_email` is `null`
   because no account matches it.
 - A change a flow makes names no person yet. Its `source` is `flow`.
 
+`actor_email` names an account of the row's tenant. An account that belongs to no tenant,
+such as the first admin an install creates, reads `null` there. The super admin route below
+names it.
+
 `deleted` is a delete of the entry. Archiving an entry records `updated`, with `status` in
-`fields`. A delete recorded before the upgrade is stored as `archived`, and the activity
-routes answer it as `deleted`, so `action=deleted` finds both. Rows recorded before the
-upgrade have a `null` `actor_kind` and keep their `actor_id`.
+`fields`. A delete recorded before the upgrade is stored as `archived`. The activity routes
+answer it as `deleted`, so `action=deleted` finds both. Rows recorded before the upgrade
+have a `null` `actor_kind` and keep their `actor_id`.
 
 A change to the history settings and a history delete are always recorded, even with
 activity off. Turning activity off stops every other row.
 
-Read the log with `GET /api/admin/content/activity`. It takes `schema`, `entry_id`,
-`actor`, `action`, `source`, `from` (inclusive) and `to` (exclusive), as RFC 3339 times,
-with `limit` and `offset`, and answers `{"data": [...], "total_count": n, "limit": n, "offset": n}`,
-newest first.
+<div class="paths">
+<div data-path="console">
+
+Open **Insight > Content activity**. The table shows **When**, **Who**, **Entry**, **Type**,
+**Action**, **Source**, **Changed fields** and **Version**, newest first. Narrow it with the
+filters above the table and choose **Apply**. A super admin also sees a **Tenant** column and
+a tenant filter that starts on **All tenants**. A change to the settings or a history delete
+names no entry, so its row shows a short id of zeros under **Entry**, and its action reads
+`history_settings` or `history_deleted`.
+
+</div>
+<div data-path="api">
+
+Read the log with `GET /api/admin/content/activity`. It takes these query parameters:
+
+- `schema`, `entry_id`, `actor`, `action` and `source` filter the rows.
+- `from` (inclusive) and `to` (exclusive) are RFC 3339 times.
+- `limit` and `offset` page the list.
+
 An `admin` or `super_admin` reads it, and so does an admin token with the `content:read`
 grant.
 
@@ -419,9 +561,41 @@ curl "http://localhost:3001/api/admin/content/activity?schema=story&action=updat
   -H "Authorization: Bearer $TOKEN"
 ```
 
-A super admin reads every tenant's activity with `GET /api/admin/content/activity/all`,
-which takes the same filters plus `tenant_id`. Leave `tenant_id` empty for every tenant. In
-the console, **Content activity** shows a super admin a tenant picker with **All tenants**.
+The answer lists the rows newest first:
+
+```json
+{
+  "data": [
+    {
+      "id": "ac7e98c6-439b-4b52-9586-d95c928a4202",
+      "tenant_id": "default",
+      "schema_name": "story",
+      "entry_id": "291b28fc-4086-4e6b-900a-0e11b1e8a123",
+      "entry_title": "Hello again",
+      "entry_exists": true,
+      "action": "updated",
+      "source": "console",
+      "fields": ["title"],
+      "actor_id": "59086821-48e8-48e8-bc9b-ed367570f029",
+      "actor_kind": "user",
+      "actor_email": null,
+      "revision_num": 2,
+      "created_at": "2026-12-17T16:26:45.339587Z"
+    }
+  ],
+  "limit": 20,
+  "offset": 0,
+  "total_count": 1
+}
+```
+
+Here the first admin made the change, so `actor_email` is `null` on this route.
+
+A super admin reads every tenant's activity with `GET /api/admin/content/activity/all`. It
+takes the same filters plus `tenant_id`. Leave `tenant_id` empty for every tenant.
+
+</div>
+</div>
 
 With [PII masking](pii-masking.md) on, an admin reads `actor_email` masked. A super admin
 reads it in full on both routes, and the masking access log records each of those reads.
@@ -433,7 +607,8 @@ create, update and delete, and of each change to these settings.
 
 Upgrading adds history's storage beside what your database holds and rewrites nothing, so
 it runs quickly on a large database. The revisions your instance kept before stay readable
-and restorable, list in order with the new versions, and are pruned by the same retention.
+and restorable. They list in order with the new versions, and the same retention prunes
+them.
 
 There is no downgrade to an engine from before content history. An earlier engine refuses to
 start on a database this release has upgraded, rather than run on data it cannot delete. The
@@ -463,14 +638,14 @@ upgrade, as for every release.
 | `402` | `payment_required`, naming `feature:content-pro`, for a version older than 30 days without `content-pro` |
 | `403` | `the admin role is required` on the settings, prune and delete routes |
 | `403` | `super_admin required` on `/api/admin/content/activity/all` |
-| `409` | `history_mode is locked by the server configuration` or `activity_enabled is locked by the server configuration` |
+| `409` | `history_mode is locked by the engine's CONTENT_HISTORY setting` or `activity_enabled is locked by the engine's CONTENT_ACTIVITY setting` |
 | `409` | `a history prune is already running`, while another prune runs for the tenant |
 | `409` | `a legal hold covers this tenant's content, so history was not pruned`, or `so history was not deleted` on the delete |
 | `422` | `history_mode must be off, all or selected` |
-| `422` | `schemas holds too many names`, `each schema name is between 1 and 255 characters` |
+| `422` | `schemas holds too many names`, `each content type name is between 1 and 255 characters` |
 | `422` | `keep_days must be between 0 and 36500`, `keep_versions must be between 0 and 1000000`, `activity_keep_days must be between 0 and 36500` |
 | `422` | `schema is required and at most 255 characters` on the delete |
-| `503` | `failed to prune history` when the database fails during a prune |
+| `503` | `failed to prune history`, `failed to delete history`, `failed to save history settings` and the other `failed to` messages, when the database fails |
 | `503` | `legal hold status is unavailable, so history was not pruned`, or `so history was not deleted` on the delete |
 
 ## Related

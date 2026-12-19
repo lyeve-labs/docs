@@ -16,7 +16,8 @@ signs the account out of every device.
 - **A forgotten password.** People recover their own account without asking an
   admin.
 - **Ending a stolen session.** A reset ends every session and refresh token
-  the account held.
+  the account held. It also removes the account's passkeys unless the person
+  keeps them.
 - **Instances that keep password sign-in.** Every install has it, with no
   license and no setup beyond a mail relay.
 :::
@@ -38,23 +39,29 @@ it too, and then has a password it can sign in with, both within the tenant's
 
 ## In the console
 
-1. On the sign-in page, choose **Forgot password?**.
-2. Enter the account's address and choose **Email me a reset link**. If your
-   organization's identity provider created the account and the console's
-   address does not already name your organization, enter its short name in
-   **Organization (optional)**. The console shows that field when it runs
-   with `SIGN_IN_ORGANIZATION=true`.
-3. Open the link from the email. On **Choose a new password**, enter the
-   password in **New password** and **Confirm new password**, then choose
-   **Save**.
+1. On the sign-in page, choose **Forgot password?**. The **Reset your
+   password** page opens.
+2. Enter the account's address in **Email** and choose **Email me a reset
+   link**. The page says a link is on its way if an account exists for that
+   address. It adds that the link works once, expires in an hour, and that a
+   super admin can set a new password when no email arrives.
+3. Open the link from the email. The **Choose a new password** page opens.
+4. Enter the password in **New password** and **Confirm new password**.
+5. Leave **Remove my passkeys** checked, unless you want to keep the
+   account's passkeys. A passkey is a key saved on a device that signs in
+   without a password.
+6. Choose **Save**. The page title changes to **Password changed**, and a
+   **Sign in** button takes you back to the sign-in page.
 
-The confirmation after step 2 adds that a super admin can set a new password
-when no email arrives.
+If your organization's identity provider created the account, the request
+may need your organization. When the console's address does not already
+name it, enter its short name in **Organization (optional)** in step 2. The
+console shows that field only when it runs with `SIGN_IN_ORGANIZATION=true`.
 
-The console checks that the password has at least 12 characters before it
-sends the token, so a password that is too short does not spend the link. The
-engine then applies the install's password policy, so a `PASSWORD_MIN_LENGTH`
-above 12 asks for more.
+The console checks the password before it sends the token. It needs at least
+12 characters, at most 72 bytes, and both fields must match. A password it
+refuses does not spend the link. The engine then applies the install's
+password policy, so a `PASSWORD_MIN_LENGTH` above 12 asks for more.
 
 ![The Reset your password page with an email address entered and the Email me a reset link button.](images/password-reset.png)
 
@@ -65,6 +72,7 @@ above 12 asks for more.
 | Request | The console posts the address, and the organization when one was entered, to `/api/admin/auth/password-reset/request`. The answer is the same, in about the same time, whether or not the account exists, and whether or not another tenant holds the address. A new request cancels the account's earlier unused links. |
 | Email | The link `<LYEVE_CONSOLE_URL>/reset-password?token=<token>` is mailed. When the account has a tenant, the link adds `&tenant=<tenant>`. A console that runs with `SIGN_IN_ORGANIZATION=true` carries it on to the sign-in page, which fills in the organization, and any other console ignores it. |
 | Confirm | The person chooses a new password, and the console sends it with the token. The engine holds it to the install's password policy before it reads the token, so a refused password leaves the link usable. The account is checked again, so a link mailed before the account was disabled, or before its sign-in window closed, sets no password. |
+| Passkeys | Unless the person keeps them, the account's passkeys are removed before the password changes. A passkey someone added from a stolen session then stops working. |
 | Sign-out | Every session and refresh token the account held ends. A sign-in lockout on the account is lifted, so the new password works at once. |
 
 ## Turn it on
@@ -93,12 +101,16 @@ characters.
 2. Enter your address in **Email** and choose **Email me a reset link**. The
    page says a reset link is on its way if an account exists for that
    address.
-3. Open the link from the email. On **Choose a new password**, enter `short`
-   in both fields and choose **Save**. The page says **Use at least 12
-   characters.** and keeps the link usable.
-4. Enter `A-new-Password-2026` in **New password** and **Confirm new
-   password**, then choose **Save**. The page says the password changed and
-   asks you to sign in with the new one.
+3. Open the link from the email. The **Choose a new password** page opens.
+4. Enter `short` in both fields and choose **Save**. The page says **Use at
+   least 12 characters.** The link still works.
+5. Enter `A-new-Password-2026` in **New password** and **Confirm new
+   password**. Leave **Remove my passkeys** checked, and choose **Save**. The
+   page says **Password changed. Sign in with the new one.** When passkeys
+   were removed, it also says how many.
+6. Open the same link again and save a password. The page says **This reset
+   link no longer works. Request a new one.** and offers **Request a new
+   link**.
 
 </div>
 <div data-path="api">
@@ -114,8 +126,11 @@ Both routes are public and take no `Authorization` header.
    ```
 
    ```json
-   { "message": "If an account with that email exists, a password reset link has been sent." }
+   {"message":"If an account with that email exists, a password reset link has been sent."}
    ```
+
+   The answer is `200` with this message for every address, so it does not
+   tell you whether the account exists.
 
    An account that a tenant's identity provider created is reached only
    through its tenant. When the hostname you call does not name that tenant,
@@ -133,10 +148,11 @@ Both routes are public and take no `Authorization` header.
    ```
 
    ```json
-   { "error": "Password must be at least 12 characters.", "code": "AUTH_PASSWORD_TOO_SHORT" }
+   {"error":"Password must be at least 12 characters.","code":"AUTH_PASSWORD_TOO_SHORT","request_id":"aad3713f0215718f3957e256fee8e73b"}
    ```
 
-   The answer is `422`.
+   The answer is `422`. `code` names the rule the password broke, and
+   `request_id` identifies the request in the server log.
 
 4. Set the new password:
 
@@ -147,22 +163,35 @@ Both routes are public and take no `Authorization` header.
    ```
 
    ```json
-   { "message": "Password has been reset successfully." }
+   {"message":"Password has been reset successfully.","passkeys_removed":0}
    ```
 
-5. Send the same token again. The answer is `400` with
-   `invalid or expired reset token`, even when two confirms arrive at once.
+   `passkeys_removed` counts the account's passkeys the reset removed. To
+   keep them, add `"remove_passkeys": false` to the body. Leaving the field
+   out removes them.
+
+5. Send the same token again. The token is spent, even when two confirms
+   arrive at once:
+
+   ```json
+   {"code":"bad_request","error":"invalid or expired reset token"}
+   ```
+
+   The answer is `400`.
 
 </div>
 </div>
+
+After a successful reset, the account is signed out everywhere, and the new
+password signs it in.
 
 The new password has to pass the same policy as a new account's:
-`PASSWORD_MIN_LENGTH`, `PASSWORD_REQUIRE_COMPLEXITY`, `PASSWORD_CHECK_COMMON`
-and the 72-byte limit. With the defaults, a password of lower-case letters,
-digits and hyphens alone, such as `a-new-password-2026`, is refused with
-`AUTH_PASSWORD_NEEDS_COMPLEXITY`. A refusal names the rule in `code`, and the
-link stays usable for a better password. The account is now signed out
-everywhere, and the new password signs it in.
+`PASSWORD_MIN_LENGTH`, `PASSWORD_REQUIRE_COMPLEXITY` and
+`PASSWORD_CHECK_COMMON`. With `PASSWORD_HASH_ALGO` at its default, `bcrypt`,
+a password is also limited to 72 bytes. With the defaults, a password of
+lower-case letters, digits and hyphens alone, such as `a-new-password-2026`,
+is refused with `AUTH_PASSWORD_NEEDS_COMPLEXITY`. A refusal names the rule in
+`code`, and the link stays usable for a better password.
 
 ## Settings
 
@@ -204,6 +233,7 @@ Errors answer a JSON body with an `error` message.
 | `400` | `invalid or expired reset token` | The token is wrong, expired or already used, or the account was disabled or left its sign-in window after the link was sent. Request a new link. |
 | `422` | `AUTH_PASSWORD_TOO_SHORT`, `AUTH_PASSWORD_NEEDS_COMPLEXITY`, `AUTH_PASSWORD_TOO_COMMON` or `AUTH_PASSWORD_TOO_LONG` in `code` | The new password fails the install's password policy. The link is not spent. |
 | `503` | `password reset is not configured` | `LYEVE_CONSOLE_URL` is not set. |
+| `503` | `Could not remove the passkeys, so the password was not changed. Open the link again to retry.` | The passkeys could not be removed. Nothing changed, and the same link works again. |
 
 <details>
 <summary>Every other error</summary>
@@ -221,9 +251,9 @@ Errors answer a JSON body with an `error` message.
 
 - **No email arrives.** Check that `SMTP_HOST` is set, or that the email
   feature is configured, and look in the server log for
-  `failed to send email`. A log line with
-  `SMTP host resolves to a restricted address` means the relay is on a private
-  network that `SMTP_ALLOWED_PRIVATE_NETWORKS` does not list.
+  `failed to send email`. When that line says the host resolves to a
+  restricted, private or reserved address, the relay is on a private network
+  that `SMTP_ALLOWED_PRIVATE_NETWORKS` does not list.
 - **The link points to the wrong address.** Set `LYEVE_CONSOLE_URL` to the
   console's public URL.
 - **No email arrives for an account an identity provider created.** The

@@ -6,14 +6,25 @@ sidebar:
 ---
 
 Every feature ships in the same engine image, so there is nothing extra to install. The
-tables below group them by the job you are doing. In **Free or license**, **Free** means every
-install runs it with no license key, and a name such as `search` means your license has to
-carry that feature. Some free features have a paid part, named in the same cell.
+tables below group the features by the job you are doing.
 
-**Where in LyEve Console** is the path through the console's sidebar. An entry shows only
-while its feature runs for your tenant, and many show only to a super admin. "None" means the
-feature works through the API and settings alone. A route of a feature that is not running
-answers `404`. To choose which features start, and to apply a license, see
+The **Free or license** column says what you need to use a feature:
+
+- **Free** means every install runs it with no license key.
+- A name such as `search` means your license has to carry that feature.
+- Some free features have a free limit or a paid part, named in the same cell.
+
+A request past a free limit, or to a paid part of a free feature your license lacks, answers
+`402`. A paid feature your license does not carry does not start, so its routes answer `404`.
+
+The **Where in the console** column is the path through the sidebar of LyEve Console, the
+admin app. `Insight > Logs` means: open the **Insight** group, then choose **Logs**. A sidebar
+entry shows only while its feature runs for your tenant. A tenant is one customer, brand or
+site on your instance. Many entries show only to a super admin, the role that manages the
+whole instance. "None" means the feature works through the API and settings alone. A route
+of a feature that is not running answers `404`.
+
+To choose which features start, and to apply a license, see
 [Licensing and tiers](../concepts/licensing-and-tiers.md). Prices are at
 [lyeve.com/pricing](https://lyeve.com/pricing/).
 
@@ -33,8 +44,8 @@ answers `404`. To choose which features start, and to apply a license, see
 | [Localization](localization.md) | Translating entries and serving each reader's language | Free, with two locales per tenant. More need `localization-pro` | Settings > Locales, and the Translations panel on an entry |
 | [AI](ai.md) | Drafting, translating and generating images with your own AI providers | Free, with one provider per tenant and transcripts kept 30 days. More providers and a longer window need `ai-pro`, and the support desk needs `support` | Operations > AI |
 | [AI assistant](ai-assistant.md) | Asking about the page you have open, and reviewing the changes it prepares before they run | Free | **Assistant** in the header |
-| [Connect AI agents through MCP](connect-ai-agents.md) | Letting an outside AI agent search and call the API as a key you choose | Free, with one connected agent per tenant. More need `ai-pro` | None |
-| [Builder](builder.md) | Designing and publishing your site's pages in the browser, kept in your own engine | Free, with 2 sites per tenant, 10 pages in each site and 20 in all. More need `builder-pro` | Settings > Builder connections |
+| [Connect AI agents through MCP](connect-ai-agents.md) | Letting an outside AI agent search and call the API as a key you choose | Free, with one connected agent per tenant. More need `ai-pro` | Settings > MCP server |
+| [Builder](builder.md) | Designing and publishing your site's pages in the browser, kept in your own engine | Free, with 2 sites per tenant, 10 pages in each site and 20 in all. More need `builder-pro` | The **Settings** page, Your account > Builder connections |
 
 ## Deliver content
 
@@ -65,22 +76,22 @@ answers `404`. To choose which features start, and to apply a license, see
 | Feature | Best for | Free or license | Where in the console |
 |---|---|---|---|
 | [Access rules](access-rules.md) | Deciding what each role may do per content type, flow and review | Free, with rules for up to three roles. More need `rbac-pro` | Access > Permissions |
-| [API keys](api-keys.md) | Scripts, apps and CI jobs that read or write content | Free. Request limits per key need `apikey-pro` | Access > API keys |
+| [API keys](api-keys.md) | Scripts, apps and CI jobs that read or write content | Free, with five active keys per tenant and 30 days of each key's request log. More keys, the older log and request limits per key need `apikey-pro` | Access > API keys |
 | [API key request limits](api-key-request-limits.md) | Capping how many requests one key may make in an hour, a day or a month | `apikey-pro` | Access > API keys |
 | [Password reset](password-reset.md) | Letting people reset a forgotten password by email | Free | The sign-in page, **Forgot password?** |
 | [Magic link sign-in](magic-link-sign-in.md) | Sign-in by a single-use link sent by email | Free | The sign-in page, **Email me a sign-in link** |
-| [Multi-factor authentication](multi-factor-auth.md) | A second sign-in step with an authenticator app, backup codes or passkeys | Free. Enrolling a passkey needs `mfa-pro` | Settings > Two-factor authentication |
+| [Multi-factor authentication](multi-factor-auth.md) | A second sign-in step with an authenticator app, backup codes or passkeys | Free. Enrolling a passkey needs `mfa-pro` | The account menu > Two-factor authentication |
 | [OAuth sign-in](oauth-sign-in.md) | Sign-in with Google, GitHub or any OpenID Connect provider | Free, with one provider. More providers, the Okta and Azure AD templates and role mapping need `oauth-pro` | Access > OAuth providers |
 | [SAML single sign-on](saml-sso.md) | Company sign-in through Okta, Azure AD or OneLogin | `saml` | Access > SAML SSO |
 | [SCIM provisioning](scim-provisioning.md) | Letting your identity provider create and remove users | `scim` | Access > SCIM provisioning |
-| [Trusted devices](trusted-devices.md) | Spotting risky sign-ins and devices a user has not used before | `device-fingerprint` | Settings > Trusted devices |
+| [Trusted devices](trusted-devices.md) | Spotting risky sign-ins and devices a user has not used before | `device-fingerprint` | The account menu > Trusted devices |
 
 ## Protect the instance
 
 | Feature | Best for | Free or license | Where in the console |
 |---|---|---|---|
 | [Rate limiting](rate-limiting.md) | Capping how fast clients can call you | Free. Custom rules, sign-in protection changes, tenant limits, address lists and the refusal history need `rate-limit-pro` | Settings > Rate limits |
-| [Captcha](captcha.md) | Slowing down password guessing on the admin sign-in | Free. A provider per tenant needs `multitenant-customization` | None. The challenge appears on the sign-in page |
+| [Captcha](captcha.md) | Slowing down password guessing on the admin sign-in | Free. A provider per tenant needs `multitenant-customization` | Settings > Captcha, for a tenant's own provider. The challenge appears on the sign-in page |
 | [Web application firewall](web-application-firewall.md) | Blocking SQL injection, cross-site scripting and similar attacks | `waf` | None |
 
 ## Observe and debug
@@ -91,11 +102,11 @@ answers `404`. To choose which features start, and to apply a license, see
 | [Error tracking](error-tracking.md) | Grouping repeated errors, triaging them and getting told when they spike | Free, with 30 days of events and spike alerts by email. Chat, PagerDuty and webhook alerts, a tenant's own threshold and older events need `alerts-pro` | Insight > Observability > Errors |
 | [Metrics export](metrics-export.md) | Sending metrics to Prometheus, an OTLP collector, Datadog or New Relic | Free, scheduled export included. A destination per tenant needs `multitenant-customization` | Insight > Observability > Telemetry |
 | [Request profiling](request-profiling.md) | Finding the slowest endpoints and memory growth | Free | Insight > Observability > Profiler |
-| [Request capture](request-capture.md) | Inspecting, comparing and replaying recent requests | Free, replay and diff included, kept 24 hours. Capture rules, longer retention and replay sets need `request-capture-pro` | None |
+| [Request capture](request-capture.md) | Inspecting, comparing and replaying recent requests | Free, replay and diff included, kept 24 hours. Capture rules, longer retention and replay sets need `request-capture-pro` | Insight > Observability > Request capture |
 | [Slow query analysis](slow-query-analysis.md) | Finding requests slowed by the database, with index suggestions | `query-monitor` | Insight > Observability > Slow queries |
 | [Synthetic monitoring](synthetic-monitoring.md) | Checking your endpoints on a schedule | Free, with three probes per tenant run at most every 300 seconds. More, or more often, needs `synthetic-monitoring-pro`, and chat, PagerDuty and webhook notices need `alerts-pro` | Insight > Observability > Synthetic monitoring |
 | [API analytics](api-analytics.md) | Request volume, errors and latency per endpoint, tenant and client | `apianalytics` | Insight > API analytics |
-| [Analytics](analytics.md) | Daily usage figures per tenant, and content events sent to GA4, Mixpanel, Plausible or Segment with a delivery log | Free. Retries, replay and the PostHog, Amplitude and webhook destinations need `analytics-pro` | None |
+| [Analytics](analytics.md) | Daily usage figures per tenant, and content events sent to GA4, Mixpanel, Plausible or Segment with a delivery log | Free. Retries, replay and the PostHog, Amplitude and webhook destinations need `analytics-pro` | Insight > Analytics destinations |
 
 ## Run at scale
 
@@ -105,8 +116,8 @@ answers `404`. To choose which features start, and to apply a license, see
 | [Replication](replication.md) | Running more than one engine replica against one database | `cluster` | None |
 | [Caching](caching.md) | Faster repeated reads, in memory or in Redis, and cached answers for public routes | Free, with one provider of any kind and 10 response cache rules per tenant. Failover, migration and more rules need `cache-pro` | Insight > Observability > Cache |
 | [Object storage](object-storage.md) | Keeping files on local disk, S3, MinIO, Google Cloud Storage or Azure Blob | Free, S3, MinIO, Google Cloud Storage, Azure Blob and region pins included | Settings > Storage |
-| [Concurrency tuning](concurrency-tuning.md) | Resizing background work on a running instance | Free to read. Changing the pool, parallel engine and async hooks, and their start settings, need `goroutine-engine-pro` | Insight > Observability |
-| [Runtime settings](runtime-settings.md) | Seeing and changing the CPU threads, memory limit, GC target and database pool for every replica | Free to read for a super admin. Saving, the presets and the recommendations need `goroutine-engine-pro` | Insight > Observability, Runtime and scaling |
+| [Concurrency tuning](concurrency-tuning.md) | Resizing background work on a running instance | Free to read. Changing the pool, parallel engine and async hooks, and their start settings, need `goroutine-engine-pro` | Insight > Observability, the **Goroutine engine** tab |
+| [Runtime settings](runtime-settings.md) | Seeing and changing the CPU threads, memory limit, GC target and database pool for every replica | Free to read for a super admin. Saving, the presets and the recommendations need `goroutine-engine-pro` | Insight > Observability, the **Goroutine engine** tab, **Runtime and scaling** |
 | [Idempotent requests](idempotent-requests.md) | Retrying a write safely, so it runs once | Free, keys shared across instances through Redis included | Insight > Observability > Idempotency |
 | [Usage and quotas](usage-and-quotas.md) | Metering traffic per key and tenant, and monthly snapshots for billing | Free. Setting a tenant's limits needs `usage-pro` | Operations > Quotas and usage |
 | [Tenant quotas](tenant-quotas.md) | Holding each tenant to request, storage and bandwidth limits, and approving requests for more | `usage-pro` | Operations > Quotas and usage |

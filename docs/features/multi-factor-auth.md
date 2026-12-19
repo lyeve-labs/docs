@@ -7,10 +7,13 @@ sidebar:
 
 > **Included free** on every install, with authenticator apps, backup codes and signing in with a passkey already enrolled. Enrolling a passkey and marking one as the backup key need a license with the `mfa-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
-Multi-factor authentication adds a second step to admin sign-in. After the
-password, the person enters a code from an authenticator app or uses a
-passkey, so a stolen password alone does not open the account. Each person
+Multi-factor authentication (MFA) adds a second step to admin sign-in. After
+the password, the person enters a code from an authenticator app or uses a
+passkey. A stolen password alone then does not open the account. Each person
 turns it on for their own account.
+
+A second factor is anything the account proves at sign-in besides the
+password. LyEve has three: an authenticator app, a backup code and a passkey.
 
 :::tip[Best for]
 - **Accounts that can change users or settings.** An admin or super admin who
@@ -32,56 +35,84 @@ turns it on for their own account.
 
 ## In the console
 
-Each person turns it on for their own account:
+Each person turns it on for their own account. You need an authenticator app
+on your phone, such as 1Password, Authy or Google Authenticator.
 
-1. Open the account menu in the header and choose **Two-factor
-   authentication**.
-2. Choose **Turn on two-factor authentication**.
-3. Scan the QR code with an authenticator app, or copy the **Manual entry
-   secret**.
-4. Enter **The 6-digit code from the app** and choose **Verify and turn on**.
-5. Save the eight backup codes, or choose **Copy all codes**. They are shown
-   once.
+1. Select your email address at the top right of the console, then choose
+   **Two-factor authentication**. The page reads **Not enabled on this
+   account.**
+2. Choose **Turn on two-factor authentication**. The page shows a QR code and
+   a **Manual entry secret**.
 
-To turn it off, enter a current code or a backup code on the same page and
-choose **Turn off**.
-
-To move to another authenticator app, enter a current code or a backup code on
-the same page and choose **Replace the authenticator app**, then scan the new QR
-code and verify a code from it. The old key keeps working until you do. An
-account that holds only a passkey confirms with **Confirm with a passkey**, or
-with a code, before it sets up an app.
+   If you signed in more than 15 minutes ago, the page first asks for your
+   **Password**. Enter it and choose **Turn on two-factor authentication**
+   again.
+3. Scan the QR code with the authenticator app. If the app cannot scan, type
+   the **Manual entry secret** into it instead. The app now shows a new
+   six-digit code every 30 seconds.
+4. Type the app's current code into **The 6-digit code from the app**. Choose
+   **Verify and turn on**. The page reads **Two-factor authentication is on**
+   and lists eight backup codes.
+5. Save the backup codes in a password manager, or choose **Copy all codes**.
+   The page shows them only once. Each code signs you in once if you lose the
+   phone.
+6. Choose **Done**.
 
 ![The Two-factor authentication page during enrollment, with the QR code, the manual entry secret and the field for the six-digit code.](images/multi-factor-auth.png)
+
+To turn it off, open the same page. Enter a current code or a backup code in
+the **Code** field above **Turn off**, then choose **Turn off**. The page
+reads **Not enabled on this account.**
+
+To move to another authenticator app:
+
+1. On the same page, enter a current code or a backup code in the **Code**
+   field above **Replace the authenticator app**.
+2. Choose **Replace the authenticator app**. The page shows a new QR code.
+3. Scan it with the new app. Enter a code from the new app and choose
+   **Verify and turn on**. The page shows eight new backup codes.
+
+The old app keeps working until step 3 succeeds.
+
+An account that holds a passkey sees a different page. It offers **Confirm
+with a passkey**, and an **Or enter a code** field with a **Set up with this
+code** button. After **Confirm with a passkey**, choose **Use a passkey** and
+answer the browser's prompt. Confirm with either one, then set up the app
+from step 3 above. On that page, **Turn off the authenticator app** turns off the app
+only, and the passkeys stay.
 
 ## How it works
 
 | Method | Used for |
 |---|---|
-| **TOTP** | A six-digit code that changes every 30 seconds. Each code is accepted once, at sign-in as well as when TOTP is turned on or off or the backup codes are replaced. A code already used is refused, so wait for the app to show the next one. |
-| **Backup codes** | Eight single-use codes shown when TOTP is turned on. Each one works once in place of a code. |
-| **Passkeys and security keys** | A second step, a sign-in without a password, or, for a key marked as the backup, a recovery sign-in. Enrolling one needs `mfa-pro`. |
+| **TOTP** | A time-based one-time password: a six-digit code from an authenticator app that changes every 30 seconds. Each code is accepted once, at sign-in and when TOTP is turned on or off or the backup codes are replaced. A code already used is refused, so wait for the app to show the next one. |
+| **Backup codes** | Eight single-use codes of 16 characters each, shown when TOTP is turned on. Each one works once in place of a six-digit code. |
+| **Passkeys and security keys** | A second step, a sign-in without a password, or a recovery sign-in with a key marked as the backup. Enrolling one needs `mfa-pro`. |
 
-When an account holds a second factor, a password sign-in does not return a
-session, at `POST /api/admin/auth/login` or at the Content API's
-`POST /api/v1/auth/token`. It returns a challenge:
+When an account holds a second factor, a password sign-in returns a challenge
+instead of a session. This holds at `POST /api/admin/auth/login` and at the
+Content API's `POST /api/v1/auth/token`:
 
 ```json
 {
-  "mfa_required": true,
-  "challenge_token": "eyJhbGciOi...",
-  "mfa_methods": ["totp"]
+  "challenge_token": "eyJhbGci...",
+  "mfa_methods": ["totp"],
+  "mfa_required": true
 }
 ```
 
-`mfa_methods` lists `totp` for every account, and adds `webauthn` for an
-account that holds a passkey. A code finishes the challenge at
-`POST /api/admin/auth/mfa-verify`, and a passkey finishes it as
-[Use passkeys](#use-passkeys) shows. Each challenge gives one session,
-whichever factor finishes it, and expires five minutes after it is issued. The
-session acts in the tenant the password step signed in to, with the roles the
-account holds there when the challenge is finished. TOTP secrets are encrypted at rest with the
-instance's `ENCRYPTION_KEY`.
+`mfa_methods` always lists `totp`. It adds `webauthn` when the account holds a
+passkey. When the instance scores sign-in risk, the answer also carries a
+`risk` object, as [Trusted devices](trusted-devices.md) describes.
+
+A code finishes the challenge at `POST /api/admin/auth/mfa-verify`. A passkey
+finishes it as [Use passkeys](#use-passkeys) shows. Each challenge gives one
+session, whichever factor finishes it. It expires five minutes after it is
+issued.
+
+The session acts in the tenant the password step signed in to. It carries the
+roles the account holds there when the challenge is finished. TOTP secrets are
+encrypted at rest with the instance's `ENCRYPTION_KEY`.
 
 ## Turn it on
 
@@ -89,33 +120,34 @@ instance's `ENCRYPTION_KEY`.
    that carries `mfa-pro`. See
    [licensing and tiers](../concepts/licensing-and-tiers.md).
 2. For passkeys, set `WEBAUTHN_RPID` to the domain the console is served
-   from, and `WEBAUTHN_RP_ORIGINS` to its origin. Set them before anyone
+   from, and `WEBAUTHN_RP_ORIGINS` to its origin. Set both before anyone
    registers a passkey.
 3. Restart the instance.
 
 Each person then turns on an authenticator app in the console, as
-[In the console](#in-the-console) shows. Passkeys are registered
-over the API, as [Use passkeys](#use-passkeys) shows.
+[In the console](#in-the-console) shows. Passkeys are registered over the API,
+as [Use passkeys](#use-passkeys) shows.
 
 ## Try it
 
 This enrolls an authenticator app, signs in with it and turns it off. Use an
-account of your own.
+account of your own, signed in within the last 15 minutes.
 
 <div class="paths">
 <div data-path="console">
 
-1. Open the account menu in the header and choose **Two-factor
-   authentication**, then **Turn on two-factor authentication**.
-2. Scan the QR code with an authenticator app, enter **The 6-digit code from
-   the app** and choose **Verify and turn on**.
-3. Save the eight backup codes, or choose **Copy all codes**, then choose
-   **Done**.
+1. Select your email address at the top right, then choose **Two-factor
+   authentication**.
+2. Choose **Turn on two-factor authentication**. The page shows a QR code.
+3. Scan the QR code with an authenticator app.
+4. Enter the app's current code in **The 6-digit code from the app** and
+   choose **Verify and turn on**. The page lists eight backup codes.
+5. Save the codes, or choose **Copy all codes**. Then choose **Done**.
 
 </div>
 <div data-path="api">
 
-Keep the account's token in `TOKEN`. The
+Keep your account's session token in `TOKEN`. The
 [quickstart](../getting-started/quickstart.md) shows how to get one.
 
 1. Check the account's state:
@@ -126,8 +158,10 @@ Keep the account's token in `TOKEN`. The
    ```
 
    ```json
-   { "enabled": false, "has_passkeys": false, "passkeys": [] }
+   {"enabled":false,"has_passkeys":false,"passkeys":[]}
    ```
+
+   `enabled` is `false`, so the account holds no second factor yet.
 
 2. Start enrollment:
 
@@ -137,16 +171,19 @@ Keep the account's token in `TOKEN`. The
    ```
 
    ```json
-   {
-     "provisioning_uri": "otpauth://totp/LyEve:ada@example.com?algorithm=SHA1&digits=6&issuer=LyEve&period=30&secret=NY3NKSCE3CGYD7OHLXACNIGQZXREXM6Y",
-     "secret": "NY3NKSCE3CGYD7OHLXACNIGQZXREXM6Y"
-   }
+   {"provisioning_uri":"otpauth://totp/LyEve:you@example.com?algorithm=SHA1\u0026digits=6\u0026issuer=LyEve\u0026period=30\u0026secret=D2BRXVS2...","secret":"D2BRXVS2..."}
    ```
 
-   Add `secret` to an authenticator app, or show `provisioning_uri` as a QR
-   code.
+   The response holds the whole key, shortened here. Type `secret` into an
+   authenticator app, or show `provisioning_uri` as a QR code for the app to
+   scan. Each `\u0026` in the URI stands for `&`.
 
-3. Confirm with the code the app shows:
+   A session that signed in more than 15 minutes ago gets `400` with the code
+   `mfa.first_factor.password_required`. Send the account's password in the
+   body as `{"password": "your-password"}`, with a
+   `Content-Type: application/json` header.
+
+3. Confirm with the code the app shows now:
 
    ```bash
    curl -X POST http://localhost:3001/api/admin/mfa/totp/verify \
@@ -156,11 +193,12 @@ Keep the account's token in `TOKEN`. The
    ```
 
    ```json
-   { "enabled": true, "backup_codes": ["cee0a58bbf71c80d", "4be04c5798897db9", "..."] }
+   {"backup_codes":["29a5a7f4...","5ea0ce05...","e3fcd23a...","dd0af84c...","83a14fa6...","5d43ca0f...","2656d3f1...","c9496281..."],"enabled":true}
    ```
 
-   Save the eight backup codes now. A wrong code answers `422` with
-   `invalid TOTP code`.
+   The response lists eight backup codes of 16 characters each, shortened
+   here. Save them now, because no call shows them again. A wrong code answers
+   `422` with `{"code":"http_422","error":"invalid TOTP code"}`.
 
 </div>
 </div>
@@ -171,15 +209,18 @@ code that turned TOTP on is spent.
 <div class="paths">
 <div data-path="console">
 
-Sign out, then sign in with your email and password. The page asks for
-**Two-factor verification**. Enter a code from the app, or a backup code, in
-**Authenticator code** and choose **Verify**.
+1. Select your email address at the top right, then choose **Sign out**.
+2. Sign in with your email and password. The page now reads **Two-factor
+   verification**.
+3. Enter a code from the app, or a backup code, in **Authenticator code**.
+   Choose **Verify**. The dashboard opens.
 
 </div>
 <div data-path="api">
 
 1. Sign in with `POST /api/admin/auth/login`. The answer is now the challenge
-   shown above. Copy `challenge_token` into `CHALLENGE`.
+   shown in [How it works](#how-it-works). Copy its `challenge_token` into
+   `CHALLENGE`.
 
 2. Finish the sign-in with a code from the app, or with a backup code:
 
@@ -189,8 +230,13 @@ Sign out, then sign in with your email and password. The page asks for
      -d '{"challenge_token": "'"$CHALLENGE"'", "code": "123456"}'
    ```
 
-   The answer is a normal sign-in, with `token` and `refresh_token`. Copy
-   `token` into `TOKEN`. Sending the same challenge again answers `401` with
+   ```json
+   {"csrf_token":"KyB-Ugp3...","refresh_token":"38d52799...","token":"eyJhbGci..."}
+   ```
+
+   This is a normal sign-in. Copy `token` into `TOKEN`. A wrong code answers
+   `422` with `The provided verification code is invalid.` Sending the same
+   challenge again answers `401` with
    `The MFA challenge has expired. Please log in again.`
 
 </div>
@@ -201,20 +247,25 @@ Turn it off with a current code or a backup code:
 <div class="paths">
 <div data-path="console">
 
-On **Two-factor authentication**, enter the code in the **Code** field under
-**Turn off** and choose **Turn off**.
+On **Two-factor authentication**, enter the code in the **Code** field above
+**Turn off** and choose **Turn off**. The page reads **Not enabled on this
+account.**
 
 </div>
 <div data-path="api">
+
+Send one of the backup codes from step 3, or a current code from the app, in
+place of `<backup-code>`:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/mfa/totp/disable \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"code": "7cfaca44e9aae775"}'
+  -d '{"code": "<backup-code>"}'
 ```
 
-The answer is `204`.
+The answer is `204` with no body. `GET /api/admin/mfa/status` then reads
+`"enabled":false` again.
 
 </div>
 </div>
@@ -222,36 +273,55 @@ The answer is `204`.
 ## Replace the backup codes
 
 The console has no screen for this on the current release, so it is an API
-call. `POST /api/admin/mfa/backup-codes/regenerate` with a current code in
-`{"code": "123456"}` replaces all eight with new ones and returns them as
-`backup_codes`. A code from the same 30-second window as the last code that
-turning TOTP on or off or replacing backup codes accepted is refused, so wait
-for the app to show the next code.
+call. Send a current six-digit code from the app:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/mfa/backup-codes/regenerate \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"code": "123456"}'
+```
+
+```json
+{"backup_codes":["efc57126...","6717a219...","fbb3bae4...","9f379d72...","c653f1fb...","c18a54c5...","01e91f15...","16452059..."]}
+```
+
+The eight new codes replace all the old ones. A backup code is not accepted
+here. A code from the same 30 seconds as the last code the account spent is
+refused, so wait for the app to show the next one.
 
 ## Add or remove a factor
 
-The first factor an account enrolls needs only the signed-in session. Once the
-account holds one (an authenticator app, a backup code or a passkey), setting
-up an authenticator app, registering a passkey and removing a passkey each
-need proof of a factor it already holds, in the request body:
+An account's first factor takes a recent sign-in. Within 15 minutes of signing
+in, the session alone may add it. After that, the request body carries the
+account's password as `{"password": "..."}`. `MFA_RECENT_SIGN_IN_SECS` sets the
+window, as [Settings](#settings) shows. A stolen session therefore cannot add
+a factor that would lock the owner out.
+
+Once the account holds a factor, three actions need proof of one it already
+holds: setting up an authenticator app, registering a passkey and removing a
+passkey. The proof goes in the request body, in one of two forms:
 
 - `{"code": "123456"}`: a current code from the authenticator app, or an
   unused backup code in the same field. A backup code used this way is spent.
 - `{"proof_session_id": "<session_id>", "assertion": {...}}`: a passkey
   assertion. Get its challenge from `POST /api/admin/mfa/proof/begin`, which
   answers a `session_id` and the `options` for `navigator.credentials.get()`.
-  The challenge proves a factor once and signs nobody in. The route answers
-  `404` when the account has no passkey.
+  The challenge proves a factor once and signs nobody in.
+
+`POST /api/admin/mfa/proof/begin` on an account with no passkey answers `404`
+with `{"code":"not_found","error":"no passkey is registered on this account"}`.
 
 To replace an authenticator app:
 
 <div class="paths">
 <div data-path="console">
 
-On **Two-factor authentication**, enter a current code or a backup code in the
-**Code** field under **Replace the authenticator app** and choose **Replace
-the authenticator app**. Scan the new QR code and verify a code from it. The
-page then shows eight new backup codes.
+1. On **Two-factor authentication**, enter a current code or a backup code in
+   the **Code** field above **Replace the authenticator app**.
+2. Choose **Replace the authenticator app**, and scan the new QR code.
+3. Enter a code from the new app and choose **Verify and turn on**. The page
+   shows eight new backup codes.
 
 </div>
 <div data-path="api">
@@ -265,8 +335,10 @@ curl -X POST http://localhost:3001/api/admin/mfa/totp/setup \
   -d '{"code": "123456"}'
 ```
 
-The new key replaces the old one once `POST /api/admin/mfa/totp/verify`
-accepts a code from it.
+The answer has the shape of step 2 in [Try it](#try-it). The new key replaces
+the old one once `POST /api/admin/mfa/totp/verify` accepts a code from it, and
+that answer carries eight new backup codes. Without a proof, the setup call
+answers `400` with the code `mfa.totp.current_code_required`.
 
 </div>
 </div>
@@ -274,44 +346,49 @@ accepts a code from it.
 A wrong proof counts toward the same lockout as a wrong code.
 
 Removing a passkey with `DELETE /api/admin/mfa/webauthn/credentials/{id}` takes
-the same body. When that passkey is the last factor the account holds, with no
-authenticator app and no backup codes, removing it turns two-factor
-authentication off for the account.
+the same body. If that passkey is the account's last factor, with no
+authenticator app and no backup codes, removing it turns MFA off for the
+account.
 
 A setup or a passkey registration started while the account held no factor
-does not finish once the account holds one: start it again with a proof. TOTP
-verify then answers `409` with `mfa.totp.setup_unproven`, and passkey
-registration answers `409` with `mfa.webauthn.factor_added` at the complete
-call.
+cannot finish once the account holds one. Start it again with a proof. TOTP
+verify then answers `409` with `mfa.totp.setup_unproven`. Passkey registration
+answers `409` with `mfa.webauthn.factor_added` at the complete call.
 
 ## Use passkeys
 
-Console v0.25.0 has no screen to register a passkey or to sign in with one, so
-this is done over the API, from a page of your own that calls the browser's
+The console has no screen to register a passkey or to sign in with one. You
+do this over the API, from a page of your own that calls the browser's
 `navigator.credentials` functions.
 
 Registering a passkey and marking one as the backup key need `mfa-pro`. Every
-sign-in with a passkey stays free, so a passkey enrolled while the license
-covered it keeps working after a lapse, through the second step of a password sign-in, passwordless,
-cross-device and recovery sign-in alike. Listing, renaming and removing a
-passkey, and clearing its backup mark, are free too. Without `mfa-pro` the
-register routes answer
-`402` with `{"error": "payment_required", "plugin": "mfa", "feature": "feature:mfa-pro", "upgrade_url": ""}`.
+sign-in with a passkey stays free. A passkey enrolled while the license
+covered it keeps working after the license lapses, for every kind of sign-in
+on this page. Listing, renaming and removing a passkey, and clearing its
+backup mark, are free too. Without `mfa-pro`, the register routes answer `402`
+with this body:
+
+```json
+{"error": "payment_required", "plugin": "mfa", "feature": "feature:mfa-pro", "upgrade_url": ""}
+```
 
 :::caution[Turn on an authenticator app before the first passkey]
-A password sign-in challenges an account that holds a passkey, and the console finishes the challenge only with a code from an authenticator app or a
-backup code. An account whose only factor is a passkey has neither, so it
-signs in only over the API, which the console does not use. Turn on the
-authenticator app first, which also gives the account its backup codes, and
-register the passkey after it.
+A password sign-in challenges an account that holds a passkey. The console
+finishes that challenge only with a code from an authenticator app or a backup
+code. An account whose only factor is a passkey has neither, so it can sign in
+only over the API. Turn on the authenticator app first, which also gives the
+account its backup codes. Register the passkey after it.
 
-An account that is already passkey-only adds the app over the API. Sign in
-with the passkey through passwordless sign-in, send a passkey proof to
-`POST /api/admin/mfa/totp/setup` as
-[Add or remove a factor](#add-or-remove-a-factor) shows, and verify a code
-from the new key with `POST /api/admin/mfa/totp/verify`. The answer carries
-eight backup codes, and a password sign-in then finishes with a code from the
-app.
+An account that is already passkey-only can add the app in the console with
+**Confirm with a passkey**. Over the API:
+
+1. Sign in with the passkey through passwordless sign-in.
+2. Send a passkey proof to `POST /api/admin/mfa/totp/setup`, as
+   [Add or remove a factor](#add-or-remove-a-factor) shows.
+3. Verify a code from the new key with `POST /api/admin/mfa/totp/verify`. The
+   answer carries eight backup codes.
+
+A password sign-in then finishes with a code from the app.
 :::
 
 Every WebAuthn route comes in a begin and complete pair:
@@ -322,51 +399,65 @@ Every WebAuthn route comes in a begin and complete pair:
 2. Send the browser's credential as the JSON body of the `complete` route,
    with `?session_id=<session_id>` in the query.
 
-Registration takes an optional `&name=` in the query of the complete call, and
-answers `201` with `{"registered": true}`.
+Registration takes an optional `&name=` in the query of the complete call. It
+answers `201` with `{"registered": true}`. A passkey sent with no name is
+called `Passkey`.
 
-To finish a password sign-in's challenge with a passkey, send
-`{"challenge_token": "<challenge_token>"}` to
-`POST /api/admin/mfa/webauthn/auth/begin`. The complete call,
-`POST /api/admin/mfa/webauthn/auth/complete`, takes both
-`?challenge_token=<challenge_token>&session_id=<session_id>` in the query and
-answers `{"token": "eyJhbGciOi..."}`. Neither call needs a session. A
-challenge already finished, by a code or a passkey, answers `401` with
-`invalid challenge token`. Passwordless sign-in answers with a
-session:
+To finish a password sign-in's challenge with a passkey:
+
+1. Send `{"challenge_token": "<challenge_token>"}` to
+   `POST /api/admin/mfa/webauthn/auth/begin`.
+2. Call `POST /api/admin/mfa/webauthn/auth/complete` with
+   `?challenge_token=<challenge_token>&session_id=<session_id>` in the query.
+   It answers `{"token": "eyJhbGci..."}`.
+
+Neither call needs a session. A challenge already finished, by a code or a
+passkey, answers `401` with `invalid challenge token`.
+
+Passwordless sign-in starts at `POST /api/admin/auth/webauthn/login/begin`.
+Its complete call answers with a session:
 
 ```json
 {
-  "token": "eyJhbGciOi...",
-  "user_id": "5f0c...",
-  "email": "ada@example.com",
+  "token": "eyJhbGci...",
+  "user_id": "5f0c7b1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f",
+  "email": "you@example.com",
   "expires_in": 900
 }
 ```
 
-The token lives for `JWT_EXPIRY_SECS`.
+`expires_in` is the token's lifetime in seconds, set by `JWT_EXPIRY_SECS`.
 
-`GET /api/admin/mfa/webauthn/credentials` lists the person's passkeys as
-`{"data": [...], "limit", "offset", "total_count"}`, each with its `id`,
-`name`, `is_backup`, `created_at` and `last_used_at`, and
-`GET /api/admin/mfa/status` then reads `"has_passkeys": true`.
+`GET /api/admin/mfa/webauthn/credentials` lists the person's passkeys, 50 to a
+page by default:
 
-Mark a passkey as the backup key with
-`PUT /api/admin/mfa/webauthn/credentials/{id}/backup` and the body
-`{"is_backup": true}`. Recovery sign-in accepts only a backup key, and its
-begin call answers `400 no backup security key registered` when the person has
-none.
+```json
+{"data":[],"limit":50,"offset":0,"total_count":0}
+```
+
+Each item in `data` has its `id`, `name`, `is_backup`, `created_at` and
+`last_used_at`. Once a passkey is registered, `GET /api/admin/mfa/status` reads
+`"has_passkeys": true`.
+
+To mark a passkey as the backup key, send `{"is_backup": true}` to
+`PUT /api/admin/mfa/webauthn/credentials/{id}/backup`. Recovery sign-in accepts
+only a backup key. Its begin call answers `400` with
+`no backup security key registered` when the person has none.
 
 A cross-device sign-in starts at
-`POST /api/admin/auth/webauthn/cross-device/start`, which returns a
-`session_id`, a `qrcode_url` and `expires_at`. It expires two minutes after it
-starts.
+`POST /api/admin/auth/webauthn/cross-device/start`. It returns a `session_id`,
+a `qrcode_url` and `expires_at`, and expires two minutes after it starts.
+
+A password reset removes the account's passkeys unless the person clears
+**Remove my passkeys** on the reset page. A passkey someone else added then
+stops working.
 
 ## Reset someone's MFA
 
 The console has no screen for this on the current release, so it is an API
-call. A super admin who acts across every tenant can turn off another person's MFA,
-for example when they lost their phone and their backup codes:
+call. A super admin who works across every tenant can turn off another
+person's MFA. Do this when someone lost both their phone and their backup
+codes. Copy the person's `id` from `GET /api/admin/users`:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/mfa/admin-reset \
@@ -376,11 +467,12 @@ curl -X POST http://localhost:3001/api/admin/mfa/admin-reset \
 ```
 
 ```json
-{ "disabled": true, "target_user": "5f0c7b1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f" }
+{"disabled":true,"target_user":"5f0c7b1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f"}
 ```
 
-`reason` is required and recorded with the reset. The person then enrolls
-again.
+The reset removes the person's authenticator app, backup codes and passkeys.
+`reason` is required and recorded with the reset. The person then signs in
+with their password alone and enrolls again.
 
 ## Settings
 
@@ -389,7 +481,8 @@ again.
 | `WEBAUTHN_RPID` | The domain passkeys are bound to, such as `admin.example.com`. | `DOMAIN`, then `localhost` |
 | `WEBAUTHN_RP_DISPLAY_NAME` | The name an authenticator shows for your instance. | `LyEve` |
 | `WEBAUTHN_RP_ORIGINS` | Comma-separated origins allowed to use passkeys. List a console development server's origin here. | `https://<rpid>` |
-| `MFA_TOTP_ISSUER` | The name shown against the entry in an authenticator app. | the display name |
+| `MFA_TOTP_ISSUER` | The name shown against the entry in an authenticator app. | the value of `WEBAUTHN_RP_DISPLAY_NAME` |
+| `MFA_RECENT_SIGN_IN_SECS` | How long after signing in a session may add its first factor without the password. Whole seconds from 60 to 3600. Any other value is logged and the default applies. Only the environment sets it. | `900` |
 | `PUBLIC_URL` | Base URL for the cross-device QR code when the request has no `Origin` header. | `https://localhost` |
 
 Changing `WEBAUTHN_RPID` makes every passkey already registered unusable. The
@@ -400,10 +493,10 @@ it.
 ## Routes
 
 The routes under `/api/admin/mfa` act on the signed-in person and need a
-session, apart from the two under `/api/admin/mfa/webauthn/auth`. An admin
-token is refused on all of them. Those two and the routes under
-`/api/admin/auth/webauthn` run before a session exists, so they are public,
-each with its own rate limit.
+session, except the two under `/api/admin/mfa/webauthn/auth`. An admin token
+is refused on all of them. Those two and the routes under
+`/api/admin/auth/webauthn` run before a session exists. They are public, each
+with its own rate limit.
 
 <details>
 <summary>Enrollment, passkeys and sign-in routes</summary>
@@ -450,7 +543,8 @@ At sign-in (`POST /api/admin/auth/mfa-verify`):
 
 | Status | Message | Cause |
 |---|---|---|
-| `422` | `The provided verification code is invalid.` | The code is wrong and is not an unused backup code. A wrong six-digit code counts toward the lockout even while backup codes cannot be read. |
+| `422` | `The provided verification code is invalid.`, code `AUTH_MFA_INVALID_CODE` | The code is wrong and is not an unused backup code. A wrong six-digit code counts toward the lockout even while backup codes cannot be read. |
+| `401` | `The MFA challenge has expired. Please log in again.`, code `AUTH_CHALLENGE_EXPIRED` | The challenge was used already or is more than five minutes old. |
 | `429` | `Too many MFA verification attempts. Please log in again to receive a new challenge.` | 5 wrong codes for the account within 15 minutes, or 5 tries on one challenge. |
 
 On the routes under `/api/admin/mfa`:
@@ -460,6 +554,16 @@ On the routes under `/api/admin/mfa`:
 | `422` | `invalid TOTP code` or `invalid code` | The code is wrong or was already used. |
 | `429` | `too many verification attempts, try again later` | More than 5 code checks in 5 minutes. |
 | `429` | `account temporarily locked due to too many failed attempts` | 10 failures in a row lock code checks for 30 minutes. |
+| `429` | `too many setup attempts, try again later` | A fourth authenticator setup within an hour. |
+
+Adding the first factor to an account answers these codes in the `code` field
+when the sign-in is older than the window:
+
+| Status | Code | Cause |
+|---|---|---|
+| `400` | `mfa.first_factor.password_required` | The body carries no password. Send it, or sign in again. |
+| `422` | `mfa.first_factor.password_invalid` | The password is wrong. |
+| `403` | `mfa.first_factor.sign_in_required` | The account has no password to give, such as one that signs in through an identity provider. Sign in again. |
 
 Adding or removing a factor on an account that already holds one answers these
 codes in the `code` field:
@@ -478,11 +582,10 @@ codes in the `code` field:
 
 | Status | Message | Cause |
 |---|---|---|
-| `429` | `too many setup attempts, try again later` | More than 3 setup calls in an hour. |
-| `400` | `no pending TOTP enrollment` | Verify was called before setup on an account that never started enrollment. After a turn-off, the same call answers `503` with `mfa verification error`. |
+| `429` | `Too many failed password attempts. Try again later.` | A first factor was refused because the account's password lockout is reached. |
+| `400` | `no pending TOTP enrollment` | Verify was called with no setup waiting, such as before any setup or after a turn-off. |
 | `400` | `MFA not enabled` | Disable or regenerate was called on an account without MFA. |
 | `409` | `The authenticator setup changed while this code was checked. Start setup again.` | Another setup, verify or turn-off changed the pending key while TOTP verify checked the code. |
-| `401` | `The MFA challenge has expired. Please log in again.` | The challenge was used already or ran out. |
 | `401` | `invalid challenge token` | A passkey tried to finish a challenge that was used already, ran out or belongs to another tenant's domain. |
 | `403` | `admin-reset requires platform-level super_admin (no tenant scope)` | A super admin acting in one tenant called the reset. |
 | `503` | `WebAuthn not configured` | A passkey route was called while passkeys cannot run. |
@@ -495,12 +598,15 @@ codes in the `code` field:
 ## Troubleshooting
 
 - **The browser refuses to create a passkey.** `WEBAUTHN_RPID` must be the
-  console's domain or a parent of it, and the page's origin must be in
+  console's domain or a parent of it. The page's origin must be in
   `WEBAUTHN_RP_ORIGINS`.
+- **The console asks for your password before it shows the QR code.** You
+  signed in more than 15 minutes ago. Enter the password, or sign out and in
+  again.
 - **The QR code points at `https://localhost`.** Set `PUBLIC_URL` to the
   instance's public address.
 - **Someone is locked out of every factor.** A super admin resets their MFA,
-  and they enroll again.
+  as [Reset someone's MFA](#reset-someones-mfa) shows, and they enroll again.
 
 ## Related
 

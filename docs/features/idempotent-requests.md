@@ -8,9 +8,11 @@ sidebar:
 > **Included free** on every install, including keys shared across instances through Redis.
 
 Clients retry. Load balancers replay timed-out requests. Users double-click.
-Any of these can run a write twice and create two orders or two records. Send
-an `Idempotency-Key` header and the write runs once: a repeat with the same key
-gets the stored answer instead of running again.
+Any of these can run a write twice and create two orders or two records.
+
+An idempotency key prevents that. It is a value your client picks for one
+operation and sends in the `Idempotency-Key` header. The first request with the
+key runs. A repeat with the same key gets the stored answer and runs nothing.
 
 :::tip[Best for]
 - **Retrying a write after a timeout without creating a duplicate.** Send the
@@ -36,7 +38,7 @@ with no signed-in caller, pass through unchanged.
 
 | Situation | Result |
 |---|---|
-| First request with the key | Runs, with `Idempotency-Replayed: false`. The answer is stored for 24 hours. |
+| First request with the key | Runs, with the header `Idempotency-Replayed: false`. The answer is stored for 24 hours. |
 | Same key, first request finished | The stored status, headers and body, with `Idempotency-Replayed: true`. Nothing runs. |
 | Same key, first request still running | `409` with `"error": "conflict"` and the message `a request with this idempotency key is already in progress`. Retry shortly. |
 | Same key, another body | `422` `idempotency key reused with different request parameters`. A body over 64 KiB is not compared, so a different large body gets the stored answer. |
@@ -49,22 +51,29 @@ with no signed-in caller, pass through unchanged.
 Credential headers such as `Authorization`, `Cookie` and `Set-Cookie` are never
 stored or replayed.
 
-In LyEve Console, the keys are under **Insight > Observability > Idempotency**. The page
-counts the **Keys held**, the keys **With a stored response** and the requests **In flight**.
-**Keys** lists each key with the request it was sent on, its state, how many times it was
-replayed and its age, and narrows to **All**, **Not finished** or **Stored**. A key whose
-request has not finished has a release button on its row, which lets the next request with the
-key run again. Clearing a key that holds a stored answer, and seeing which store holds the
-keys, are done with the API.
+In LyEve Console, the keys are under **Insight > Observability > Idempotency**.
+The page counts the **Keys held**, the keys **With a stored response** and the
+requests **In flight**. The **Keys** table lists each key with its **Request**,
+**State**, **Replays** and **Age**. The **All**, **Not finished** and **Stored**
+filters narrow it.
+
+A key whose request has not finished has a release button on its row. Releasing
+it lets the next request with the key run again. To clear a key that holds a
+stored answer, or to see which store holds the keys, use the API.
 
 ## Try it
 
-You need the `post` content type from the [quickstart](../getting-started/quickstart.md) and a
-token in `TOKEN`, because a key is honored only for a signed-in caller. Steps 1 to 3 are
-requests your client sends. For the console step, you are signed in to the console.
+You need two things from the [quickstart](../getting-started/quickstart.md):
 
-**1. Create an entry with a key of your choice.** Pick a new unique value, such as a UUID,
-for each operation:
+- The `post` content type it creates.
+- A token in the `TOKEN` variable. The quickstart's
+  [sign-in step](../getting-started/quickstart.md#3-sign-in) returns it in the
+  `token` field. A key is honored only for a signed-in caller.
+
+Steps 1 to 3 are requests your client sends to the Content API on port `3002`.
+
+**1. Create an entry with a key.** Pick a new unique value for each operation,
+such as a UUID. This example uses `checkout-7f3c9a2e-001`:
 
 ```bash
 curl -i -X POST http://localhost:3002/api/v1/content/post \
@@ -74,62 +83,95 @@ curl -i -X POST http://localhost:3002/api/v1/content/post \
   -d '{"data": {"title": "Launch post"}}'
 ```
 
-The answer is `201` with `Idempotency-Replayed: false` and the new entry.
+The answer is `201` with `Idempotency-Replayed: false` and the new entry (other
+headers left out):
 
-**2. Send exactly the same request again.** The answer is the same `201` and the same entry
-`id`, with `Idempotency-Replayed: true`. No second entry exists.
+```text
+HTTP/1.1 201 Created
+Content-Type: application/json
+Idempotency-Replayed: false
 
-**3. Send the same key with a different body,** such as `{"data": {"title": "Other post"}}`:
-
-```json
-{ "error": "idempotency key reused with different request parameters" }
+{"id":"d557d600-e963-42f0-9be2-41fc84b0fd23","data":{"_status":"published","author_id":null,"body":null,"cover":null,"id":"d557d600-e963-42f0-9be2-41fc84b0fd23","slug":null,"summary":null,"title":"Launch post"},"created_at":"2026-12-19T07:34:28.487437Z","updated_at":"2026-12-19T07:34:28.487437Z"}
 ```
 
-The status is `422`.
+**2. Send exactly the same request again.**
+
+```bash
+curl -i -X POST http://localhost:3002/api/v1/content/post \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: checkout-7f3c9a2e-001" \
+  -d '{"data": {"title": "Launch post"}}'
+```
+
+The answer is the same `201` with the same entry `id`, now with
+`Idempotency-Replayed: true`. Nothing ran, so no second entry exists.
+
+**3. Send the same key with a different body.**
+
+```bash
+curl -i -X POST http://localhost:3002/api/v1/content/post \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: checkout-7f3c9a2e-001" \
+  -d '{"data": {"title": "Other post"}}'
+```
+
+The answer is `422`, and no entry is created:
+
+```json
+{"error":"idempotency key reused with different request parameters"}
+```
 
 **4. See the key the instance holds.**
 
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Observability > Idempotency**. **Keys** lists `checkout-7f3c9a2e-001` with
-`POST /api/v1/content/post`, **Stored**, and **Replays** `1`.
+Open **Insight > Observability > Idempotency**. The **Keys** table lists
+`checkout-7f3c9a2e-001` with the request `POST /api/v1/content/post`, the state
+**Stored** and **Replays** `1`, the repeat from step 2.
 
-![The Idempotency page with two keys held, each stored with the POST request to /api/v1/content/post it was sent on, its replay count and its age.](images/idempotent-requests.png)
+![The Idempotency page with its three counters above the Keys table, where each key shows its request, state, replay count and age.](images/idempotent-requests.png)
 
 </div>
 <div data-path="api">
 
+List the keys on the Admin API, on port `3001`. `q` keeps the keys whose key,
+method or path contains the text:
+
 ```bash
-curl http://localhost:3001/api/admin/idempotency/stats \
+curl "http://localhost:3001/api/admin/idempotency?q=checkout-7f3c" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
-{ "total": 1, "completed": 1, "in_flight": 0, "backend": { "backend": "memory", "shared": false, "reason": "no Redis answered on the default local address", "degraded": false } }
+{"data":[{"key":"checkout-7f3c9a2e-001","method":"POST","path":"/api/v1/content/post","completed":true,"replay_count":1,"created_at":"2026-12-19T07:34:28.487019923Z"}],"limit":50,"offset":0,"total_count":1}
 ```
 
-`backend` says which store holds the keys. `GET /api/admin/idempotency` lists the keys
-themselves.
+`completed` is `true` because the first request finished and its answer is
+stored. `replay_count` is `1`, the repeat from step 2.
 
 </div>
 </div>
 
-**5. Clear the key.** The console on v0.25.0 releases only a key whose request has not
-finished, so clear a stored key with the API. The answer is `204`, and the next request with
-the key runs again:
+**5. Clear the key.** The console releases only a key whose request has not
+finished, so clear a stored key with the API:
 
 ```bash
-curl -X DELETE http://localhost:3001/api/admin/idempotency/checkout-7f3c9a2e-001 \
+curl -i -X DELETE http://localhost:3001/api/admin/idempotency/checkout-7f3c9a2e-001 \
   -H "Authorization: Bearer $TOKEN"
 ```
+
+The answer is `204` with no body. The key is gone, so the next request with
+`checkout-7f3c9a2e-001` runs again and creates a new entry.
 
 ## Share keys across instances
 
 With one instance, keys live in memory. With several, a retry can reach a
-different instance than the first request, so keys must be shared through a
-Redis every instance can reach, set with `REDIS_URL`. The other things
-replicas share are on [scale and tune](../scaling/index.md).
+different instance than the first request. The keys must then be shared
+through a Redis every instance can reach, set with `REDIS_URL`. The other
+things replicas share are on [scale and tune](../scaling/index.md).
 
 The store is chosen at start:
 
@@ -138,11 +180,26 @@ The store is chosen at start:
 | Redis answers | Keys are shared. |
 | No Redis at the default local address | Keys stay in memory. This is the normal single-instance setup. |
 | Another local address does not answer | Keys stay in memory and `degraded` is `true`. The readiness report lists the feature as not ready until a restart finds Redis, without taking the instance out of service. |
-| A remote address does not answer, or the URL is invalid | The instance does not start. |
+| A remote address does not answer, or the URL is invalid | Idempotent requests do not start. The instance still serves, but it ignores every key, so a retried write runs again. The readiness report names the failure. |
 
 A Redis that comes up later is used after the next restart. In memory, at most
 50,000 keys are kept. Past that, expired keys go first, then the oldest
 finished ones. A running request's key is never dropped.
+
+To see which store holds the keys, read the counters:
+
+```bash
+curl http://localhost:3001/api/admin/idempotency/stats \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"total":0,"completed":0,"in_flight":0,"backend":{"backend":"memory","shared":false,"reason":"no Redis answered on the default local address","degraded":false}}
+```
+
+The counts are `0` here because step 5 cleared the only key.
+`backend.backend` is `redis` or `memory`. `shared` is `true` when a retry on
+another instance finds the key. `reason` says why the keys are not shared.
 
 ## Settings
 
@@ -169,7 +226,7 @@ Every route needs an admin or super admin and covers your tenant only.
 |---|---|---|
 | `GET` | `/api/admin/idempotency` | Stored keys with `key`, `method`, `path`, `completed`, `replay_count` and `created_at`, oldest first, with `limit` and `offset`. `q` keeps the keys whose key, method or path contains it, without regard to case. `show` is `all`, the default, `open` for the keys whose first request has not finished, or `stored` for the keys holding a response to replay. A `q` over 200 characters, or another `show`, answers `400`. |
 | `GET` | `/api/admin/idempotency/stats` | `total`, `completed`, `in_flight`, and `backend` with `backend` (`redis` or `memory`), `shared`, `reason` and `degraded`. |
-| `GET` | `/api/admin/idempotency/{key}` | The stored answer for one key. |
+| `GET` | `/api/admin/idempotency/{key}` | The stored answer for one key: `status_code`, `headers`, and `body` in base64. `404` for an unknown key. |
 | `DELETE` | `/api/admin/idempotency/{key}` | Removes the key, so the next request with it runs again. `204`, also for an unknown key. Recorded in the audit log. |
 
 URL-encode a key that holds `/` or `+` in the path.
