@@ -433,9 +433,21 @@ With a key and no `mode`, the import is an upsert.
 
 ## Settings
 
-Bulk import has no settings of its own. It runs on every install. If you set `LYEVE_PLUGINS`
-to choose which features start, include `bulk-import` and `content` in it, because imports
-write content entries. See
+| Variable | What it does | Default |
+|---|---|---|
+| `BULK_IMPORT_ROW_RETENTION_DAYS` | Days after a job finishes that its row outcomes are kept. | keep every row |
+
+An import keeps the outcome of each row, which its rows list, its rejected-rows download and
+its rollback read. With `BULK_IMPORT_ROW_RETENTION_DAYS` set above zero, the instance deletes
+the rows of every job that finished longer ago than that, at start and every hour after, for
+every tenant. A job that is `pending` or `running` has not finished, so its rows stay whatever
+its age. Unset, `0`, a negative value or a value that is not a number keeps every row.
+
+The job itself stays, with its counts, and gains `rows_swept_at`, the time its rows were
+deleted. After that, its rows list, its rejected-rows download and its rollback answer `409`.
+
+Bulk import runs on every install. If you set `LYEVE_PLUGINS` to choose which features start,
+include `bulk-import` and `content` in it, because imports write content entries. See
 [licensing and tiers](../concepts/licensing-and-tiers.md).
 
 ## Routes
@@ -490,6 +502,9 @@ create, an upsert also needs update, and a rollback needs delete. `{id}` is the 
 | `409` | `a mapping template with that name already exists` |
 | `409` | `job is already <status>` on cancel |
 | `409` | `only completed jobs can be rolled back (current status: <status>)` |
+| `409` | `this import can no longer be rolled back: the row retention deleted the record of the entries it created` |
+| `409` | `the rows of this import were deleted by the row retention`, on the rows list |
+| `409` | `the rejected rows of this import were deleted by the row retention`, on the download |
 | `409` | `imports for a tenant need DATABASE_MAX_CONNECTIONS of at least 4` |
 | `413` | `Request body exceeds the 70953644 byte limit.`, for a request over 70,953,644 bytes |
 | `413` | `decoded file exceeds maximum size of 52428800 bytes` |
