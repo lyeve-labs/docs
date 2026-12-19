@@ -306,9 +306,19 @@ curl http://localhost:3001/api/admin/recommendations/ab-stats \
 
 ## Settings
 
-Recommendations have no settings of their own. If you set `LYEVE_PLUGINS` to choose which
-features start, include `recommendations` in it. See
-[licensing and tiers](../concepts/licensing-and-tiers.md).
+| Variable | What it does | Default |
+|---|---|---|
+| `RECOMMENDATIONS_BEHAVIOR_RETENTION_DAYS` | Days of recorded reader actions to keep. | keep every action |
+
+Every view, like, share and bookmark is kept until you set a retention period. With
+`RECOMMENDATIONS_BEHAVIOR_RETENTION_DAYS` set above zero, the instance deletes older actions
+at start and every hour after, for every tenant. Unset, `0`, a negative value or a value that
+is not a number keeps every action. A recompute reads the last 30 days of actions for similar
+entries and the last seven for trending, so a period under 30 days leaves it less to work with.
+Scores already computed are not deleted with the actions.
+
+If you set `LYEVE_PLUGINS` to choose which features start, include `recommendations` in it.
+See [licensing and tiers](../concepts/licensing-and-tiers.md).
 
 ## Routes
 
