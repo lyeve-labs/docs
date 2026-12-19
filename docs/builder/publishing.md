@@ -1,6 +1,6 @@
 ---
 title: Publish a builder site
-description: "Publish pages, sections, the theme and the stylesheet from LyEve Builder at once, and see why a publish is refused. Rebuild a static site with its host's deploy hook."
+description: "Publish pages, sections, the theme and the stylesheet from LyEve Builder at once, see why a publish is refused, and rebuild a static site."
 sidebar:
   order: 4
 ---
