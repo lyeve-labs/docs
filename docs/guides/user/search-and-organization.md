@@ -18,79 +18,132 @@ API and [the data model](../../concepts/data-model.md#entries) for the Content A
 
 > **Included free** on every install.
 
-Open **Content**. The page lists every content type in your tenant.
+A content type is a kind of entry you defined, such as a blog post or a product.
+
+1. Choose **Content** in the sidebar. The page lists every content type in your tenant, 50 to a
+   page.
 
 ![The Content page: every content type with its rows, fields, relations and last change, a search box and filter chips.](images/collections.png)
 
-- **Find a content type.** Type part of its name in **Search by name or machine name** and
-  choose **Search**.
-- **Narrow the list.** The chips above the table show **All**, **With rows**, **Empty**,
-  **Draft and publish**, **Localized** or **Soft delete** content types.
-- **Sort.** Choose the **Content type**, **Rows**, **Fields** or **Last change** column header
-  to sort by it.
+2. To find one content type, type part of its name in **Search by name or machine name**. The
+   list narrows as you type. The machine name is the lower-case name under each display name,
+   such as `post`.
+3. To narrow the list, choose a chip above the table: **All**, **With rows**, **Empty**,
+   **Draft and publish**, **Localized** or **Soft delete**. **With rows** keeps the content
+   types that hold entries, and **Empty** keeps the ones that hold none. The last three keep the
+   content types built with that option.
+4. To sort, choose the **Content type**, **Rows**, **Fields** or **Last change** column header.
+5. Choose a content type's name to open its entries.
 
 ## Page through entries
 
-Open a content type to see its entries, the most recently changed first.
+The entry list opens with the most recently updated entry first, 100 to a page.
 
-- The **Entry** column shows each entry's name with the start of its id. A content type with
-  draft and publish also has a **Status** column.
-- The pager under the table moves between pages and shows the total.
-- The **Content type** box at the top jumps to another content type without going back.
+- The **Entry** column shows each entry's title with the first eight characters of its id.
+- A content type with draft and publish also has a **Status** column.
+- The pager under the table moves between pages and shows the total, such as `1 to 14 of 14`.
+- The **Content type** box at the top opens another content type without going back.
 
-Narrow and order the list from the controls above it:
+To narrow and order the list:
 
-- **Search entries.** Type in the search box. The list keeps the entries whose title, slug or
-  text fields contain your words, in any case.
-- **Status.** On a content type with draft and publish, choose **All**, **Draft**,
-  **Published** or **Archived**.
-- **Add filter.** Pick a **Field**, a **Condition** such as **is**, **contains**, **is any
-  of**, **is after** or **is empty**, and a **Value**. The list updates as soon as the row is
-  complete. A relation field also offers the fields of the content type it points to, such as
-  `author.name`. With two or more filters, **Show entries that match** chooses **All filters**
-  or **Any filter**. **Clear filters** removes them.
-- **Sort.** Choose a column header to sort by it, and choose it again to reverse the order.
-  The list starts with the most recently updated entry.
-- **Columns.** Choose which fields show as columns.
+1. To search, type in **Search entries**. The list keeps the entries whose title, slug or text
+   fields contain your words, in any case.
+2. On a content type with draft and publish, choose **All**, **Draft**, **Published** or
+   **Archived** to show one status.
+3. To filter by a field, choose **Add filter**. Pick a **Field**, then a **Condition** such as
+   **is**, **contains**, **is any of**, **is after** or **is empty**, then a **Value**. The
+   list updates as soon as the row is complete.
+4. To filter by a related entry, pick a field of the content type a relation points to. It shows
+   as the relation and the field, such as **Author, Name**.
+5. With two or more filters, set **Show entries that match** to **All filters** or **Any
+   filter**. **Clear filters** removes every filter.
+6. To sort, choose a column header. Choose it again to reverse the order.
+7. To pick the columns, choose fields in **Columns**.
 
-The address of the page holds the whole view, so a link you share opens the same list. The
-console also remembers the last view of each content type in your browser, and **Reset view**
-goes back to the plain list. Search, filters and sort skip the fields your role may not read.
+The page address holds the whole view, so a link you share opens the same list. Your browser
+also remembers the last view of each content type. **Reset view** appears once you change the
+view, and goes back to the plain list. A field your role may not read is never a column, a
+filter or a sort.
 
 ## Search by words
 
 > **Requires** a license with the `search` feature. See [pricing](https://lyeve.com/pricing/).
 
-Open **Search**, type in **Search content** and choose **Search**. Search looks in every
-entry's title, body and tags, in every content type and every status.
+1. Choose **Search** in the sidebar. The page opens on its **Search** tab.
+2. Type your words in **Search content** and choose **Search**.
 
-Each result shows the entry's title, its content type and status, its slug and its tags, with
-the matching words marked. A `rank` number shows how well it matched: higher is better, and a
-match in the title counts more than one in the body. The page shows the best 20 matches. If
-nothing matches, it says **No results for** and your words.
+![The Search page: the Search, Synonyms and Settings tabs, results for post with their rank, content type and status, and the Last 30 days panel.](images/search-results.png)
 
-Without the license, **Search** is not in the sidebar.
+Search looks in every entry's title and body, in every content type you may read and every
+status. On PostgreSQL it also matches the entry's tags. MySQL and SQL Server match the title and
+the body only.
+
+The heading over the results counts them, such as `5 results for "post"`. Each result shows:
+
+- the entry's title and a `rank` number, such as `rank 0.401`
+- its content type, its status and its slug
+- the text around each match, with the matching words marked
+- its tags, when it has any
+
+A higher rank is a better match. With the default weights, a match in the title counts more
+than one in the body. The page shows 20 results at a time, and the pager under them moves to the
+next 20. When nothing matches, the page says **No results for** and your words.
+
+The **Last 30 days** panel beside the results counts **Searches** and shows the share with **No
+results**. Under them it lists the queries people ran most, each with its count.
+
+Without the license, the console runs no search.
 
 ## Make search understand your words
 
-The **Search** page holds the settings that shape every search in your tenant.
+The **Synonyms** and **Settings** tabs on the **Search** page hold the settings that shape every
+search in your tenant.
 
-- **Synonyms.** Choose **New synonym**, enter a **Term** and what it **Also matches**, and
-  choose **Create**. A search for exactly the term then finds the other words too, but not the
-  other way round. Enter terms in lower case.
-- **Ranking weights.** Set how much a match in the **Title**, the **Body** and the **Tags**
-  counts, from 0 to 10, and choose **Save**. These apply to every content type that has no
-  weights of its own.
-- **Public search.** Under **Searchable by anyone**, check each content type your site may search
-  without signing in, and choose **Save**. Your site's developer then calls the public search
-  route described on [Search](../../features/search.md#let-anyone-search-your-site). A public
-  search matches every field of a listed content type except the fields marked private, and its
-  snippets can quote any field it matches, so list only content types whose other fields may all
-  be public.
+### Add a synonym
 
-**Last 30 days** shows how many searches ran and how many found nothing. A `super_admin` also
-sees **Rebuild index**, which is needed once after your operator moves search to
-Elasticsearch or Meilisearch.
+A synonym group makes a search for one term also find other words.
+
+1. Open the **Synonyms** tab and choose **New synonym**.
+2. In **Term**, enter the word people search for, such as `catalog`.
+3. In **Also matches**, enter the other words, separated by commas, such as
+   `lookbook, collection`.
+4. Choose **Create**. The group appears in the list with its term and its other words.
+
+A search for exactly the term now finds the other words too, but a search for one of the other
+words does not find the term. A search uses at most seven of the other words. Enter the term in
+lower case: a lower-case term matches a search typed in any case.
+
+### Set ranking weights
+
+1. Open the **Settings** tab.
+2. Under **Ranking weights**, set how much a match in the **Title**, the **Body** and the **Tags**
+   counts, from 0 to 10.
+3. Choose **Save**. The card shows **Saved.**
+
+These weights apply to every content type that has no weights of its own.
+
+### Let anyone search your site
+
+1. Open the **Settings** tab.
+2. Under **Public search**, choose each content type in **Searchable by anyone**. These are the
+   content types your site may search without signing in. The card then shows an **Example GET
+   request** for the first one, such as `/api/v1/search/landing_page?q=kettle`.
+3. Choose **Save**. The card shows **Saved.**
+
+Your site's developer then calls that public search route, described on
+[Search](../../features/search.md#let-anyone-search-your-site). A public search finds published
+entries only, and returns each one's title, slug, tags and the text around the match. It
+matches every field of a listed content type except the fields marked private, and that text
+can quote any field it matches. So list only content types whose other fields may all be public.
+
+### Rebuild the index
+
+The index is the copy of your entries that search reads. Entries are indexed when they are
+saved, so a rebuild is needed only after data changed outside the engine, or once after your
+operator moves search to Elasticsearch or Meilisearch.
+
+1. Sign in as a `super_admin`. Only that role sees the **Index** card.
+2. Open the **Settings** tab and choose **Rebuild index**.
 
 ## Where to go next
 

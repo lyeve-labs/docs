@@ -7,75 +7,117 @@ sidebar:
 
 > **Included free** on every install.
 
-A setting changes in three steps: edit it where your deployment keeps it, restart the piece
-that reads it, then check the value the engine reports. This page walks through each step for
-Docker Compose, plain Docker and Kubernetes, and lists the settings that need care.
+A setting changes in three steps. Edit it where your deployment keeps it. Restart the part that
+reads it. Then check the value the engine reports. This page walks through each step for Docker
+Compose, plain Docker and Kubernetes, and lists the settings that need care.
 [Configuration](../reference/configuration.md) lists every setting and what it does.
 
 ## Before you start
 
 - A running instance. [Run the engine and LyEve Console together](../getting-started/engine-and-console.md)
-  starts one on your computer.
-- A `super_admin` account, to read **Settings > Configuration** or
-  `GET /api/admin/config`.
+  starts one on your computer at `http://localhost:8080`. The commands on this page use that
+  address. Replace it with your own.
+- An account with the `super_admin` role. Only that role can open **Settings > Configuration**
+  or call `GET /api/admin/config`.
+- For the API commands, a session token for that account in `$TOKEN`.
+  [Create the first administrator](../getting-started/engine-and-console.md#4-create-the-first-administrator)
+  shows how to get one.
 
 ## 1. Find where the setting lives
 
-The engine reads each setting from up to three places. The first one that has it wins:
+The engine reads each setting from up to three places, in this order. The first place that has
+the setting wins:
 
 | Place | Who sets it | When a change applies |
 |---|---|---|
 | An environment variable | Whoever deploys the engine | At the next restart |
 | The YAML file, `lyeve.yaml` | Whoever deploys the engine | At the next restart |
-| The console | A `super_admin`, on **Settings > Configuration** or a feature's own settings page | At once for most settings, otherwise at the next restart |
+| The console layer: values saved in the console or with `PUT /api/admin/config` | A `super_admin` | At once for most settings, otherwise at the next restart |
 
-A setting none of them sets takes the engine's default. To see which place each value came
-from:
+A setting that none of them sets takes the engine's built-in default. To see where each value
+came from:
 
 <div class="paths">
 <div data-path="console">
 
-Open **Settings > Configuration**.
+1. In the console's sidebar, open **Settings > Configuration**.
 
-![The Configuration page: counts of settings from the environment, the files and the console, a search box, and each setting with its value and source.](images/configuration.png)
+   ![The Configuration page: counts of settings from the environment, from files and saved here, a search box, and each setting with its value and source.](images/configuration.png)
 
-Each row names the setting, its current value and its source. A secret shows
-**Stored, not shown**. A value set by an environment variable or the file is read-only on this
-page, because the higher place would win anyway. Search by a variable's name or by what it does.
+2. Read the badges under **Where the values come from**. They count the settings set
+   **from the environment**, **from files** and **saved here** (in the console layer).
+3. Type a setting's name, such as `JWT_EXPIRY_SECS`, in the search box under **Settings**. The
+   search also matches words from a setting's description, such as `token lifetime`.
+
+Each row shows the setting's name, where its value comes from and the value itself. The source
+reads **environment**, the file and line, **saved here**, or **default**. A row set by an
+environment variable or the file is read-only. It says why, such as **Set by an environment
+variable, which always wins**. A secret never shows its value. A read-only secret shows
+**Stored, not shown**, and an editable one is a write-only field.
 
 </div>
 <div data-path="api">
 
-```bash
-curl http://localhost:8080/api/admin/config \
-  -H "Authorization: Bearer $TOKEN"
-```
+1. Ask for the configuration:
 
-Each entry under `settings` carries the `key`, its `value`, its `source` (`env`, `file`,
-`admin`, or `default` when no place sets it) and whether it is `editable` in the console. A secret carries no value. `counts` says
-how many come from each place.
+   ```bash
+   curl http://localhost:8080/api/admin/config \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+2. Find your setting in the `settings` list. Two entries from the answer:
+
+   ```json
+   {
+     "settings": [
+       {"key":"APP_ENV","source":"env","value":"development","editable":false,"read_at_start":true,"description":"development or production. Production applies a stricter validation pass that refuses to boot on a weak configuration, and warns on every boot about a plaintext database connection.","default":"production"},
+       {"key":"FLOW_RUN_RETENTION","source":"admin","value":"168h","editable":true}
+     ],
+     "counts": {"admin": 1, "default": 234, "env": 13}
+   }
+   ```
+
+Each entry carries these fields:
+
+- `key`: the setting's environment variable name.
+- `source`: where the value comes from. It is `env`, `file`, `admin` (the console layer) or
+  `default`.
+- `value`: the value in force. A secret carries `"secret": true` and no value. A setting that
+  only has its default carries no value either.
+- `editable`: `true` when the console layer may set it.
+- `read_at_start`: `true` when the engine reads the setting only while it starts.
+- `description` and `default`: what the setting does and its default, for the engine's own
+  settings.
+- `origin`: for a value from the file, the file and line, such as `lyeve.yaml:42`.
+
+`counts` says how many settings come from each place. A `suppressed` list appears when an empty
+environment variable blanks a value the file or the console layer holds. It is usually a
+leftover line in a `.env` file.
 
 </div>
 </div>
 
-Both list every setting the engine reads. A setting no place sets is listed with its default
-and the source `default`.
+Both views list every setting the engine reads, including the ones no place sets.
 
 The console has a few settings of its own, which only the console container reads: `ORIGIN`,
 `CORE_INTERNAL_URL`, `CORE_API_INTERNAL_URL`, `PORT`, `LYEVE_CONSOLE_KEY`, `ADDRESS_HEADER`,
-`XFF_DEPTH` and `SIGN_IN_ORGANIZATION`. They live in the console's environment, and a change
-restarts the console, not the engine. [Docker images](../deploy/docker.md#the-console-image)
-explains each one.
+`XFF_DEPTH` and `SIGN_IN_ORGANIZATION`. They live in the console container's environment and do
+not appear on **Settings > Configuration**. A change to one restarts the console, not the engine.
+[Docker images](../deploy/docker.md#the-console-image) explains each one.
 
 ## 2. Make the change
 
+Use the part below that matches how you run the engine.
+
 ### Docker Compose
 
-Edit the variable under the service's `environment`, or its value in `.env`, then apply it:
+1. Edit the variable under the service's `environment` in `docker-compose.yml`, or its value in
+   `.env`.
+2. Apply the change:
 
-```bash
-docker compose up -d
-```
+   ```bash
+   docker compose up -d
+   ```
 
 Compose recreates only the containers whose settings changed and leaves the rest running. Do not
 use `docker compose restart` for this. It restarts a container with the settings it was created
@@ -83,110 +125,155 @@ with, so the edit does nothing.
 
 ### Plain Docker
 
-A container keeps the environment it was created with. Remove it and run it again with the new
-value. The data lives in the database and the volumes, so nothing is lost:
+A container keeps the environment it was created with, so a change needs a new container. The
+data lives in the database and the volumes, so nothing is lost.
 
-```bash
-docker rm -f lyeve-engine
-docker run -d --name lyeve-engine \
-  -e JWT_EXPIRY_SECS=1800 \
-  ...the other settings, unchanged...
-  ghcr.io/lyeve-labs/lyeve-core:latest
-```
+1. Remove the engine container:
 
-Keep the command in a script or a file, so the next change starts from the full list rather than
-from memory.
+   ```bash
+   docker rm -f lyeve-engine
+   ```
+
+2. Run it again with the same `docker run` command you started it with, plus the changed value:
+
+   ```bash
+   docker run -d --name lyeve-engine \
+     -e JWT_EXPIRY_SECS=1800 \
+     <every other -e, -v and -p option from your first run> \
+     ghcr.io/lyeve-labs/lyeve-core:0.67.0
+   ```
+
+Pass the same secret values as before. A new `ENCRYPTION_KEY` makes stored credentials
+unreadable. Keep the full command in a script, so the next change starts from the complete list.
 
 ### Kubernetes
 
-Change the value in the ConfigMap, or in the Secret for a secret, then restart the engine:
+1. Change the value in the ConfigMap, or in the Secret for a secret value.
+2. Restart the engine. With the names from [Kubernetes](../deploy/kubernetes.md):
 
-```bash
-kubectl rollout restart deployment/<engine deployment>
-```
+   ```bash
+   kubectl -n lyeve rollout restart deployment/lyeve-core
+   ```
 
-A changed ConfigMap or Secret does not restart running pods. Until the rollout, they keep the old
-value. [Kubernetes](../deploy/kubernetes.md) shows the manifests.
+A changed ConfigMap or Secret does not restart running pods. They keep the old value until the
+rollout replaces them.
 
 ### The YAML file
 
-Edit `lyeve.yaml` and restart the engine the way your deployment does. A key in the file is the
-variable's name in lower case, so `JWT_EXPIRY_SECS` is `jwt_expiry_secs`.
-[The YAML file](../reference/configuration.md#the-yaml-file) covers nesting, includes and
-`!overridable`.
+1. Edit `lyeve.yaml`. A key in the file is the variable's name in lower case, so
+   `JWT_EXPIRY_SECS` is `jwt_expiry_secs`.
+2. Restart the engine the way your deployment does.
+
+[The YAML file](../reference/configuration.md#the-yaml-file) covers nesting, includes and the
+`!overridable` tag.
 
 ### In the console layer
 
-A feature's settings can be saved in the console layer, as long as no environment variable or
-file sets them. A setting the feature reads each time it uses it applies at once, and one it
-reads only at start applies at the next restart.
-[Where settings come from](../reference/configuration.md#where-settings-come-from) names the
-three that always wait for a restart. The engine's own settings, such as `JWT_EXPIRY_SECS`, are
-read when the engine starts, so a value saved for one applies at the next restart. The settings
-the engine needs before it can read the console layer, such as the database, the encryption
-key, the listeners and the license, take their value from the environment or the file only.
-A few more are reserved to whoever runs the engine, such as the key management settings, the
-storage bucket and the private networks a webhook may reach. The console cannot save those, and
-the list marks them as not `editable`.
+The console layer takes a setting only when no environment variable or file sets it. The list
+from step 1 marks those settings `editable`. When the saved value applies depends on the setting:
+
+- A setting the engine reads each time it uses it applies at once.
+- A setting the engine reads only while it starts applies at the next restart. Its row on
+  **Settings > Configuration** says **Read when the engine starts.**
+- Three settings always wait for a restart.
+  [Where settings come from](../reference/configuration.md#where-settings-come-from) names them.
+
+Some settings belong in the environment or the file only:
+
+- The settings the engine needs before it can read the console layer, such as the database
+  address, the encryption key and the listen addresses.
+- Settings reserved to whoever runs the engine, such as the key management settings, the
+  storage bucket and the private networks a webhook may reach. The console cannot save these,
+  and the list marks them as not `editable`.
 
 <div class="paths">
 <div data-path="console">
 
-- A feature's settings page, such as **Settings > Email** or **Settings > Storage**, saves that
-  feature's settings and credentials. A credential is encrypted and never shown again.
-- **Settings > Configuration** edits any setting the list marks `editable`, whether or not it
-  holds a saved value: change it in its row and choose **Save**. A setting the engine
-  reads at start says **Saved. It applies when the engine next restarts.**
-- **Settings > License** activates a license. The paid parts of features that are running apply
-  at once, and a paid feature that was not running starts at the next restart.
+1. Open **Settings > Configuration** and search for the setting.
+2. Type the new value in its row and select **Save**.
+3. Read the message under the row. **Saved. It applies now.** means the engine uses the value
+   already. **Saved. It applies when the engine next restarts.** means it waits for a restart.
+
+A feature's own settings page saves that feature's settings and credentials. For example,
+**Settings > Email** sets up mail, and **Settings > Storage** adds the providers that store
+uploads. A saved credential is encrypted and never shown again.
+
+**Settings > License** activates a license. Paid parts of a feature that is already running
+apply at once. A paid feature that was not running starts at the next restart.
 
 ![The License page: the current plan and status, links to plans and to the customer portal, and a box to paste a license token or key.](../concepts/images/license.png)
 
 </div>
 <div data-path="api">
 
-`PUT /api/admin/config` saves settings into the console layer:
+1. Send the settings to save under `values`. This example keeps flow run records for 168 hours
+   (seven days):
 
-```bash
-curl -X PUT http://localhost:8080/api/admin/config \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"values": {"flow_run_retention": "168h"}}'
+   ```bash
+   curl -X PUT http://localhost:8080/api/admin/config \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"values": {"flow_run_retention": "168h"}}'
+   ```
+
+2. Read the answer. It is `200` and lists each saved setting under `saved`, with the place it
+   now comes from:
+
+   ```json
+   {"saved":[{"key":"FLOW_RUN_RETENTION","source":"admin","value":"168h","editable":true}]}
+   ```
+
+A key may be written in lower or upper case, and the answer names it in upper case. A setting an
+environment variable or the file holds is listed under `refused` with the reason. When every
+setting in the request is refused, the answer is `409`:
+
+```json
+{"refused":[{"key":"APP_ENV","reason":"set by an environment variable. Name it in LYEVE_OVERRIDABLE to edit it here"}]}
 ```
 
-The answer is `200` and lists each saved setting under `saved`. A setting an environment
-variable or the file holds is listed under `refused` with the reason, and when every setting is
-refused the answer is `409`. A license goes to `POST /api/admin/license/renew`, as
+A license goes to `POST /api/admin/license/renew`, as
 [Licensing and tiers](../concepts/licensing-and-tiers.md#apply-a-license) shows.
 
 </div>
 </div>
 
 To let the console take over a setting the environment sets, name it in `LYEVE_OVERRIDABLE` on
-the engine. The environment value then stays in force until someone saves another one.
+the engine, as a comma-separated list, and restart the engine. The environment value then stays
+in force until someone saves another one. `LYEVE_OVERRIDABLE` cannot open a setting reserved to
+whoever runs the engine.
 
 ## 3. Check the value the engine uses
 
-After the restart, confirm the engine came back and took the value. First, `docker compose ps`
-shows the engine `(healthy)`, or `kubectl rollout status` finishes. An engine that refuses to
-start prints every problem at once in its log (`docker compose logs engine`), so one restart
-shows all of them. Then read the value:
+1. Confirm the engine came back. `docker compose ps` shows the engine `(healthy)`, or
+   `kubectl -n lyeve rollout status deployment/lyeve-core` finishes.
+2. If the engine does not start, read its log, such as `docker compose logs engine`. An engine
+   that refuses to start prints every problem at once, so one restart shows all of them.
+3. Read the value:
 
 <div class="paths">
 <div data-path="console">
 
-**Settings > Configuration** shows the new value and the place it came from. Search for the
-setting by its name.
+Open **Settings > Configuration** and search for the setting by its name. The row shows the new
+value and where it came from. A value you set in the environment reads **environment**.
 
 </div>
 <div data-path="api">
 
-With a `super_admin` token, find the setting in the list. Secrets show no value:
+Ask for the configuration and pick out the setting:
 
 ```bash
 curl -s http://localhost:8080/api/admin/config \
   -H "Authorization: Bearer $TOKEN" | grep -o '{"key":"JWT_EXPIRY_SECS"[^}]*}'
 ```
+
+On an instance where nothing sets it, the entry has no value and the source `default`:
+
+```json
+{"key":"JWT_EXPIRY_SECS","source":"default","editable":true,"read_at_start":true,"description":"Access token lifetime, in seconds. Production rejects any value above 3600.","default":"900 (15 minutes)"}
+```
+
+After you set `JWT_EXPIRY_SECS=1800` in the environment and restart, the entry reads
+`"source":"env","value":"1800"` and `"editable":false`. A secret shows no value.
 
 </div>
 </div>
@@ -211,15 +298,16 @@ The console's address is written in three settings, on two containers. Change th
 | `LYEVE_CONSOLE_URL` | The engine | The same address. Password reset and sign-in emails link to it |
 | `CORS_ORIGINS` | The engine | The same address, when the console and the APIs are on different origins |
 
-Then restart both. A console whose `ORIGIN` does not match the address in the browser refuses
-every form post, and sign-in is the first one you notice.
+Then restart both containers. A console whose `ORIGIN` does not match the address in the browser
+refuses every form post with **Cross-site POST form submissions are forbidden**. Sign-in is
+usually the first one you notice.
 
 ## Common changes
 
 | To | Change | Where |
 |---|---|---|
 | Run the paid features | `LYEVE_LICENSE_KEY`, or **Settings > License** | The engine |
-| Keep people signed in longer or shorter | `JWT_EXPIRY_SECS`, at most 3600 in production | The engine |
+| Keep people signed in longer or shorter | `JWT_EXPIRY_SECS`, in seconds, at most 3600 in production | The engine |
 | Send email | **Settings > Email**, or the mail variables in [Configuration](../reference/configuration.md#email) | The engine |
 | Keep uploads in a bucket | **Settings > Storage**, or the storage variables in [Configuration](../reference/configuration.md#storage) | The engine |
 | Choose the first administrator's setup token | `LYEVE_SETUP_TOKEN` | The engine |

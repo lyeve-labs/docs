@@ -33,10 +33,11 @@ you ask, from LyEve Console or from your own scheduler.
 | Step | What happens |
 |---|---|
 | Record | Your front end reports each action a reader takes on an entry, with the reader's own token. |
-| Recompute | A super admin runs a recompute. It pairs entries the same readers acted on in the last 30 days and ranks the last seven days' activity for trending. |
+| Recompute | A super admin runs a recompute. It pairs entries the same readers acted on in the last 30 days. It also ranks the last seven days' activity for trending. |
 | Read | Your front end asks for similar entries, trending entries or the reader's feed, and gets entry ids back. Read the entries through the Content API to show them. |
 
-Each action counts toward a reader's feed with its own weight:
+An action is a `view`, `like`, `share` or `bookmark`. Each has a weight, which sets how much
+it counts in a reader's feed:
 
 | Action | Weight |
 |---|---|
@@ -47,12 +48,25 @@ Each action counts toward a reader's feed with its own weight:
 
 ## Try it
 
-You need a token in `TOKEN` for a `super_admin`, which also counts as a reader here. The
-[quickstart](../getting-started/quickstart.md) shows how to get one. For the console steps,
-you are also signed in to the console as a `super_admin`. Put the ids of two published
-entries in `A` and `B`.
+You need a token in `TOKEN` for a `super_admin`. The first account on an install is one, and
+it also counts as a reader here. The [quickstart](../getting-started/quickstart.md) shows how
+to sign in and get the token. For the console steps, sign in to the console with the same
+account. The commands use `jq` to read values out of each answer.
 
-**1. Record that you liked both entries.** Recording is API only, because your front end sends
+**1. Pick two published entries.** List two of them and keep their ids in `A` and `B`:
+
+```bash
+ENTRIES=$(curl -s "http://localhost:3001/api/admin/content?status=published&limit=2" \
+  -H "Authorization: Bearer $TOKEN")
+A=$(echo "$ENTRIES" | jq -r '.data[0].id')
+B=$(echo "$ENTRIES" | jq -r '.data[1].id')
+echo "$A $B"
+```
+
+The command prints the two ids. If it prints `null`, publish two entries first, as
+[Content lifecycle](content-lifecycle.md) shows.
+
+**2. Record that you liked both entries.** Recording is API only, because your front end sends
 it with the reader's own token:
 
 ```bash
@@ -67,15 +81,30 @@ curl -X POST http://localhost:3002/api/v1/recommendations/behavior \
   -d "{\"content_id\": \"$B\", \"action\": \"like\"}"
 ```
 
-Each answers `201` with the recorded `id`, `user_id`, `content_id`, `action` and `created_at`.
+Each call answers `201` with the recorded action. The first one reads:
 
-**2. Recompute the scores.**
+```json
+{
+  "id": "4924a180-f5c5-4691-8188-b8b975d3e215",
+  "user_id": "59086821-48e8-48e8-bc9b-ed367570f029",
+  "content_id": "a8dab669-0fa5-4dd3-bb54-1c2938431e0e",
+  "action": "like",
+  "created_at": "2026-12-19T07:17:04.53155683Z"
+}
+```
+
+`user_id` is your own account's id. Recommendations calls it the reader's id.
+
+**3. Recompute the scores.**
 
 <div class="paths">
 <div data-path="console">
 
-Open **Settings > Recommendations** and choose **Recompute**. It runs at once, with no
-confirmation, and the page reports how long it took and what it computed.
+1. Open **Settings > Recommendations**.
+2. Choose **Recompute** at the top right. It runs at once, with no confirmation.
+
+A green message reports the result, such as "Recomputed in 11 ms: 21 similarity pairs, 7
+trending items and 0 feeds."
 
 </div>
 <div data-path="api">
@@ -86,13 +115,17 @@ curl -X POST http://localhost:3001/api/admin/recommendations/refresh \
 ```
 
 ```json
-{ "similarity_pairs_computed": 1, "trending_items_computed": 2, "feeds_generated": 0, "duration_ms": 19 }
+{ "similarity_pairs_computed": 21, "trending_items_computed": 7, "feeds_generated": 0, "duration_ms": 11 }
 ```
 
 </div>
 </div>
 
-**3. Ask what is similar to the first entry.** Similar entries are API only, since your front
+The counts cover every action recorded on the install, not only yours. With only the two likes
+from step 2, they read 1 pair and 2 trending items. The feed count stays 0, because a feed is
+built when a reader asks for it.
+
+**4. Ask what is similar to the first entry.** Similar entries are API only, since your front
 end asks for them:
 
 ```bash
@@ -100,17 +133,23 @@ curl "http://localhost:3002/api/v1/recommendations/similar?content_id=$A&limit=5
   -H "Authorization: Bearer $TOKEN"
 ```
 
+If no reader acted on `A` and another entry in the last 30 days, the answer names only `B`:
+
 ```json
-{ "similar": ["<B>"] }
+{ "similar": ["cc3349ed-23af-4de6-a76f-ede874788c55"] }
 ```
 
-**4. Read the trending list.**
+Each other entry that a reader of `A` also acted on in that time is listed too, most similar
+first.
+
+**5. Read the trending list.**
 
 <div class="paths">
 <div data-path="console">
 
-**Trending now** on **Settings > Recommendations** lists both entries by title and slug, with
-each one's **Score** and **Views**. An entry that is not published shows its id.
+On **Settings > Recommendations**, the **Trending now** table lists both entries. Each row
+shows the entry's title and slug, with its **Score** and **Views**. A like scores 1 and adds no
+views. An entry that is not published shows only its id.
 
 </div>
 <div data-path="api">
@@ -120,8 +159,16 @@ curl "http://localhost:3002/api/v1/recommendations/trending?limit=10" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `{"items": [...]}`, each with `content_id`, `title`, `slug`, `score` and
-`view_count`.
+The answer lists the entries highest score first. The two from step 2 read:
+
+```json
+{
+  "items": [
+    { "content_id": "cc3349ed-23af-4de6-a76f-ede874788c55", "title": "Note Three", "slug": "note-three", "score": 1, "view_count": 0 },
+    { "content_id": "a8dab669-0fa5-4dd3-bb54-1c2938431e0e", "title": "Desk lamp", "slug": "desk-lamp", "score": 1, "view_count": 0 }
+  ]
+}
+```
 
 </div>
 </div>
@@ -130,9 +177,18 @@ The answer is `{"items": [...]}`, each with `content_id`, `title`, `slug`, `scor
 
 ## Record what readers do
 
-`POST /api/v1/recommendations/behavior` takes `content_id`, an entry's id, and `action`, one of
-`view`, `like`, `share` or `bookmark`. Send it with the reader's own token, so the action is
-recorded against them. Any signed-in caller may record.
+`POST /api/v1/recommendations/behavior` takes two fields:
+
+- `content_id`: the id of the entry the reader acted on.
+- `action`: one of `view`, `like`, `share` or `bookmark`.
+
+Send it with the reader's own token, so the action is recorded against them. Any signed-in
+reader may record.
+
+Two cases answer `201` like any other:
+
+- An action on an entry of a type the reader may not read is not counted.
+- An id that names no entry is recorded. Trending then shows it by its id.
 
 ## Show recommendations
 
@@ -140,24 +196,42 @@ Every route under `/api/v1/recommendations` needs a signed-in caller. Each answe
 
 | To show | Call | Answer |
 |---|---|---|
-| Entries similar to one entry | `GET /api/v1/recommendations/similar?content_id=<id>` | `{"similar": ["<id>", ...]}`. `limit` is 10 by default, at most 100. |
-| What is trending | `GET /api/v1/recommendations/trending` | `{"items": [{"content_id", "title", "slug", "score", "view_count"}]}`, up to the top 100. `limit` is 20 by default. `title` and `slug` name a published entry, and are empty for an entry that is not published or was deleted. |
-| The caller's feed | `GET /api/v1/recommendations/feed` | `{"entries": [{"content_id", "score", "source", ...}], "total": n}`. `limit` is 20 by default, at most 100, and `offset` at most 10000. |
+| Entries similar to one entry | `GET /api/v1/recommendations/similar?content_id=<id>` | `{"similar": ["<id>", ...]}`, most similar first. `limit` is 10 by default, at most 100. |
+| What is trending | `GET /api/v1/recommendations/trending` | `{"items": [{"content_id", "title", "slug", "score", "view_count"}]}`, highest score first. `limit` is 20 by default, at most 100. |
+| The caller's feed | `GET /api/v1/recommendations/feed` | `{"entries": [{"id", "user_id", "content_id", "score", "source", "created_at"}], "total": n}`. `limit` is 20 by default, at most 100, and `offset` at most 10000. |
 
-Two entries are similar when the same readers acted on both in the last 30 days, with any
-action, a view included. A feed entry's `source`
-is `similar`, for an entry close to one the reader acted on, or `collaborative`, for one other
-readers with the same taste liked. The feed is built when it is requested, from the scores of
-the last recompute. A `limit` or `offset` above its maximum is lowered, not refused.
+A `limit` or `offset` above its maximum is lowered, not refused.
+
+Two entries are similar when the same readers acted on both in the last 30 days. Any action
+counts, a view included.
+
+In trending, `title` and `slug` name a published entry. They are empty for an entry that is
+not published, was deleted, or does not exist.
+
+The feed skips entries the reader already acted on. Each feed entry's `source` says why it is
+there:
+
+- `similar`: it is close to an entry the reader acted on. Its `score` is half the weight of
+  that action.
+- `collaborative`: other readers who liked or bookmarked the same entries liked or bookmarked
+  it. Its `score` is 3.
+
+The `similar` entries come first. The feed is built when it is requested, from the scores of
+the last recompute. `total` counts every entry in the feed, not only this page.
 
 A super admin can see the feed one reader would get. A reader's id is the `user_id` each
-behavior call answers, as in step 1 of [Try it](#try-it):
+behavior call answers, as in step 2 of [Try it](#try-it). Keep it in `USER_ID` for the API
+call.
 
 <div class="paths">
 <div data-path="console">
 
-On **Settings > Recommendations**, under **What one reader would see**, find the reader with
-**Find a reader** or enter their **User id**, then choose **Generate**.
+1. Open **Settings > Recommendations** and go to **What one reader would see**.
+2. Type the reader's email in **Find a reader** and pick them, or paste their id in **User id**.
+3. Choose **Generate**.
+
+A table lists each entry with its **Content** id, **Why** it is there and its **Score**. A
+reader with nothing to recommend shows "No recommendations for this reader".
 
 </div>
 <div data-path="api">
@@ -167,47 +241,65 @@ curl -X POST http://localhost:3001/api/admin/recommendations/generate-feed/$USER
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer has the same shape as the feed: `{"entries": [...], "total": n}`.
+The answer has the same shape as the feed: `{"entries": [...], "total": n}`. A reader with
+nothing to recommend gets `{"entries": [], "total": 0}`.
 
 </div>
 </div>
 
 ## Recompute scores
 
-Recompute after a batch of activity with **Recompute** on **Settings > Recommendations**, or
-call the refresh route on a timetable from your own tooling, signed in as a super admin. Only one recompute runs at a time, and a second answers
-`409`.
+Recompute after a batch of activity with **Recompute** on **Settings > Recommendations**. You
+can also call `POST /api/admin/recommendations/refresh` on a timetable from your own tooling,
+signed in as a super admin. Only one recompute runs at a time, and a second answers `409`.
 
 :::caution
-Trending is a count of activity over the last seven days, with no decay inside that window. A
-recompute adds and updates scores but never removes one, so an entry with no recent activity
-keeps the last score it had.
+Trending counts each action in the last seven days as 1, and a view as 1.5. It does not weigh
+recent days more. A recompute adds and updates scores but never removes one. An entry with no
+recent activity keeps the last score it had.
 :::
 
 ## Show recommendations to half your readers
 
-Each reader is put in the `recommendation` group or the `random` group, at random, the first
-time they call `GET /api/v1/recommendations/ab-test`, and stays there:
+`GET /api/v1/recommendations/ab-test` puts the calling reader in one of two groups,
+`recommendation` or `random`. The group is chosen at random on the first call and stays the
+same after. Your front end calls it with the reader's own token:
 
-```json
-{ "bucket": "recommendation", "recommendation_pct": 50.4, "random_pct": 49.6, "total_users": 1250 }
+```bash
+curl http://localhost:3002/api/v1/recommendations/ab-test \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
-The group is a label your front end reads. LyEve serves the same answers to both groups, so
-show recommendation blocks only to readers in `recommendation`, and compare how the two groups
-engage. A reader who never calls `ab-test` is in neither group. To see how readers divide:
+The answer names the caller's group and the split so far:
+
+```json
+{ "bucket": "recommendation", "recommendation_pct": 100, "random_pct": 0, "total_users": 1 }
+```
+
+The group is a label your front end reads. LyEve serves the same answers to both groups. Show
+recommendation blocks only to readers in `recommendation`, and compare how the two groups
+engage. A reader who never calls `ab-test` is in neither group.
+
+To see how readers divide:
 
 <div class="paths">
 <div data-path="console">
 
-**The split** on **Settings > Recommendations** reports how readers divide between the two
-groups, once a reader is in one.
+On **Settings > Recommendations**, **The split** shows **Readers assigned**, **Getting
+recommendations** and **Control arm, random**. Until a reader is in a group, it shows "No
+readers assigned yet".
 
 </div>
 <div data-path="api">
 
-`GET /api/admin/recommendations/ab-stats` returns `recommendation_count`, `random_count`,
-`total_users`, `recommendation_pct` and `random_pct`.
+```bash
+curl http://localhost:3001/api/admin/recommendations/ab-stats \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{ "recommendation_count": 1, "random_count": 0, "total_users": 1, "recommendation_pct": 100, "random_pct": 0 }
+```
 
 </div>
 </div>
@@ -220,7 +312,8 @@ features start, include `recommendations` in it. See
 
 ## Routes
 
-The admin routes take a signed-in session. An admin token cannot call them.
+The admin routes take a signed-in session. An [admin token](../how-to/admin-tokens.md) cannot
+call them.
 
 <details>
 <summary>Recommendation routes</summary>
@@ -243,6 +336,9 @@ The admin routes take a signed-in session. An admin token cannot call them.
 Without a license that carries `recommendations`, the routes answer `404`. A license that lapses
 while the instance runs makes them answer `402` `payment_required`.
 
+An error answers JSON with the message in `error`, such as
+`{"code": "bad_request", "error": "invalid action"}`.
+
 <details>
 <summary>Every error these routes return</summary>
 
@@ -256,6 +352,7 @@ while the instance runs makes them answer `402` `payment_required`.
 | `401` | `authentication required` | The caller is not signed in. |
 | `402` | `payment_required` | The license lapsed while the instance ran. |
 | `409` | `a refresh is already in progress` | A recompute is still running. |
+| `422` | `user ID must not be the nil UUID` | The id in `generate-feed` is all zeros. |
 | `503` | `recommendations is not available` | The feature is not ready. |
 
 </details>

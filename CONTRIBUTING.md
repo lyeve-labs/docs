@@ -31,6 +31,11 @@ sidebar:
 ---
 ```
 
+- `title` is the page heading and the name in the navigation.
+- `description` is what a search result and a shared link show. A search result cuts it after
+  about 155 characters.
+- `sidebar.order` places the page among the others in its directory. A lower number comes first.
+
 A feature page lives in `docs/features/`, is named by what the reader does, and follows this
 order. `docs/features/flows.md` is the model.
 
@@ -50,18 +55,18 @@ How-to pages: the goal, **Before you start**, numbered steps with runnable comma
 expected output, then **Next**.
 
 The site renders the Starlight callouts `:::tip`, `:::note`, `:::caution` and `:::danger`, with
-an optional title in brackets. Use them for guidance and real limits, not decoration. No other
-HTML than the path blocks below, and no MDX.
+an optional title in brackets. Use them for guidance and real limits, not decoration. The only
+HTML a page holds is the `<details>` block above and the path blocks below. No MDX.
 
 ## Console and API paths
 
-A task a reader can do both in the admin console and with the API shows both, in one block:
+A task a reader can do both in the console and with the API shows both, in one block:
 
 ```md
 <div class="paths">
 <div data-path="console">
 
-Steps in the admin console.
+Steps in the console.
 
 </div>
 <div data-path="api">
@@ -72,22 +77,32 @@ Steps with the API.
 </div>
 ```
 
-A block holds exactly these two parts, console first, and neither is empty. Keep the blank lines,
-or the Markdown inside does not render. The site shows each block as two tabs, and choosing one
-switches every block on the page. A step only one of the two can do has no block: say which one
-does it.
+The rules for a block:
 
-The tab labels name the releases the pages describe, which `versions.json` holds:
+- It holds exactly these two panels, console first, and neither is empty.
+- A panel holds no `<div>` of its own.
+- Leave a blank line after the closing `</div>`.
+
+The build fails on a block that breaks one of these rules. Keep the blank lines around the
+Markdown inside a panel too, or that Markdown does not render. A panel holds no heading,
+because the page's table of contents lists it while the panel is hidden.
+
+The site builds each block into two tabs, and choosing one tab switches every block on the
+page. A step only one of the two can do has no block: say which one does it.
+
+The tab labels name the releases the pages describe. `versions.json` at the root of this
+repository holds them:
 
 ```json
 {
-  "engine": "v0.62.0",
-  "console": "v0.28.0"
+  "engine": "v0.67.0",
+  "console": "v0.33.0"
 }
 ```
 
-After each engine or console release, the docs release that follows checks every console and
-API block against them and moves the versions there.
+With these values, the tabs read "Console v0.33.0" and "Engine API v0.67.0". After each engine
+or console release, a maintainer checks every block against the new release and then moves
+the versions in this file.
 
 ## Structure
 
@@ -96,18 +111,19 @@ API block against them and moves the versions there.
 - Relative Markdown links between pages (`../features/webhooks.md`), so they work on GitHub
   and on the site.
 - Every command runs as written, including the auth header and the content type.
-- A page that moves or goes away gets a line in `redirects` naming the page that holds its
-  subject now, so an old link answers 301 rather than 404.
+- A page that moves or goes away gets a line in `redirects`, at the root of this repository.
+  The line names the old path, the page that holds its subject now and `301`, as in
+  `/install /getting-started/installation/ 301`. An old link then answers 301 rather than 404.
 - A page in an existing directory appears in the navigation on its own. A new directory needs
   a group in the site's navigation, which a maintainer adds when the page is released.
 
 ## Screenshots
 
-- A screenshot lives in the `images/` directory beside the page that shows it, and the page
-  links it with a relative path (`![What the screen shows](images/entry-list.png)`). The site
-  resizes and converts it at build, and GitHub renders the same link. Never link an image hosted
-  somewhere else, such as a raw GitHub URL: a host can require a sign-in, rate-limit readers or
-  drop the file, and the build cannot see any of it.
+- A screenshot lives in the `images/` directory beside the page that shows it. The page links
+  it with a relative path (`![What the screen shows](images/entry-list.png)`). The site resizes
+  and converts it at build, and GitHub renders the same link.
+- Never link an image hosted somewhere else, such as a raw GitHub URL. That host can require a
+  sign-in, rate-limit readers or drop the file, and the build cannot see any of it.
 - The alt text says what the screen shows, so the page still reads without the picture.
 - Screenshots are captured from a fresh instance with demo data, never edited by hand, and
   the maintainers retake them after a console change. If one no longer matches the console,
@@ -116,20 +132,60 @@ API block against them and moves the versions there.
 
 ## Workflow
 
-`dev` is integration and `main` carries the release tags. Both take merges only. Fork the
-repository, branch from `dev` and open the pull request back into `dev`. A question, or a
-mistake you cannot fix yourself, is an issue.
+The repository has two long-lived branches. `dev` collects merged changes, and `main` carries
+the release tags. Both take merges only, so every change reaches `dev` as a pull request. A
+question, or a mistake you cannot fix yourself, is an issue.
 
-```bash
-git checkout dev && git pull
-git checkout -b docs/<slug>
-# edit Markdown under docs/
-git commit -m "docs(<area>): <what changed>"
-```
+1. Fork `lyeve-labs/docs` on GitHub. You get a copy under your own account.
+2. Clone your fork, and add this repository as a remote named `upstream`:
 
-Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org/).
-`.githooks/commit-msg` checks the subject. Copy it into `.git/hooks/` to run the check on every
-commit. Do not add authorship or tooling trailers.
+   ```bash
+   git clone https://github.com/<your-account>/docs.git
+   cd docs
+   git remote add upstream https://github.com/lyeve-labs/docs.git
+   ```
+
+   Replace `<your-account>` with your GitHub user name.
+3. Install the commit check. It runs on every commit you make in this clone:
+
+   ```bash
+   cp .githooks/commit-msg .git/hooks/commit-msg
+   ```
+
+4. Start a branch from the newest `dev`. Name it `docs/` followed by a short slug of the
+   change:
+
+   ```bash
+   git fetch upstream dev
+   git checkout -b docs/<slug> upstream/dev
+   ```
+
+5. Edit the Markdown under `docs/`, then commit. The subject follows
+   [Conventional Commits](https://www.conventionalcommits.org/): a type, an optional scope in
+   parentheses, a colon and what changed.
+
+   ```bash
+   git add docs/
+   git commit -m "docs(<area>): <what changed>"
+   ```
+
+   The check accepts the types `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`,
+   `ci`, `chore` and `style`. It refuses any other subject with this message, and the commit
+   does not happen:
+
+   ```text
+   commit message must follow Conventional Commits: type(scope): summary
+   ```
+
+   Do not add authorship or tooling trailers.
+6. Push the branch to your fork:
+
+   ```bash
+   git push -u origin docs/<slug>
+   ```
+
+7. Open a pull request from your branch into `dev` of `lyeve-labs/docs`. GitHub proposes `main`
+   as the base, because it is the default branch, so change the base to `dev`.
 
 ## Versioning
 

@@ -8,15 +8,24 @@ sidebar:
 > **Included free** on every install, up to five active keys per tenant and the last thirty days of each key's request history. A license with the `apikey-pro` feature lifts both and lets you set or raise a key's request limits. See [pricing](https://lyeve.com/pricing/).
 
 An API key lets a program call the Content API (`/api/v1/*`) without a person
-signing in. Each key carries scopes that say what it may read, create, update
-and delete, down to one content type or one endpoint, an optional expiry and
-optional hourly, daily and monthly request limits. Every request a key makes
-is recorded against it, refused ones included.
+signing in. The program sends the key in the `X-API-Key` header of each
+request.
+
+Each key carries:
+
+- **Scopes**, which say what the key may read, create, update and delete. A
+  scope can cover a whole area, one content type or one endpoint.
+- **Roles**, which the [access rules](access-rules.md) check, the same way
+  they check a person's roles.
+- An optional expiry date.
+- Optional request limits per hour, day and month.
+
+Every request a key makes is recorded against it, refused ones included.
 
 :::tip[Best for]
-- **A website or app that reads content.** A `content:read` key with a role
-  that may read your published content types, in your frontend's build or
-  server, revoked on its own if it leaks.
+- **A website or app that reads content.** Give its build or server a
+  `content:read` key with the `viewer` role. If the key leaks, revoke it
+  without touching anything else.
 - **An importer that writes entries.** A key with the `editor` role,
   `content:write` and an access rule that lets `editor` create the entries.
 - **A blog that only reads its posts.** `content.post:read`, and the key is
@@ -38,29 +47,49 @@ is recorded against it, refused ones included.
 
 ## In the console
 
-Open **Access > API keys**. A super admin sees every key in the tenant with its
-roles, scopes, status, expiry and **Usage (this month)**. **All**, **Active**
-and **Revoked** narrow the list.
+Open **Access > API keys**. The menu shows it to a super admin. The list
+shows every key in the tenant with these columns: **Name**, **Roles**,
+**Scopes**, **Content types**, **Status**, **Created**, **Expires** and
+**Usage (this month)**. **All**, **Active** and **Revoked** above the list
+narrow it.
 
-1. Choose **New key**. Give it a **Name** and choose its **Roles**, which start
-   with **viewer** ticked. Choose under **Access** what it may reach on each
-   part of the Content API. The form lists the scopes it will grant. A key
-   that creates, updates or deletes content needs **editor**, and the form
-   refuses it without that role. As the drawer says, a viewer or editor key
-   uses only the content types that a rule on the **Permissions** page allows.
-2. Set **Expires** and the **Request limits** if the key needs them, then
-   choose **Create**.
-3. Copy the key from **API key created**. It is not shown again.
+To create a key:
 
-Under **Access**, **Content** chooses **Every content type** or **Chosen content types**,
-with read, create, update and delete on each. **Content type catalog** lets the key
-discover the content types. Every other route group your instance opens to
-keys folds out below with its routes, and one whose path names something,
-such as flow endpoints, takes a list of the names the key may call under
-**Only these**.
+1. Choose **New key**. A drawer opens.
+2. Type a label in **Name**.
+3. Under **Roles**, choose the roles the key acts with. **viewer** starts
+   ticked. A key that creates, updates or deletes content needs **editor**.
+   Without it the form shows an error and **Create** stays off.
+4. Under **Access**, choose what the key may reach. The line at the bottom
+   of the section lists the scopes the key will get.
+5. Set **Expires** and the **Request limits** if the key needs them.
+6. Choose **Create**. The **API key created** dialog shows the key.
+7. Choose **Copy key** and store the key. It is not shown again.
 
-Each row has a **Request limits** button that changes the key's ceilings
-later, and buttons to revoke it and delete it.
+The drawer reminds you that a viewer or editor key uses only the content
+types that a rule on the **Permissions** page allows.
+
+![The New key drawer with website-build in Name, viewer ticked under Roles, and Content set to Every content type with Read ticked.](images/api-keys-new-key.png)
+
+**Access** has these sections:
+
+- **Content** chooses **Every content type** or **Chosen content types**.
+  With every content type, tick **Read**, **Create**, **Update** and
+  **Delete** once for all of them. With chosen content types, a table lists
+  each content type with the same four boxes.
+- **Content type catalog** has one box, **Discover content types**. It lets
+  the key list the content types and their fields at `/api/v1/schemas`.
+- Each other route group your instance opens to keys has its own section,
+  which lists its routes. A group whose path takes a name, such as **Flows**,
+  also has an **Only these** field. Type the names the key may call there,
+  separated by commas. Leave it empty for every name.
+
+Each row in the list has up to three buttons on the right:
+
+- **Request limits**, a gauge, changes the key's limits later.
+- **Revoke**, a circle with a line through it, turns the key off. It shows
+  only on an active key.
+- **Delete**, a red trash can, removes the key and its history.
 
 ![Access > API keys listing four keys with their roles, scopes, status and requests this month, one of them revoked.](images/api-keys-list.png)
 
@@ -108,9 +137,9 @@ A scope on the bare resource always covers every name under it, so a key made
 before named scopes keeps everything it reached.
 
 GraphQL holds a key to the same content types and access rules as the content
-routes. A query or mutation on a content type outside the key's `schemas`
-list, or one its access rules refuse, answers a GraphQL error with the code
-`FORBIDDEN`.
+routes. The key also needs `graphql:read` to reach `/api/v1/graphql`. A query
+or mutation on a content type outside the key's `schemas` list, or one its
+access rules refuse, answers a GraphQL error with the code `FORBIDDEN`.
 
 To see every route a key can be scoped to on your instance, with the scope each
 one needs, ask as an admin:
@@ -119,6 +148,8 @@ one needs, ask as an admin:
 curl http://localhost:3001/api/admin/api-key-scopes \
   -H "Authorization: Bearer $TOKEN"
 ```
+
+The answer lists each route under `routes`. These are two of them:
 
 ```json
 {
@@ -130,8 +161,9 @@ curl http://localhost:3001/api/admin/api-key-scopes \
 }
 ```
 
-A route marked `"declared": true` names its own scope, which takes no name
-after a dot.
+`scope` is what a key needs for the route, and `name` is the path segment you
+can put after the dot. A route marked `"declared": true` names its own scope,
+which takes no name after a dot.
 
 A key with the `admin` or `super_admin` role skips the scope check and reaches
 every Content API route the role reaches. It must expire within 90 days, and
@@ -140,7 +172,7 @@ the Admin API refuses it.
 ## Try it
 
 This gives the `viewer` role read access to the `post` content type from the
-[quickstart](../getting-started/quickstart.md), then creates a key with that
+[quickstart](../getting-started/quickstart.md). Then it creates a key with that
 role that may only read content. A key reads only what its roles may read, and
 a key with no role reads nothing. Sign in as a super admin first.
 
@@ -150,14 +182,16 @@ a key with no role reads nothing. Sign in as a super admin first.
 1. Open **Access > Permissions**. If `viewer` has no rule on `post` yet, give
    it one that ticks **Read**. [Access rules](access-rules.md#try-it) shows
    the steps.
-2. Open **Access > API keys** and choose **New key**. Enter `website-build` in
-   **Name**. Under **Roles**, keep **viewer**, which the form ticks for you.
-3. Leave **Content** on **Every content type** with **Read** ticked. Open **Content type
-   catalog** and tick **Discover content types**, so the summary reads **2 scopes: content:read,
+2. Open **Access > API keys** and choose **New key**.
+3. Enter `website-build` in **Name**. Under **Roles**, keep **viewer**, which
+   the form ticks for you.
+4. Leave **Content** on **Every content type** with **Read** ticked.
+5. Open **Content type catalog** and tick **Discover content types**. The line
+   at the bottom of **Access** now reads **2 scopes: content:read,
    schemas:read**.
-4. Leave **Expires** on **No expiry** and choose **Create**.
-5. Copy the key from **API key created** into `KEY`. It is shown once. Only a
-   hash is kept, so a lost key cannot be recovered.
+6. Leave **Expires** on **No expiry** and choose **Create**.
+7. In **API key created**, choose **Copy key**, and keep the key in `KEY`.
+   It is shown once. Only a hash is kept, so a lost key cannot be recovered.
 
 </div>
 <div data-path="api">
@@ -187,7 +221,7 @@ You need a super admin token in `TOKEN`. The quickstart shows how to get one.
 
    ```json
    {
-     "id": "8c2e4f1a-3b6d-4a9e-b0c7-1d5f2e8a6b94",
+     "id": "7a38fb8f-dba7-4a1b-ba99-34e2341099ff",
      "name": "website-build",
      "roles": ["viewer"],
      "schemas": [],
@@ -197,14 +231,15 @@ You need a super admin token in `TOKEN`. The quickstart shows how to get one.
      "monthly_limit": 0,
      "daily_limit": 0,
      "hourly_limit": 0,
-     "created_at": "2026-10-01T09:30:00Z",
-     "raw_key": "ly_3f9a..."
+     "created_at": "2026-12-18T04:20:24.992711Z",
+     "raw_key": "ly_73712..."
    }
    ```
 
-   The answer is `201`. Copy `raw_key` into `KEY` and `id` into `KEY_ID`.
-   `raw_key` is shown once.
-   Only a hash is kept, so a lost key cannot be recovered.
+   The answer is `201`. `raw_key` is the key itself, 67 characters that start
+   with `ly_`. Copy it into `KEY`, and copy `id` into `KEY_ID`.
+   `raw_key` is shown once. Only a hash is kept, so a lost key cannot be
+   recovered.
 
 </div>
 </div>
@@ -218,8 +253,8 @@ Then use the key. The Content API is the same on both paths.
      -H "X-API-Key: $KEY"
    ```
 
-   The answer is the list of posts. Reading a content type no rule opens to
-   `viewer` answers `403` with `permission denied`.
+   The answer is `200` with the list of posts. Reading a content type no rule
+   opens to `viewer` answers `403` with `permission denied`.
 
 2. Try to write with it:
 
@@ -231,8 +266,11 @@ Then use the key. The Content API is the same on both paths.
    ```
 
    ```json
-   { "error": "insufficient scope" }
+   {"code":"forbidden","error":"insufficient scope","request_id":"d3bc6c96b5bce7abf28fe151ec2dfc4d"}
    ```
+
+   The answer is `403`, because the key holds `content:read` and a `POST`
+   needs `content:create`.
 
 See how much the key was used this month:
 
@@ -250,7 +288,13 @@ curl http://localhost:3001/api/admin/usage/api-key/$KEY_ID \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer holds `billing_period`, `requests`, `bytes_in` and `bytes_out`.
+```json
+{"api_key_id":"7a38fb8f-dba7-4a1b-ba99-34e2341099ff","tenant_id":"default","billing_period":"2026-12","requests":2,"bytes_in":33,"bytes_out":2932}
+```
+
+`billing_period` is the calendar month in UTC. `requests` counts every
+request the key made in it, refused ones included. `bytes_in` and
+`bytes_out` are the bytes it sent and received.
 
 </div>
 </div>
@@ -270,19 +314,25 @@ curl "http://localhost:3001/api/admin/api-keys/$KEY_ID/audit?limit=10" \
 
 ```json
 [
-  { "id": "f3bc4e46-...", "api_key_id": "8c2e4f1a-...", "method": "POST", "path": "/api/v1/content/post", "status": 403, "ip": "203.0.113.7", "ts": "2026-10-01T09:31:02Z" },
-  { "id": "fcf64173-...", "api_key_id": "8c2e4f1a-...", "method": "GET", "path": "/api/v1/content/post", "status": 200, "ip": "203.0.113.7", "ts": "2026-10-01T09:31:00Z" }
+  {"id":"c698c1ea-a864-491e-a06d-ce791d41562a","api_key_id":"7a38fb8f-dba7-4a1b-ba99-34e2341099ff","method":"POST","path":"/api/v1/content/post","status":403,"ip":"10.39.0.4","ts":"2026-12-18T04:20:25.027375Z"},
+  {"id":"844cc5ab-2140-4270-8845-45d697beed09","api_key_id":"7a38fb8f-dba7-4a1b-ba99-34e2341099ff","method":"GET","path":"/api/v1/content/post","status":200,"ip":"10.39.0.4","ts":"2026-12-18T04:20:25.013019Z"}
 ]
 ```
+
+The newest request comes first. `ip` is the address the request came from,
+and `ts` is when it arrived, in UTC.
 
 Revoke the key when you are done:
 
 <div class="paths">
 <div data-path="console">
 
-On **Access > API keys**, choose the revoke button on the key's row. The
-dialog asks **Revoke key website-build?**. Choose **Revoke**. The row's status
-turns to **Revoked**.
+1. On **Access > API keys**, choose **Revoke** on the key's row.
+2. The dialog asks **Revoke key website-build?** and says that anything using
+   the key stops working at once. Choose **Revoke**.
+
+The row's status turns to **Revoked**, and the row keeps only its **Request
+limits** and **Delete** buttons.
 
 </div>
 <div data-path="api">
@@ -292,7 +342,7 @@ curl -X POST http://localhost:3001/api/admin/api-keys/$KEY_ID/revoke \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `204`.
+The answer is `204` with no body.
 
 </div>
 </div>
@@ -303,21 +353,24 @@ From then on the key answers `401` with `authentication required`.
 
 A tenant holds five active keys without `apikey-pro`. A revoked key does not
 count. If a license with `apikey-pro` ends while a tenant holds more than five,
-every key keeps working, and the tenant creates no new one until it is under
-five again. The request history is not shortened when a license ends: the
+every key keeps working. The tenant creates no new key until it is under
+five again. The request history is not shortened when a license ends. The
 history route reads the last thirty days, and the rest returns with
 `apikey-pro`.
 
-A key can carry an hourly, a daily and a monthly request limit, and past any of
+A key can carry an hourly, a daily and a monthly request limit. Past any of
 them the key answers `429` until that window ends. Setting a first limit or
-raising one needs a license with `apikey-pro`, while lowering or clearing one
-is free. See [API key request limits](api-key-request-limits.md).
+raising one needs a license with `apikey-pro`. Lowering or clearing one is
+free. See [API key request limits](api-key-request-limits.md).
 
 ## Let a key write content
 
-Give it the `editor` role and the scopes for what it writes, and give `editor`
-an access rule that lets it do that on the content type. Only roles you hold
-can be granted, unless you are a super admin.
+Give the key the `editor` role and the scopes for what it writes. Then give
+`editor` an access rule that lets it do that on the content type. Only roles
+you hold can be granted, unless you are a super admin.
+
+The steps use a content type named `product`. Use one of your own in its
+place.
 
 <div class="paths">
 <div data-path="console">
@@ -325,11 +378,13 @@ can be granted, unless you are a super admin.
 1. On **Access > Permissions**, give `editor` a rule on `product` that ticks
    **Read**, **Create** and **Update**.
 2. On **Access > API keys**, choose **New key** and name it `catalog-import`.
-   Under **Roles**, untick **viewer** and tick **editor**.
-3. Under **Content**, choose **Chosen content types** and tick **Read product**,
-   **Create product** and **Update product**. The form adds `schemas:read`,
-   and the key's content types become `product` alone.
-4. Choose **Create** and copy the key.
+3. Under **Roles**, untick **viewer** and tick **editor**.
+4. Under **Content**, choose **Chosen content types**. In the `product` row
+   of the table, tick **Read**, **Create** and **Update**. The line at the
+   bottom of **Access** reads **3 scopes: content.product:read,
+   content.product:create, content.product:update**, and the key's content
+   types become `product` alone.
+5. Choose **Create**, then **Copy key**.
 
 </div>
 <div data-path="api">
@@ -361,16 +416,16 @@ A write is checked in this order:
 | A rule that allows the action on the content type | `403` with `permission denied` |
 
 A `schemas` list on the key narrows it further. A key with
-`"schemas": ["product"]` answers `403` with `schema not allowed for this
+`"schemas": ["product"]` answers `403` with `content type not allowed for this
 credential` on any other content type, whatever its roles and scopes allow.
 The scopes already hold it there on the routes they gate, and the list holds
 it on every route that reads content.
 
 ## Manage keys
 
-Keys are managed from a signed-in session by an `admin` or `super_admin`, in
-the console or over the routes below. A request made with an API key or
-an admin token cannot create, revoke or delete keys.
+An `admin` or `super_admin` manages keys from a signed-in session, in the
+console or over the routes below. A request made with an API key or an
+admin token cannot list, create, revoke or delete keys.
 
 Revoking turns a key off and keeps its history. Deleting removes the key and
 its history. To replace a leaked key, create a new one, move the program to
@@ -386,8 +441,8 @@ it, then revoke the old one.
 | `POST` | `/api/admin/api-keys/{id}/revoke` | Turns the key off. `204`. |
 | `DELETE` | `/api/admin/api-keys/{id}` | Deletes the key and its history. `204`. |
 | `GET` | `/api/admin/api-keys/{id}/audit` | The key's requests, newest first, with `limit` (default 50) and `offset`. Without `apikey-pro`, the last thirty days. |
-| `PATCH` | `/api/admin/api-keys/{id}/limits` | Sets any of `hourly_limit`, `daily_limit` and `monthly_limit`. `0` removes a limit. See [API key request limits](api-key-request-limits.md). |
-| `PATCH` | `/api/admin/api-keys/{id}/monthly-limit` | Sets `{"monthly_limit": 50000}` alone. |
+| `PATCH` | `/api/admin/api-keys/{id}/limits` | Sets any of `hourly_limit`, `daily_limit` and `monthly_limit`. `0` removes a limit. `200` with the key. See [API key request limits](api-key-request-limits.md). |
+| `PATCH` | `/api/admin/api-keys/{id}/monthly-limit` | Sets `{"monthly_limit": 50000}` alone. `200` with the key. |
 | `GET` | `/api/admin/api-key-scopes` | Every route a key can be scoped to, with its scope. |
 | `GET` | `/api/admin/usage/api-key/{id}` | Requests and bytes this month. |
 
@@ -431,9 +486,9 @@ See
 |---|---|---|
 | `401` | `authentication required` | The key is unknown, revoked or expired. |
 | `403` | `insufficient scope` | The key's scopes do not cover the route. |
-| `403` | `schema not allowed for this credential` | The content type is outside the key's `schemas` list. |
+| `403` | `content type not allowed for this credential` | The content type is outside the key's `schemas` list. |
 | `403` | `permission denied` | No access rule lets the key's roles do this on the content type. |
-| `429` | `hourly request limit (1000) exceeded` | The key used a limit. The message names the window: `hourly`, `daily` or `monthly`. The answer carries `Retry-After` and `X-RateLimit-Exceeded: true`. |
+| `429` | `hourly request limit (1000) exceeded` | The key used up a limit. The message names the window, `hourly`, `daily` or `monthly`, and so does the `window` field. The answer carries `Retry-After` in seconds and `X-RateLimit-Exceeded: true`. |
 
 <details>
 <summary>Errors from the key routes</summary>
@@ -441,11 +496,10 @@ See
 | Status | Message | Cause |
 |---|---|---|
 | `400` | `invalid JSON`, `name is required` | The body is malformed or has no name. |
+| `401` | `API keys with an admin role are not accepted on the admin API. Use an admin token.` | A key with the `admin` or `super_admin` role called the Admin API. |
 | `402` | `payment_required` | Setting a first request limit or raising one without `apikey-pro`. |
-| `401` | `API keys with an admin role are not accepted on the admin API. Use an admin token.` | An admin-role key called the Admin API. |
-| `403` | `insufficient permissions` | The key lacks the role a write needs. |
-| `403` | `API keys are managed by a signed-in user, not by another key` | A key called a key management route. |
-| `403` | `This route needs a signed-in session.` | An admin token called a key management route. |
+| `403` | `insufficient scope`, `insufficient permissions` | Another API key called a key route. |
+| `403` | `This route needs a signed-in session.` | An admin token called a key route. |
 | `403` | `cannot grant roles you do not possess` | The new key asks for a role you lack. |
 | `404` | `api key not found` | No key with that id in your tenant. |
 | `422` | `scope "content" must be resource:action, for example content:read` | A scope is not `<resource>:<action>`. |

@@ -7,10 +7,10 @@ sidebar:
 
 > **Requires** a license with the `scim` feature. See [pricing](https://lyeve.com/pricing/).
 
-SCIM provisioning lets your identity provider manage LyEve users for you. When
-someone joins, changes or leaves in Azure AD, Okta or another SCIM 2.0
-directory, the directory calls LyEve and the change arrives without anyone
-opening LyEve Console. SCIM signs nobody in. Pair it with
+SCIM provisioning lets your identity provider manage LyEve users for you.
+SCIM 2.0 is the standard that Azure AD, Okta and other directories use for
+this. When someone joins, changes or leaves in the directory, the directory
+calls LyEve, and nobody has to open LyEve Console. SCIM signs nobody in. Pair it with
 [SAML single sign-on](saml-sso.md), so the people your directory provisions
 are the people who can sign in.
 
@@ -19,8 +19,8 @@ are the people who can sign in.
   directory gets an account at their first SAML sign-in, with no ticket and
   no invitation.
 - **Offboarding from one place.** A user the directory deactivates or removes
-  is refused at SAML sign-in, password reset and magic link from that moment,
-  and their sessions end. With `"deprovision_action": "delete"`, a user the
+  is refused at SAML sign-in, password reset and magic link from that moment.
+  Their sessions end. With `"deprovision_action": "delete"`, a user the
   directory deletes loses their LyEve account. An account that holds `admin`
   or `super_admin` is the exception: the directory never adopts, disables or
   deletes it, so offboard it in LyEve.
@@ -36,10 +36,14 @@ are the people who can sign in.
 
 ## In the console
 
-Open **Access > SCIM provisioning**. The page shows the base path to give your
-directory, `/api/v1/scim/v2`, with **Copy base path**, and each connection
-with what happens to an account the directory removes. The refresh button on a
+Open **Access > SCIM provisioning**. Under **Where the directory sends its
+requests**, the page shows the base path to give your directory,
+`/api/v1/scim/v2`, with **Copy base path**. Under **Connections**, each
+connection shows its name, **Enabled**, and in **Deprovisioned accounts are**
+what happens to an account the directory removes. The refresh button on a
 connection replaces its token, and the trash button removes the connection.
+Only a super admin sees these buttons and **New connection**. An admin sees
+the list alone.
 
 A connection is linked to a [SAML provider](saml-sso.md) when it is created,
 as [Link a connection to SAML](#link-a-connection-to-saml) shows. No route
@@ -52,7 +56,7 @@ the old one.
 
 | Part | What it is |
 |---|---|
-| Connection | A name, a bearer token and what a delete does. A super admin creates it in LyEve. |
+| Connection | A name, a bearer token and what a delete does. A super admin creates it in LyEve. The bearer token is the secret your directory sends on every call. |
 | SCIM base URL | `https://<your instance>/api/v1/scim/v2` on the Content API. The directory calls it with the token. |
 | Account | A provisioned user gets a LyEve account at their first SAML sign-in through the linked provider, with `editor` when no other role is given. |
 | Group | Stored with its members, so the directory can read it back. A group does not grant a role in LyEve. |
@@ -81,9 +85,9 @@ What you can rely on:
   directory user at most.
 - The directory never deactivates, reactivates or deletes an account that
   holds `admin` or `super_admin`, including one promoted after it was linked.
-  A change to `active`, or a delete on a connection with
-  `"deprovision_action": "delete"`, answers `409` before the directory's copy
-  of the user changes.
+  A change to `active` answers `409`. So does a delete, unless the connection
+  has `deprovision_on_delete` off. The directory's copy of the user stays as
+  it was.
 
 ## Turn it on
 
@@ -91,30 +95,40 @@ What you can rely on:
    [licensing and tiers](../concepts/licensing-and-tiers.md).
 2. Restart the instance.
 3. Create a connection in the console or with the API below.
-4. In your identity provider, set the SCIM base URL to
-   `https://lyeve.example.com/api/v1/scim/v2` and the token to the one you
-   chose.
+4. In your identity provider, set the SCIM base URL to your instance's
+   address followed by the base path, such as
+   `https://lyeve.example.com/api/v1/scim/v2`.
+5. Set the identity provider's token to the bearer token you gave the
+   connection.
 
 ## Try it
 
 Sign in as a super admin. Make a long random token first, in the shell that
-runs the directory calls below:
+runs the directory calls below. The token is any string of at least 32
+characters, and you choose it:
 
 ```bash
 SCIM_TOKEN=$(openssl rand -hex 32)
 echo "$SCIM_TOKEN"
 ```
 
+The shell prints 64 hexadecimal characters. Keep them, because LyEve stores
+only a hash of the token and cannot show it to you again.
+
 Create a connection with that token:
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Access > SCIM provisioning** and choose **New connection**.
-2. Enter `azure-ad` in **Name** and paste the token into **Bearer token**.
-   It is stored as a hash, so this is the only time it can be read.
-3. Under **When the directory removes somebody**, leave **Disable the
-   account**, then choose **Create**. The page says **Created azure-ad**.
+1. Open **Access > SCIM provisioning** and choose **New connection**. A panel
+   titled **New connection** opens.
+2. Enter `azure-ad` in **Name**. The name only labels the connection on this
+   screen, and no two connections on the instance can share one.
+3. Paste the token into **Bearer token**.
+4. Under **When the directory removes somebody**, leave **Disable the
+   account**.
+5. Choose **Create**. The page says **Created azure-ad**, and the connection
+   shows in the list.
 
 </div>
 <div data-path="api">
@@ -122,32 +136,40 @@ Create a connection with that token:
 You need a super admin token in `TOKEN`. The
 [quickstart](../getting-started/quickstart.md) shows how to get one.
 
-```bash
-curl -X POST http://localhost:3001/api/admin/scim/providers \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "azure-ad", "bearer_token": "'"$SCIM_TOKEN"'"}'
-```
+1. Create the connection:
 
-```json
-{
-  "bearer_token": "4dc4c30c8bb6...",
-  "provider": {
-    "id": "47fe92cc-de5c-4c56-9b56-4e45fea8061c",
-    "name": "azure-ad",
-    "enabled": true,
-    "tenant_id": "default",
-    "attribute_map": { "userName": "userName", "displayName": "displayName", "externalId": "externalId", "active": "active", "groups": "groups" },
-    "deprovision_on_delete": true,
-    "deprovision_action": "disable",
-    "created_at": "2026-10-01T09:30:00Z",
-    "updated_at": "2026-10-01T09:30:00Z"
-  }
-}
-```
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/scim/providers \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "azure-ad", "bearer_token": "'"$SCIM_TOKEN"'"}'
+   ```
 
-The answer is `201`. This is the only time the token is returned. Copy
-`provider.id` into `PROVIDER_ID`.
+   The answer is `201`:
+
+   ```json
+   {
+     "bearer_token": "2adce3b6...",
+     "provider": {
+       "id": "1a7ab8b2-4544-477c-baca-8b2e81ab9386",
+       "name": "azure-ad",
+       "enabled": true,
+       "tenant_id": "default",
+       "attribute_map": { "userName": "userName", "displayName": "displayName", "externalId": "externalId", "active": "active", "groups": "groups" },
+       "deprovision_on_delete": true,
+       "deprovision_action": "disable",
+       "created_at": "2026-12-18T09:05:46.327657621Z",
+       "updated_at": "2026-12-18T09:05:46.327657621Z"
+     }
+   }
+   ```
+
+   `bearer_token` is the token you sent, in full. This is the only answer
+   that returns it. `provider` holds the settings described in
+   [Connection settings](#connection-settings).
+
+2. Copy `provider.id` into `PROVIDER_ID`. The rotate and remove steps below
+   use it.
 
 </div>
 </div>
@@ -161,9 +183,21 @@ paths.
    curl http://localhost:3002/api/v1/scim/v2/ServiceProviderConfig
    ```
 
-   The answer uses `application/scim+json` and says patch and filters are
-   supported, with at most 200 results, and bulk, sort and password changes
-   are not.
+   The answer uses the `application/scim+json` content type. These are the
+   fields that say what is supported:
+
+   ```json
+   {
+     "patch": { "supported": true },
+     "bulk": { "supported": false, "maxOperations": 0, "maxPayloadSize": 0 },
+     "filter": { "supported": true, "maxResults": 200 },
+     "changePassword": { "supported": false },
+     "sort": { "supported": false },
+     "etag": { "supported": false }
+   }
+   ```
+
+   It also names the bearer token as the only way to authenticate.
 
 2. Create a user the way a directory does:
 
@@ -179,8 +213,31 @@ paths.
      }'
    ```
 
-   The answer is `201` with the SCIM user, its `id` and `meta`. A directory
-   that sends `application/scim+json` gets the same answer.
+   The answer is `201` with the SCIM user:
+
+   ```json
+   {
+     "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+     "id": "66986511-dd27-4ac3-bde1-ad70377e6f3c",
+     "userName": "ada@example.com",
+     "displayName": "ada@example.com",
+     "active": true,
+     "emails": [{ "value": "ada@example.com", "type": "work", "primary": true }],
+     "meta": {
+       "resourceType": "User",
+       "created": "2026-12-18T09:05:46.348161476Z",
+       "lastModified": "2026-12-18T09:05:46.348161476Z",
+       "location": "/api/v1/scim/v2/Users/66986511-dd27-4ac3-bde1-ad70377e6f3c",
+       "version": "20261218090546"
+     }
+   }
+   ```
+
+   `id` is the user's SCIM id, which the directory uses in later calls. With
+   no `displayName` sent, the user name stands in for it. A directory that
+   sends `application/scim+json` gets the same answer. The user has no LyEve
+   account yet. It gets one at its first SAML sign-in, as
+   [Link a connection to SAML](#link-a-connection-to-saml) explains.
 
 3. Find the user by name:
 
@@ -188,6 +245,8 @@ paths.
    curl "http://localhost:3002/api/v1/scim/v2/Users?filter=userName%20eq%20%22ada%40example.com%22" \
      -H "Authorization: Bearer $SCIM_TOKEN"
    ```
+
+   The answer is a SCIM list with one match:
 
    ```json
    {
@@ -198,13 +257,25 @@ paths.
      "Resources": [
        {
          "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
-         "id": "2ed58a06-1876-45d8-8eaf-a280ad86c9e3",
+         "id": "66986511-dd27-4ac3-bde1-ad70377e6f3c",
          "userName": "ada@example.com",
-         "active": true
+         "displayName": "ada@example.com",
+         "active": true,
+         "emails": [{ "value": "ada@example.com", "type": "work", "primary": true }],
+         "meta": {
+           "resourceType": "User",
+           "created": "2026-12-18T09:05:46.348161Z",
+           "lastModified": "2026-12-18T09:05:46.348161Z",
+           "location": "/api/v1/scim/v2/Users/66986511-dd27-4ac3-bde1-ad70377e6f3c",
+           "version": "20261218090546"
+         }
        }
      ]
    }
    ```
+
+   `itemsPerPage` is the page size asked for, 100 when the call sets no
+   `count`.
 
 4. Call with the wrong token to see the refusal:
 
@@ -212,6 +283,8 @@ paths.
    curl http://localhost:3002/api/v1/scim/v2/Users \
      -H "Authorization: Bearer wrong"
    ```
+
+   The answer is `401` in the SCIM error shape:
 
    ```json
    { "schemas": ["urn:ietf:params:scim:api:messages:2.0:Error"], "detail": "invalid provider credentials", "status": 401, "scimType": "sensitive" }
@@ -221,11 +294,12 @@ paths.
 
 | Field | Meaning | Default |
 |---|---|---|
-| `name` | A name for the connection | required |
+| `name` | A name for the connection, unique on the instance. A name in use answers `409` | required |
 | `bearer_token` | The token the directory sends as `Authorization: Bearer <token>`, at least 32 characters | required |
 | `saml_provider_id` | The [SAML provider](saml-sso.md) the same directory signs users in through | none |
 | `attribute_map` | Which SCIM attributes feed `userName`, `displayName`, `externalId`, `active` and `groups` | each attribute maps to itself |
 | `deprovision_action` | What a SCIM delete does: `disable` disables the account and ends its sessions, and keeps its roles so reactivating the user restores them. `delete` removes the LyEve account. Any other value answers `400` | `disable` |
+| `deprovision_on_delete` | `false` makes a SCIM delete remove only the directory's copy of the user and leave the LyEve account as it is. A deactivation (`"active": false`) still disables the account. The console always sends `true` | `true` |
 
 With `saml_provider_id` set, the first SAML sign-in of a provisioned user
 creates their LyEve account.
@@ -233,23 +307,33 @@ creates their LyEve account.
 ## Link a connection to SAML
 
 The link is set only when the connection is created. To link a connection
-that exists, create a new one with the link and remove the old one.
+that exists, create a new one with the link under another name, then remove
+the old one. The steps below name the new connection `okta-directory`.
 
 <div class="paths">
 <div data-path="console">
 
-On **Access > SCIM provisioning**, choose **New connection**. Fill in
-**Name** and **Bearer token**, choose the provider under **SAML provider**
-and choose **Create**. The field shows only while SAML SSO is turned on. The
-page says **Created azure-ad**.
+1. On **Access > SCIM provisioning**, choose **New connection**.
+2. Enter `okta-directory` in **Name**. Paste a new token into **Bearer
+   token**, not the one another connection uses.
+3. Under **SAML provider**, choose the provider your directory signs users in
+   through. The list shows the providers set up on **Access > SAML SSO**. The
+   field shows only while SAML SSO is turned on.
+4. Choose **Create**. The page says **Created okta-directory**.
 
 </div>
 <div data-path="api">
 
-You need a super admin token in `TOKEN` and the directory's token in
-`SCIM_TOKEN`.
+You need a super admin token in `TOKEN`. Give each connection a token of
+its own, because the token is how LyEve tells connections apart.
 
-1. Find the SAML provider's id and copy it into `SAML_ID`. Here the provider
+1. Make a token for this connection:
+
+   ```bash
+   OKTA_SCIM_TOKEN=$(openssl rand -hex 32)
+   ```
+
+2. Find the SAML provider's id and copy it into `SAML_ID`. Here the provider
    is named `okta`:
 
    ```bash
@@ -258,16 +342,32 @@ You need a super admin token in `TOKEN` and the directory's token in
      | jq -r '.data[] | select(.name == "okta") | .id')
    ```
 
-2. Create the connection with the link:
+3. Create the connection with the link:
 
    ```bash
    curl -X POST http://localhost:3001/api/admin/scim/providers \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"name": "azure-ad", "bearer_token": "'"$SCIM_TOKEN"'", "saml_provider_id": "'"$SAML_ID"'"}'
+     -d '{"name": "okta-directory", "bearer_token": "'"$OKTA_SCIM_TOKEN"'", "saml_provider_id": "'"$SAML_ID"'"}'
    ```
 
-The answer is `201`, and `provider.saml_provider_id` holds the id.
+   The answer is `201`, in the same shape as a connection without the link,
+   and `provider.saml_provider_id` holds the id:
+
+   ```json
+   {
+     "bearer_token": "afcdc2ff...",
+     "provider": {
+       "id": "301e93aa-32c9-4034-b8bd-e7004ad853e8",
+       "name": "okta-directory",
+       "saml_provider_id": "2c104da1-367d-4583-9d1d-44106652f111",
+       "deprovision_action": "disable"
+     }
+   }
+   ```
+
+   The provider also carries `enabled`, `tenant_id`, `attribute_map`,
+   `deprovision_on_delete` and its two timestamps.
 
 </div>
 </div>
@@ -280,23 +380,34 @@ in through that provider. That sign-in creates the account with `editor`.
 <div class="paths">
 <div data-path="console">
 
-On **Access > SCIM provisioning**, choose the refresh button on the
-connection. Paste a new token of at least 32 characters into **New bearer
-token** and choose **Save**. The page says **Rotated the token for
-azure-ad**.
+1. On **Access > SCIM provisioning**, choose the refresh button on the
+   connection. A panel titled **Rotate the token for azure-ad** opens.
+2. Paste a new token of at least 32 characters into **New bearer token**.
+3. Choose **Save**. The page says **Rotated the token for azure-ad**.
 
 </div>
 <div data-path="api">
 
-```bash
-curl -X POST http://localhost:3001/api/admin/scim/providers/$PROVIDER_ID/rotate \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"new_token": "'"$(openssl rand -hex 32)"'"}'
-```
+1. Make the new token, at least 32 characters, as for a new connection:
 
-The new token needs at least 32 characters, as a new connection's does. The
-answer is `{"bearer_token": "<the new token>"}`.
+   ```bash
+   NEW_SCIM_TOKEN=$(openssl rand -hex 32)
+   ```
+
+2. Send it:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/scim/providers/$PROVIDER_ID/rotate \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"new_token": "'"$NEW_SCIM_TOKEN"'"}'
+   ```
+
+   The answer is `200` and returns the new token in full:
+
+   ```json
+   { "bearer_token": "1a581b41..." }
+   ```
 
 </div>
 </div>
@@ -309,9 +420,11 @@ after.
 <div class="paths">
 <div data-path="console">
 
-Choose the trash button on the connection. The dialog asks **Delete SCIM
-connection azure-ad**. Choose **Delete**. Accounts it already created are left
-as they are.
+1. On **Access > SCIM provisioning**, choose the trash button on the
+   connection. The dialog asks **Delete SCIM connection azure-ad?**
+2. Choose **Delete**. The page says **azure-ad deleted.**
+
+Accounts the connection already created are left as they are.
 
 </div>
 <div data-path="api">
@@ -387,6 +500,7 @@ before SCIM reads the request.
 
 | Status | Message | Cause |
 |---|---|---|
+| `400` | `userName is required` | A user was created or replaced without `userName`. |
 | `401` | `invalid provider credentials` | The directory sent no token or an unknown one. |
 | `404` | `user not found` | The user does not exist, or another connection created it. |
 | `409` | `user already exists` | Another user holds the same identity, the address belongs to an account that holds `admin` or `super_admin`, or another directory user already links that account. |
@@ -404,6 +518,9 @@ before SCIM reads the request.
 | `400` | `new_token must be at least 32 characters` | A rotation's new token is shorter than 32 characters. |
 | `400` | `invalid saml_provider_id` | The id is not a UUID. |
 | `400` | `deprovision_action must be disable or delete` | A connection named another action. |
+| `400` | `q is longer than 200 characters` | The list search is over 200 characters. |
+| `403` | `This route needs a signed-in session.` | The call used an admin token instead of a signed-in session. |
+| `409` | `failed to create provider` | Another connection on the instance already has that name. |
 | `404` | `provider not found` | No connection with that id in the tenant. |
 | `404` | `The requested endpoint does not exist.` | The instance started without a license that carries `scim`. |
 | `402` | `payment_required` | The license stopped carrying `scim` while the instance was running. |

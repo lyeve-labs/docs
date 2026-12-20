@@ -17,12 +17,21 @@ LyEve runs on Kubernetes as two Deployments, one per image:
 - **A cluster you already run**, with its secret store and certificate manager.
 :::
 
-The database is external. Point `DATABASE_URL` at PostgreSQL 15 to 18, MySQL 8.0 or 8.4, or SQL
-Server, managed or running in the cluster. The manifests below also expect a Redis and an
-S3-compatible bucket, because more than one engine replica needs both. To run one replica with neither, see
-[One replica](#one-replica).
+The database is external. Point `DATABASE_URL` at PostgreSQL 15 to 18, MySQL 8.0 (8.0.14 or
+later) or 8.4, or SQL Server, managed or running in the cluster. The manifests below also expect
+a Redis and an S3-compatible bucket, because more than one engine replica needs both. To run one
+replica with neither, see [One replica](#one-replica).
 
-Every value marked `# cluster-specific` must be replaced before you apply the manifests.
+You install in six steps, each a section below:
+
+1. Create the namespace, settings and secrets ([Configuration and secrets](#configuration-and-secrets)).
+2. Create the token signing key ([The signing key](#the-signing-key)).
+3. Start the engine ([Engine Deployment and Service](#engine-deployment-and-service)).
+4. Start the console and its engine proxy ([Console Deployment and Service](#console-deployment-and-service)).
+5. Route traffic to both ([Gateway](#gateway)).
+6. Check the install and create the first administrator ([Verify](#verify)).
+
+Replace every value marked `# cluster-specific` before you apply a manifest.
 
 ## Topology
 
@@ -55,6 +64,16 @@ The Redis cache and the Redis rate limit are included free on every install.
 Non-secret settings go in a ConfigMap and secrets in a Secret. The engine takes both with
 `envFrom`, so every key becomes an environment variable. All settings are on
 [Configuration](../reference/configuration.md).
+
+The Secret holds five values you generate yourself. The placeholder of each names the command
+that makes it. Use a different value for each:
+
+- `JWT_SECRET` is the engine's signing secret.
+- `ENCRYPTION_KEY` encrypts the credentials the engine stores. It must differ from `JWT_SECRET`.
+- `LYEVE_AUDIT_HMAC_KEY` seals the audit log's hash chain. It must be exactly 64 hex characters.
+- `LYEVE_CONSOLE_KEY` is shared with the console, which signs its calls to the engine with it.
+- `LYEVE_SETUP_TOKEN` is the token you type on the console's setup page. It must be at least
+  16 characters.
 
 ```yaml
 apiVersion: v1
@@ -100,14 +119,31 @@ stringData:
   LYEVE_LICENSE_KEY: ""                         # empty runs the free features only
 ```
 
+1. Save the manifest above as `config.yaml`.
+2. Replace each placeholder in angle brackets and each value marked `# cluster-specific`.
+3. Apply it:
+
+   ```bash
+   kubectl apply -f config.yaml
+   ```
+
+   kubectl prints one line per object:
+
+   ```text
+   namespace/lyeve created
+   configmap/lyeve-config created
+   secret/lyeve-secrets created
+   ```
+
 `APP_ENV` is absent because it defaults to `production`, which refuses a weak configuration.
 [Configuration](../reference/configuration.md#what-production-refuses) lists every check.
 
-`TRUSTED_PROXIES` names the CIDRs the Gateway's proxy pods connect from. The engine reads
-`X-Forwarded-For` only from those addresses. Without it every request counts as the proxy's, and
-the per-IP limits apply to all users together. Once it is set, the engine ignores
-`X-Forwarded-Proto` from anything else, so a range that misses the proxy pods redirects every
-request.
+`TRUSTED_PROXIES` names the CIDRs that the Gateway's proxy pods and the
+[engine proxy](#console-deployment-and-service) connect from. Your pod network CIDR covers both.
+The engine reads `X-Forwarded-For` only from those addresses. Without it every request counts as
+the proxy's, and the per-IP limits apply to all users together. Once it is set, the engine
+ignores `X-Forwarded-Proto` from anything else. A range that misses the proxy pods therefore gets
+a redirect to HTTPS on every request.
 
 `LYEVE_CONSOLE_KEY` is shared with the console Deployment below. The console signs each call with
 the browser's address, so sign-in limits count each user rather than the console pods.
@@ -123,7 +159,9 @@ The engine signs tokens with an Ed25519 key that it creates on first boot at `JW
 restart, and each replica creates a different one, so a token from one pod fails on another.
 Give every pod the same key from a Secret.
 
-Generate the key file once with OpenSSL:
+Generate the key file once with OpenSSL, and store it as a Secret. The commands write
+`ed25519.pem` and `jwt_key.json` in the current directory. kubectl then prints
+`secret/lyeve-jwt-key created`.
 
 ```bash
 openssl genpkey -algorithm ed25519 -out ed25519.pem
@@ -137,12 +175,13 @@ printf '{"seed":"%s","public_key":"%s","kid":"%s","created_at":"%s"}\n' \
 kubectl -n lyeve create secret generic lyeve-jwt-key --from-file=jwt_key.json
 ```
 
-Keep `ed25519.pem` and `jwt_key.json` in your secret store, then delete the local copies. A new
-key ends every session.
+The file holds four fields. `seed` and `public_key` are the key pair, `kid` is the key id the
+JWKS document shows, and `created_at` is when you made it. Keep `ed25519.pem` and
+`jwt_key.json` in your secret store, then delete the local copies. A new key ends every session.
 
-In production the engine refuses a key file that group or others can read. A Secret volume is
-group-readable once the pod sets `fsGroup`, so the Deployment below copies the key into an
-`emptyDir` with mode `0600` before the engine starts.
+In production the engine refuses to start when group or others can read the key file. A Secret
+volume is group-readable once the pod sets `fsGroup`. The Deployment below therefore copies the
+key into an `emptyDir` with mode `0600` before the engine starts.
 
 ## Engine Deployment and Service
 
@@ -226,6 +265,22 @@ spec:
     - { name: api, port: 3002, targetPort: api }
 ```
 
+1. Save the manifest above as `engine.yaml`, with the image tag of the release you run.
+2. Apply it and wait for the pods:
+
+   ```bash
+   kubectl apply -f engine.yaml
+   kubectl -n lyeve rollout status deploy/lyeve-core
+   ```
+
+   kubectl ends with:
+
+   ```text
+   deployment.apps/lyeve-core created
+   service/lyeve-core created
+   deployment "lyeve-core" successfully rolled out
+   ```
+
 Every pod applies pending migrations when it starts, under a database lock, so pods that start
 together apply each migration once. A pod waits up to three minutes for another pod's
 migrations before it gives up. [Scaling](../scaling/index.md) covers schema changes and caches
@@ -233,8 +288,8 @@ across replicas.
 
 ### Probes
 
-Both listeners serve three probes at the root, with no authentication and over plain HTTP even
-with `SECURE_COOKIE=true`:
+Both listeners serve three probes at the root. They need no authentication, and they answer
+over plain HTTP even with `SECURE_COOKIE=true`.
 
 | Path | Probe |
 |---|---|
@@ -243,9 +298,9 @@ with `SECURE_COOKIE=true`:
 | `/readyz` | Readiness. `503` while starting, while shutting down, when the database is unreachable, or when less than 100 MiB is free on the uploads path |
 
 On shutdown `/readyz` turns `503` for `PRESTOP_DRAIN_SECS` first, so the Service stops sending
-traffic before the pod stops accepting it. Do not probe `/api/admin/health` or `/api/v1/health`: they need
-authentication and answer `401`. With `TLS_CERT_FILE` set the listeners speak TLS, so add
-`scheme: HTTPS` to each probe.
+traffic before the pod stops accepting it. Do not probe `/api/admin/health` or `/api/v1/health`.
+Both need authentication and answer `401`. With `TLS_CERT_FILE` set the listeners speak TLS, so
+add `scheme: HTTPS` to each probe.
 
 ### gRPC ports
 
@@ -274,9 +329,9 @@ GRPC_HEALTH_ADDR: "0.0.0.0:3004"
 The gRPC listener speaks plaintext HTTP/2. Terminate TLS at the Gateway and route to port 3003
 with a GRPCRoute, or keep it inside the cluster. Port 3004 is for probes, not a public route.
 
-Give the GRPCRoute a host of its own. A Gateway listener accepts only one of an HTTPRoute and a
-GRPCRoute that share a hostname, and the other is rejected, so the API host cannot serve both.
-The route attaches to the `https-grpc` listener of the [Gateway](#gateway):
+Give the GRPCRoute a host of its own. When an HTTPRoute and a GRPCRoute share a hostname on one
+Gateway listener, the listener accepts only one of them. The API host therefore cannot serve
+both. The route attaches to the `https-grpc` listener of the [Gateway](#gateway).
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -295,7 +350,17 @@ spec:
 
 An install made from this page before the console's image moved to `lyeve-console` named the
 Deployment, its container, the Service and the route `lyeve-admin`. Those objects keep working
-under that name, and each upgrade command below names the object you created.
+under that name. In each upgrade command below, use the name of the object you created.
+
+The console reads these settings:
+
+- `ORIGIN` is the public address people open the console at.
+- `CORE_INTERNAL_URL` and `CORE_API_INTERNAL_URL` are where the console's server reaches the
+  engine. Both name the engine proxy below.
+- `ADDRESS_HEADER` and `XFF_DEPTH` tell the console which header carries the browser's address
+  and how many proxies stand in front of it, here the Gateway alone. With an `https` `ORIGIN`
+  the console refuses to start without `ADDRESS_HEADER`.
+- `LYEVE_CONSOLE_KEY` is the value from the `lyeve-secrets` Secret.
 
 ```yaml
 apiVersion: apps/v1
@@ -344,13 +409,15 @@ spec:
     - { name: http, port: 80, targetPort: http }
 ```
 
-The console reaches the engine inside the cluster, never through its own public address. Its
-server sends every `/api/*` call to `CORE_INTERNAL_URL`, and the API reference page sends the
-calls it runs under `/api/v1` to `CORE_API_INTERNAL_URL`. The console refuses to start without
-the second one. Both name a small proxy that routes `/api/admin` to port 3001 and the rest of
-`/api` to 3002, and tells the engine the browser's side was HTTPS. The `lyeve-core` Service
-cannot take its place: each of its ports serves only half of `/api`, and with
-`SECURE_COOKIE=true` the engine answers a plain HTTP call with a redirect.
+The console's `/readyz` answers `503` while the console cannot reach the engine.
+
+Point the console at the engine inside the cluster rather than through its own public address.
+Its server sends every `/api/*` call to `CORE_INTERNAL_URL`. The API reference page sends the
+calls it runs under `/api/v1` to `CORE_API_INTERNAL_URL`, and the console refuses to start
+without that one. Both name a small proxy, the engine proxy. It routes `/api/admin` to port 3001
+and the rest of `/api` to 3002, and tells the engine the browser's side was HTTPS. The
+`lyeve-core` Service cannot take its place, for two reasons. Each of its ports serves only half
+of `/api`, and with `SECURE_COOKIE=true` the engine answers a plain HTTP call with a redirect.
 
 ```yaml
 apiVersion: v1
@@ -413,12 +480,31 @@ spec:
 
 Give the proxy no route on the Gateway. Only the console's server calls it.
 
+1. Save the console manifest as `console.yaml` and the proxy manifest as `engine-proxy.yaml`.
+2. Apply both and wait for the console:
+
+   ```bash
+   kubectl apply -f engine-proxy.yaml -f console.yaml
+   kubectl -n lyeve rollout status deploy/lyeve-console
+   ```
+
+   kubectl ends with:
+
+   ```text
+   configmap/lyeve-engine-proxy created
+   deployment.apps/lyeve-engine-proxy created
+   service/lyeve-engine-proxy created
+   deployment.apps/lyeve-console created
+   service/lyeve-console created
+   deployment "lyeve-console" successfully rolled out
+   ```
+
 The console runs as one replica. It renews a session by trading the session's refresh token
 with the engine. A token traded again within ten seconds gets the same new token, so two
 replicas renewing one session at the same moment keep it. A token that comes back after those
-ten seconds ends the session, so a replica that renews with a stale token signs the user out.
-To run more than one, the Gateway must pin each browser to one replica with a
-cookie. [What the Gateway must do](#what-the-gateway-must-do) says where that is set.
+ten seconds ends the session. A replica that renews with a stale token therefore signs the user
+out. To run more than one, the Gateway must pin each browser to one replica with a cookie.
+[What the Gateway must do](#what-the-gateway-must-do) says where that is set.
 
 ## Gateway
 
@@ -512,6 +598,19 @@ spec:
       backendRefs: [{ name: lyeve-core, port: 3002 }]
 ```
 
+1. Save the manifest above as `gateway.yaml`. Without the gRPC API, delete the `https-grpc`
+   listener.
+2. Apply it with `kubectl apply -f gateway.yaml`. kubectl prints:
+
+   ```text
+   gateway.gateway.networking.k8s.io/lyeve created
+   httproute.gateway.networking.k8s.io/lyeve-https-redirect created
+   httproute.gateway.networking.k8s.io/lyeve-console created
+   httproute.gateway.networking.k8s.io/lyeve-api created
+   ```
+
+3. Apply the GRPCRoute from [gRPC ports](#grpc-ports) too if you use the gRPC API.
+
 TLS is terminated at the Gateway, which must send `X-Forwarded-Proto: https` to the engine.
 With `SECURE_COOKIE=true` the engine redirects any request that does not carry it, so TLS is not
 optional here. NGINX Gateway Fabric sends the header on every request. On another
@@ -524,8 +623,8 @@ implementation, so you set them with your implementation's own settings.
 
 **A request body limit large enough for imports and uploads.** The largest
 [bulk import](../features/bulk-import.md#a-file-over-50-mib) request is 70,953,644 bytes, so the
-limit must be at least 68 MiB. Two routes take more, and a Gateway that stops at 68 MiB refuses
-them with `413`:
+limit must be at least 68 MiB. Two routes take more. A Gateway that stops at 68 MiB refuses them
+with `413`:
 
 - [Importing a tenant backup](../how-to/backup-and-restore.md) takes a dump of up to 500 MiB.
 - A [multipart upload](../features/object-storage.md#upload-from-the-client) part may be up to
@@ -535,19 +634,20 @@ Raise the limit to the largest body you send through this Gateway, or keep each 
 68 MiB.
 
 **One console replica, unless the Gateway pins a session to one replica.** The console
-section above explains how two replicas can sign users out. The Gateway API's own field for cookie
-session persistence is in its experimental channel only, so it needs the experimental CRDs, and
-it may change. Keep `replicas: 1` on the console unless your implementation pins each browser to
-one replica with a cookie.
+section above explains how two replicas can sign users out. The Gateway API's own field for
+cookie session persistence is in its experimental channel only. It needs the experimental CRDs,
+and it may change. Keep `replicas: 1` on the console unless your implementation pins each
+browser to one replica with a cookie.
 
 **A read timeout longer than the slowest answer.** Importing a 500 MiB tenant backup runs for
 minutes before the engine answers. A Gateway that stops waiting first answers `504` while the
-import keeps running, so allow it several minutes.
+import keeps running. Allow it several minutes.
 
 ### Example: NGINX Gateway Fabric
 
 NGINX Gateway Fabric refuses a request body over 1 MiB by default. A ClientSettingsPolicy on the
-Gateway raises the limit for every route attached to it:
+Gateway raises the limit for every route attached to it. Apply each policy below with
+`kubectl apply -f <file>`, as you did the Gateway:
 
 ```yaml
 apiVersion: gateway.nginx.org/v1alpha1
@@ -565,7 +665,7 @@ spec:
 ```
 
 NGINX Gateway Fabric also waits only 60 seconds for the engine to answer by default. A
-ProxySettingsPolicy on the Gateway raises that for every route:
+ProxySettingsPolicy on the Gateway raises that for every route.
 
 ```yaml
 apiVersion: gateway.nginx.org/v1alpha1
@@ -588,65 +688,146 @@ implementation's documentation.
 
 ## Verify
 
-```bash
-kubectl -n lyeve rollout status deploy/lyeve-core
-kubectl -n lyeve logs deploy/lyeve-core | grep 'refresh token store'
-curl https://api.example.com/.well-known/jwks.json
-curl https://admin.example.com/api/admin/setup     # {"setup_required":true,"token_source":"env"}
-```
+1. Check that the engine shares sessions between its pods:
 
-Every pod serves the same JWKS key. `token_source` is `env` because `LYEVE_SETUP_TOKEN` is set.
-Open `https://admin.example.com`, enter that token on the setup page, and create the first
-administrator.
+   ```bash
+   kubectl -n lyeve logs deploy/lyeve-core | grep 'refresh token store'
+   ```
+
+   With Redis connected, the line says sessions are shared:
+
+   ```json
+   {"time":"2026-12-17T14:34:32.753780925Z","level":"INFO","msg":"refresh token store: shared cache backend, sessions are shared between replicas","ttl_secs":2592000}
+   ```
+
+   A line that says `sessions are not shared between replicas` means the engine is not using Redis for sessions.
+   Check `CACHE_DRIVER` and `REDIS_URL`.
+
+2. Fetch the public signing key through the Gateway:
+
+   ```bash
+   curl https://api.example.com/.well-known/jwks.json
+   ```
+
+   ```json
+   {"keys":[{"kty":"OKP","crv":"Ed25519","x":"UkRaoVHRE4FilFZ59bqKImSFbQOWUlvoYtMy0eK3Rnc","use":"sig","alg":"EdDSA","kid":"xW0_1C2TRqU"}]}
+   ```
+
+   `kid` is the `kid` in your `jwt_key.json`. Run the command a few times: every pod answers
+   with the same key.
+
+3. Ask the engine whether it waits for its first administrator:
+
+   ```bash
+   curl https://admin.example.com/api/admin/setup
+   ```
+
+   ```json
+   {"setup_required":true,"token_source":"env"}
+   ```
+
+   `token_source` is `env` because the token comes from `LYEVE_SETUP_TOKEN` in the Secret.
+
+4. Read the setup token back from the Secret if you no longer have it:
+
+   ```bash
+   kubectl -n lyeve get secret lyeve-secrets -o jsonpath='{.data.LYEVE_SETUP_TOKEN}' | base64 -d
+   ```
+
+5. Open `https://admin.example.com`. Until the first account exists, every page opens
+   **Set up LyEve**, with the form **Create the first super admin**.
+6. Enter the setup token in **Setup token**, then your **Email**, **Password** and **Confirm
+   password**.
+7. Select **Create super admin account**. The console signs you in and opens the **Dashboard**.
+
+Once the account exists, `/api/admin/setup` answers `{"setup_required":false}`.
 
 ## One replica
 
-A single engine pod needs no Redis and no bucket. Set `replicas: 1`, remove `CACHE_DRIVER`,
-`RATE_LIMIT_BACKEND`, `REDIS_URL` and the `STORAGE_S3_*` keys, and replace the `state` emptyDir,
-the init container and the key Secret with persistent volumes:
+A single engine pod needs no Redis and no bucket. It keeps its signing key and its media on two
+persistent volumes instead.
 
-```yaml
-# lyeve-core pod template, under spec:
-containers:
-  - name: lyeve-core
-    volumeMounts:
-      - { name: state, mountPath: /var/lib/lyeve }
-      - { name: uploads, mountPath: /app/uploads }
-      - { name: tmp, mountPath: /tmp }
-volumes:
-  - name: state
-    persistentVolumeClaim: { claimName: lyeve-state }
-  - name: uploads
-    persistentVolumeClaim: { claimName: lyeve-uploads }
-  - name: tmp
-    emptyDir: {}
-```
+1. In `config.yaml`, remove `CACHE_DRIVER`, `RATE_LIMIT_BACKEND`, `REDIS_URL` and every
+   `STORAGE_S3_*` key, then apply it again.
+2. Create two `ReadWriteOnce` claims, `lyeve-state` for the key and `lyeve-uploads` for media:
 
-With two `ReadWriteOnce` claims named `lyeve-state` (1Gi) and `lyeve-uploads` (10Gi), the engine
-creates its key on the state volume and keeps media on the uploads volume. Use
-`strategy: { type: Recreate }`, because a `ReadWriteOnce` claim cannot attach to the new pod
-while the old one holds it. Without Redis, refresh tokens live in the pod's memory, so every
-restart or rollout signs everyone out once their access token expires (`JWT_EXPIRY_SECS`).
+   ```yaml
+   apiVersion: v1
+   kind: PersistentVolumeClaim
+   metadata:
+     name: lyeve-state
+     namespace: lyeve
+   spec:
+     accessModes: ["ReadWriteOnce"]
+     resources: { requests: { storage: 1Gi } }
+   ---
+   apiVersion: v1
+   kind: PersistentVolumeClaim
+   metadata:
+     name: lyeve-uploads
+     namespace: lyeve
+   spec:
+     accessModes: ["ReadWriteOnce"]
+     resources: { requests: { storage: 10Gi } }
+   ```
+
+3. In `engine.yaml`, set `replicas: 1` and `strategy: { type: Recreate }`. A `ReadWriteOnce`
+   claim cannot attach to the new pod while the old one holds it.
+4. Remove the `signing-key` init container and the `jwt-key` volume. You need no
+   `lyeve-jwt-key` Secret either.
+5. Mount the claims in place of the `state` emptyDir:
+
+   ```yaml
+   # lyeve-core pod template, under spec:
+   containers:
+     - name: lyeve-core
+       volumeMounts:
+         - { name: state, mountPath: /var/lib/lyeve }
+         - { name: uploads, mountPath: /app/uploads }
+         - { name: tmp, mountPath: /tmp }
+   volumes:
+     - name: state
+       persistentVolumeClaim: { claimName: lyeve-state }
+     - name: uploads
+       persistentVolumeClaim: { claimName: lyeve-uploads }
+     - name: tmp
+       emptyDir: {}
+   ```
+
+6. Apply `engine.yaml`. On its first start the engine creates its key on the state volume.
+
+Without Redis, refresh tokens live in the pod's memory. Every restart or rollout therefore signs
+everyone out once their access token expires, after `JWT_EXPIRY_SECS`.
 
 ## Upgrading to engine 0.67.0 and console 0.33.0
 
 Upgrade the engine first and the console once the engine is ready. Console 0.33.0 drafts flows
-in the assistant panel only with engine 0.67.0, and an older engine refuses every assistant
-prompt sent while a flow is open. The engine adds one optional setting for the ConfigMap,
-`FLOW_EXPRESSION_MEMORY_BYTES`, the memory the flow expressions of every run in a pod share,
-256 MiB by default. Before you upgrade, find each published flow whose public API request
-trigger reaches an `api.call` or `content.fill` node with `auth: caller`, and switch the node to
-`auth: none` or `auth: variable`: such a flow fails when it runs on 0.67.0. A flow answer now
-keeps the engine's security headers and is served under a sandboxed content security policy,
-so purge what a CDN cached from flows before the upgrade. Testing or publishing a flow that
-reaches a datasource or a secret needs an admin signed in, not a token. The upgrade removes the
-`before_` events from stored webhooks. With `SECURE_COOKIE=true` behind a Gateway that ends TLS,
-the engine's calls to its own API now pass whether or not `TRUSTED_PROXIES` lists loopback.
-Since console 0.32.0 the console also reaches the engine through its own public address, and
-the [engine proxy](#console-deployment-and-service) inside the cluster stays the shorter hop.
+in the assistant panel only with engine 0.67.0. An older engine refuses every assistant prompt
+sent while a flow is open.
+
+Before you upgrade:
+
+- Find each published flow whose public HTTP trigger reaches an `api.call` or `content.fill`
+  node with `auth: caller`. Switch the node to `auth: none` or `auth: variable`, and publish
+  the flow again. Such a flow fails when it runs on 0.67.0.
+- Purge what a CDN cached from flows. A flow answer now keeps the engine's security headers
+  and is served under a sandboxed content security policy.
+
+What else changes:
+
+- The engine adds one optional setting for the ConfigMap, `FLOW_EXPRESSION_MEMORY_BYTES`. It is
+  the memory that the flow expressions of every run in a pod share, 256 MiB by default.
+- Testing or publishing a flow that reaches a datasource or a secret needs an admin signed in
+  with a session. An editor, an admin token or an API key gets `403`.
+- The upgrade removes the `before_` events from stored webhooks.
+- With `SECURE_COOKIE=true` behind a Gateway that ends TLS, the engine's calls to its own API
+  now pass whether or not `TRUSTED_PROXIES` lists loopback.
+- Since console 0.32.0 the console also reaches the engine through its own public address. The
+  [engine proxy](#console-deployment-and-service) inside the cluster stays the shorter hop.
+
 [Docker Compose](docker-compose.md#upgrading-to-engine-0670-and-console-0330) lists the rest. An
-install made before the rename names its console Deployment and container `lyeve-admin`, so use
-that name in the commands:
+install made before the rename names its console Deployment and container `lyeve-admin`. Use
+that name in the commands.
 
 ```bash
 kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.67.0
@@ -657,20 +838,21 @@ kubectl -n lyeve rollout status deploy/lyeve-console
 
 ## Upgrading to console 0.31.0
 
-Console 0.31.0 runs in front of engine 0.66.0, so only the console image changes, and from an
-older engine the 0.66.0 section below comes first. It adds no setting and refuses none that
+Console 0.31.0 runs in front of engine 0.66.0, so only the console image changes. From an
+older engine, the 0.66.0 section below comes first. It adds no setting and refuses none that
 0.30.0 accepts, so the Secret and the ConfigMap stay as they are. The console still cannot
-reach the engine through its own public address: keep `CORE_INTERNAL_URL` and
+reach the engine through its own public address. Keep `CORE_INTERNAL_URL` and
 `CORE_API_INTERNAL_URL` on the [engine proxy](#console-deployment-and-service) inside the
 cluster. A console whose engine address is `https://admin.example.com` answers setup with `503`
-and sign-in with `500`, so add the proxy before you upgrade if your Deployment still names
-the admin host there. The email template preview now loads in a frame from the console's
-address under a policy of its own, so a Gateway filter that sets `X-Frame-Options: DENY`, or a
-`Content-Security-Policy` with `frame-ancestors 'none'`, on console responses leaves it empty. The webhook form offers only
-the `after_` events, because a webhook saved with a `before_` event never sent a delivery.
+and sign-in with `500`. Add the proxy before you upgrade if your Deployment still names the
+admin host there. The email template preview now loads in a frame from the console's address,
+under a policy of its own. A Gateway filter that sets `X-Frame-Options: DENY` on console
+responses leaves it empty, and so does a `Content-Security-Policy` with
+`frame-ancestors 'none'`. The webhook form offers only the `after_` events, because a webhook
+saved with a `before_` event never sent a delivery.
 [Docker Compose](docker-compose.md#upgrading-to-console-0310) lists the rest. An install made
-before the rename names its console Deployment and container `lyeve-admin`, so use that name
-in the commands:
+before the rename names its console Deployment and container `lyeve-admin`. Use that name in
+the commands.
 
 ```bash
 kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.31.0
@@ -679,12 +861,13 @@ kubectl -n lyeve rollout status deploy/lyeve-console
 
 ## Upgrading to 0.66.0
 
-Console 0.30.0 also runs in front of engine 0.66.0, so this step changes only the engine image,
-and [console 0.31.0](#upgrading-to-console-0310) follows it. The release adds no setting, refuses none that 0.65.0 accepts and adds no migration, so the Secret
-and the ConfigMap stay as they are. It is built with Go 1.27.5, which fixes six standard library
-advisories the engine reaches. With `DATABASE_REPLICA_URL` set, the replica now serves the reads
-that tolerate lag, where earlier releases sent every read to the primary, so check that it is
-reachable from the pods and keeps up. With `OTEL_EXPORTER_OTLP_ENDPOINT` set, every database
+Console 0.30.0 also runs in front of engine 0.66.0, so this step changes only the engine image.
+[Console 0.31.0](#upgrading-to-console-0310) follows it. The release adds no setting, refuses
+none that 0.65.0 accepts and adds no migration, so the Secret and the ConfigMap stay as they
+are. It is built with Go 1.27.5, which fixes six standard library advisories the engine
+reaches. With `DATABASE_REPLICA_URL` set, the replica now serves the reads that tolerate lag.
+Earlier releases sent every read to the primary, so check that the replica is reachable from
+the pods and keeps up. With `OTEL_EXPORTER_OTLP_ENDPOINT` set, every database
 query adds a span to its trace. With `RATE_LIMIT_BACKEND=redis`, the engine logs its start line
 at Info in place of a warning. A builder site made from a preset can now add content types and
 published [sample entries](../builder/sites-and-pages.md#sample-entries).
@@ -711,8 +894,8 @@ content entry, so on an install with many entries the first pod takes longer to 
 From 0.63.2 or earlier, the next section still applies, with 0.65.0 in place of 0.64.0, so on
 MySQL scale the engine to zero first.
 [Docker Compose](docker-compose.md#upgrading-to-0650-and-console-0300) lists the rest. An
-install made before the rename names its console Deployment and container `lyeve-admin`, so use
-that name in the commands:
+install made before the rename names its console Deployment and container `lyeve-admin`. Use
+that name in the commands.
 
 ```bash
 kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.65.0
@@ -724,23 +907,24 @@ kubectl -n lyeve rollout status deploy/lyeve-console
 ## Upgrading to 0.64.0 and console 0.29.1
 
 Upgrade the engine first and the console once the engine is ready. Console 0.29.1 also runs in
-front of engine 0.63.2, but only engine 0.64.0 states how long a licensed install blocks an
-address and account pair, so the sign-in page can name those minutes. Neither release adds a
+front of engine 0.63.2. Only engine 0.64.0 states how long a licensed install blocks an address
+and account pair, which lets the sign-in page name those minutes. Neither release adds a
 setting or refuses one that 0.63.2 and 0.29.0 accept, so the Secret and the ConfigMap stay as
-they are. On MySQL, scale the engine to zero before the first 0.64.0 pod starts. A pod of each
-release takes different names for the engine's own locks and for the leader lock of
-[scheduled jobs](../features/scheduled-jobs.md), so both can run the same scheduled job until
-the earlier pod stops. Then scale it back to the replicas you run, two in the manifest above. From 0.62.0
-or earlier, roll straight to 0.64.0. Its first start puts back rich text that 0.55 to 0.62
-rewrote, such as a link's `&region` stored as `®ion`, where the stored value is exactly what
-that rewrite made of it. Every note in the next section still applies, with 0.64.0 in place of
+they are. On MySQL, scale the engine to zero before the first 0.64.0 pod starts. Each release
+names the engine's own locks and the leader lock of
+[scheduled jobs](../features/scheduled-jobs.md) differently. Pods of both releases can
+therefore run the same scheduled job until the earlier pod stops. Then scale it back to the
+replicas you run, two in the manifest above. From 0.62.0 or earlier, roll straight to 0.64.0.
+Its first start puts back rich text that 0.55 to 0.62 rewrote, such as a link's `&region`
+stored as `®ion`. It does so only where the stored value is exactly what that rewrite made of
+it. Every note in the next section still applies, with 0.64.0 in place of
 0.63.2. Clients that read the
 [rate-limit headers](../features/rate-limiting.md#what-a-limited-client-sees) see new values,
 and a content type's `GET` answer can be sent back unchanged with
 [`PUT`](../features/schema-changes.md#save-a-change).
 [Docker Compose](docker-compose.md#upgrading-to-0640-and-console-0291) lists the rest. An
-install made before the rename names its console Deployment and container `lyeve-admin`, so use
-that name in the commands:
+install made before the rename names its console Deployment and container `lyeve-admin`. Use
+that name in the commands.
 
 ```bash
 kubectl -n lyeve scale deploy/lyeve-core --replicas=0
@@ -756,17 +940,17 @@ kubectl -n lyeve rollout status deploy/lyeve-console
 Upgrade the engine first and the console once the engine is ready, because console 0.29.0 calls
 routes that only engine 0.63.0 and later serve. Neither release adds a setting or refuses one
 that 0.63.0 and 0.28.0 accept, so the Secret and the ConfigMap stay as they are. From 0.62.0 or
-earlier, roll straight to 0.63.2 and skip 0.63.0 and 0.63.1, which mishandle rich text stored as
-plain text when their first start cleans the stored values: 0.63.0 joins its paragraphs, and
-0.63.1 shows `&lt;` where a `<` was written. Engine 0.63.2 keeps both as written, but it leaves
-the values an earlier 0.63 release already cleaned, so restore those from a backup taken before
-the upgrade, or edit them. Every note in the next section still applies. Console 0.29.0 creates
+earlier, roll straight to 0.63.2 and skip 0.63.0 and 0.63.1. Their first start cleans the
+stored values and mishandles rich text stored as plain text: 0.63.0 joins its paragraphs, and
+0.63.1 shows `&lt;` where a `<` was written. Engine 0.63.2 keeps both as written. It leaves the
+values an earlier 0.63 release already cleaned, so restore those from a backup taken before the
+upgrade, or edit them. Every note in the next section still applies. Console 0.29.0 creates
 a builder site's server key and turns the MCP server on from its own screens.
 [Docker Compose](docker-compose.md#upgrading-to-0632-and-console-0290) lists the rest. Both
 releases still read `ADMIN_CONSOLE_KEY`, and console 0.29.0 is also published under
 `ghcr.io/lyeve-labs/lyeve-admin`, so finish the key rename and the move to
 `ghcr.io/lyeve-labs/lyeve-console` below if you have not. An install made before the rename
-names its console Deployment and container `lyeve-admin`, so use that name in the commands:
+names its console Deployment and container `lyeve-admin`. Use that name in the commands.
 
 ```bash
 kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.63.2
@@ -779,17 +963,17 @@ kubectl -n lyeve rollout status deploy/lyeve-console
 
 Console 0.28.0 stays the console for engine 0.63.0, so only the engine image changes. The
 release adds no setting and refuses none that 0.62.0 accepts, so the Secret and the ConfigMap
-stay as they are, and the engine applies its new migrations on its first start. The MCP server
+stay as they are. The engine applies its new migrations on its first start. The MCP server
 now starts on every install, off in each tenant until an administrator turns it on, with one
 connected agent per tenant without `ai-pro`. AI starts on every install too, with one provider
 per tenant and transcripts kept 30 days without a license, and a license that includes `ai`
 counts as `ai-pro`. If `LYEVE_PLUGINS` in the ConfigMap names features, add `mcp` and `ai` to
-it. The first start cleans the stored `html` rich text values in the background, an admin
-reaches every content type until an access rule names `admin` there, and a builder site's forms
+it. The first start cleans the stored `html` rich text values in the background. An admin
+reaches every content type until an access rule names `admin` there. A builder site's forms
 need the site's server key, bound with the API.
 [Docker Compose](docker-compose.md#upgrading-to-0630) lists the rest. A cluster on a release
-before 0.62.0 follows the next section first, and finishes the console key rename and the move
-to `ghcr.io/lyeve-labs/lyeve-console` there if it has not:
+before 0.62.0 follows the next section first. It finishes the console key rename and the move
+to `ghcr.io/lyeve-labs/lyeve-console` there if it has not.
 
 ```bash
 kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.63.0
@@ -800,19 +984,19 @@ kubectl -n lyeve rollout status deploy/lyeve-core
 
 Upgrade the engine first and the console once the engine is ready. Neither release adds a
 setting or refuses one that 0.61.0 and 0.27.0 accept, so the Secret and the ConfigMap stay as
-they are, and the engine applies its new migrations on its first start. The builder now starts
-on every install, free with 2 sites per tenant, 10 pages in each and 20 in all. If
-`LYEVE_PLUGINS` in the ConfigMap names features, add `builder` to it. A pod with a CPU limit of one
-core or less, on a node with two or more CPUs, runs the engine's scheduler on one thread
-unless `GOMAXPROCS` or `CPU_QUOTA` says otherwise.
+they are. The engine applies its new migrations on its first start. The builder now starts on
+every install, free with 2 sites per tenant, 10 pages in each and 20 in all. If
+`LYEVE_PLUGINS` in the ConfigMap names features, add `builder` to it. Take a pod with a CPU
+limit of one core or less, on a node with two or more CPUs. It runs the engine's scheduler on
+one thread unless `GOMAXPROCS` or `CPU_QUOTA` says otherwise.
 [Docker Compose](docker-compose.md#upgrading-to-0620-and-console-0280) lists the rest: the
 assistant in the console's header, the OpenAPI document every role may read and the Go fix.
-A cluster on 0.60.2 also reads the 0.61.0 changes there, which still apply, and a cluster on a
+A cluster on 0.60.2 also reads the 0.61.0 changes there, which still apply. A cluster on a
 release before 0.60.2 follows the next section first. As with 0.61.0, both releases still read
-`ADMIN_CONSOLE_KEY`, and a later minor release stops, so finish the key rename below if you
-have not. Console 0.28.0 is also published under `ghcr.io/lyeve-labs/lyeve-admin`, but point
+`ADMIN_CONSOLE_KEY`, and a later minor release stops. Finish the key rename below if you have
+not. Console 0.28.0 is also published under `ghcr.io/lyeve-labs/lyeve-admin`, but point
 the Deployment at `ghcr.io/lyeve-labs/lyeve-console`. An install made before the rename names
-its console Deployment and container `lyeve-admin`, so use that name in the commands:
+its console Deployment and container `lyeve-admin`. Use that name in the commands.
 
 ```bash
 kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.62.0
@@ -842,9 +1026,9 @@ so rename the key in this order and the console keeps signing in at every step:
 2. Roll the engine to 0.60.2.
 3. Apply the console Deployment above, saved as `console.yaml`. It names the new key in its
    `env` entry and its `secretKeyRef`. For this step, set its image to
-   `ghcr.io/lyeve-labs/lyeve-console:0.26.0`. An
-   install made before the rename names its console Deployment and container `lyeve-admin`, so
-   keep that name in the manifest you apply and in the commands.
+   `ghcr.io/lyeve-labs/lyeve-console:0.26.0`. An install made before the rename names its
+   console Deployment and container `lyeve-admin`. Keep that name in the manifest you apply and
+   in the commands.
 4. Remove `ADMIN_CONSOLE_KEY`, and `ADMIN_CONSOLE_KEY_PREVIOUS` if you set it, from the Secret.
 
 Console 0.26.0 is also published under `ghcr.io/lyeve-labs/lyeve-admin`, but point the
@@ -864,9 +1048,9 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.33.0 so far, and the tags already published there stay. Point the console's Deployment at the new name. An
-install made before the rename names its Deployment and container `lyeve-admin`, so use that
-name in the command:
+has received every release through 0.33.0 so far, and the tags already published there stay.
+Point the console's Deployment at the new name. An install made before the rename names its
+Deployment and container `lyeve-admin`. Use that name in the command.
 
 ```bash
 kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.25.0
@@ -877,7 +1061,7 @@ kubectl -n lyeve rollout status deploy/lyeve-console
 
 Upgrade the engine first and the console once the engine is ready. Back up the database first.
 [Docker Compose](docker-compose.md#upgrading-to-0580-and-console-0240) lists the changes to
-read before the first start, among them the setup token on standard error, the mail relay
+read before the first start. Among them are the setup token on standard error, the mail relay
 check, the quota grace period and the API changes your clients see. From console 0.24.0, a
 console that serves several organizations on an address that names none needs
 `SIGN_IN_ORGANIZATION=true` in its environment.
@@ -899,12 +1083,12 @@ your clients see.
 On MySQL or SQL Server, the first start rebuilds the accounts table, and an older engine must
 not run beside it. On a test host the rebuild took about 18 seconds per million accounts on
 MySQL and about 3 seconds per million on SQL Server. A pod applies its migrations before it
-listens, so the startup probe above, which allows 120 seconds, restarts a pod whose rebuild
-takes longer. For the first start, raise the probe's `failureThreshold` until
+listens. The startup probe above allows 120 seconds, so it restarts a pod whose rebuild takes
+longer. For the first start, raise the probe's `failureThreshold` until
 `periodSeconds` times `failureThreshold` covers the rebuild, and set it back afterwards.
 
-Scale the engine to zero, wait until no engine pod is left, start 0.57.0, and move the console
-once the engine is ready:
+Scale the engine to zero and wait until no engine pod is left. Then start 0.57.0, and move the
+console once the engine is ready.
 
 ```bash
 kubectl -n lyeve scale deploy/lyeve-core --replicas=0
@@ -927,7 +1111,7 @@ content history on for every content type.
 [Docker Compose](docker-compose.md#upgrading-to-0560-and-console-0220) lists the other changes
 to read before the first start.
 
-Read these notes and the ones above for each newer release, then upgrade with the steps under
+Read these notes and the ones above for each newer release. Then upgrade with the steps under
 [Upgrading to 0.58.0 and console 0.24.0](#upgrading-to-0580-and-console-0240), which start the
 newest release.
 
@@ -957,7 +1141,7 @@ does not allow. Read these before the first start of 0.55.0:
 - **Update your API clients.** [Docker Compose](docker-compose.md#upgrading-to-0550-and-console-0210)
   lists the changes they see.
 
-Read these notes and the ones above for each newer release, then upgrade with the steps under
+Read these notes and the ones above for each newer release. Then upgrade with the steps under
 [Upgrading to 0.58.0 and console 0.24.0](#upgrading-to-0580-and-console-0240), which start the
 newest release.
 

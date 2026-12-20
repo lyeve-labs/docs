@@ -29,18 +29,33 @@ staging engine.
 - A Postgres database. On [Supabase](database-supabase.md) or [Neon](database-neon.md), use the
   connection string each page recommends.
 
-## Deploy
+## Choose the API to publish
 
-1. Create a web service that deploys an existing image, and enter
-   `ghcr.io/lyeve-labs/lyeve-core:latest`. Pin a release tag in production. See
-   [Docker images](docker.md#images-and-tags).
-2. Choose the API with `PORT`. Render sends traffic to the port `PORT` names, and the image's
-   built-in health check probes that port too. `PORT=3001` publishes the Admin API, which you
-   need to create the first administrator and define content types. `PORT=3002` publishes the
-   Content API for your sites and apps.
+The engine serves two APIs, each on its own port:
+
+| `PORT` | API | What you use it for |
+|---|---|---|
+| `3001` | Admin API | Create the first administrator, define content types, manage users and settings |
+| `3002` | Content API | Read and write content from your sites and apps |
+
+Render sends public traffic only to the port the `PORT` variable names. The image's built-in
+health check probes that port too. Start with `PORT=3001`, because a new install needs the
+Admin API to create its first administrator.
 
 Do not run a second Render service from the image for the other port. Each service creates its
 own signing key, so a token issued by one is refused by the other.
+
+## Deploy
+
+1. In Render, create a web service that deploys an existing image.
+2. Enter the image `ghcr.io/lyeve-labs/lyeve-core:latest`. In production, pin a release tag
+   instead. [Docker images](docker.md#images-and-tags) lists the tags.
+3. Add the environment variables from [Secrets](#secrets), with `PORT` set to the API you chose.
+4. Set the service's health check path to `/readyz`. [Health checks](#health-checks) says why.
+5. Create the service.
+
+Render pulls the image and starts the engine. The engine creates its tables in the database on
+the first start.
 
 ## Secrets
 
@@ -58,44 +73,94 @@ CORS_ORIGINS=https://your-app.example.com
 PORT=3001
 ```
 
-Production refuses to start without these values.
+What each value is and where it comes from:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | The connection string from your Postgres provider |
+| `DATABASE_MAX_CONNECTIONS` | The most connections the engine opens. The default is `25`, too many for a free database plan |
+| `JWT_SECRET` | The output of `openssl rand -hex 32`, run on your own machine |
+| `ENCRYPTION_KEY` | A second run of the same command. It must differ from `JWT_SECRET` |
+| `LYEVE_AUDIT_HMAC_KEY` | A third run of the same command, exactly 64 hex characters |
+| `RATE_LIMIT_RPS` | The most requests per second the engine accepts from one IP address |
+| `SECURE_COOKIE` | `true` marks cookies secure and sends browsers to HTTPS, which Render serves |
+| `CORS_ORIGINS` | The web addresses of your browser apps that call the engine, separated by commas |
+| `PORT` | `3001` for the Admin API or `3002` for the Content API |
+
+The engine runs in production mode unless you set `APP_ENV=development`. In production mode it
+refuses to start in these cases, among others:
+
+- `JWT_SECRET`, `ENCRYPTION_KEY` or `LYEVE_AUDIT_HMAC_KEY` is empty.
+- `ENCRYPTION_KEY` equals `JWT_SECRET`.
+- `DATABASE_URL` signs in as the user `postgres`. Use the user your provider's page names.
+- `SECURE_COOKIE` is not `true`.
+- `RATE_LIMIT_RPS` is unset or `0`.
+- `CORS_ORIGINS` contains `*`.
+
 [Configuration](../reference/configuration.md#what-production-refuses) lists every check.
 
 ## Database
 
-Free Postgres plans have tight connection limits, and an engine that restarts after every
-spin-down reconnects each time, so keep `DATABASE_MAX_CONNECTIONS` small.
+Free Postgres plans have tight connection limits. An engine that restarts after every
+spin-down also reconnects each time, so keep `DATABASE_MAX_CONNECTIONS` small.
 [Supported databases](index.md#supported-databases) lists the URL forms.
 
 ## Health checks
 
-Set the service's health check path to `/readyz`. Both listeners serve `/healthz`, `/readyz`
-and `/startup` without authentication. Do not use `/api/admin/health` or `/api/v1/health`:
-they need authentication, so a check gets `401` and marks a healthy service down.
+Set the service's health check path to `/readyz`. Both APIs serve `/healthz`, `/readyz` and
+`/startup` without authentication. Do not use `/api/admin/health` or `/api/v1/health`. They
+need authentication, so a check gets `401` and marks a healthy service down.
 [Health endpoints](docker.md#health-endpoints) says what each one checks.
 
 ## Verify
 
+Your service's address is on its page in Render, such as `https://your-service.onrender.com`.
+
 With `PORT=3001`:
 
-```bash
-curl https://your-service.onrender.com/api/admin/setup
-```
+1. Ask the engine whether it needs setup:
 
-A new install answers `{"setup_required":true,"token_source":"log"}`. The setup token is
-the one-time `setup_token` the engine writes to its standard error, or `LYEVE_SETUP_TOKEN`
-when you set it. The service's logs show standard error, so search them for `setup_token`. The
-[quickstart](../getting-started/quickstart.md) continues from step 2.
+   ```bash
+   curl https://your-service.onrender.com/api/admin/setup
+   ```
+
+   A new install answers:
+
+   ```json
+   {"setup_required":true,"token_source":"log"}
+   ```
+
+   `"token_source":"log"` means the engine wrote a one-time setup token to its standard error.
+   Once an administrator exists, the answer is `{"setup_required":false}`.
+2. Open the service's logs in Render and search them for `setup_token`. The line looks like
+   `setup_token=7e07d3eb...`, and the token is everything after the `=`. Each start prints a
+   new token while no administrator exists, so after a spin-down use the newest line. To choose
+   the token yourself, set `LYEVE_SETUP_TOKEN` to a value of 16 characters or more. The answer
+   in step 1 then reads `"token_source":"env"`.
+3. Create the first administrator with
+   [step 2 of the quickstart](../getting-started/quickstart.md#2-create-the-first-administrator).
+   Use your service's address where it shows `http://localhost:3001`.
 
 With `PORT=3002`:
 
-```bash
-curl https://your-service.onrender.com/.well-known/jwks.json
-```
+1. Ask for the engine's public signing keys:
+
+   ```bash
+   curl https://your-service.onrender.com/.well-known/jwks.json
+   ```
+
+   The engine answers with the key that verifies the tokens it issues:
+
+   ```json
+   {"keys":[{"kty":"OKP","crv":"Ed25519","x":"UkRaoVHRE4FilFZ59bqKImSFbQOWUlvoYtMy0eK3Rnc","use":"sig","alg":"EdDSA","kid":"xW0_1C2TRqU"}]}
+   ```
+
+   On a free instance, `x` and `kid` change after every start, because the engine creates a new
+   key.
 
 The first request after idle time is slow, and the next ones are fast until the service spins
-down again. Part of that wait is Render starting the container and part is the engine's own
-start, which the engine logs as `boot_ms` on its `serving` line.
+down again. Part of that wait is Render starting the container. The rest is the engine's own
+start, which it logs as `boot_ms` on its `serving` line.
 
 ## LyEve Console
 

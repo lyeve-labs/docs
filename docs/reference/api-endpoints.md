@@ -5,30 +5,41 @@ sidebar:
   order: 2
 ---
 
-This page lists the routes LyEve serves, grouped by what you do with it. Routes that no
-feature page covers are listed in full. For a feature's own routes it gives the paths and
-links the feature's page, which holds the request and response shapes.
+This page lists the routes LyEve serves, grouped by what you do with them. A route that no
+feature page covers is listed here in full. For a feature's own routes, this page gives the
+paths and links the feature's page, which holds the request and response shapes.
 
 Paths under `/api/admin/` are on the Admin API, port `3001` by default. Paths under `/api/v1/`
 are on the Content API, port `3002`. [Core concepts](../concepts/index.md) explains the two.
 
 A route of a feature your license does not cover answers `404` with
 `The requested endpoint does not exist.`, the same as a path that was never there. A paid
-part of a free feature answers `402` and names the feature it needs, as
-[Licensing and tiers](../concepts/licensing-and-tiers.md) shows.
+part of a free feature answers `402` and names the feature it needs. See
+[Licensing and tiers](../concepts/licensing-and-tiers.md).
 
-Where one status covers several refusals, the answer carries a `code` beside `error`, such as
+An error answer carries `error`, a message for people, and often `code`, a stable value for
+code. For example, a full address list answers
 `{"error": "a tenant holds at most 500 address entries", "code": "rate_limit.list_full"}`.
 Branch on the code, not the message. Each feature page lists its codes.
 
+The examples on this page use `$TOKEN`, a session token from sign-in (see
+[Authenticate](#authenticate)). They read and write a content type named `article`, with the
+text fields `title` and `body` and the integer field `views`.
+[Schema changes](../features/schema-changes.md) shows how to create a content type.
+
 :::tip[Ask the instance]
-`GET /api/admin/openapi/public.json` answers an OpenAPI document of the Content API and every
-route outside `/api/admin`, including the URLs your flows answer on. It takes the `admin` or
-`super_admin` role. `GET /api/admin/openapi/admin.json` holds the `/api/admin` routes and takes
-`super_admin`. `GET /api/admin/openapi.json` answers every signed-in role: the whole document
-for a super admin, and for anyone else the routes outside `/api/admin` with the `/api/admin`
-operations their role may call. Each describes what this instance runs right now, and LyEve
-Console shows them under **API reference**.
+Each instance describes its own routes as OpenAPI documents. Each one lists what this
+instance runs right now.
+
+- `GET /api/admin/openapi/public.json` covers the Content API and every route outside
+  `/api/admin`, including the URLs your flows answer on. It takes the `admin` or `super_admin`
+  role.
+- `GET /api/admin/openapi/admin.json` covers the `/api/admin` routes and takes `super_admin`.
+- `GET /api/admin/openapi.json` answers every signed-in role. A super admin gets the whole
+  document. Anyone else gets the routes outside `/api/admin` and the `/api/admin` operations
+  their role may call.
+
+In LyEve Console, an admin opens **Delivery > API reference** to browse them.
 :::
 
 ## Authenticate
@@ -46,17 +57,17 @@ the tenant their credential belongs to. See [Tenants](../features/tenants.md).
 
 | Method | Path | Who | Does |
 |---|---|---|---|
-| `POST` | `/api/admin/auth/login` | Anyone, rate limited | Sign in with `email`, `password` and an optional `tenant`. Answers `user`, `token`, `csrf_token` and `refresh_token`, and sets the session cookie |
+| `POST` | `/api/admin/auth/login` | Anyone, rate limited | Sign in with `email`, `password` and an optional `tenant`. Answers `user`, `token`, `csrf_token` and `refresh_token`, and sets the session cookie. With [trusted devices](../features/trusted-devices.md) on, it also answers `risk`, the sign-in's risk assessment |
 | `POST` | `/api/admin/auth/mfa-verify` | Anyone, rate limited | Finish a sign-in that answered `{"mfa_required": true, "challenge_token": "..."}`. Send `challenge_token` and `code` |
-| `POST` | `/api/admin/auth/refresh` | Anyone, rate limited | Trade `refresh_token` for a new `token`, `refresh_token`, `csrf_token` and `expires_in`. A refresh token lasts `REFRESH_TOKEN_TTL_SECS`, 30 days by default. Trading the same `refresh_token` again within ten seconds answers the same new token once, then `409` with `AUTH_TOKEN_ROTATED`, and the session stays. A token traded again after that ends the session with `401` |
+| `POST` | `/api/admin/auth/refresh` | Anyone, rate limited | Trade `refresh_token` for a new `token`, `refresh_token`, `csrf_token` and `expires_in`. A refresh token lasts `REFRESH_TOKEN_TTL_SECS`, 30 days by default. Within ten seconds, a second trade of the same `refresh_token` answers the same new token. A third answers `409` with the code `AUTH_TOKEN_ROTATED`, and the session stays. A trade after the ten seconds ends the session with `401` |
 | `POST` | `/api/admin/auth/logout` | Signed in | End the session. An optional `refresh_token` in the body is revoked too |
 | `GET` | `/api/admin/auth/me` | Signed in | The caller's `id`, `email` and `roles` |
 | `GET` | `/api/admin/auth/memberships` | Signed in | The tenants the caller belongs to |
 | `POST` | `/api/v1/auth/token` | Anyone, rate limited | Sign in on the Content API with `email`, `password` and an optional `tenant`. Answers `token` and `expires_in`, in seconds. An account with a second factor gets the `mfa_required` challenge instead, finished at `mfa-verify` |
 
-A token lasts `JWT_EXPIRY_SECS`, 900 seconds by default. Five failed sign-ins for one account
-within 15 minutes lock it for the rest of the window, and the lock answers exactly like a wrong
-password.
+A session token lasts `JWT_EXPIRY_SECS`, 900 seconds by default. Five failed sign-ins for one
+account within 15 minutes lock it for the rest of the window. A locked account answers exactly
+like a wrong password.
 
 ## Read and write content
 
@@ -103,6 +114,23 @@ curl -X POST http://localhost:3002/api/v1/content/article \
   -d '{"data": {"title": "Hello", "body": "First post"}}'
 ```
 
+The answer is `201` with the new entry. `id` is the entry's id, which the routes above take as
+`{id}`. A field the body left out holds `null`.
+
+```json
+{
+  "id": "129efd36-afc2-469c-8e81-182bac04d987",
+  "data": {
+    "body": "First post",
+    "id": "129efd36-afc2-469c-8e81-182bac04d987",
+    "title": "Hello",
+    "views": null
+  },
+  "created_at": "2026-12-17T15:48:27.786735Z",
+  "updated_at": "2026-12-17T15:48:27.786735Z"
+}
+```
+
 ### Query parameters
 
 | Parameter | On | Does |
@@ -118,9 +146,9 @@ curl -X POST http://localhost:3002/api/v1/content/article \
 Use `curl -g` when a URL carries `filters[...]`, so curl does not read the brackets itself.
 
 The cursor list answers `{"data": [...], "next_cursor": "..."}`. Send `next_cursor` back as
-`cursor` for the next page. It is empty on the last page, and a page that comes back full
-always carries one, so a set whose size is a multiple of `limit` ends on an empty page. Cursor
-paging stays fast at depth and never repeats an entry when rows change during the walk. Offset
+`cursor` for the next page. `next_cursor` is empty on the last page. A full page always carries
+one, so a set whose size is a multiple of `limit` ends on an empty page. Cursor paging stays
+fast deep into a large set and never repeats an entry when rows change during the walk. Offset
 paging lets you jump to a page number.
 
 ### Filter and sort a list
@@ -157,8 +185,9 @@ Each field type takes these operators besides equality:
   all its conditions.
 - `contains` reads `%`, `_` and the backslash as themselves. A `contains` or `ncontains` value
   takes at most 255 characters.
-- `empty=true` matches no value at all, an empty string in a text or media field, an empty list
-  in a media field, and a JSON null, empty string, empty list or empty object in a json field.
+- `empty=true` matches a field with no value at all. It also matches an empty string in a text
+  or media field and an empty list in a media field. In a json field, it matches a JSON null, an
+  empty string, an empty list and an empty object.
 - On SQL Server, and on MySQL with a PAD SPACE collation, text comparisons ignore trailing
   spaces.
 - An operator the field's type does not take, a value the field cannot hold, or a field the
@@ -181,14 +210,34 @@ read answer `400`.
 `decimal`, `date` and `datetime` fields. Entries with no value come last in both directions on
 every database, and entries with equal values follow their id, so pages neither repeat nor skip
 an entry. Without `sort` the list is newest first and the cursor list follows the entry id. On
-the cursor list, `next_cursor` stays the id of the last entry, and a sorted page whose cursor
-names an entry you could not read, or one that no longer exists, answers `400`. A sort on any
-other field answers `400`, and on a field an access rule hides from you `403`. The cursor list
-takes no filters.
+the cursor list, `next_cursor` stays the id of the last entry. A sorted page answers `400` when
+its cursor names an entry you could not read or one that no longer exists. A sort on any other
+field answers `400`, and a sort on a field an access rule hides from you answers `403`. The
+cursor list takes no filters.
 
 ```bash
 curl -g "http://localhost:3002/api/v1/content/article?filters[title][contains]=launch&filters[views][gte]=100&sort=-views" \
   -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is a bare array of the entries whose title contains "launch" in any case and whose
+`views` is 100 or more, highest first:
+
+```json
+[
+  {
+    "id": "02e5abe8-6081-4fcf-bc3b-b80b2e77e1a1",
+    "data": { "body": "x", "title": "Our launch plan", "views": 250 },
+    "created_at": "2026-12-17T15:48:27.795279Z",
+    "updated_at": "2026-12-17T15:48:27.795279Z"
+  },
+  {
+    "id": "bf47e991-b1c8-4454-a4a5-74e776d12162",
+    "data": { "body": "y", "title": "Launch day", "views": 120 },
+    "created_at": "2026-12-17T15:48:27.803151Z",
+    "updated_at": "2026-12-17T15:48:27.803151Z"
+  }
+]
 ```
 
 ### Public delivery
@@ -218,7 +267,7 @@ curl -N http://localhost:3002/api/v1/content/article/stream \
 ```text
 : connected to article stream
 
-data: {"data":{"id":"0f8fad5b-d9cb-469f-a165-70867728950e","title":"Hello"},"event":"after_create","schema":"article"}
+data: {"data":{"body":"First post","id":"ca209afd-5e98-415b-b206-2e9639a47bbe","title":"Hello","views":null},"event":"after_create","schema":"article"}
 
 : heartbeat
 ```
@@ -228,8 +277,8 @@ data: {"data":{"id":"0f8fad5b-d9cb-469f-a165-70867728950e","title":"Hello"},"eve
   Relations are not populated and translations are not applied. A change to a draft reaches
   only a caller who may read drafts.
 - A `: heartbeat` comment line arrives every 10 seconds, so a proxy keeps an idle stream open.
-- When the token expires, the credential is revoked or the caller can no longer read the
-  content type, the stream sends one last event named `error`, such as
+- The stream ends when the token expires, the credential is revoked, or the caller can no
+  longer read the content type. It sends one last event named `error`, such as
   `{"error": "credential expired or revoked"}`, and closes.
 - A change carries no event `id`, so a client that reconnects cannot resume where it stopped.
   Reconnect with a valid credential, then read the list once to pick up what changed in
@@ -243,13 +292,20 @@ data: {"data":{"id":"0f8fad5b-d9cb-469f-a165-70867728950e","title":"Hello"},"eve
 
 `PUT /api/v1/content/{schema}/{id}` writes only the fields the body carries. Every other field
 keeps its stored value and no default is filled in. A field that is present gets every rule of
-the content type, so a `null` or empty value for a required field answers `422` and a unique
+the content type. A `null` or empty value for a required field answers `422`, and a unique
 value another entry holds answers `409`. A rule that spans fields is checked against the stored
 entry with the update laid over it, whenever the body names one of its fields.
 
+An update body of `{"data": {"title": null}}` on the `article` example answers `422`, with one
+item in `errors` for each field that failed:
+
+```json
+{"errors":[{"field":"title","message":"The field title is required.","code":"VALIDATION_REQUIRED","rule":"required"}]}
+```
+
 An update, or a restored revision, never changes an entry's `_status`. A `_status` in an update
-body is left out, so a client that writes back a body it read earlier cannot publish an entry an
-editor has since taken back to draft. Move an entry between draft and published with the
+body is ignored. A client that writes back a body it read earlier cannot publish an entry that
+an editor has since taken back to draft. Move an entry between draft and published with the
 `publish` and `unpublish` routes.
 
 ### Serve a content type over some transports only
@@ -270,13 +326,17 @@ content type narrows that. Set it when you create or save the content type with
 | Mode | Meaning |
 |---|---|
 | `rw` | Reads and writes. A transport you leave out of the block gets this |
-| `r` | Reads only. A write over REST answers `405` with `schema is read-only over this transport` |
-| `w` | Writes only. A read answers `405` |
-| `off` | Not served. The Content API answers `404`, GraphQL has no type for it, and the gRPC catalog leaves it out |
+| `r` | Reads only. A write over REST answers `405` with `content type is read-only over this transport` |
+| `w` | Writes only. A read over REST answers `405` with `content type is write-only over this transport` |
+| `off` | Not served. The Content API answers `404` with `content type not found`, GraphQL has no type for it, and the gRPC catalog leaves it out |
 
 Over gRPC, the refused direction answers `FAILED_PRECONDITION`. An unknown transport name or mode
-answers `422` when you save, so a typo such as `"graphqll": "off"` cannot leave a content type
-served where you meant to stop it.
+answers `422` when you save. A typo such as `"graphqll": "off"` is refused, so it cannot leave a
+content type served where you meant to stop it:
+
+```json
+{"code":"http_422","error":"invalid content type: transports: unknown transport \"graphqll\": want \"rest\", \"graphql\" or \"grpc\"","request_id":"71458bb05397be03e2b72a2ec73839e7"}
+```
 
 ## Admin API routes
 
@@ -346,7 +406,8 @@ Each group below is folded. Open the one you need.
 | `DELETE` | `/api/admin/admin-tokens/{id}` | `admin`, signed-in session | Revoke a token |
 | `GET` | `/api/admin/admin-tokens/{id}/requests` | `admin`, signed-in session | The token's request log |
 
-A signed-in session means an API key or an admin token is refused with `403`. Creating and
+"Signed-in session" in the **Who** column means a person's session token or cookie. An API key
+or an admin token is refused there with `403`. Creating and
 rotating an admin token also take your `password`, or an `mfa_code` when you have a second
 factor. [Users, roles and permissions](../guides/user/roles-and-permissions.md) explains roles
 and memberships.
@@ -361,7 +422,7 @@ until the person approves the code in the console.
 
 | Method | Path | Who | Does |
 |---|---|---|---|
-| `POST` | `/api/admin/auth/device` | Anyone, rate limited | Start a sign-in. Answers `device_code`, `user_code`, `verification_uri`, `verification_uri_complete`, `expires_in` and `interval` |
+| `POST` | `/api/admin/auth/device` | Anyone, rate limited | Start a sign-in from `{"client_name": "..."}`, the tool's name the person sees when approving, up to 64 characters. Answers `device_code`, `user_code`, `verification_uri`, `verification_uri_complete`, `expires_in` (600 seconds) and `interval` (5 seconds between polls) |
 | `POST` | `/api/admin/auth/device/token` | Anyone, rate limited | Poll with `device_code` until the sign-in is approved |
 | `GET` | `/api/admin/auth/device/{user_code}` | `admin`, signed-in session, rate limited | Look up a pending sign-in |
 | `POST` | `/api/admin/auth/device/{user_code}/approve` | `admin`, signed-in session, rate limited | Approve it with your `password` or an `mfa_code` |
@@ -369,7 +430,7 @@ until the person approves the code in the console.
 
 `verification_uri` is the console page at `LYEVE_CONSOLE_URL` followed by `/admin/device`. A
 production instance without `LYEVE_CONSOLE_URL` answers the start with `503` and
-`Device sign-in is not configured on this install.`
+`Device sign-in is not configured on this engine.`
 
 </details>
 
@@ -382,7 +443,7 @@ production instance without `LYEVE_CONSOLE_URL` answers the start with `503` and
 | `GET` | `/api/admin/plugins/running` | Signed in | `plugins`, the features serving your tenant, and `withheld`, the ones that run but are withheld from it |
 | `GET` | `/api/admin/plugins/{name}/schema` | `admin` | The JSON Schema of a feature's settings |
 | `GET` | `/api/admin/plugins/{name}/config` | `admin` | A feature's saved settings |
-| `PUT` | `/api/admin/plugins/{name}/config` | `super_admin` | Save a feature's settings. A key the feature's schema does not list answers `422` with `not a setting of plugin <name>: <keys>`, and nothing is saved |
+| `PUT` | `/api/admin/plugins/{name}/config` | `super_admin` | Save a feature's settings. A key the feature's schema does not list answers `422` with `not a setting of plugin <name>: <keys>`, and nothing is saved. A feature with no settings answers `404` with `no configuration schema for plugin: <name>` |
 | `POST` | `/api/admin/plugins/{name}/config/reset` | `super_admin` | Put a feature's settings back to the defaults |
 | `GET` | `/api/admin/entitlements` | `admin` | What the license grants. See [Licensing and tiers](../concepts/licensing-and-tiers.md) |
 | `GET` | `/api/admin/license` | Signed in | `links` for managing the license, and `renew`, whether the renew route accepts a key |
@@ -406,7 +467,8 @@ A build without license support answers `404` on both license routes and reports
 | Method | Path | Who | Does |
 |---|---|---|---|
 | `POST` | `/api/admin/gdpr/export` | `super_admin`, rate limited | Export everything the instance holds about one person. `503` with `the subject's addresses could not be read; export was not attempted` when nothing was read |
-| `POST` | `/api/admin/gdpr/erase` | `super_admin`, rate limited | Erase it. `200` when every part erased, `207` when part of it did not finish and a repeat finishes it, or when rows that cannot be told apart from another account's data were kept, `503` when nothing was erased |
+| `POST` | `/api/admin/gdpr/erase` | `super_admin`, rate limited | Erase it. `200` means every part was erased. `207` means part of it did not finish and a repeat finishes it, or that rows mixed with another account's data were kept. `503` means nothing was erased |
+| `POST` | `/api/admin/gdpr/subject-digests` | `super_admin`, rate limited | From `{"identifier": "..."}`, every value an audit log entry about that person can carry, to filter the audit log by |
 | `GET`, `PUT` | `/api/admin/schemas/form-erasure` | `admin` | What an erasure does with the tenant's form submissions: `auto`, `soft` or `hard` |
 | `GET` | `/api/v1/gdpr/export/sections` | Signed-in session | The sections of their own data a person may export |
 | `POST` | `/api/v1/gdpr/export` | Signed-in session, once an hour | A person's own data as NDJSON |
@@ -434,7 +496,7 @@ A build without license support answers `404` on both license routes and reports
 | `GET` | `/api/admin/debug/latency` | `super_admin` | The slowest endpoints by p50, p95 and p99 |
 | `GET` | `/api/admin/debug/goroutines` | `super_admin` | How many goroutines run, and which feature started them |
 | `GET` | `/api/admin/debug/gc-config` | `admin` | The garbage collector percentage and the memory limit in force |
-| `POST` | `/api/admin/debug/gc-config` | `super_admin` | Change the collector percentage with `{"gogc": <n>}`, with no restart. A negative value needs a memory limit |
+| `POST` | `/api/admin/debug/gc-config` | `super_admin` | Change the collector percentage with `{"gogc": <n>}`, with no restart. A negative value, or one above 1000, needs a memory limit below the machine's memory, or the answer is `422` |
 | `GET` | `/api/admin/debug/pprof/` | `super_admin` | Go's profiler index. `heap`, `goroutine`, `goroutineleak`, `profile`, `allocs`, `block`, `mutex`, `threadcreate`, `trace`, `cmdline` and `symbol` sit under it |
 
 [Request profiling](../features/request-profiling.md) shows how to read these, and adds its

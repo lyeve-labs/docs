@@ -6,8 +6,11 @@ sidebar:
 ---
 
 This guide is for the people deciding whether to adopt LyEve: engineering leadership,
-procurement and security review. LyEve is a headless CMS you host yourself, on your
-infrastructure and your database, so your content, users and files stay in systems you control.
+procurement and security review.
+
+LyEve is a headless CMS you host yourself. Headless means it serves content through
+APIs and draws no website of its own. It runs on your infrastructure and your database,
+so your content, users and files stay in systems you control.
 
 ## Your first hour
 
@@ -40,13 +43,19 @@ infrastructure and your database, so your content, users and files stay in syste
 
 ## Three things to know
 
-- **One image for every tier.** Every install runs the same engine image, and the license
-  decides which paid features run and which free ceilings it lifts. Moving between tiers is a key change, not a migration.
+- **One image for every tier.** Every install runs the same engine image. The license
+  decides which paid features run and which free ceilings it lifts. A ceiling is a
+  limit on how many of something the free tier holds, such as three roles with access
+  rules. Moving between tiers is a key change, not a migration.
 - **The free tier is for production.** It has no time limit, and an expired license never takes
   a free feature away. A paid feature that stops keeps its data.
-- **Nothing extra to run.** A license is verified on the instance. There is no license server to
-  host, no sidecar and no agent. A license key, as opposed to a signed token, is exchanged for a
-  token at start, and that exchange sends the key and a random install id, nothing else.
+- **Nothing extra to run.** There is no license server to host, no sidecar and no agent.
+  A license comes in two forms:
+  - A **signed token** is verified on the instance with no network call.
+  - A **license key** is exchanged once for a signed token, which the instance
+    keeps. Later starts use that token with no network call. The engine
+    exchanges the key again in the week before the token expires. The exchange
+    sends the key and a random id for the install, and nothing else.
 
 ## Related
 

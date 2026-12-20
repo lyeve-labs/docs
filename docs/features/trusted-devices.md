@@ -1,6 +1,6 @@
 ---
 title: Trusted devices
-description: Score the risk of every admin sign-in and ask for a second factor when it looks risky. Block brute force and flagged addresses, and review login history.
+description: Score the risk of every admin sign-in, let people mark the devices they trust, block brute force and flagged addresses, and review login history.
 sidebar:
   order: 23
 ---
@@ -8,86 +8,110 @@ sidebar:
 > **Requires** a license with the `device-fingerprint` feature. See [pricing](https://lyeve.com/pricing/).
 
 This feature watches admin sign-in. It recognizes the device behind each
-login, scores how risky the login looks, and asks for a second factor when
-the score is high. It locks out repeated failed attempts, can refuse
-addresses a reputation provider flags, and keeps a login history admins can
-review. People mark the browsers they trust, and a trusted browser lowers the
-score.
+login and gives the login a risk score. It locks out repeated failed
+attempts and can refuse addresses a reputation provider flags. It keeps a
+login history that admins can review.
+
+A device is one browser, or one program such as `curl`, signing in from
+one address. The same browser on another network counts as a new device.
+People mark the devices they trust, and a trusted device lowers the score.
 
 :::tip[Best for]
 - **Stopping password guessing on every sign-in route.** Five failures within
   15 minutes block that address and account for 30 minutes.
-- **Asking for MFA only when it matters.** A known browser signs straight in,
-  and a new one at 3 a.m. is asked for a code.
 - **Refusing known-bad addresses.** With an AbuseIPDB key, each sign-in
-  address is checked, and the abusive ones and Tor exit nodes are refused.
+  address is checked. Abusive addresses and Tor exit nodes are refused.
 - **Investigating an account.** Each login is recorded with its address,
-  browser, outcome and risk score.
+  browser, outcome, risk score and the reasons for the score.
 :::
 
 :::note[Use something else when]
-- You want every account to use a second factor. Have people enroll in
-  [multi-factor authentication](multi-factor-auth.md). A risky score can only
-  ask for a factor the account already has.
+- You want people to prove who they are with a second factor. Have them
+  enroll in [multi-factor authentication](multi-factor-auth.md). The risk
+  score does not ask for a second factor on its own, as
+  [How it works](#how-it-works) explains.
 - You want a limit on request volume. Use [rate limiting](rate-limiting.md).
 :::
 
 ## In the console
 
-Each person manages the browsers their own account trusts. Open the account
-menu in the header and choose **Trusted devices**.
+Each person manages the devices their own account trusts. To open the page,
+choose your email address at the top right of the console, then choose
+**Trusted devices**.
 
-- To trust the browser you are using, enter a name in **Name this device** and
-  choose **Trust this browser**. Only the browser you are reading the page in
-  can be trusted from here. Once it is trusted, the form gives way to **This
-  browser is already trusted**, with its name.
-- **Remembered devices** lists every trusted browser by its name and the
-  browser it was trusted from, such as Chrome on macOS, with when it was last
-  seen and added. **Looks like this one** marks the browser you are using. The
-  trash button on a row forgets it.
+- **This device** holds the form. Enter a name in **Name this device** and
+  choose **Trust this device**. You can trust only the browser you are
+  reading the page in. Once it is trusted, the form gives way to **This
+  device is already trusted, as** followed by its name.
+- **Your trusted devices** lists every trusted device with its name, the
+  browser it was trusted from (such as Chrome on macOS), **Last seen** and
+  **Added**. **Looks like this one** marks the browser you are using. Type in
+  **Device name or browser** to filter the list.
+- The trash button on a row forgets that device.
 
-LyEve Console has no screen for login history or blocks on this release. The
-API serves them, as below.
+LyEve Console has no screen for login history or brute-force blocks on this
+release. The Engine API serves them, as shown below.
 
-![The Trusted devices page of an editor's account, with the Trust this browser form and two remembered devices: Phone, which is Safari on iOS, and Work laptop, which is Chrome on macOS.](images/trusted-devices.png)
+![The Trusted devices page of an editor's account, with the Trust this device form and two trusted devices: Phone, which is Safari on iOS, and Work laptop, which is Chrome on macOS.](images/trusted-devices.png)
 
 ## How it works
 
-Every sign-in gets a score from 0 to 100 and a level:
+Every password sign-in gets a score from 0 to 100 and a level:
 
-| Level | Score | Effect |
-|---|---|---|
-| `low` | 0 to 30 | Sign-in proceeds. |
-| `medium` | 31 to 60 | A second factor is required. |
-| `high` | 61 to 80 | A second factor is required. |
-| `critical` | 81 to 100 | A second factor is required, and the instance logs a warning. |
+| Level | Score |
+|---|---|
+| `low` | 0 to 30 |
+| `medium` | 31 to 60 |
+| `high` | 61 to 80 |
+| `critical` | 81 to 100 |
 
-The score rises for a device the person has not used before, a run of recent
-failed attempts, many different addresses, a switch between IPv4 and IPv6,
-sign-in outside the person's three busiest hours or during the unusual-hours
-window, an address the reputation provider
-reports as a VPN, and when the person has no trusted device at all. A trusted
-device lowers it. A flagged address, a Tor exit node and an unreadable login
-history require a second factor whatever the score.
+These signals add to the score:
+
+- A device the account has not signed in from before: 25.
+- Three or more failed attempts on the account in the last 15 minutes: 20.
+  Five or more in the last hour, when fewer than three came in the last 15
+  minutes: 15.
+- A switch between IPv4 and IPv6, compared with the account's sign-ins in
+  the last 24 hours: 15.
+- No trusted device on the account at all: 10.
+- Five or more different addresses in the last 24 hours: 10.
+- A sign-in outside the account's three busiest hours of the day, once it
+  has signed in at three different hours: 10.
+- A sign-in inside the unusual-hours window, 00:00 to 05:00 UTC by default: 10.
+- The login history cannot be read: 20.
+- An address the reputation provider reports: its abuse confidence, plus 20
+  for a Tor exit node and 10 for a VPN.
+
+A trusted device takes 20 off.
+
+On this release the score decides nothing at sign-in by itself:
+
+- An account with [MFA](multi-factor-auth.md) enrolled is asked for its code
+  at every sign-in, whatever the score.
+- An account without MFA signs in at any score. When the score asks for a
+  second factor (`medium` and above, a flagged address, a Tor exit node or
+  an unreadable history), the instance logs the warning
+  `risk escalation wanted MFA but the account has none enrolled, allowing login`.
+- A `critical` score, a Tor exit node or a VPN address logs the warning
+  `suspicious login detected`.
+
+The score is recorded in the login history. A sign-in answer that holds a
+token carries it too, in `risk`. A [flow](flows.md) can score a login of its
+own, as [Review logins](#review-logins) shows.
 
 :::caution
-- **The second factor has to exist.** When a sign-in needs one and the account
-  has no MFA enrolled, the sign-in goes through and the instance logs a
-  warning. Enroll admins in [MFA](multi-factor-auth.md) for the score to stop
-  anyone.
-- Impossible-travel detection needs a geolocation source the instance does not
-  ship, so it is skipped. The built-in proxy check always answers no. Use the
-  reputation gate for VPN and proxy addresses.
-- Lifting a brute-force block, as described under
-  [review logins](#review-logins), finds no block: the route takes `user_id`
-  as a UUID, while a block is keyed by the email address the sign-in sent,
-  in lower case. A blocked person waits for the block to expire.
+- Impossible-travel detection needs a geolocation source the instance does
+  not ship, so it is skipped. The built-in proxy check always answers no. Use
+  the reputation gate for VPN and proxy addresses.
+- The route that lifts a brute-force block never finds one. It takes
+  `user_id` as a UUID, while a block is keyed by the email address the
+  sign-in sent, in lower case. A blocked person waits for the block to end.
 - Failures are counted in each replica's memory. With several replicas, each
   one allows its own five failures before it blocks. A block, once made, is
   kept in the shared cache when one is configured. See
   [scaling](../scaling/index.md).
-- A license added while the instance runs does not start the brute-force guard
-  or the reputation gate until the next restart.
+- A license added while the instance runs turns this feature on only at the
+  next restart.
 :::
 
 ## Turn it on
@@ -95,30 +119,34 @@ history require a second factor whatever the score.
 1. Install a license that includes `device-fingerprint`. See
    [licensing and tiers](../concepts/licensing-and-tiers.md).
 2. Behind a load balancer or reverse proxy, set `TRUSTED_PROXIES` to its CIDR
-   ranges. Without it every login appears to come from the proxy.
+   ranges. Without it, every login appears to come from the proxy.
 3. Restart the instance.
 
 ## Try it
 
-Sign in first. Trusting, listing and forgetting a device works for any
-signed-in account, on its own devices.
+Any signed-in account can trust, list and forget its own devices.
 
 Trust a device:
 
 <div class="paths">
 <div data-path="console">
 
-Open the account menu in the header and choose **Trusted devices**. Enter
-`Work laptop` in **Name this device** and choose **Trust this browser**. The
-page says **Trusted Work laptop**, and the form gives way to **This browser is
-already trusted, as Work laptop.**
+1. Choose your email address at the top right, then choose **Trusted
+   devices**.
+2. Enter `Work laptop` in **Name this device**.
+3. Choose **Trust this device**.
+
+The page says **Trusted Work laptop**. The form gives way to **This device
+is already trusted, as Work laptop.**
 
 </div>
 <div data-path="api">
 
-You need a token in `TOKEN`. The
-[quickstart](../getting-started/quickstart.md) shows how to get one. This
-trusts the machine you call from, as the program making the request:
+You need an admin token in `TOKEN`. The
+[quickstart](../getting-started/quickstart.md#3-sign-in) shows how to get
+one. The request trusts the program that sends it, here `curl` on your
+machine at its current address. A browser on the same machine is a
+different device.
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/devices/trust \
@@ -127,8 +155,10 @@ curl -X POST http://localhost:3001/api/admin/devices/trust \
   -d '{"label": "Work laptop"}'
 ```
 
+The answer holds the new device's id and its name:
+
 ```json
-{ "device_id": "4c80c9ea-ebbe-4074-9073-d7dae73f89e5", "label": "Work laptop" }
+{"device_id":"ee33ef20-9848-4071-916e-b1c3561213fd","label":"Work laptop"}
 ```
 
 </div>
@@ -139,9 +169,9 @@ List your trusted devices:
 <div class="paths">
 <div data-path="console">
 
-**Remembered devices** shows **Work laptop** with the browser it was trusted
-from, such as **Chrome on Linux**, marked **Looks like this one**, and when it
-was last seen and added.
+**Your trusted devices** shows **Work laptop**, marked **Looks like this
+one**. Under the name is the browser it was trusted from, such as **Chrome
+on Linux**. **Last seen** and **Added** show the date and time.
 
 </div>
 <div data-path="api">
@@ -152,61 +182,79 @@ curl http://localhost:3001/api/admin/devices \
 ```
 
 ```json
-{
-  "data": [
-    { "id": "4c80c9ea-ebbe-4074-9073-d7dae73f89e5", "user_id": "3e7cc859-1207-4c7c-9af2-363fa5079e0b", "label": "Work laptop", "last_seen_at": "2026-10-01T09:30:00Z", "created_at": "2026-10-01T09:30:00Z", "user_agent": "curl/8.9.1" }
-  ],
-  "limit": 50,
-  "offset": 0,
-  "total_count": 1
-}
+{"data":[{"id":"ee33ef20-9848-4071-916e-b1c3561213fd","user_id":"59086821-48e8-48e8-bc9b-ed367570f029","label":"Work laptop","last_seen_at":"2026-12-18T09:18:19.044237Z","created_at":"2026-12-18T09:18:19.044237Z","user_agent":"curl/8.18.0"}],"limit":50,"offset":0,"total_count":1}
 ```
+
+`id` is the device's id, the same value as `device_id` above. `user_agent`
+is the program the device was trusted from.
 
 </div>
 </div>
 
-Read your own login history. Only the API serves it on this release. If you
-work in the console, sign in over the API to get a token, as
-[Turn on drafts and publishing](../getting-started/first-content-type.md#5-turn-on-drafts-and-publishing)
-shows, and keep it in `TOKEN`. Ask for your user id, then put it in `USER_ID`:
+Read your own login history. Only the Engine API serves it on this release.
+If you work in the console, sign in over the API as the
+[quickstart](../getting-started/quickstart.md#3-sign-in) shows, and keep
+the token in `TOKEN`.
 
-```bash
-curl http://localhost:3001/api/admin/auth/me \
-  -H "Authorization: Bearer $TOKEN"
-```
+1. Ask for your user id:
 
-The answer holds `id`, `email` and `roles`. Then read the history:
+   ```bash
+   curl http://localhost:3001/api/admin/auth/me \
+     -H "Authorization: Bearer $TOKEN"
+   ```
 
-```bash
-curl "http://localhost:3001/api/admin/session-anomaly/history?user_id=$USER_ID&limit=20" \
-  -H "Authorization: Bearer $TOKEN"
-```
+   ```json
+   {"email":"you@example.com","id":"59086821-48e8-48e8-bc9b-ed367570f029","roles":["super_admin"]}
+   ```
+
+2. Keep the `id` from that answer in `USER_ID`:
+
+   ```bash
+   export USER_ID="<the id from the answer>"
+   ```
+
+3. Read the history:
+
+   ```bash
+   curl "http://localhost:3001/api/admin/session-anomaly/history?user_id=$USER_ID&limit=20" \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+   The answer lists up to 20 sign-ins, newest first. The first entry looks
+   like this:
+
+   ```json
+   {"entries":[{"id":"fa6edb73-1d4c-4d0a-a8ab-eea960237f34","ip":"[redacted-ip]","risk_level":"low","risk_reason":"20 signals: [login outside typical hours no trusted devices configured]","risk_score":20,"success":true,"timestamp":"2026-12-18T09:17:35.976636Z","user_agent":"curl/8.18.0","user_id":"59086821-48e8-48e8-bc9b-ed367570f029"}],"limit":20,"offset":0}
+   ```
+
+`risk_reason` starts with the score and lists the signals behind it. This
+sign-in scored 20: 10 for the hour and 10 because the account had no trusted
+device. `ip` reads `[redacted-ip]` on an install whose license carries
+`pii-mask`, because [PII masking](pii-masking.md) hides addresses. Without
+it, `ip` holds the address.
+
+A sign-in on `/api/admin/auth/login` that holds a `token` carries the same
+score in `risk`:
 
 ```json
-{
-  "entries": [
-    { "id": "e6d012b9-2064-4efc-a5c5-a852ba27bbe7", "user_id": "3e7cc859-1207-4c7c-9af2-363fa5079e0b",
-      "ip": "203.0.113.7", "user_agent": "Mozilla/5.0", "success": true,
-      "timestamp": "2026-10-01T08:02:10Z", "risk_level": "medium", "risk_score": 35,
-      "risk_reason": "35 signals: [new device fingerprint no trusted devices configured]" }
-  ],
-  "limit": 20,
-  "offset": 0
-}
+{"risk":{"level":"low","score":20,"reason":"20 signals: [login outside typical hours no trusted devices configured]","require_mfa":false,"require_alert":false,"device_recognized":true,"device_id":"47c9f08f-6515-4468-8e2c-4c73b6f5ce59"}}
 ```
 
-A first sign-in from a new browser, on an account with no trusted device,
-scores `35`, which is `medium`. On an install whose license carries
-`pii-mask`, [PII masking](pii-masking.md) answers `ip` as `[redacted-ip]`.
+`require_mfa` says whether the score asked for a second factor.
+`require_alert` says whether the sign-in logged `suspicious login detected`.
+`device_recognized` is `true` when the account has signed in from this
+device before.
 
 Forget the device again:
 
 <div class="paths">
 <div data-path="console">
 
-On **Trusted devices**, choose the trash button on the **Work laptop** row.
-The dialog asks **Forget Work laptop?**. Choose **Forget**. The list reads
-**No trusted devices yet**.
+1. On **Trusted devices**, choose the trash button on the **Work laptop**
+   row.
+2. The dialog asks **Forget Work laptop?** Choose **Forget**.
+
+The list reads **No trusted devices yet**.
 
 </div>
 <div data-path="api">
@@ -214,11 +262,11 @@ The dialog asks **Forget Work laptop?**. Choose **Forget**. The list reads
 Use the `id` from the list:
 
 ```bash
-curl -X DELETE http://localhost:3001/api/admin/devices/4c80c9ea-ebbe-4074-9073-d7dae73f89e5 \
+curl -X DELETE http://localhost:3001/api/admin/devices/ee33ef20-9848-4071-916e-b1c3561213fd \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `204`.
+The answer is `204` with no body.
 
 </div>
 </div>
@@ -226,29 +274,32 @@ The answer is `204`.
 ## Block brute force
 
 The guard covers password sign-in on `/api/admin/auth/login` and
-`/api/v1/auth/token`, OAuth, SAML and SCIM. It counts refused attempts (`401`
-and `403`) per tenant, address and account. After `brute_force_max_attempts`
-failures within `brute_force_window_secs`, that pair is blocked for
-`brute_force_block_secs`:
+`/api/v1/auth/token`, and OAuth, SAML and SCIM sign-in. It counts refused
+attempts (`401` and `403`) per tenant, address and account. After
+`brute_force_max_attempts` failures within `brute_force_window_secs`, that
+address and account are blocked for `brute_force_block_secs`. The settings
+are under [Tune the scoring](#tune-the-scoring). A blocked sign-in answers
+`429`:
 
 ```json
 { "error": "too many failed attempts: account temporarily locked", "code": "BRUTE_FORCE_BLOCKED" }
 ```
 
-The status is `429`. It carries `Retry-After`, the seconds left in the block,
-and the [rate limiting](rate-limiting.md) headers, with `RateLimit-Reset` at
-the moment the block ends.
+The answer carries `Retry-After`, the seconds left in the block. It also
+carries the [rate limiting](rate-limiting.md) headers, with `RateLimit-Reset`
+at the moment the block ends.
 
 - A password sign-in counts on the account its `email` names. Every spelling
   of one email address counts as one account, so `Ann@example.com` and
   `ann@example.com` share a count. A success clears the count of the account
   that signed in and no other.
-- On a host that names no tenant, a password sign-in whose `tenant` field
-  names a tenant counts on that tenant's account for the email and on the
-  install-wide account for it. A success clears only the named tenant's count.
-  A `tenant` value that is not a tenant's slug counts as naming no tenant.
-- A sign-in body over 64 KiB counts on the account its first 64 KiB names and
-  on the client address. A success with such a body clears nothing.
+- On a host that names no tenant, a password sign-in can name one in its
+  `tenant` field. It then counts on that tenant's account for the email and
+  on the install-wide account for it. A success clears only the named
+  tenant's count. A `tenant` value that is not a tenant's slug counts as
+  naming no tenant.
+- A sign-in body over 64 KiB counts on the account its first 64 KiB names
+  and on the client address. A success with such a body clears nothing.
 - OAuth, SAML and SCIM count on the client address, each apart from the
   others.
 - MFA verification, magic links and passkey sign-in are not counted, because
@@ -273,7 +324,7 @@ refused with `403`:
 |---|---|---|
 | `IPREP_PROVIDER` | `abuseipdb` or `none`. Any other value turns the gate off. | `none` |
 | `IPREP_API_KEY` | The provider's API key. | empty |
-| `IPREP_BLOCK_ABUSE_CONFIDENCE` | Block at or above this abuse confidence. | `90` |
+| `IPREP_BLOCK_ABUSE_CONFIDENCE` | Block at or above this abuse confidence, from 0 to 100. | `90` |
 | `IPREP_BLOCK_TOR` | Block Tor exit nodes. `false` does not turn Tor blocking off. Use `ip_rep.block_tor` below for that. | on |
 | `IPREP_BLOCK_VPN` | Block commercial VPN addresses. | `false` |
 | `IPREP_FAIL_CLOSED` | Refuse the sign-in when the provider cannot be reached. | off, so the sign-in proceeds |
@@ -289,13 +340,13 @@ DEVICE_FINGERPRINT_CONFIG='{"brute_force_max_attempts": 10, "ip_rep": {"block_to
 
 | Key | Meaning | Default |
 |---|---|---|
-| `unusual_hour_start`, `unusual_hour_end` | Hours (UTC, 0 to 23) that count as unusual. | `0`, `5` |
+| `unusual_hour_start`, `unusual_hour_end` | The unusual-hours window in UTC, from the start hour up to the end hour. | `0`, `5` |
 | `brute_force_max_attempts` | Failures before a block. | `5` |
-| `brute_force_window_secs` | Window the failures are counted in. | `900` |
-| `brute_force_block_secs` | How long a block lasts. | `1800` |
+| `brute_force_window_secs` | Window the failures are counted in, in seconds. | `900` |
+| `brute_force_block_secs` | How long a block lasts, in seconds. | `1800` |
 | `brute_force_max_states` | Address and account pairs tracked at once. | `10000` |
 | `history_retention_days` | Age at which the purge route deletes login history. | `90` |
-| `fail_open` | Let a login through when its history cannot be read. | `false` |
+| `fail_open` | Add nothing to the score when the login history cannot be read. | `false` |
 | `ip_rep.block_tor` | Block Tor exit nodes. | `true` |
 
 If you set `LYEVE_PLUGINS`, include `device-fingerprint` in it.
@@ -310,7 +361,7 @@ anomalies.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| `GET` | `/api/admin/devices` | signed in | Your trusted devices (`limit` default 50, at most 500, `offset`). `q` keeps the devices whose label or user agent contains it, without regard to case, and one over 200 characters answers `400`. |
+| `GET` | `/api/admin/devices` | signed in | Your trusted devices (`limit` default 50, at most 500, `offset`). `q` keeps the devices whose name or user agent contains it, without regard to case. A `q` over 200 characters answers `400`. |
 | `POST` | `/api/admin/devices/trust` | signed in | Trust the device making this request. Optional body `{"label": "Work laptop"}`. |
 | `DELETE` | `/api/admin/devices/{id}` | signed in | Forget a device. `204`. |
 | `POST` | `/api/admin/devices/{id}/untrust` | signed in | Same as the `DELETE` route. |
@@ -335,10 +386,10 @@ fingerprints stored for the person.
 
 | Status | Message | Cause |
 |---|---|---|
-| `429` | `BRUTE_FORCE_BLOCKED` | Too many failed sign-ins. |
-| `403` | `IP_REPUTATION_BLOCKED` | The sign-in address is flagged. |
+| `429` | `too many failed attempts: account temporarily locked` | Too many failed sign-ins. The `code` is `BRUTE_FORCE_BLOCKED`. |
+| `403` | `access denied: IP address has been flagged as abusive` | The sign-in address is flagged. The `code` is `IP_REPUTATION_BLOCKED`. |
 | `404` | `The requested endpoint does not exist.` | The instance started without a license that includes `device-fingerprint`. |
-| `402` | `payment_required` | The license stopped including `device-fingerprint` while the instance was running. |
+| `402` | `payment_required` | A device route, after the license stopped including `device-fingerprint` while the instance ran. The history and review routes answer `404` then. |
 
 <details>
 <summary>Every other error</summary>
@@ -347,8 +398,9 @@ fingerprints stored for the person.
 |---|---|---|
 | `400` | `user_id query parameter is required` | History or anomalies without `user_id`. |
 | `400` | `invalid user_id format` | `user_id` is not a UUID. |
+| `400` | `q is longer than 200 characters` | The device list's `q` is too long. |
 | `400` | `ip and user_id are required` | Unblock without both. |
-| `401` | `unauthorized` | A device route without a signed-in user. |
+| `401` | `authentication required` | A device route without a signed-in user. |
 | `403` | `access denied: admins can only view their own login history` | An admin named another person's history. |
 | `403` | `access denied: admins can only view their own anomalies` | An admin named another person's anomalies. |
 | `404` | `no block found for this ip+user pair` | Nothing to unblock. |
@@ -358,8 +410,8 @@ fingerprints stored for the person.
 
 ## Related
 
-- [Multi-factor authentication](multi-factor-auth.md): the second factor a
-  risky sign-in asks for.
+- [Multi-factor authentication](multi-factor-auth.md): the second factor
+  each enrolled account is asked for.
 - [Captcha](captcha.md): a challenge after failed sign-ins.
 - [Rate limiting](rate-limiting.md): limits on request volume.
 - [Harden your instance](../how-to/secure-your-instance.md).

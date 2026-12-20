@@ -7,9 +7,10 @@ sidebar:
 
 > **Included free** on every install.
 
-A person asks for a sign-in link, receives it by email, and opens it in LyEve Console, which redeems it for a session. Each link works once and
+A person asks for a sign-in link and receives it by email. They open it in
+LyEve Console, which trades it for a session. Each link works once and
 expires after 10 minutes by default. An account with two-factor
-authentication is still asked for its code, and a link issued for one tenant
+authentication still has to enter its code. A link issued for one tenant
 never signs anyone into another.
 
 :::tip[Best for]
@@ -29,62 +30,79 @@ never signs anyone into another.
 :::
 
 :::caution[Beta]
-Magic link sign-in is in beta. A link that does not arrive cannot be read from
-the log: without a mail relay the logged link has its token replaced by
-`[REDACTED]`.
+Magic link sign-in is in beta. Without a way to send email, no link reaches
+anyone, and the log cannot help: the engine logs the link with its token
+replaced by `[REDACTED]`.
 :::
 
 ## In the console
 
-1. On the sign-in page, choose **Email me a sign-in link**.
-2. Enter the account's address and choose **Email me a link**. If your
-   organization's identity provider created the account and the console's
-   address does not already name your organization, enter its short name in
-   **Organization (optional)**. The console shows that field when it runs
-   with `SIGN_IN_ORGANIZATION=true`.
-3. Open the link from the email. On **Sign in with your link**, choose
-   **Continue** to finish signing in on that device.
+1. On the console's sign-in page, choose **Email me a sign-in link**.
+   The **Sign in with an email link** page opens.
+2. Enter the account's address in **Email** and choose **Email me a link**.
+   The page says a sign-in link is on its way if an account exists for that
+   address.
+3. Open the link from the email. The **Sign in with your link** page opens.
+4. Choose **Continue**. The console opens signed in, on the dashboard.
 
 ![The Sign in with an email link page with an email address entered and the Email me a link button.](images/magic-link-sign-in.png)
+
+![The Sign in with your link page with the Continue button and the Request a new link link.](images/magic-link-verify.png)
+
+The page in step 2 also shows **Organization (optional)** when the console
+runs with `SIGN_IN_ORGANIZATION=true`. Fill it in only when your organization's identity provider created your
+account and the console's address does not already name your organization.
+Enter the organization's short name.
 
 ## How it works
 
 | Step | What happens |
 |---|---|
-| Request | The console posts the address, and the organization when one was entered, to `/api/admin/auth/magic-link/request`. The answer is the same whether or not the account exists, and whether or not another tenant holds the address. |
-| Email | The link `<LYEVE_CONSOLE_URL>/auth/magic-link/verify?token=<token>` is mailed, stating how long it works. |
-| Redeem | The person submits the page the link opens, and the console redeems the token for a session. A mail scanner that only opens the link does not use it up. |
-| Second factor | An account with MFA gets a challenge and is asked for its code on the same page. |
+| Request | The console sends the address, and the organization if one was entered, to `/api/admin/auth/magic-link/request`. The answer is the same whether or not the account exists, and whether or not another tenant holds the address. |
+| Email | The link `<LYEVE_CONSOLE_URL>/auth/magic-link/verify?token=<token>` is mailed with a line that says how long it works. |
+| Redeem | The person chooses **Continue** on the page the link opens, and the console trades the token for a session. A mail scanner that only opens the link does not use it up. |
+| Second factor | An account with MFA gets a challenge and enters its code on the same page. |
 
 ## Turn it on
 
 Magic link sign-in runs on every install. It needs two things to work end to
 end:
 
-- **A way to send email.** With the [email](email.md) feature configured,
-  links go through it as the tenant's `magic-link` template, whose wording and
-  design are yours to change. See
-  [required templates](email.md#required-templates). Otherwise set `SMTP_HOST`, `SMTP_PORT` and `SMTP_FROM`,
-  plus `SMTP_USER` and `SMTP_PASS` if your relay needs them. A relay on
-  loopback or a private network also needs `SMTP_ALLOWED_PRIVATE_NETWORKS`.
-  Without it no link is sent, and the log says
-  `SMTP host resolves to a restricted address`. See
-  [send through one relay](email.md#send-through-one-relay).
+- **A way to send email.** Set up the [email](email.md) feature, either with
+  the `SMTP_*` settings for one relay or with a mail provider. Links go out as
+  the tenant's `magic-link` template, whose wording and design are yours to
+  change (see [required templates](email.md#required-templates)). For one
+  relay, set `SMTP_HOST` and `SMTP_FROM`. `SMTP_PORT` defaults to `587`. Add
+  `SMTP_USER` and `SMTP_PASS` if your relay needs them. A relay on loopback or
+  a private network also needs `SMTP_ALLOWED_PRIVATE_NETWORKS`. Without it no
+  link is sent, and the log says `SMTP host resolves to a restricted address`.
+  See [send through one relay](email.md#send-through-one-relay).
 - **The console's public address.** Set `LYEVE_CONSOLE_URL` to the address
-  people open the console at. In production it is required and must use
-  `https`, and magic link sign-in refuses to start without it. Outside
-  production it defaults to `http://localhost:5173`.
+  people open the console at, such as `https://admin.example.com`. Every link
+  points there. In production it is required and must use `https`, and magic
+  link sign-in refuses to start without it. Outside production it defaults to
+  `http://localhost:5173`.
 
 ## Try it
+
+Use an account that someone created after first-run setup. On the current
+release, an install without `MULTI_TENANT=true` gives the super admin that
+first-run setup creates no tenant. That account cannot sign in with a link,
+and the redeem step answers `403`.
 
 <div class="paths">
 <div data-path="console">
 
 1. On the console's sign-in page, choose **Email me a sign-in link**.
 2. Enter your address in **Email** and choose **Email me a link**. The page
-   says a link is on its way if an account exists for that address.
+   says a sign-in link is on its way if an account exists for that address.
 3. Open the link from the email. On **Sign in with your link**, choose
-   **Continue**, and the console opens signed in.
+   **Continue**. The console opens signed in, on the dashboard.
+
+Step 3 can refuse the link. That happens when the address has no account in
+the link's tenant, or when the account cannot sign in with a link. The page
+then shows **You cannot sign in to this account with an emailed link. Sign in
+with your password instead.**
 
 </div>
 <div data-path="api">
@@ -100,16 +118,19 @@ Both routes are public and need `Content-Type: application/json`.
    ```
 
    ```json
-   { "message": "if the email exists, a magic link has been sent" }
+   {"message":"if the email exists, a magic link has been sent"}
    ```
+
+   An address with no account gets the same answer.
 
    An account that a tenant's identity provider created is reached only
    through its tenant. When the hostname you call does not name that tenant,
    add `"tenant": "<tenant slug>"` to the body. A tenant the hostname names
-   wins over the field, and with `MAGIC_LINK_REQUIRE_RESOLVED_TENANT=true` the
+   wins over the field. With `MAGIC_LINK_REQUIRE_RESOLVED_TENANT=true`, the
    field is not read.
 
-2. Open the email and copy the `token` from the link.
+2. Open the email. Copy the value after `token=` in the link. That value is
+   the token.
 
 3. Redeem it:
 
@@ -120,18 +141,17 @@ Both routes are public and need `Content-Type: application/json`.
    ```
 
    ```json
-   {
-     "access_token": "eyJhbGciOi...",
-     "is_new_user": false,
-     "user_id": "1c5e2a7b-8f3d-4e9a-b6c0-3d2f1a8e7b45",
-     "email": "you@example.com"
-   }
+   {"access_token":"eyJhbGciOi...","is_new_user":false,"user_id":"7361bd8d-a99d-4659-85ec-38eb315de7a1","email":"you@example.com"}
    ```
 
-   Use `access_token` as a bearer token on both APIs.
+   `access_token` is the session. Send it as a bearer token on both APIs.
+   `is_new_user` is `true` only when this redemption created the account.
 
-4. Redeem the same token again. The answer is `400` with
-   `invalid or expired magic link`.
+4. Redeem the same token again. The answer is `400`:
+
+   ```json
+   {"code":"bad_request","error":"invalid or expired magic link"}
+   ```
 
 </div>
 </div>
@@ -141,32 +161,49 @@ Both routes are public and need `Content-Type: application/json`.
 <div class="paths">
 <div data-path="console">
 
-After **Continue**, an account with MFA gets **Two-factor verification**.
-Enter the code from your authenticator app, or a backup code, in
-**Authenticator code** and choose **Verify**.
+1. After **Continue**, an account with MFA sees **Two-factor verification**.
+2. Enter the code from your authenticator app, or a backup code, in
+   **Authenticator code**.
+3. Choose **Verify**. The console opens signed in, on the dashboard.
 
 </div>
 <div data-path="api">
 
-When the account has MFA, the redeem answer is a challenge:
+1. Redeem the link as in [Try it](#try-it). When the account has MFA, the
+   answer is a challenge instead of a session:
 
-```json
-{ "mfa_required": true, "challenge_token": "eyJ...", "mfa_methods": ["totp"] }
-```
+   ```json
+   {"mfa_required":true,"challenge_token":"eyJhbGci...","mfa_methods":["totp"]}
+   ```
 
-Finish with `POST /api/admin/auth/mfa-verify` and
-`{"challenge_token": "...", "code": "123456"}`.
+2. Send `challenge_token` and the code from the authenticator app, or a
+   backup code:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/auth/mfa-verify \
+     -H "Content-Type: application/json" \
+     -d '{"challenge_token": "<challenge_token>", "code": "123456"}'
+   ```
+
+   ```json
+   {"csrf_token":"ma6owYcb...","refresh_token":"bd3452d8...","token":"eyJhbGci..."}
+   ```
+
+   `token` is the session. Send it as a bearer token on both APIs.
 
 </div>
 </div>
 
-If the instance cannot tell whether the account has a second factor, it
+The link is used up when the challenge is issued. A sign-in that does not
+finish starts again from a new link.
+
+If the instance cannot check whether the account has a second factor, it
 answers `503` and issues no session. The link is not used up, so the same link
 works once the check runs again.
 
 ## Let new people sign up with a link
 
-Set `MAGIC_LINK_AUTO_CREATE=true` and list their roles in
+Set `MAGIC_LINK_AUTO_CREATE=true`, and list the roles new accounts get in
 `MAGIC_LINK_AUTO_CREATE_ROLES`, such as `editor`. The first link an unknown
 address redeems creates the account, and the answer carries
 `"is_new_user": true`. If the list names `admin` or `super_admin`, the whole
@@ -174,10 +211,12 @@ list is dropped and new accounts get no roles.
 
 The account belongs to the link's tenant alone, so the same address can sign up
 in each tenant. A link requested with `tenant` in the body never creates an
-account: under a tenant named that way, only an address that already has an
+account. Under a tenant named that way, only an address that already has an
 account there gets a link.
 
 ## Settings
+
+Set these in the engine's environment.
 
 | Variable | What it does | Default |
 |---|---|---|
@@ -187,12 +226,11 @@ account there gets a link.
 | `MAGIC_LINK_AUTO_CREATE_ROLES` | Comma-separated roles for accounts created that way. | none |
 | `MAGIC_LINK_ALLOWED_HOSTS` | Comma-separated hostnames links may be built on. A request from a listed host that resolves to the same tenant gets a link on that host, which works only there. Any other request gets a link on `LYEVE_CONSOLE_URL`. | none |
 | `MAGIC_LINK_REQUIRE_RESOLVED_TENANT` | `true` refuses to issue or redeem a link unless the request's hostname resolves a tenant. Turn it on only with domain routing set up. | `false` |
-| `MAGIC_LINK_RETENTION_DAYS` | Days the sign-in history is kept. `0` or less keeps everything. | `365` |
-| `MAGIC_LINK_TOKEN_RETENTION_MINUTES` | Minutes after it was created that a link record is removed, checked every 15 minutes. | `60` |
+| `MAGIC_LINK_RETENTION_DAYS` | Days the sign-in history is kept. `0` or less keeps everything, link records included. | `365` |
+| `MAGIC_LINK_TOKEN_RETENTION_MINUTES` | Minutes after its creation that a used or expired link record is removed. The sweep runs every 15 minutes. | `60` |
 | `TRUSTED_PROXIES` | CIDRs whose `X-Forwarded-For` is trusted for the client address in the history and the per-address limits. | none |
 
-Magic link sign-in runs on every install. If you set `LYEVE_PLUGINS`, include
-`magic-link` in it.
+If you set `LYEVE_PLUGINS`, include `magic-link` in it.
 
 ## Rate limits
 
@@ -204,7 +242,8 @@ Magic link sign-in runs on every install. If you set `LYEVE_PLUGINS`, include
 | The request route | 5 per second, burst 10, per client address. |
 | The redeem route | 10 per second, burst 20, per client address. |
 
-A super admin can change the first three under [rate limiting](rate-limiting.md).
+With `rate-limit-pro`, a super admin can change the first three under
+[the sign-in protections](rate-limiting.md#the-sign-in-protections).
 `PUBLIC_RATE_LIMITS` changes the two per-route limits.
 
 ## Errors
@@ -212,7 +251,7 @@ A super admin can change the first three under [rate limiting](rate-limiting.md)
 | Status | Message | Cause |
 |---|---|---|
 | `400` | `invalid or expired magic link` | The link was used, expired, or opened on another host or tenant. |
-| `403` | `authentication failed` | The account is disabled or expired, its provider has not signed it in within the tenant's [sign-in window](../integrations/oauth-sso.md#sign-in-without-the-provider), or it is unknown while `MAGIC_LINK_AUTO_CREATE` is off. |
+| `403` | `authentication failed` | The account is disabled or expired, or its provider has not signed it in within the tenant's [sign-in window](../integrations/oauth-sso.md#sign-in-without-the-provider). Also when no account in the link's tenant holds the address while `MAGIC_LINK_AUTO_CREATE` is off. The link is used up. |
 | `429` | `too many magic link requests - try again in 15 minutes` | Over a request limit. |
 
 <details>
@@ -221,10 +260,12 @@ A super admin can change the first three under [rate limiting](rate-limiting.md)
 | Status | Message |
 |---|---|
 | `400` | `invalid JSON body`, `email is required`, `invalid email format`, `token is required` |
+| `400` | `failed to create magic link`. `MAGIC_LINK_REQUIRE_RESOLVED_TENANT` is on and the hostname resolves no tenant. |
 | `415` | `unsupported media type, expected application/json or multipart/form-data` for most body types, or `content-type must be application/json` for `multipart/form-data` |
 | `429` | `too many magic link attempts - try again later` |
 | `429` | `rate limit exceeded` (a per-route limit) |
 | `503` | `authentication is temporarily unavailable`. The two-factor check could not run. Try the same link again. |
+| `503` | `authentication failed` or `invalid or expired magic link`. The database could not be read. Try the same link again. |
 | `503` | `magic link sign-in is not configured`. `LYEVE_CONSOLE_URL` is not set. |
 
 </details>

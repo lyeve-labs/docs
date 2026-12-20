@@ -10,7 +10,7 @@ capability_of: content
 
 A release is a named set of entries that change together. Use one for a launch:
 the new product pages go live and the old ones go back to draft in one action.
-Mark each entry `publish` or `unpublish`, then publish the release now or
+Mark each entry `publish` or `unpublish`. Then publish the release now, or
 schedule it for a set time. If any entry fails, every entry is put back where
 it was.
 
@@ -44,19 +44,20 @@ A release changes its entries in two stages:
 | Stage | What happens |
 |---|---|
 | In the console and the Admin API | Every entry changes status in one transaction. Either all of them show the new status or none does. |
-| In what the Content API and GraphQL serve | The entries follow one at a time, usually within seconds. During that window a reader can see some entries of the release changed and others not yet. |
+| In what the Content API and GraphQL serve | The entries follow one at a time, usually within seconds. During that window a reader can see some entries changed and others not yet. |
 
-- If an entry fails in the second stage, every entry is put back where it was,
-  in the console and the Admin API and in what the APIs serve. The release is marked `failed` with
-  the reason, and you can fix it and publish again.
+- If an entry fails in the second stage, every entry is put back where it was.
+  That holds in the console, in the Admin API and in what the APIs serve. The
+  release is marked `failed` with the reason. You can fix it and publish again.
 - An entry someone changed again after the release started is left as they left
   it.
 - If the instance stops partway, the release finishes going out a few minutes
   after it starts again.
-- Each entry that changes gets an audit entry, and a revision when
-  [content history](content-history.md) is on for its content type. It sends
-  the same event a single publish sends, so webhooks, flows and search see
-  every entry.
+- Each entry that changes gets a row in the content activity log while that
+  log is on. It also gets a revision when [content history](content-history.md)
+  is on for its content type.
+- Each entry sends the same event a single publish sends, so webhooks, flows and
+  search see every entry. A release that fails sends no events.
 
 A release moves through these states:
 
@@ -65,31 +66,81 @@ A release moves through these states:
 | `draft` | Being built. Entries can be added and removed. |
 | `scheduled` | Goes out at `scheduled_at`. |
 | `publishing` | Going out now. |
-| `published` | Every entry changed. Each item carries its `previous_status` and its `outcome`. |
-| `failed` | Nothing changed. The release carries the reason. |
+| `published` | Gone out. Each item carries its `previous_status` and its `outcome`. |
+| `failed` | Nothing changed, because every entry was put back. `failure_reason` says why. You can still edit it, schedule it or publish it again. |
 | `canceled` | Canceled before it went out. |
+
+When a release goes out, each item gets an `outcome`:
+
+| `outcome` | Meaning |
+|---|---|
+| `applied` | The entry changed status. |
+| `unchanged` | The entry already had the status the release asked for. |
+| `skipped` | The entry was deleted after it was added to the release. |
+| `skipped_no_drafts` | The entry was marked `unpublish`, but its content type has no draft and publish, so it was left as it is. |
+| `refused` | A hook on the entry's content type refused the change. The rest of the release still went out. |
+| `reverted` | The release failed, and the entry was put back. |
 
 ## Try it
 
-Run this on an install whose license carries `content-pro`. For the console steps, you are
-signed in to LyEve Console as an `admin` or `super_admin`. For the API steps, you need a
-token in `TOKEN`. The [quickstart](../getting-started/quickstart.md) shows how to get one.
-Create two draft entries first, as in [Content lifecycle](content-lifecycle.md#try-it). For
-the API steps, copy their ids into `PAGE_A` and `PAGE_B`.
+You need an install whose license carries `content-pro`.
 
-**1. Build a release that publishes both.**
+- For the console steps, sign in to LyEve Console as an `admin` or `super_admin`.
+- For the API steps, put a token in `TOKEN`. The [quickstart](../getting-started/quickstart.md)
+  shows how to get one.
+
+You also need the `story` content type, with draft and publish on. Create it as in step 1 of
+[Content lifecycle](content-lifecycle.md#try-it).
+
+**1. Create two draft entries.**
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Content** and choose the **story** content type.
+2. Choose **New entry**.
+3. Enter `Page A` in **Title** and choose **Create**.
+4. Create a second entry the same way, with the title `Page B`.
+
+The **story** list shows both entries. Their **Status** column reads `draft`.
+
+</div>
+<div data-path="api">
+
+Each command creates one entry and saves its `id` in a variable. The commands use
+[jq](https://jqlang.org/) to read the `id`.
+
+```bash
+PAGE_A=$(curl -s -X POST http://localhost:3001/api/admin/content \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"schema": "story", "slug": "page-a", "title": "Page A", "body": {"title": "Page A"}}' | jq -r .id)
+PAGE_B=$(curl -s -X POST http://localhost:3001/api/admin/content \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"schema": "story", "slug": "page-b", "title": "Page B", "body": {"title": "Page B"}}' | jq -r .id)
+echo "$PAGE_A $PAGE_B"
+```
+
+The last line prints the two ids.
+
+</div>
+</div>
+
+**2. Build a release that publishes both.**
 
 <div class="paths">
 <div data-path="console">
 
 1. Open **Delivery > Releases** and choose **New release**.
 2. Enter `Spring launch` in **Name** and choose **Create**. The release's page opens.
-3. Choose **Include entry**. Pick the first entry under **Entry**, keep **Publish it** under
-   **When the release publishes**, and choose **Include**. The page confirms **Entry added to
-   the release.**
-4. Include the second entry the same way.
+3. Choose **Include entry**. The **Include an entry** drawer opens.
+4. Open the **Entry** list and pick **Page A**. You can type part of the title to find it.
+5. Keep **Publish it** under **When the release publishes**, and choose **Include**.
+6. Include **Page B** the same way.
 
-**Entries (2)** lists both, and the **Does** column reads **Publishes**.
+The page confirms **Entry added to the release.** after each one. **Entries (2)** lists
+both entries, and their **Does** column reads **Publishes**.
 
 </div>
 <div data-path="api">
@@ -101,18 +152,28 @@ curl -X POST http://localhost:3001/api/admin/content/releases \
   -d '{"name": "Spring launch", "items": [{"entry_id": "'"$PAGE_A"'", "action": "publish"}, {"entry_id": "'"$PAGE_B"'", "action": "publish"}]}'
 ```
 
-The answer is `201` with `"status": "draft"` and `"item_count": 2`. Copy its `id` into
-`RELEASE_ID`.
+The answer is `201` with the new release. These are its main fields:
+
+```json
+{"id":"0d93b5f2-7702-4670-a890-68ab6e62a208","tenant_id":"default","name":"Spring launch","description":"","status":"draft","item_count":2}
+```
+
+The answer also carries who created the release and when, and lists each entry under
+`items`. Copy the `id` from your answer into `RELEASE_ID`.
 
 </div>
 </div>
 
-**2. Publish it now.**
+**3. Publish it now.**
 
 <div class="paths">
 <div data-path="console">
 
-Choose **Publish now** and confirm. The page reads **Release published.**
+1. Choose **Publish now**. A dialog asks **Publish release Spring launch now?**
+2. Choose **Publish now** in the dialog.
+
+The page reads **Release published.** The status badge reads **Published**, and the
+**Outcome** column reads `applied` for both entries.
 
 </div>
 <div data-path="api">
@@ -122,20 +183,28 @@ curl -X POST http://localhost:3001/api/admin/content/releases/$RELEASE_ID/publis
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is the release with `"status": "published"`, and each item reports
-`"previous_status": "draft"` and `"outcome": "applied"`. Both entries now read
-`"status": "published"` on `GET /api/admin/content/{id}`.
+The answer is the release with `"status": "published"`. Each item reports the status its
+entry had before (`previous_status`) and what happened to it (`outcome`):
+
+```json
+{"status":"published","published_at":"2026-12-19T06:29:04.476445Z","item_count":2,"items":[{"entry_id":"7b615c67-f4b8-4c94-a522-f9b7313d3de5","action":"publish","previous_status":"draft","outcome":"applied"},{"entry_id":"8fccad32-84c7-4a7c-9afe-25bf718a7c36","action":"publish","previous_status":"draft","outcome":"applied"}]}
+```
+
+Both entries now read `"status": "published"` on `GET /api/admin/content/{id}`.
 
 </div>
 </div>
 
-**3. Build and publish a second release that takes the first entry down.**
+**4. Build and publish a second release that takes Page A down.**
 
 <div class="paths">
 <div data-path="console">
 
-Create a release named `Retire page A`. Choose **Include entry**, pick the first entry, choose
-**Unpublish it** and choose **Include**. Then choose **Publish now** and confirm.
+1. In **Delivery > Releases**, create a release named `Retire page A`.
+2. Choose **Include entry** and pick **Page A** under **Entry**.
+3. Choose **Unpublish it** under **When the release publishes**, then choose **Include**.
+   The **Does** column reads **Unpublishes**.
+4. Choose **Publish now**, then **Publish now** in the dialog.
 
 </div>
 <div data-path="api">
@@ -147,31 +216,37 @@ curl -X POST http://localhost:3001/api/admin/content/releases \
   -d '{"name": "Retire page A", "items": [{"entry_id": "'"$PAGE_A"'", "action": "unpublish"}]}'
 ```
 
-Publish it with `.../publish` as in step 2.
+Copy the new release's `id` into `RELEASE_ID`. Then publish it with the command from
+step 3. Its item reports `"previous_status": "published"` and `"outcome": "applied"`.
 
 </div>
 </div>
 
-The first entry is a draft again and leaves the Content API list.
+Page A is a draft again, and the Content API no longer serves it.
 
-**4. See a conflict.** Build two more releases that each hold the second entry. Schedule one
-of them, then look at the other.
+**5. See a conflict.** Build two more releases that each hold Page B. Schedule one of them,
+then look at the other.
 
 <div class="paths">
 <div data-path="console">
 
-1. Create two releases as in step 1, and include the second entry in each.
-2. On one of the two releases, pick a date and a time under **Publish at** and choose
-   **Schedule**. The card shows when it goes out, in UTC, with **Unschedule** beside it.
-3. Open the other release. Its **Conflicts** card says that a conflict stops the release,
-   with **Open the other release**. **Publish now** and **Schedule** stay off until you take
-   the entry out of one of them.
+1. Create two releases as in step 2, and include **Page B** in each.
+2. Open the first one. Under **Schedule**, open the **Publish at** calendar, which reads
+   **Choose a date**, and pick a future day.
+3. Type the hour and the minute beside the date, then choose **Schedule**. The card reads
+   **Goes out** with the time in UTC, and **Unschedule** appears beside it.
+4. Open the second release. Its **Conflicts** card reads **1 conflict stops this release
+   from publishing.**
+
+The card names Page B, marks it **Blocks** and says **Another scheduled release also moves
+it.** **Open the other release** links to the first release. **Publish now** and
+**Schedule** stay off on the second release until you take Page B out of one of the two.
 
 </div>
 <div data-path="api">
 
-Create the two releases. Run this twice, and copy each answer's `id` into `OTHER_RELEASE_ID`
-and `THIRD_RELEASE_ID`:
+Create the two releases. Run this twice. Copy the first answer's `id` into `OTHER_RELEASE_ID`
+and the second one's into `THIRD_RELEASE_ID`:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/content/releases \
@@ -180,7 +255,7 @@ curl -X POST http://localhost:3001/api/admin/content/releases \
   -d '{"name": "Page B release", "items": [{"entry_id": "'"$PAGE_B"'", "action": "publish"}]}'
 ```
 
-Schedule the first:
+Schedule the first one:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/content/releases/$OTHER_RELEASE_ID/schedule \
@@ -197,11 +272,11 @@ curl http://localhost:3001/api/admin/content/releases/$THIRD_RELEASE_ID/conflict
 ```
 
 ```json
-{"data": [{"entry_id": "059b65ff-...", "kind": "other_release", "at": "2027-11-01T09:00:00Z", "release_id": "68dee079-...", "detail": "another scheduled release moves the entry"}]}
+{"data":[{"entry_id":"8fccad32-84c7-4a7c-9afe-25bf718a7c36","kind":"other_release","at":"2027-11-01T09:00:00Z","release_id":"9346a494-f123-457d-b2a2-8f414b5ad241","detail":"another scheduled release moves the entry"}]}
 ```
 
-Scheduling or publishing that release answers `409` until you take the entry out of one of
-them.
+`entry_id` is Page B, and `release_id` is the first release. Scheduling or publishing the
+second one answers `409` until you take Page B out of one of them.
 
 </div>
 </div>
@@ -210,24 +285,26 @@ them.
 
 ## Build a release
 
-`name` is required, at most 255 characters, and `description` is optional. A release holds up
-to 500 entries.
+`name` is required, at most 255 characters. `description` is optional, at most 4,096
+characters. A release holds up to 500 entries.
 
 <div class="paths">
 <div data-path="console">
 
-**Include entry** offers the most recently changed entries, by collection, and finds one by
-title, slug or ID. An older entry is added from its own page: the entry's **Release** card
-takes a **Release** and **When it goes out**, then **Add to release**. The remove button on an
-entry's row takes it out, and the page confirms **Entry removed from the release.** To change
-what an entry does, remove it and include it again. **Edit** changes the **Name** and the
-**Description**.
+- **Include entry** lists the 200 most recently changed entries, grouped by content type.
+  Type a title, slug or ID to find one.
+- Add an older entry from its own page. On the entry's **Release** card, pick a
+  **Release**, pick **When it goes out**, and choose **Add to release**.
+- The **X** at the end of an entry's row takes the entry out. The page confirms **Entry
+  removed from the release.**
+- To change what an entry does, remove it and include it again.
+- **Edit** changes the **Name** and the **Description**.
 
 </div>
 <div data-path="api">
 
-`items` is optional on the create. Add an entry later, or change the action of one already in
-the release:
+`items` is optional when you create a release. This adds an entry later. For an entry already
+in the release, it changes the action:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/content/releases/$RELEASE_ID/items \
@@ -242,16 +319,24 @@ curl -X POST http://localhost:3001/api/admin/content/releases/$RELEASE_ID/items 
 </div>
 </div>
 
-Entries can change only while the release is a `draft` or `scheduled`.
+Entries can change only while the release is `draft`, `scheduled` or `failed`. An entry whose
+content type has no draft and publish cannot be added with `unpublish`.
 
 ## Schedule it
 
 <div class="paths">
 <div data-path="console">
 
-Under **Schedule**, pick a date and a time in **Publish at** and choose **Schedule**.
-**Unschedule** returns the release to draft, and **Cancel release** cancels it before it goes
-out.
+1. Open a draft release.
+2. Under **Schedule**, open the **Publish at** calendar, which reads **Choose a date**, and
+   pick the day.
+3. Type the hour and the minute beside it, in your local time.
+4. Choose **Schedule**.
+
+The page confirms **Release scheduled.** The card shows the time in UTC.
+
+- **Unschedule** returns the release to draft.
+- **Cancel release** cancels it before it goes out.
 
 </div>
 <div data-path="api">
@@ -264,12 +349,12 @@ curl -X POST http://localhost:3001/api/admin/content/releases/$RELEASE_ID/schedu
 ```
 
 The release reports the time as `scheduled_at`. `DELETE .../schedule` returns a scheduled
-release to draft, and `.../cancel` cancels it before it goes out.
+release to draft. `POST .../cancel` cancels it before it goes out.
 
 </div>
 </div>
 
-The time must be in the future.
+The time must be in the future. Scheduling a `failed` release clears its `failure_reason`.
 
 ## Conflicts
 
@@ -289,7 +374,7 @@ Any conflict but `entry_missing` refuses the request with `409`:
 {
   "error": "the release has conflicts with other schedules",
   "conflicts": [
-    {"entry_id": "...", "kind": "other_release", "at": "2027-11-01T09:00:00Z", "release_id": "...", "detail": "another scheduled release moves the entry"}
+    {"entry_id": "8fccad32-84c7-4a7c-9afe-25bf718a7c36", "kind": "other_release", "at": "2027-11-01T09:00:00Z", "release_id": "9346a494-f123-457d-b2a2-8f414b5ad241", "detail": "another scheduled release moves the entry"}
   ]
 }
 ```
@@ -344,20 +429,24 @@ The ones you are most likely to meet:
 | Status | Message | Cause |
 |---|---|---|
 | `400` | `invalid JSON body` | The body does not parse. |
+| `400` | `validation failed on field ...` | A field is too long, or a create lists more than 500 items. `fields` names each one. |
 | `400` | `unknown release status` | `?status=` names no status above. |
 | `400` | `publish_at is required`, `publish_at must be in the future` | The schedule time is missing or has passed. |
 | `400` | `the release has no entries` | Add an entry before you publish or schedule. |
 | `400` | `a release holds at most 500 entries` | Split it into two releases. |
 | `400` | `an entry in the release does not exist` | Check the `entry_id`. |
 | `402` | `payment_required`, naming `feature:content-pro` | A write that needs `content-pro`. |
+| `403` | `permission denied`, `insufficient scope`, `content type not allowed for this credential` | Your role or token may not change entries of that content type. |
 | `404` | `release not found` | No release with that id in your tenant. |
 | `409` | `the release has conflicts with other schedules` | See [Conflicts](#conflicts). |
-| `409` | `the release has already gone out or was canceled` | Only a draft or scheduled release changes. |
+| `409` | `the release has already gone out or was canceled` | Only a draft, scheduled or failed release changes. |
 | `409` | `the release is being published` | Wait for it to finish. |
+| `409` | `the release changed while it was being published, so publish it again` | The release or one of its entries changed as it started. Publish it again. |
 | `422` | `name is required and at most 255 characters` | Fix the name. |
 | `422` | `each item needs an entry_id and an action of publish or unpublish` | An item in a create is incomplete. |
 | `422` | `entry_id and an action of publish or unpublish are required` | The item you add is incomplete. |
 | `422` | `an entry appears twice in the release` | List each entry once. |
+| `422` | `This content type has no draft and publish, so its entries cannot be unpublished.` | Use `publish` for that entry, or leave it out. |
 | `503` | `the release could not be published and every entry was put back` | Every entry is back where it was. Read the reason on the release and publish again. |
 
 The 402 body in full:

@@ -5,25 +5,28 @@ sidebar:
   order: 1
 ---
 
-The engine is configured with environment variables. This page lists the engine's variables,
-grouped by what you are setting up, with the default the engine applies. Each feature page lists the
-settings of its own feature, and [Feature settings](#feature-settings) says where each one is.
+The engine reads its settings from environment variables. A setting is one named value, such as
+`DATABASE_URL`, and its name is the name of its environment variable. This page lists the
+engine's own settings, grouped by what you are setting up, each with the default the engine uses
+when nothing sets it. Each feature page lists its own settings, and
+[Feature settings](#feature-settings) says where each one is.
 
 ## Start here
 
-Seven variables decide whether the engine starts. Set these first.
+Seven settings decide whether the engine starts. Set these first.
 
 | Variable | What it does | Default |
 |---|---|---|
-| `DATABASE_URL` | Connection string. The scheme picks the database: `postgres://` or `postgresql://`, `mysql://`, or `sqlserver://`. See [supported databases](../deploy/index.md#supported-databases). | required |
-| `JWT_SECRET` | Fallback token signing secret, at least 16 characters. Sessions are signed with an Ed25519 key the engine creates at `JWT_KEY_PATH`, but the engine refuses to start without this value. | required |
+| `DATABASE_URL` | Connection string of the database. The scheme picks the database: `postgres://` or `postgresql://`, `mysql://`, or `sqlserver://`. See [supported databases](../deploy/index.md#supported-databases). | required |
+| `JWT_SECRET` | Fallback token signing secret, at least 16 characters. The engine signs sessions with an Ed25519 key it creates at `JWT_KEY_PATH`. It still refuses to start without this value. | required |
 | `ENCRYPTION_KEY` | Encrypts stored credentials with AES-256-GCM. At least 32 characters and different from `JWT_SECRET`. A new value makes the stored credentials unreadable, so generate it once. | required |
 | `APP_ENV` | `production` or `development`. Production refuses a weak configuration, as listed [below](#what-production-refuses). | `production` |
-| `LYEVE_AUDIT_HMAC_KEY` | Key for the audit log's tamper-evident chain. Exactly 64 hex characters. | required in production |
+| `LYEVE_AUDIT_HMAC_KEY` | Key for the audit log's tamper-evident chain. Exactly 64 characters, the length `openssl rand -hex 32` prints. | required in production |
 | `RATE_LIMIT_RPS` | Requests per second per client address for the global limiter. A tenant's own [rate limit](../features/rate-limiting.md#give-a-tenant-its-own-limit) replaces it for that tenant's requests and is never higher. Unset or `0` turns the limiter off, which production refuses. | unset |
 | `SECURE_COOKIE` | `true` marks cookies `Secure`, sends HSTS and redirects plain HTTP to HTTPS. Production refuses any other value. | `false` |
 
-A minimal production environment, with each secret generated separately:
+A minimal production environment looks like this. Generate each secret separately, and replace
+the database user, password and host with your own:
 
 ```bash
 DATABASE_URL="postgres://lyeve:<password>@db.example.com:5432/lyeve?sslmode=require"
@@ -35,9 +38,12 @@ SECURE_COOKIE=true
 LYEVE_CONSOLE_URL="https://admin.example.com"
 ```
 
-For a local try, set `APP_ENV=development` and the production checks are skipped. A
-[stateless](../deploy/stateless-mode.md) engine needs neither `DATABASE_URL`, `JWT_SECRET` nor
-`ENCRYPTION_KEY`.
+`LYEVE_CONSOLE_URL` is the address people open LyEve Console at. It is described under
+[Network and proxies](#network-and-proxies).
+
+To try the engine on your own machine, set `APP_ENV=development`, and the production checks are
+skipped. A [stateless](../deploy/stateless-mode.md) engine needs neither `DATABASE_URL`,
+`JWT_SECRET` nor `ENCRYPTION_KEY`.
 
 ### What production refuses
 
@@ -49,13 +55,14 @@ With `APP_ENV` unset or `production`, the engine does not start when:
 - `JWT_EXPIRY_SECS` is above `3600`.
 - `DATABASE_URL` or `DATABASE_REPLICA_URL` signs in as the database's default superuser:
   `postgres` on PostgreSQL, `root` on MySQL, `sa` on SQL Server.
-- The signing key file at `JWT_KEY_PATH` is readable by group or others, or cannot be created.
+- The signing key file at `JWT_KEY_PATH` grants any access to group or others, or cannot be
+  created.
 - `LYEVE_CONSOLE_URL` is set and does not start with `https://`.
 
 In every environment, the engine does not start when:
 
 - `APP_ENV` is set to anything other than `production` or `development`.
-- `ENCRYPTION_KEY` is unset. The engine then uses `JWT_SECRET` in its place, and the two may
+- `ENCRYPTION_KEY` is unset. The engine would use `JWT_SECRET` in its place, and the two may
   not be equal.
 - `JWT_SECRET` is shorter than 16 characters, or `ENCRYPTION_KEY` shorter than 32, or the two
   are equal.
@@ -64,62 +71,180 @@ In every environment, the engine does not start when:
 - Any of these secrets is a placeholder: `secret`, `password` or `default`, or a value containing
   `changeme`, `change-me`, `change-this`, `replace-me`, `replaceme`, `your-secret`,
   `dev-secret`, `insecure`, `example` or `placeholder`.
+- `LYEVE_SETUP_TOKEN` is set and shorter than 16 characters.
+- `LYEVE_CONSOLE_KEY` or `LYEVE_CONSOLE_KEY_PREVIOUS` is set and shorter than 32 characters,
+  or `LYEVE_CONSOLE_KEY_PREVIOUS` is set without `LYEVE_CONSOLE_KEY`.
 - `LYEVE_CONSOLE_KEY` and `ADMIN_CONSOLE_KEY`, or `LYEVE_CONSOLE_KEY_PREVIOUS` and
   `ADMIN_CONSOLE_KEY_PREVIOUS`, are both set to different values.
+- `LYEVE_CONSOLE_URL` is set and is not an `http://` or `https://` URL with a host, or it
+  carries a query, a fragment or a user name.
+- Only one of `TLS_CERT_FILE` and `TLS_KEY_FILE` is set.
 - `CORS_ORIGINS` contains `*`.
 - `JWT_ALG`, `PASSWORD_HASH_ALGO`, `STORAGE_DRIVER` or `DATABASE_DRIVER` names a value the
   engine does not support.
 - One of the engine's numbers or durations does not parse. A few, such as the `POOL_*` and
   `HEALTH_*` values, fall back to their default instead.
 
-A production engine starts but logs a warning on every boot when `LYEVE_CONSOLE_URL` is unset,
-and when a PostgreSQL `DATABASE_URL` sets no `sslmode` or one other than `require`,
-`verify-ca` or `verify-full`.
+A production engine starts but logs a warning on every boot in two cases:
+
+- `LYEVE_CONSOLE_URL` is unset.
+- A PostgreSQL `DATABASE_URL` sets no `sslmode`, or sets one other than `require`, `verify-ca`
+  or `verify-full`.
 
 ## Where settings come from
 
-The engine reads each setting from four places. The highest one that has it wins:
+The engine reads each setting from four places, called layers. The highest layer that has the
+setting wins:
 
 1. **An environment variable.** A variable set to an empty value turns the setting off, and no
    lower layer fills it back in.
 2. **The YAML file**, `lyeve.yaml`. It wins over LyEve Console unless the value is tagged
    `!overridable`.
-3. **The console**, which holds what a feature's configuration form saved.
+3. **The console**, which holds what was saved on the **Configuration** page, with
+   `PUT /api/admin/config`, or on a feature's configuration form.
 4. **The built-in default.**
 
-The engine reads the variables in the engine tables on this page once, at startup, before it
-connects to the database. Set them in the environment or the file, and restart to change them.
-A feature's settings, such as the mail relay or the idempotency TTLs, can also be saved in the
-console. A setting the feature reads each time it uses it applies at once. One it reads only
-when it starts applies at the next restart. Three are kept until a restart on purpose, because
-changing them under a running server breaks something that cannot be undone:
+A setting the engine reads each time it uses it applies as soon as it is saved in the console.
+A setting it reads only while it starts applies at the next restart. The console marks those
+with "Read when the engine starts."
+
+Some settings are used before the engine can read the console layer, so only an environment
+variable or the file sets them. The console still offers a field for most of them, but a value
+saved there is never used:
+
+- every variable in the [Database](#database) section, and `DB_WARMUP_PARALLELISM`. The `POOL_*`
+  variables come only from the environment.
+- `ENCRYPTION_KEY`, `JWT_KEY_PATH`, `APP_ENV`, `MULTI_TENANT`, `LYEVE_MODE` and `INSTANCE_ID`
+- `ADMIN_LISTEN_ADDR` and `API_LISTEN_ADDR`
+- `STORAGE_DRIVER`, `STORAGE_LOCAL_PATH` and `STORAGE_BASE_URL`
+- the license settings: `LYEVE_LICENSE_KEY`, `LYEVE_LICENSE_CACHE_DIR` and
+  `LYEVE_LICENSE_SERVER_URL`
+- tracing: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_INSECURE`,
+  `TRACING_SAMPLING_RATE` and `TRACING_TENANT_SAMPLING_RATES`
+- `LYEVE_OUTBOUND_ALLOW_CGNAT`, the `BACKPRESSURE_*` variables, `MEMORY_LIMIT_BYTES` and
+  `CPU_QUOTA`
+
+Three feature settings also wait for a restart on purpose, because changing them under a
+running server breaks something that cannot be undone:
 
 - the WebAuthn relying party (every registered passkey stops working)
 - the encryption key (stored credentials become unreadable)
 - the idempotency keyspace and backend (a retry stops finding its record, so the request runs
   twice)
 
-**Settings > Configuration** in the console shows every setting with its value and the
-layer it came from, and saves into the console layer:
+## See and save a setting
+
+Only a super admin can see and save settings. A setting that an environment variable sets
+cannot be saved here unless `LYEVE_OVERRIDABLE` names it. Neither can one that the file sets
+without `!overridable`. [Change a
+setting](../how-to/change-a-setting.md) covers changing a setting where your deployment keeps it.
+
+<div class="paths">
+<div data-path="console">
+
+1. In the console's sidebar, open **Settings**, then **Configuration**. The page is also listed
+   under **Engine** on the **Settings** page.
+2. Read the badges under **Where the values come from**. They count the settings set by the
+   environment, by files and on this page ("saved here"), and how many you can edit.
+3. Type part of a name or description into the **Name or what it does** box, such as
+   `flow_run`. The list shows only the settings that match.
+4. Read the row of the setting. Its key is on the left and its source on the right:
+   **environment**, a file name and line, **saved here** or **default**. Below are its
+   description, its default and how to write it as a variable or in the file.
+5. To change it, type the new value in the row's field and select **Save**. The button stays
+   disabled until the value differs from the stored one.
+6. The row now reads **saved here** and shows "Saved. It applies now." A setting read at start
+   shows "Saved. It applies when the engine next restarts."
+
+To return a setting to its default, clear its field and select **Save**. A row with a lock icon
+cannot be edited here, and its last line names the layer that holds it. A credential shows only
+"Stored, not shown."
 
 ![The Configuration page: counts of settings from the environment, the files and the console, and each setting with its value and source.](../how-to/images/configuration.png)
 
-`GET /api/admin/config` (super admin) lists every setting that the environment, the file or the
-console sets, with the layer it came from and, for an engine setting, what it does and its
-default. Secrets show no value. `PUT /api/admin/config` (super admin) saves into
-the console layer and refuses a key a higher layer holds:
+</div>
+<div data-path="api">
+
+1. Get an admin token and keep it in `TOKEN`. The [quickstart](../getting-started/quickstart.md)
+   shows how.
+2. List every setting the engine reads:
 
 ```bash
-curl -X PUT https://admin.example.com/api/admin/config \
+curl http://localhost:3001/api/admin/config \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer has a `settings` array and a `counts` object. Here are the counts and one setting
+from an install that sets 13 variables. A setting nobody sets is listed with the source
+`default`, so the list also shows what you could set:
+
+```json
+{
+  "counts": {"default": 237, "env": 13},
+  "settings": [
+    {
+      "key": "JWT_EXPIRY_SECS",
+      "source": "default",
+      "editable": true,
+      "read_at_start": true,
+      "description": "Access token lifetime, in seconds. Production rejects any value above 3600.",
+      "default": "900 (15 minutes)"
+    }
+  ]
+}
+```
+
+`source` is the layer the value comes from: `env`, `file`, `admin` (saved in the console) or
+`default`. `editable` says whether a save is accepted, and `read_at_start` marks a setting that
+applies at the next restart. A credential carries `"secret": true` and no `value`. A setting from
+the file carries `origin`, the file and line. `suppressed` lists any setting that an empty
+environment variable turns off.
+
+3. Save a value into the console layer. A key may be written in lower or upper case:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/config \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"values": {"flow_run_retention": "168h"}}'
 ```
 
-The answer lists what it stored under `saved`, each with the layer it now resolves from, and
-what it refused under `refused`, each with the reason and, for a file value, the file and line. When nothing
-could be saved it answers `409`. The [quickstart](../getting-started/quickstart.md) shows how
-to get `TOKEN`.
+The answer lists each stored key under `saved`, with the layer it now resolves from:
+
+```json
+{"saved":[{"key":"FLOW_RUN_RETENTION","source":"admin","value":"168h","editable":true}]}
+```
+
+4. To return a setting to its default, save an empty value:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/config \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"values": {"flow_run_retention": ""}}'
+```
+
+```json
+{"saved":[{"key":"FLOW_RUN_RETENTION","source":"default","editable":true}]}
+```
+
+A key a higher layer holds is listed under `refused`, with the reason and, for a file value, the
+file and line. When nothing could be saved, the answer is `409`. On an engine whose
+`DATABASE_URL` comes from the environment:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/config \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"values": {"database_url": "postgres://other"}}'
+```
+
+```json
+{"refused":[{"key":"DATABASE_URL","reason":"set by an environment variable. Name it in LYEVE_OVERRIDABLE to edit it here"}]}
+```
+
+</div>
+</div>
 
 ## The YAML file
 
@@ -224,8 +349,8 @@ names a pooler. The `POOL_HEALTH_*` thresholds are read on every install.
 
 | Variable | What it does | Default |
 |---|---|---|
-| `LYEVE_CONSOLE_URL` | The console's public URL, such as `https://admin.example.com`. Password reset and magic-link emails link to pages the console serves, and device sign-in shows its approval page there. It must be an absolute URL with no query or fragment. In production it must be `https`, and while it is unset password reset and magic-link sign-in refuse to start and device sign-in answers `503`. | `http://localhost:5173` outside production |
-| `LYEVE_BASE_URL` | The public base URL of the engine. Features that build an absolute link to it use this value instead of the request's `Host` header: OAuth and SAML callback URLs, data export downloads and file links. Set it in production. | unset |
+| `LYEVE_CONSOLE_URL` | The console's public URL, such as `https://admin.example.com`. Password reset and magic-link emails link to pages the console serves, and device sign-in shows its approval page there. It must be an absolute URL with no query or fragment. In production it must be `https`. While it is unset in production, password reset and magic-link sign-in refuse to start, and device sign-in answers `503`. | `http://localhost:5173` outside production |
+| `LYEVE_BASE_URL` | The public base URL of the engine. Features that build an absolute link to the engine use it instead of the request's `Host` header: OAuth and SAML callback URLs, and links to files kept on the engine's own disk. Set it in production. | unset |
 | `LYEVE_OUTBOUND_ALLOW_CGNAT` | `true` lets webhooks, flows, identity providers, JWKS fetches and alert channels reach the shared address space `100.64.0.0/10`, which Tailscale hands out, and the NAT64 or 6to4 form of an address in it. It opens the range to every tenant's outbound targets, cloud metadata services in that range included. Email honors it too: an SMTP relay or API provider host in that range needs no `SMTP_ALLOWED_PRIVATE_NETWORKS` entry. Read once at boot, and the console cannot set it. See [where outbound requests may go](../trust/security-controls.md#where-outbound-requests-may-go). | `false` |
 | `TRUSTED_PROXIES` | Comma-separated CIDRs of the reverse proxies in front. `X-Forwarded-For` is honored only from these, so rate limits and audit entries see the real client address. Unset, every request counts as the proxy's. | unset |
 | `CORS_ORIGINS` | Comma-separated origins of the browser apps that call the APIs cross-origin. `*` is refused. The [public delivery](../features/content-delivery.md) routes answer every origin, whatever it names, and never allow credentials. | `http://localhost:5173` |
@@ -285,7 +410,7 @@ names a pooler. The `POOL_HEALTH_*` thresholds are read on every install.
 | `RATE_LIMIT_RPS` | See [Start here](#start-here). | unset |
 | `RATE_LIMIT_BURST` | Requests a client address may send at once above the steady rate. | twice `RATE_LIMIT_RPS`, at least `1` |
 | `MAX_BODY_BYTES` | Largest request body on a route that sets no limit of its own, in bytes. Sized for uploads. A route that sets its own limit keeps it whatever this is, such as [bulk import](../features/bulk-import.md#a-file-over-50-mib) at 70,953,644 bytes. | `10485760` (10 MiB) |
-| `MAX_JSON_BODY_BYTES` | Largest body on JSON routes. A request without `Content-Length`, such as a chunked one, is cut off once it passes the same size. | `1048576` (1 MiB) |
+| `MAX_JSON_BODY_BYTES` | Largest body on JSON routes. A request without `Content-Length`, such as a chunked one, is cut off once it passes the same size. A multipart upload is held to `MAX_BODY_BYTES` instead. | `1048576` (1 MiB) |
 
 <details>
 <summary>Public route limits and load shedding</summary>

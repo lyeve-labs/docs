@@ -8,20 +8,20 @@ sidebar:
 > **Included free** on every install. The types and options marked `Tier: pro` need a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
 A flow definition is the document a [flow](../features/flows.md) runs. The
-canvas, the API, an exported file and the assistant all produce the same
-document, so you can write one by hand, keep it in your repository and review
-it like code. Use this page to look up a key, a rule or a node. To build a
-first flow step by step, follow
+editor's canvas, the API, an exported file and the assistant all produce the
+same document. You can write one by hand, keep it in your repository and
+review it like code. Use this page to look up a key, a rule or a node. To
+build a first flow step by step, follow
 [Build a custom API with flows](../how-to/build-a-custom-api-with-flows.md).
 
-JSON is the canonical form and YAML is the same tree. Every example here is
-YAML.
+JSON is the canonical form and YAML is the same tree. Every definition on
+this page is written in YAML.
 
 ## Example
 
-One `GET` endpoint that loads open orders with their customer, attaches each
-order's shipments, caches the answer for 30 seconds and allows each caller 120
-calls a minute:
+This flow is one `GET` endpoint. It loads the open orders with their
+customer and attaches each order's shipments. It caches the answer for 30
+seconds and allows each caller 120 calls a minute:
 
 ```yaml
 version: 1
@@ -71,6 +71,12 @@ edges:
 notes:
   - { id: n1, text: "Cached 30s per URL and caller", position: { x: 700, y: 120 }, width: 220 }
 ```
+
+Once the flow is published, a signed-in caller reaches it at
+`GET /api/v1/flows/orders-with-customer`. The answer is the list of open
+orders. Each order carries its `customer` record and a `shipments` list. The
+answer also carries an `X-Flow-Cache` header, which reads `miss` on the
+first call and `hit` while the cached answer is served.
 
 ## Top-level keys
 
@@ -132,21 +138,25 @@ bare number is refused, so a missing unit is never read as nanoseconds.
   not only the run status.
 - Positions are part of the definition, so an export imports again as drawn.
 - A definition never carries a secret. Reference a datasource by name and a
-  secret as `{{ vars.<key> }}`. An export drops any secret-named setting, such
-  as a `password` or an `X-Api-Key` header, whose value is written out rather
-  than read from a variable.
+  secret as `{{ vars.<key> }}`. An export drops a secret-named setting, such
+  as a `password` or an `X-Api-Key` header, when its value is written out.
+  A value read from a variable stays.
 - A node type from another feature is valid only while that feature is
   licensed and running. A published flow whose version names a type that has
   gone is `blocked` until the type returns. Its URL then answers `503` with
-  `flow is blocked: a node type it uses is not available on this instance`.
+  `flow is blocked: a node type it uses is not available on this engine`.
 
 Saving, importing or publishing a definition that breaks a rule is refused
-with `422`, and every problem names the node, the JSON pointer to the key, and
+with `422`. Each problem names the node, the JSON pointer to the key, and
 what is wrong. Two rules are checked only when you validate, test or publish:
 the `nodes.<id>` ancestor rule and `control.delay` under `trigger.http`. A
 draft that breaks either one still saves and imports.
-`POST /api/admin/flows/{id}/validate` answers `200` with `ok: false` and the
-same list instead of refusing. A refusal looks like this:
+
+To check a definition without saving it, send it as the body of
+`POST /api/admin/flows/{id}/validate`. The answer is `200` with `ok: true`
+and an empty `errors` list, or `ok: false` with the problems. A save that
+breaks a rule answers `422` with the same body. For a `data.join` node
+without its `left_key`, it looks like this:
 
 ```json
 {
@@ -179,12 +189,16 @@ reads `$env` is refused with `$env is not available, name the value instead`,
 and a draft that holds one cannot be published. Read a tenant value through
 `vars` instead.
 
-The expressions of one run build at most 64 MiB of values and take at most 50 million steps
-between them, and they stop when the run times out. Past either bound the node fails with a
-message naming the bound. The expressions of every run on a server also share one memory
-ceiling, 256 MiB unless `FLOW_EXPRESSION_MEMORY_BYTES` sets another number of bytes, and the
-runs of one tenant hold at most half of it. A node that finds the ceiling in use fails with
-`the server's expression memory is in use`, and the flow can run again once other runs end.
+The expressions of one run build at most 64 MiB of values and take at most
+50 million steps between them. They stop when the run times out. Past either
+bound, the node fails with a message naming the bound.
+
+The expressions of every run on a server also share one memory ceiling. It
+is 256 MiB unless the `FLOW_EXPRESSION_MEMORY_BYTES` setting names another
+number of bytes, and the runs of one tenant hold at most half of it. A node
+that finds the ceiling in use fails with
+`the server's expression memory is in use`. The flow can run again once
+other runs end.
 
 | Name | Value |
 | --- | --- |
@@ -198,10 +212,10 @@ runs of one tenant hold at most half of it. A node that finds the ceiling in use
 
 The operators are the usual ones: `a.b`, `a?.b`, `a ?? b`, `==`, `&&`, `||`,
 `in`, `contains`, `startsWith`, arithmetic, list literals and map literals
-`{ key: value }`. Among the functions are `map`, `filter`, `first`, `last`,
+`{ key: value }`. The functions include `map`, `filter`, `first`, `last`,
 `len`, `keys`, `values`, `get`, `join`, `split`, `lower`, `upper`, `trim`,
-`now`, `fromJSON` and `toJSON`, plus `json`, which encodes a value as a JSON
-string, and `uuid`, which returns a new UUID.
+`now`, `fromJSON` and `toJSON`. Two more are `json`, which encodes a value as
+a JSON string, and `uuid`, which returns a new UUID.
 
 ### Trigger envelope
 
@@ -228,10 +242,45 @@ Each kind fills or adds:
 
 ## Import and export
 
-`GET /api/admin/flows/{id}/export` downloads the draft as `<slug>.json`, or as
-`<slug>.yaml` with `?format=yaml`, with the flow's current `status`.
-`POST /api/admin/flows/import` reads a definition in one of three shapes, up to
-4 MiB:
+An export is the flow's saved draft with the flow's current `status` and
+without its secrets. An import creates a flow from a definition, or replaces
+the draft of a flow you already have.
+
+<div class="paths">
+<div data-path="console">
+
+To export a flow:
+
+1. Open **Flows** in the sidebar and choose the flow. The editor opens.
+2. Choose **More actions** in the editor's toolbar, then **Export**.
+3. Pick **JSON** or **YAML**. The panel shows the definition.
+4. Choose **Copy**, or **Download JSON** (or **Download YAML**) to save it
+   as `<slug>.json` or `<slug>.yaml`.
+
+To import a flow:
+
+1. Open **Flows** in the sidebar and choose **Import**. The
+   **Import a flow** panel opens.
+2. Drop the file on **Definition file**, or paste the text into
+   **Or paste the definition**.
+3. Under **Mode**, keep **Create a new flow**, or pick
+   **Replace the draft of an existing flow** and type that flow's slug in
+   **Slug of the flow to replace**.
+4. To create the flow under another slug than the one in the definition,
+   type it in **Slug**. Leave it empty to keep the definition's slug.
+5. Choose **Import**. The editor opens on the imported flow, which is a
+   draft. When the definition names datasources this tenant does not have,
+   the list stays open instead, with the warning
+   **Imported with unresolved datasources** naming them.
+
+</div>
+<div data-path="api">
+
+`GET /api/admin/flows/{id}/export` downloads the draft as `<slug>.json`. Add
+`?format=yaml` to get `<slug>.yaml`.
+
+`POST /api/admin/flows/import` reads a definition in one of three shapes, up
+to 4 MiB:
 
 | Shape | Content type | Body |
 | --- | --- | --- |
@@ -239,21 +288,27 @@ Each kind fills or adds:
 | Text in an envelope | `application/json` | `{ "content": "<YAML or JSON text>", "format": "yaml" }`. `format` is `json`, `yaml` or empty to detect it |
 | A file upload | `multipart/form-data` | A file part named `file`. The format is detected |
 
-`?mode=create`, the default, creates a new flow and answers `201`.
+`?mode=create`, the default, creates a new flow as a draft and answers `201`.
 `?mode=replace` replaces the draft of the flow with the same slug and answers
-`200`. `?slug=` overrides the slug in the document. The answer carries
+`200`. `?slug=` overrides the slug in the document. The answer is the flow,
+with its `id`, `slug` and `status` (`draft`). It also carries
 `unresolved_datasources`, the datasource names the definition uses that the
 tenant does not have. Create them before the flow runs.
+
+</div>
+</div>
+
 [Move flows between tenants and instances](../features/flows.md#move-flows-between-tenants-and-instances)
-shows both calls.
+shows a move from one tenant or instance to another.
 
 ## Datasources
 
-A node that reaches an outside database, API or sheet names a datasource,
-which holds the connection and its credential so the definition never does.
-Creating one needs `flow-pro`. Datasources are managed at
-`/api/admin/flows/datasources` by an `admin` or `super_admin`. The body is `name`, `kind`, `config` (returned
-to admins) and `secret` (stored encrypted and never returned).
+A datasource holds the connection to an outside database, API or sheet,
+with its credential. A node names the datasource, so the definition never
+holds the credential. Creating one needs `flow-pro`. An `admin` or
+`super_admin` manages them in the console under **Flows** > **Datasources**,
+or at `/api/admin/flows/datasources`. The body is `name`, `kind`, `config`
+(returned to admins) and `secret` (stored encrypted and never returned).
 
 <details>
 <summary>Settings for each datasource kind</summary>
@@ -324,16 +379,18 @@ same config.
 
 ### Nodes from other features
 
-Other features add node and trigger types named `<feature>.<verb>`. They appear
-in your catalog after the built-ins, with a `plugin` field naming the feature,
-only where that feature is licensed and running, and each is documented on its
-feature's page. A type from a free feature is free, except the email nodes and
-`webhook.deliver`, which send outside the instance and need `flow-pro`. A type
-from a licensed feature needs that feature and `flow-pro`.
+Other features add node and trigger types named `<feature>.<verb>`. They
+appear in your catalog only where that feature is licensed and running. Each
+comes after the built-ins, with a `plugin` field naming its feature, and is
+documented on that feature's page. A type from a free feature is free. The
+exceptions are the email nodes and `webhook.deliver`, which send outside the
+instance and need `flow-pro`. A type from a licensed feature needs that
+feature and `flow-pro`.
 
 | Type | What it does | Tier | Page |
 | --- | --- | --- | --- |
 | `captcha.verify` | Verify a captcha token | free | [Captcha](../features/captcha.md) |
+| `captcha.attempt` | Count failed attempts on your own forms and say when the next one needs a captcha | free | [Captcha](../features/captcha.md) |
 | `error_tracking.capture` | Capture an error | free | [Error tracking](../features/error-tracking.md) |
 | `localization.resolve` | Resolve a translation | free | [Localization](../features/localization.md#flows) |
 | `review.transition` | Move a review to its next stage | free | [Editorial review](../features/editorial-review.md#in-a-flow) |
@@ -353,7 +410,7 @@ from a licensed feature needs that feature and `flow-pro`.
 
 Saving a definition that names a type this instance does not run fails
 validation with
-`node type "<type>" is not available on this instance; it needs the <plugin> plugin, which is not started`.
+`node type "<type>" is not available on this engine; it needs the <plugin> plugin, which is not started`.
 
 ### System events
 
@@ -369,6 +426,7 @@ events your instance can offer.
 | `cron.job.failed` | A scheduled job's run failed | [Scheduled jobs](../features/scheduled-jobs.md) |
 | `cost.budget.exceeded` | A tenant's spend crossed a budget threshold | [Tenants](../features/tenants.md#tenant-costs) |
 | `localization.translation.updated` | A translation was created, updated, deleted, imported or marked outdated | [Localization](../features/localization.md#flows) |
+| `builder.form.submitted` | A visitor submitted a LyEve Builder form that sends its answers to a flow | [Builder forms](../builder/forms.md#start-a-flow) |
 
 ### Trigger
 
@@ -396,7 +454,7 @@ config:
 
 #### `trigger.event`
 
-Event. Starts the flow when an event is published on the instance. A content event fires after a record of a schema is created, updated or deleted. A system event fires when the instance sends the event you name, such as flow.run_failed. Records that content.upsert and content.delete write, and events that event.publish sends, never start an event flow. The flow runs asynchronously, so the write that caused it has already committed. The trigger payload carries kind, name, schema, event, record_id, data and, for content updates and deletes, old_data. For a system event data is the payload the publisher attached. Use * as the schema to react to every schema. The optional filter is evaluated against the trigger before a run starts, and a false result records nothing: no run is created and nothing is logged.
+Event. Starts the flow when an event is published on the instance. A content event fires after a record of a schema is created, updated or deleted. A system event fires when the instance sends the event you name, such as flow.run_failed. Records that content.upsert and content.delete write, and events that event.publish sends, never start an event flow. The flow runs asynchronously, so the write that caused it has already committed. The trigger payload carries kind, name, schema, event, record_id, data and, for content updates and deletes, old_data. For a system event data is the payload the publisher attached. For a content event, data and old_data are the record as the account that published the flow may read it. That account's field mask applies, and a draft reaches the flow only when that account may read drafts. When that account may not read the schema, the flow does not run and a failed run records why. Use * as the schema to react to every schema. A flow on * skips the schemas its publishing account may not read. The optional filter is evaluated against the trigger before a run starts, and a false result records nothing: no run is created and nothing is logged.
 
 Inputs: none. Outputs: `out`.
 
@@ -469,7 +527,7 @@ Tier: free.
 
 #### `trigger.webhook`
 
-Webhook. Starts the flow when an external system posts to the flow's hook URL. The sender signs the raw body with HMAC-SHA256 using the shared secret and sends the hex digest in the X-Flow-Signature header. A sender that also sends X-Flow-Timestamp, the Unix time in seconds, signs the timestamp, a period and the body, and its request is refused more than five minutes from the server's clock, so a captured delivery cannot be replayed. A request with a missing or wrong signature is refused before the flow runs. Keep the secret in a secret variable and reference it with an expression, so an export never carries it.
+Webhook. Starts the flow when an external system posts to the flow's hook URL. The sender signs the raw body with HMAC-SHA256 using the shared secret and sends the hex digest in the X-Flow-Signature header. A sender may also send X-Flow-Timestamp, the Unix time in seconds. It then signs the timestamp, a period and the body. Its request is refused more than five minutes from the server's clock, so a captured delivery cannot be replayed. A request with a missing or wrong signature is refused before the flow runs. Keep the secret in a secret variable and reference it with an expression, so an export never carries it.
 
 Inputs: none. Outputs: `out`.
 
@@ -492,6 +550,8 @@ config:
 ### Data
 
 Nodes that read or write your content, the flow cache, a datasource or an outside service.
+
+The content nodes (`content.get`, `content.query`, `content.upsert` and `content.delete`) act as the account that published the flow. That account's [access rules](../features/access-rules.md) decide whether each read and write may happen, and its field mask applies to every record a node reads or returns. A filter or a sort on a field the mask hides is refused. Publish the flow again to change the account it acts as.
 
 #### `cache.delete`
 
@@ -554,7 +614,7 @@ config:
 
 #### `content.delete`
 
-Delete record. Deletes one record of a content schema by id in the run's tenant. When the record existed, webhooks and other listeners receive after_delete, but no flow starts from it. A test run deletes nothing unless it is live, and the output reports what would have been. The output names the schema and the id.
+Delete record. Deletes one record of a content schema by id in the run's tenant. The publishing account needs the delete action on the schema. When the record existed, webhooks and other listeners receive after_delete, but no flow starts from it. A test run deletes nothing unless it is live, and the output reports what would have been. The output names the schema and the id.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -574,7 +634,7 @@ config:
 
 #### `content.fill`
 
-Fill fields with AI. Asks the tenant's AI provider, through the AI plugin, to fill the fields of a content type from the source, guided by each field's help text. Fields marked No AI or private, fields the account that published the flow may not read, and relation, media and uid fields are never asked for, their keys are taken out of an object source at any depth, and a reply that names one fails the node. A field any content type marks No AI or private never reaches the model either, and a secret is masked: both are withheld from what a template reads and from an object source at any depth. A string typed into the config is sent exactly as written. A json field is filled only when fields names it. Each value is checked against its field's type, and a value of the wrong type fails the node. The output is { values, model, tokens_used }, and values feeds content.upsert. The call carries the flow's own credential: caller forwards the one of the HTTP request that started the run, and variable sends a secret variable. It needs the AI plugin and a provider key the tenant configured, and the AI plugin decides with the credential as for any request: the AI role checks, AI switched on for the tenant and budget left. During a test run nothing is sent.
+Fill fields with AI. Asks the tenant's AI provider to fill the fields of a content type from the source, guided by each field's help text. Some fields are never asked for: fields marked No AI or private, fields the account that published the flow may not read, and relation, media and uid fields. Their keys are taken out of an object source at any depth, and a reply that names one fails the node. A field any content type marks No AI or private never reaches the model either, and a secret is masked. Both are withheld from what a template reads and from an object source at any depth. A string typed into the config is sent exactly as written. A json field is filled only when fields names it. Each value is checked against its field's type, and a value of the wrong type fails the node. The output is { values, model, tokens_used }, and values feeds content.upsert. The call carries the flow's own credential: caller forwards the one of the HTTP request that started the run, and variable sends a secret variable. It needs the AI feature and a provider key the tenant configured. The AI feature then checks the credential as for any request: its AI role, AI switched on for the tenant, and budget left. During a test run nothing is sent.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -602,7 +662,7 @@ config:
 
 #### `content.get`
 
-Get record. Loads one record of a content schema by id in the run's tenant. The id usually comes from the trigger, such as trigger.params.id on an HTTP flow or trigger.record_id on an event flow. Populate attaches related records one level deep. A missing record gives a null output, so put a condition after it when the record may be absent.
+Get record. Loads one record of a content schema by id in the run's tenant. The id usually comes from the trigger, such as trigger.params.id on an HTTP flow or trigger.record_id on an event flow. Populate attaches related records one level deep. A missing record gives an empty object, so put a condition such as len(input) > 0 after it when the record may be absent.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -655,7 +715,7 @@ config:
 
 #### `content.upsert`
 
-Write record. Creates or updates one record of a content schema in the run's tenant. With an id the record is updated, or created under that id. Without one a new record is created. An update takes the data as a patch: fields it does not name keep their stored value. The document is validated against the schema. After the write, webhooks and other listeners receive after_create or after_update, but no flow starts from it. No revision is kept. A test run writes nothing unless it is live, and the output reports what would have been. The output is the record as stored.
+Write record. Creates or updates one record of a content schema in the run's tenant. With an id the record of that id is updated, and an id that names no record of the tenant fails the node. Without one a new record is created under an id of its own. The publishing account needs the create action for a new record and the update action for an update. An update takes the data as a patch: fields it does not name keep their stored value. The document is validated against the schema. After the write, webhooks and other listeners receive after_create or after_update, but no flow starts from it. No revision is kept. A test run writes nothing unless it is live, and the output reports what would have been. The output is the record as stored, through the publishing account's field mask. It is the id alone when that account may not read the schema.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -782,7 +842,7 @@ config:
 
 #### `http.request`
 
-HTTP request. Calls an external HTTP API. Private network addresses are refused, unless the node names a datasource that allows them. Give a full url, or name an HTTP datasource and a path under its base. The datasource's stored headers apply, with the node's own headers winning per name, and its auth (a bearer token, basic credentials or an OAuth2 client-credentials token, fetched and cached by the instance) applies unless the node sets Authorization itself. A path cannot climb above the base. A JSON body is encoded and a JSON answer decoded, so input.body.name reads straight from the response. GET and HEAD run for real during a test. Any other method is only reported, unless the test is live. The output is { status, headers, body }.
+HTTP request. Calls an external HTTP API. Private network addresses are refused, unless the node names a datasource that allows them. Give a full url, or name an HTTP datasource and a path under its base. The datasource's stored headers apply, and the node's own headers win per name. The datasource's auth applies too, unless the node sets Authorization itself. That auth is a bearer token, basic credentials or an OAuth2 client-credentials token, which the instance fetches and caches. A path cannot climb above the base. A JSON body is encoded and a JSON answer decoded, so input.body.name reads straight from the response. GET and HEAD run for real during a test. Any other method is only reported, unless the test is live. The output is { status, headers, body }.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -866,7 +926,7 @@ Nodes that reach another system: the instance's own API, another flow, or a chat
 
 #### `api.call`
 
-Call own API. Calls this instance's own API: content, every other API route and other flows, under that route's own permission, license and rate checks. Give a path under /api/. The admin surface is refused. The run's tenant travels with the call. Auth caller forwards the Authorization header, API key and cookies of the request that started the run, so the call acts as that user (HTTP triggers that are not public only). It forwards no credential from a public or webhook URL. Auth variable sends a secret variable as a bearer token or an API key, which is how a scheduled or event flow calls a protected route. A JSON body is encoded and a JSON answer decoded. The output is { status, headers, body }. A non-2xx answer fails the node unless allow_failure is set. Calls that reach a flow again stop at five hops.
+Call own API. Calls this instance's own API: content, every other API route and other flows, under that route's own permission, license and rate checks. Give a path under /api/. The admin surface is refused. The run's tenant travels with the call. Auth caller forwards the Authorization header, API key and cookies of the request that started the run, so the call acts as that user. It works only under an HTTP trigger that is not public. It forwards no credential of another tenant or of a super admin, and none from a public or webhook URL. Auth variable sends a secret variable as a bearer token or an API key, which is how a scheduled or event flow calls a protected route. A JSON body is encoded and a JSON answer decoded. The output is { status, headers, body }. A non-2xx answer fails the node unless allow_failure is set. Calls that reach a flow again stop at five hops.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -928,7 +988,7 @@ config:
 
 #### `flow.call`
 
-Call flow. Runs another published flow of this tenant and hands its answer on. The child sees the input as trigger.body with trigger.type set to flow, runs in this run's tenant, within this node's step timeout when it waits, and is recorded as its own run linked to this one. Use it to keep a shared step, such as an enrichment or a notification, in one flow that many others call. A flow cannot call itself, directly or through a chain, and calls stop five deep. The output is the child's response body or, when it has no response node, its last node's output. With wait false the child is started and only { run_id, status: running } comes back.
+Call flow. Runs another published flow of this tenant and hands its answer on. The child sees the input as trigger.body with trigger.type set to flow. It runs in this run's tenant, within this node's step timeout when the node waits. It is recorded as its own run linked to this one. Use it to keep a shared step, such as an enrichment or a notification, in one flow that many others call. A flow cannot call itself, directly or through a chain, and calls stop five deep. The output is the child's response body or, when it has no response node, its last node's output. With wait false the child is started and only { run_id, status: running } comes back.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -954,7 +1014,7 @@ Pure reshaping of what arrived. Nothing leaves the run.
 
 #### `data.aggregate`
 
-Aggregate. Reduces a list of objects to one row per group with the metrics you name: count, sum, avg, min or max of a field. Without group_by the output is a list holding one row over the whole list. Values that are not numbers are ignored by sum, avg, min and max, and a group with none of them gets null.
+Aggregate. Reduces a list of objects to one row per group with the metrics you name: count, sum, avg, min or max of a field. Without group_by the output is a list holding one row over the whole list. Values that are not numbers are ignored by sum, avg, min and max, and a group with none of them gets null. Text holding a plain decimal, as a decimal field reads, counts as a number. Over such values a result is text too, unless a number with a fraction is among them.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -1026,7 +1086,7 @@ config:
 
 #### `data.map`
 
-Map. Rebuilds every item of a list with an expression. Inside the expression item is the current element and index its position, and the rest of the environment is there too, so a row can be reshaped, renamed or combined with a value from an earlier node. The output is a list of the same length.
+Map. Rebuilds every item of a list with an expression. Inside the expression item is the current element and index its position. The rest of the environment is there too, so a row can be reshaped, renamed or combined with a value from an earlier node. The output is a list of the same length.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -1246,7 +1306,7 @@ config:
 
 #### `response`
 
-Response. Ends the run and, on an HTTP trigger, answers the caller with this status, these headers and this body. A body that is exactly one expression keeps its type, so {{ input }} returns the upstream list as JSON. Nothing after this node runs. A flow with an HTTP trigger and no response answers 200 with the last output. The answer keeps the engine's security headers and is served under a content security policy with sandbox, so an HTML body is static markup that runs no script, submits no form and applies no inline style.
+Response. Ends the run and, on an HTTP trigger, answers the caller with this status, these headers and this body. A body that is exactly one expression keeps its type, so {{ input }} returns the upstream list as JSON. Nothing after this node runs. A flow with an HTTP trigger and no response answers 200 with the last output. The answer keeps the instance's security headers and is served under a content security policy with sandbox. An HTML body is therefore static markup: it runs no script, submits no form and applies no inline style.
 
 Inputs: `in` (accepts several edges). Outputs: none.
 

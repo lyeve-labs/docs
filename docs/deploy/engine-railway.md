@@ -5,10 +5,11 @@ sidebar:
   order: 7
 ---
 
-Railway runs the engine image as a service built from a Docker image. One service can publish
-both engine ports, each on its own domain. New accounts get trial credits, and after that a
-service is billed by usage. A deployed service keeps running rather than sleeping, so check
-Railway's current pricing before you leave it unattended.
+Railway runs the engine as a service built from a Docker image. One service can publish both
+engine ports, each on its own domain. New accounts get a one-time trial credit. After that,
+Railway charges a monthly plan fee plus the resources the service uses. A service keeps running
+unless you turn on Railway's Serverless setting, which lets it sleep. Check Railway's current
+pricing before you leave it unattended.
 
 :::tip[Best for]
 - **Both APIs public from one service**, each on its own domain.
@@ -21,23 +22,35 @@ Railway's current pricing before you leave it unattended.
 - A database. A Railway Postgres service in the same project works, or
   [Supabase](database-supabase.md) or [Neon](database-neon.md).
 
+The engine serves two APIs, each on its own port:
+
+| Port | API | What you use it for |
+|---|---|---|
+| `3001` | Admin API | Create the first administrator, define content types, manage users and settings |
+| `3002` | Content API | Read and write content from your sites and apps |
+
 ## Deploy
 
-1. Add a service to the project from the Docker image
-   `ghcr.io/lyeve-labs/lyeve-core:latest`. Pin a release tag in production. See
-   [Docker images](docker.md#images-and-tags).
-2. In the service's networking settings, give one public domain to port `3001` (the Admin API)
-   and one to port `3002` (the Content API).
-3. Add a volume mounted at `/var/lib/lyeve`, so the signing key survives a redeploy. The engine
-   runs as uid `65532`, and Railway documents that an image running as a non-root user cannot
-   write to an attached volume unless the service sets `RAILWAY_RUN_UID=0`, which runs the
-   container as root. Set it, or the engine cannot write the key. In production the engine
-   refuses to start when it cannot write the key.
+1. In the project, add a service from the Docker image `ghcr.io/lyeve-labs/lyeve-core:latest`.
+   In production, pin a release tag instead. [Docker images](docker.md#images-and-tags) lists
+   the tags.
+2. Add the variables from [Secrets](#secrets) to the service's variables.
+3. Attach a volume to the service with the mount path `/var/lib/lyeve`. The engine keeps its
+   signing key there, the key that signs every sign-in token.
+4. In the service's settings, under **Networking**, generate a public domain and pick port
+   `3001`. This is the Admin API domain.
+5. Generate a second domain and pick port `3002`. This is the Content API domain.
+6. Set the service's health check path to `/readyz`. [Health checks](#health-checks) says why.
+7. Deploy the service.
 
-Without the volume, every redeploy creates a new key and every token issued before it stops
-working. The volume keeps the key, not the sessions: refresh tokens live in the engine's memory
-unless `CACHE_DRIVER=redis` and `REDIS_URL` point at a Redis, so a redeploy still signs everyone out once their access
-token expires, 15 minutes by default.
+Railway pulls the image and starts the engine. The engine creates its tables in the database
+on the first start.
+
+Without the volume, every redeploy creates a new signing key, and every token issued before it
+stops working. The volume keeps the key, but not the sessions. Refresh tokens, which renew a
+sign-in, live in the engine's memory unless `CACHE_DRIVER=redis` and `REDIS_URL` point at a
+Redis. Without one, a redeploy signs everyone out once their access token expires. An access
+token lasts 15 minutes by default.
 
 ## Secrets
 
@@ -52,37 +65,84 @@ RATE_LIMIT_RPS=100
 SECURE_COOKIE=true
 CORS_ORIGINS=https://your-app.example.com
 RAILWAY_RUN_UID=0
+PORT=3002
 ```
 
-Production refuses to start without these values.
-[Configuration](../reference/configuration.md#what-production-refuses) lists every check.
+Run `openssl rand -hex 32` three times, and give each of the three keys its own value.
+
+| Variable | What it does |
+|---|---|
+| `DATABASE_URL` | Where the engine's database is. [Database](#database) says which form to use |
+| `JWT_SECRET` | The fallback token signing secret. The engine refuses to start without it |
+| `ENCRYPTION_KEY` | Encrypts the data the engine stores. At least 32 characters, and different from `JWT_SECRET` |
+| `LYEVE_AUDIT_HMAC_KEY` | Keys the audit log's hash chain. Exactly 64 hex characters |
+| `RATE_LIMIT_RPS` | The most requests per second one IP address may send |
+| `SECURE_COOKIE` | Marks cookies Secure and redirects plain HTTP to HTTPS |
+| `CORS_ORIGINS` | The origins of the browser apps that call the engine, comma-separated |
+| `RAILWAY_RUN_UID` | Runs the container as root, so the engine can write to the volume |
+| `PORT` | The port Railway sends its health check to |
+
+The engine runs in production mode, and production refuses to start without the first six
+variables. [Configuration](../reference/configuration.md#what-production-refuses) lists every
+check.
+
+The engine runs as the non-root user `65532`. Railway documents that a non-root image cannot
+write to an attached volume, and `RAILWAY_RUN_UID=0` is its fix. Without it the engine cannot
+write its signing key, and in production it then refuses to start.
+
+Railway checks health on the port that `PORT` names. When you do not set it, Railway picks a
+port of its own, and the engine does not listen there. The engine listens on `3001` and `3002`,
+so set `PORT` to one of them. Otherwise the health check answers `service unavailable` and the
+deploy fails.
 
 ## Database
 
-For a Railway Postgres service, use the internal connection string Railway generates, which
+For a Railway Postgres service, use the internal connection string Railway generates. It
 stays on Railway's network. Use the public one only when something outside Railway reaches the
 database. Production refuses the database user `postgres`, so create a dedicated user for the
 engine. [Supported databases](index.md#supported-databases) lists the URL forms.
 
 ## Health checks
 
-Set the service's health check path to `/readyz`. Both listeners serve `/healthz`, `/readyz`
-and `/startup` without authentication. Do not use `/api/admin/health` or `/api/v1/health`:
-they need authentication, so a check gets `401` and marks a healthy service down.
-[Health endpoints](docker.md#health-endpoints) says what each one checks.
+Use `/readyz` as the health check path. Both ports serve `/healthz`, `/readyz` and `/startup`
+without authentication. `/readyz` answers `200` once the engine is ready to take traffic.
+
+Do not use `/api/admin/health` or `/api/v1/health`. They need authentication, so a health check
+gets `401` there and marks a healthy service down.
+[Health endpoints](docker.md#health-endpoints) says what each probe checks.
 
 ## Verify
+
+Fetch the signing keys from the Content API domain, and the setup state from the Admin API
+domain:
 
 ```bash
 curl https://<content-api-domain>/.well-known/jwks.json
 curl https://<admin-api-domain>/api/admin/setup
 ```
 
-The JWKS document is on the domain for port 3002, and the setup route on the domain for port
-3001. A new install answers `{"setup_required":true,"token_source":"log"}`. The setup token is
-the one-time `setup_token` the engine writes to its standard error, or `LYEVE_SETUP_TOKEN`
-when you set it. The service's logs show standard error, so search them for `setup_token`. The
-[quickstart](../getting-started/quickstart.md) continues from step 2.
+The first call answers the public key that checks sign-in tokens:
+
+```json
+{"keys":[{"kty":"OKP","crv":"Ed25519","x":"UkRaoVHRE4FilFZ59bqKImSFbQOWUlvoYtMy0eK3Rnc","use":"sig","alg":"EdDSA","kid":"xW0_1C2TRqU"}]}
+```
+
+On a new install, the second call answers:
+
+```json
+{"setup_required":true,"token_source":"log"}
+```
+
+`setup_required` is `true` until the first administrator exists. `token_source` says where the
+setup token is. The setup token is a one-time password for creating that first account:
+
+- `log`: the engine wrote it to its standard error. Open the service's logs in Railway and
+  search for `setup_token`. The line reads `setup_token=7e07d3eb...`, and the token is the
+  48 characters after the `=`.
+- `env`: you set it yourself in the `LYEVE_SETUP_TOKEN` variable.
+
+The [quickstart](../getting-started/quickstart.md#2-create-the-first-administrator) continues
+from step 2. Use your Admin API domain in place of `http://localhost:3001`.
 
 ## LyEve Console
 

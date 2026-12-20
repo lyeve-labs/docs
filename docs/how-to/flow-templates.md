@@ -7,10 +7,11 @@ sidebar:
 
 > **Included free** on every install. Templates that call outside the instance require a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
-Every install ships eighteen starter flows. Each is a complete
-[flow](../features/flows.md) you create as a draft, point at your own content
-types and settings, test and publish. Find yours in the table, set up what it
-needs, then follow the steps below.
+Every install ships twenty-four starter flows, called templates. Each is a
+complete [flow](../features/flows.md): a trigger and the steps it runs. You
+create it as a draft, point it at your own content types and settings, test it
+and publish it. Find yours in the table, set up what it needs, then follow the
+steps below.
 
 ## Choose a template
 
@@ -33,43 +34,63 @@ it sends mail, calls an outside API or reads a sheet or a database.
 | `review-workflow` | Moves a `reviews` entry through draft, in review, approved and rejected, and mails the next person | A small approval loop | pro | A `reviews` content type, an email sender |
 | `comment-moderation` | Asks a moderation service whether a new comment is spam and sets its status | Keeping spam off public comments | pro | The `comments` preset, an `http` datasource `moderation` |
 | `form-submitted` | Mails each form submission to the form's address and can post it to a webhook | Contact and sign-up forms | pro | The `forms` preset, an email sender, and for the webhook an `http` datasource `form_webhook` and the variable `form_webhook` set to `on` |
+| `form-hubspot-contact` | Creates or updates a HubSpot contact for each form submission, matched by email | Contact forms that feed a sales team | pro | The `forms` preset, secret variable `hubspot_token` |
+| `form-salesforce-lead` | Creates or updates one Salesforce lead for each form submission, matched by the submission's id | Contact forms that feed Salesforce | pro | The `forms` preset, variable `salesforce_instance_url`, secret variable `salesforce_token`, a `Form_Submission_Id__c` field on Lead |
+| `form-klaviyo-subscribe` | Subscribes a person who ticked the newsletter box to a Klaviyo list | Newsletter sign-ups with consent | pro | The `forms` preset, secret variable `klaviyo_private_key`, variable `klaviyo_list_id` |
+| `form-mailchimp-subscribe` | Adds a person who ticked the newsletter box to a Mailchimp audience as pending | Newsletter sign-ups with consent | pro | The `forms` preset, secret variable `mailchimp_api_key`, variables `mailchimp_list_id` and `mailchimp_server_prefix` |
+| `form-brevo-subscribe` | Asks Brevo to send its confirmation email to a person who ticked the newsletter box | Newsletter sign-ups with consent | pro | The `forms` preset, secret variable `brevo_api_key`, variables `brevo_list_id`, `brevo_doi_template_id` and `brevo_redirect_url` |
+| `form-kit-subscribe` | Adds a person who ticked the newsletter box to a Kit form that asks them to confirm | Newsletter sign-ups with consent | pro | The `forms` preset, secret variable `kit_api_key`, variable `kit_form_id` |
 | `crm-hubspot-contacts` | Creates or updates a HubSpot contact for each new customer, matched by email | Keeping HubSpot in step with sign-ups | pro | Secret variable `hubspot_token` |
 | `crm-pipedrive-deals` | Creates a Pipedrive deal for each new order and stores the deal id on it | Sales follow-up on orders | pro | Secret variable `pipedrive_token`, a `pipedrive_deal_id` field on orders |
 | `crm-salesforce-contacts` | Creates a Salesforce contact for each new customer | Teams that sell from Salesforce | pro | Variable `salesforce_instance_url`, secret variable `salesforce_token` |
 | `cost-ledger` | Writes a nightly ledger of API requests per key and AI spend per model | Charging usage back to the teams behind each key | pro | A `postgres`, `mysql` or `mssql` datasource `replica`, variables `tenant_id` and `price_per_1k_requests`, a `cost_entry` content type |
 
-On an instance without `flow-pro`, a pro template is still listed, and saving it
-answers `402` naming each node that needs the license. See
-[free and flow-pro](../features/flows.md#free-and-flow-pro).
+On an instance without `flow-pro`, a pro template is still listed. Saving it
+answers `402` and names each node that needs the license. A tenant without
+`flow-pro` also keeps at most 20 flows, and a flow made from a template counts.
+See [free and flow-pro](../features/flows.md#free-and-flow-pro).
 
 ## Before you start
 
-- For the console steps, LyEve Console, signed in. For the API steps, an
-  admin token in `TOKEN`. The [quickstart](../getting-started/quickstart.md#3-sign-in)
-  shows how to get one.
+- For the console steps: LyEve Console, signed in as an admin.
+- For the API steps, the session token an admin gets at sign-in, kept in the
+  shell variable `TOKEN`. The [quickstart](../getting-started/quickstart.md#3-sign-in)
+  shows how to get it.
 - What the template needs, from the last column above. Variables, datasources
   and content types are covered under [Set up what a template needs](#set-up-what-a-template-needs).
 
 ## Create, test and publish a template
 
-These steps use `edge-geo-redirect`, which needs nothing, so it runs on any
-install. Swap in the template you chose.
+These steps use `edge-geo-redirect`. It needs nothing, so it runs on any
+install. It answers a visitor with a redirect to the page for their country.
+Swap in the template you chose.
 
 **1. Create a draft from the template.**
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Flows** and choose **New flow**. Enter `Geo redirect` in **Name**,
-   keep the slug it fills in, and choose **Create**.
-2. In the editor, choose **More actions** (the `...` button beside **Flows**)
-   and then **Use a template**. Each card shows a template's title and, after
-   **Needs**, the datasources, variables and secret variables it expects, each
-   linking to the page that sets it up. A pro template on an instance whose
-   license lacks `flow-pro` reads **Not included in your license**.
-3. Choose **Use** on **Send visitors to their region**.
-4. Select the trigger on the canvas, type `example.com` in **Redirect hosts**
-   and press Enter. Then choose **Save**.
+1. Open **Flows** and choose **New flow**. A drawer named **New flow** opens.
+2. Enter `Geo redirect` in **Name**. **Slug** fills in as `geo-redirect`.
+   Keep it, and choose **Create**. The flow editor opens on an empty draft.
+3. Choose **More actions**, the `...` button in the toolbar above the
+   canvas, left of the flow's name. Then choose **Use a template**. A drawer lists one card for each
+   template.
+4. Read the cards. Each shows a template's title, its trigger and its number
+   of nodes. A line starting **Needs** names the datasources and variables it
+   expects, and each name links to the page that sets it up. On an instance
+   whose license lacks `flow-pro`, a pro template shows the badge **Not
+   included in your license**.
+
+   ![The Use a template drawer over the flow editor: Save a template collapsed at the top, then template cards such as Orders with customers and shipments and Nightly sheet export, each with its trigger and node count, a Needs line of links, and a Use button.](images/flow-templates-gallery.png)
+
+5. Choose **Use** on the card **Send visitors to their region**. Its trigger
+   and nodes appear on the canvas, and the **Inspector** on the right shows
+   the trigger's settings.
+6. In **Redirect hosts** in the **Inspector**, type `example.com` and press
+   Enter. The host appears as a tag under the field.
+7. Choose **Save**. The badge beside the slug reads **Draft**, and the next one
+   reads **Saved**.
 
 The flow keeps the name and slug you gave it. Nothing is saved until you
 choose **Save**.
@@ -77,7 +98,8 @@ choose **Save**.
 </div>
 <div data-path="api">
 
-List the templates with their tier, and whether this instance can save each:
+List the templates. Each line shows the template's id, its tier, and whether
+this instance can save it:
 
 ```bash
 curl -s http://localhost:3001/api/admin/flows/templates \
@@ -87,35 +109,71 @@ curl -s http://localhost:3001/api/admin/flows/templates \
 
 ```text
 join-three-tables-api	free	true
-nightly-sheet-export	pro	false
-...
+nightly-sheet-export	pro	true
+enrich-on-create	pro	true
+notify-on-failure	pro	true
+cdn-purge	pro	true
+bulk-import	free	true
+chat-notify	pro	true
+seo-sitemap	free	true
+seo-robots	free	true
+cost-ledger	pro	true
+review-workflow	pro	true
+comment-moderation	pro	true
+form-submitted	pro	true
+form-hubspot-contact	pro	true
+form-salesforce-lead	pro	true
+form-klaviyo-subscribe	pro	true
+form-mailchimp-subscribe	pro	true
+form-brevo-subscribe	pro	true
+form-kit-subscribe	pro	true
+crm-hubspot-contacts	pro	true
+crm-pipedrive-deals	pro	true
+crm-salesforce-contacts	pro	true
 edge-geo-redirect	free	true
+scheduled-import	pro	true
 ```
 
-Each template also lists `needs`, what it expects the tenant to have set up,
-one `kind:name` entry each: `datasource`, `variable`, `secret` for a secret
-variable, or `capability`, such as `secret:import_feed_token` or
-`capability:flow-pro`.
+This instance has `flow-pro`. Without it, every `pro` line ends in `false`.
 
-The create body takes only `name`, `slug`, `description` and `definition`, so
-pick those out of the list, and add `example.com` to the trigger's
-`redirect_hosts`:
+Each template also carries `needs`, a list of what the tenant must set up
+first. Each entry reads `kind:name`. The kind is `datasource`, `variable`,
+`secret` for a secret variable, or `capability`. For example,
+`scheduled-import` lists `secret:import_feed_token` and `capability:flow-pro`.
+
+Create the flow. The create body takes `name`, `slug`, `description` and
+`definition`. This command takes the template's definition from the list,
+adds `example.com` to the trigger's `redirect_hosts`, and posts it as a flow
+named `Geo redirect`:
 
 ```bash
 curl -s http://localhost:3001/api/admin/flows/templates \
   -H "Authorization: Bearer $TOKEN" \
   | jq '.data[] | select(.id == "edge-geo-redirect")
-        | {name: .name, slug: .definition.slug, description: .description,
+        | {name: "Geo redirect", slug: "geo-redirect", description: .description,
            definition: (.definition | .trigger.config.redirect_hosts = ["example.com"])}' \
-  | curl -X POST http://localhost:3001/api/admin/flows \
+  | curl -s -X POST http://localhost:3001/api/admin/flows \
       -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
-      -d @-
+      -d @- > flow.json
+jq '{id, slug, status, version}' flow.json
+FLOW_ID=$(jq -r '.id' flow.json)
 ```
 
-The answer is `201` with the new flow as a `draft`. Copy its `id` into
-`FLOW_ID`. A slug the tenant already uses answers `409`, so change `slug` to
-take a second copy.
+```json
+{
+  "id": "627c2365-61e0-47f3-ba43-59a374b7dbc1",
+  "slug": "geo-redirect",
+  "status": "draft",
+  "version": 0
+}
+```
+
+The answer is `201` with the new flow, saved in `flow.json`. Its `status` is
+`draft`, and `version` is `0` because nothing is published yet. The last line
+keeps its `id` in `FLOW_ID` for the next steps. A slug the tenant already uses
+answers `409` with `another flow in this tenant already uses this slug`, so
+change `slug` to make a second copy.
 
 </div>
 </div>
@@ -125,56 +183,84 @@ take a second copy.
 <div class="paths">
 <div data-path="console">
 
-On the **Test** tab below the canvas, add `"headers": {"cf-ipcountry": "DE"}`
-to the JSON in **Trigger** and choose **Run test**. The run reads
-**Succeeded**. Choose the **Pick a destination** step to see its output,
-`{"to": "https://example.com/de"}`.
+1. Below the canvas, open the **Test** tab. The **Trigger** box holds the
+   sample request the test sends.
+2. In **Trigger**, change `"headers": {}` to
+   `"headers": {"cf-ipcountry": "DE"}`. This is the country header Cloudflare
+   sends.
+3. Choose **Run test**. The run reads **Succeeded**, and each step is listed
+   beside it.
+4. Choose the step **Pick a destination**. Under **Output** it shows
+   `to: "https://example.com/de"`.
+
+![The Test tab below the canvas after a run: Succeeded beside each of trigger, Pick a destination and Redirect, and the Output pane for Pick a destination showing to: "https://example.com/de".](images/flow-templates-test.png)
 
 </div>
 <div data-path="api">
 
 ```bash
-curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/test \
+curl -s -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/test \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"trigger": {"headers": {"cf-ipcountry": "DE"}}}'
+  -d '{"trigger": {"headers": {"cf-ipcountry": "DE"}}}' \
+  | jq '{status, pick: (.steps[] | select(.node_id == "pick") | .output)}'
 ```
 
-The run succeeds, and the step `pick` has the output
-`{"to": "https://example.com/de"}`.
+```json
+{
+  "status": "succeeded",
+  "pick": {
+    "to": "https://example.com/de"
+  }
+}
+```
+
+The full answer is the test run. It also carries the input, the timings and
+every step with its own `status`, `input` and `output`. The step `pick` is
+the node **Pick a destination**.
 
 </div>
 </div>
 
-A step that sends mail, writes or posts reports what it would do instead of
-doing it. A `GET` request runs for real.
+A test is a dry run. A step that sends mail, writes or posts reports what it
+would do instead of doing it. An outside `GET` request runs for real. To let
+writes and calls take effect, turn on **Allow side effects** in the **Test**
+tab, or send `"live": true` over the API.
 
 **3. Publish it.**
 
 <div class="paths">
 <div data-path="console">
 
-Choose **Publish**. The badge beside the slug reads **Published v1**.
+Choose **Publish**. The console says **Published version 1**, and the badge
+beside the slug reads **Published v1**.
 
 </div>
 <div data-path="api">
 
 ```bash
-curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/publish \
-  -H "Authorization: Bearer $TOKEN"
+curl -s -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/publish \
+  -H "Authorization: Bearer $TOKEN" \
+  | jq '{status, version}'
 ```
 
-The answer is `200` with `"status": "active"`.
+```json
+{
+  "status": "active",
+  "version": 1
+}
+```
+
+The answer is `200` with the flow. `active` means published.
 
 </div>
 </div>
 
-**4. Call it.** This template is public, so it answers on the public URL with
-no credentials. It redirects to `example.com`, which the trigger lists under
-redirect hosts. Without that entry the run fails and the call answers `500`,
-because a flow redirects only to the host it was called at or to a host its
-trigger lists. The call is the same on both paths. From the console, the
-flow's id is the last part of the editor's address, after `/admin/flows/`:
+**4. Call it.** This template is public, so its public URL answers with no
+credentials. The URL ends in the flow's id. In the console, select the trigger
+on the canvas and copy **Public URL** under **Endpoints** in the **Inspector**.
+The id is also the last part of the editor's address, after `/admin/flows/`.
+Over the API it is `FLOW_ID`. The call is the same on both paths:
 
 ```bash
 curl -i "http://localhost:3002/api/v1/flows/p/$FLOW_ID" -H "CF-IPCountry: DE"
@@ -186,26 +272,47 @@ Cache-Control: private, max-age=300
 Location: https://example.com/de
 ```
 
+The answer also carries the instance's usual security, rate limit and quota
+headers. The redirect
+works because `example.com` is in the trigger's redirect hosts. A flow
+redirects only to the host it was called at or to a host its trigger lists.
+Without that entry the run fails, and the call answers `500` with
+`{"error":"flow run failed"}`.
+
 ## Set up what a template needs
 
 Each template opens with a note on the canvas that lists its variables and
-datasources. Create them before you test:
+datasources. A variable is a named value a flow reads, such as an address or
+a token. A datasource is a stored connection to an outside system. Create them
+before you test:
 
-- **Variables:** in the console, **Flows > Variables > New variable**. Over
-  the API, `PUT /api/admin/flows/variables` with `key`, `value` and
-  `is_secret`. Mark keys and tokens secret, so they are never shown again.
-- **Datasources** (pro templates): `POST /api/admin/flows/datasources`, then
-  `POST /api/admin/flows/datasources/{id}/test` to check the connection.
+- **Variables:** in the console, open **Flows**, choose **Variables**, then
+  **New variable**. Fill in **Key** and **Value**, and turn on **Secret** for
+  a key or a token, so it is stored encrypted and never shown again. Choose
+  **Create**. Over the API, send `PUT /api/admin/flows/variables` with `key`,
+  `value` and `is_secret`.
+- **Datasources** (pro templates): in the console, open **Flows**, choose
+  **Datasources**, then **New datasource**. To check the connection, choose
+  the plug button on its row, labeled **Test connection**. Over the API, send `POST /api/admin/flows/datasources`, then
+  `POST /api/admin/flows/datasources/{id}/test`.
 - **Content types:** the schema builder, the schema API, or a
   [schema preset](../reference/schema-presets.md) for `comments` and `forms`.
 
-Only the `admin` and `super_admin` roles manage variables and datasources, from
-a signed-in session. See [connect outside systems](../features/flows.md#connect-outside-systems).
-The same holds for testing and publishing a flow that names a datasource, reads
-a secret variable or a variable that does not exist yet, or calls with
-`auth: variable`. An editor, an admin token or an API key gets `403`, so for
-those templates run the API steps with the session token an admin gets from
-`POST /api/admin/auth/login`.
+Only the `admin` and `super_admin` roles manage variables and datasources, and
+only from a signed-in session. See
+[connect outside systems](../features/flows.md#connect-outside-systems).
+
+The same rule holds for testing and publishing a flow that reaches a
+credential:
+
+- it names a datasource
+- it reads a secret variable, or a variable that does not exist yet
+- it calls with `auth: variable`
+
+For those flows, an editor, an admin token or an API key gets `403` with
+`this flow uses a secret variable or a datasource, so testing or publishing it
+needs an admin signed in, not a token`. Run their API steps with the session
+token an admin gets from `POST /api/admin/auth/login`.
 
 ## What to know about each template
 
@@ -301,10 +408,10 @@ is logged, never reported, so it cannot start itself.
 
 Runs after an entry of any content type is updated, not on create or delete.
 It purges two URLs: the entry's page (`/<type>/<slug or id>`) and its listing
-(`/<type>`). The `cloudflare` datasource has the `base_url`
-`https://api.cloudflare.com/client/v4` and bearer auth with an API token that
-has the Zone.Cache Purge permission, or a global API key pair in its headers
-as `X-Auth-Email` and `X-Auth-Key`. `site_url` is the scheme and host with no
+(`/<type>`). Give the `cloudflare` datasource the `base_url`
+`https://api.cloudflare.com/client/v4`. For its auth, choose bearer with an API
+token that has the Zone.Cache Purge permission. A global API key pair works
+too, in its headers as `X-Auth-Email` and `X-Auth-Key`. `site_url` is the scheme and host with no
 trailing slash. The event carries the entry's fields and, when its content type
 has drafts, its publication status as `_status`. To purge only published
 entries, add the filter `trigger.data._status == 'published'`. To purge on a
@@ -369,6 +476,44 @@ Loads the submission's form, mails the submission when the form has a
 variable `form_webhook` is `on`. The mail comes first, so a failed mail stops
 the webhook too.
 
+### Form templates for CRMs and newsletters
+
+The six `form-` templates run after a form submission is stored, so each needs
+the `forms` preset. Each reads `email` and `name`, or `first_name` and
+`last_name`, from the submission. A submission marked spam, or one without a
+valid email, is skipped and logged. Running one twice for the same submission
+changes nothing. To read other fields, edit the node **Read the submission**.
+
+- `form-hubspot-contact` also sends `message`. It needs a HubSpot private app
+  token with the `crm.objects.contacts.write` scope in `hubspot_token`. It
+  subscribes nobody to marketing email.
+- `form-salesforce-lead` also sends `company` and `message`. On Lead, add a
+  custom Text field `Form_Submission_Id__c`, marked External ID and Unique.
+  Salesforce requires a last name and a company. A one-word name becomes the
+  last name, the email stands in when there is no name, and `[not provided]`
+  stands in for an empty company. An access token expires with its session.
+  For a flow that runs unattended, use an `http` datasource with OAuth2 client
+  credentials in its place.
+
+The four newsletter templates send a person only when they ticked the opt-in
+field. The variable `newsletter_opt_in_field` names that field, and it is
+`newsletter` when unset. The values `true`, `on`, `yes` and `1` count as
+consent. Each one asks the person to confirm by email before they are
+subscribed:
+
+- `form-klaviyo-subscribe` needs a private API key with the `lists:read`,
+  `profiles:write`, `lists:write` and `subscriptions:write` scopes. The list
+  must use double opt-in, or the run fails.
+- `form-mailchimp-subscribe` adds the person as pending. Set
+  `mailchimp_server_prefix` to the part of the key after the dash, such as
+  `us21`. A prefix of another shape fails the run before any call.
+- `form-brevo-subscribe` needs `brevo_doi_template_id`, the id of a Brevo
+  template of the double opt-in type, and `brevo_redirect_url`, the page a
+  person lands on after confirming. A person already on the list, blocked or
+  unsubscribed is not mailed.
+- `form-kit-subscribe` needs `kit_form_id`, a Kit form with its double opt-in
+  email turned on. Kit activates the person when they confirm.
+
 ### CRM templates
 
 Each runs after an entry is created. HubSpot matches contacts by email, so you
@@ -424,43 +569,62 @@ adds a new month-to-date API line, so sum only the latest one.
 
 ## Save your own template
 
-A flow you want to reuse becomes a template of the tenant.
+A flow you want to reuse becomes a template of the tenant. It appears in the
+template list beside the built-in ones.
 
 <div class="paths">
 <div data-path="console">
 
-Open the flow, choose **More actions** and then **Use a template**. Expand
-**Save a template** and choose **Save this flow as a template**. The console
-says **Template saved**. **Save a template**
-can also fetch a definition from a URL, and it refuses private and loopback
-addresses.
+1. Open the flow, choose **More actions**, then **Use a template**.
+2. Expand **Save a template** at the top of the drawer.
+3. Choose **Save this flow as a template**. The console says **Template
+   saved**, and a card with the badge **Saved** joins the list.
+
+**Save a template** can also read a definition from a **URL**, a file or
+pasted text. A URL must be an http or https address. Private and loopback
+addresses are refused.
 
 </div>
 <div data-path="api">
 
-Post the definition as `document`, here taken from the flow's own export:
+Post the definition as `document`. This command takes it from the flow's own
+export:
 
 ```bash
 curl -s "http://localhost:3001/api/admin/flows/$FLOW_ID/export?format=json" \
   -H "Authorization: Bearer $TOKEN" \
   | jq '{document: .}' \
-  | curl -X POST http://localhost:3001/api/admin/flows/templates \
+  | curl -s -X POST http://localhost:3001/api/admin/flows/templates \
       -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
-      -d @-
+      -d @- \
+  | jq '{id, source, tier, enabled}'
 ```
 
-The answer is `201` with the template. Send `url` in place of `document` to
-fetch the definition from an address. An address that does not answer with a
-flow definition answers `502`.
+```json
+{
+  "id": "geo-redirect",
+  "source": "saved",
+  "tier": "free",
+  "enabled": true
+}
+```
+
+The answer is `201` with the template. Its `id` is the flow's slug. The full
+answer also carries `name`, `description`, `definition` and `needs`. Send
+`url` in place of `document` to fetch the definition from an address. An
+address that does not answer with a flow definition answers `502`.
 
 </div>
 </div>
 
-`document` is the definition as an object or as YAML or JSON text, up to
+`document` is the definition as an object, or as YAML or JSON text, up to
 1 MiB. The definition's slug names the template, and saving the same slug
-again replaces it. Saved templates appear in the list with
-`"source": "saved"`, and `DELETE /api/admin/flows/templates/{id}` removes one.
+again replaces it. A slug a built-in template uses answers `409` with
+`a built-in template already uses that slug`. A tenant keeps at most 100
+saved templates and 4 MiB of them in total. Saved templates appear in the list
+with `"source": "saved"`, and `DELETE /api/admin/flows/templates/{id}`
+removes one.
 
 ## Next
 

@@ -15,16 +15,24 @@ features, and the same images serve both.
 
 | Product | What it is | Where it comes from |
 |---|---|---|
-| [LyEve Core](concepts/index.md) | The engine. It stores your content, accounts and tenants on PostgreSQL, MySQL or SQL Server and serves them over an API. MIT licensed. | The image `ghcr.io/lyeve-labs/lyeve-core` |
+| [LyEve Core](concepts/index.md) | The engine. It stores your content, accounts and tenants in your database and serves them over two APIs. A tenant is one separate customer, brand or site on a shared install. | The image `ghcr.io/lyeve-labs/lyeve-core` |
 | [LyEve Console](console/index.md) | The browser app your team works in: write and publish content, manage users and roles, and configure the engine. | The image `ghcr.io/lyeve-labs/lyeve-console` |
 | [LyEve Builder](builder/index.md) | Design and publish your site's pages, while the content stays in your own engine. | A web app you open in your browser, connected to your engine |
 
-The engine has no screens of its own. It answers two HTTP APIs: the Admin API manages the
-instance, and the Content API reads and writes content. The console calls the Admin API for
-you, so everything it does is also open to a script. The database is yours to provide:
-PostgreSQL 15 to 18, MySQL 8.0 or 8.4, or SQL Server and Azure SQL, on your own server or a managed
-service. [Core concepts](concepts/index.md#the-two-apis) explains the two APIs, and
-[Source code](trust/source-code.md) says what is published and under which license.
+The engine has no screens of its own. It answers two HTTP APIs. The Admin API manages the
+instance, and the Content API reads and writes content. The console works through the Admin
+API, so a script can do what the console does. [Core concepts](concepts/index.md#the-two-apis)
+explains the two APIs.
+
+You provide the database, on your own server or as a managed service. The engine runs on:
+
+- PostgreSQL 15 to 18
+- MySQL 8.0.14 or later, or MySQL 8.4
+- SQL Server 2019 or later, or Azure SQL
+
+The engine's own code is MIT licensed, and the features it runs are commercial software, free
+or paid. [Source code](trust/source-code.md) says which parts are published and under which
+license.
 
 ## Where you start
 
