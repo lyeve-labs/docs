@@ -262,7 +262,7 @@ it.
 The agent now shows under **Connected agents** on **Settings > MCP server**. Its row reads
 **API key** and the first eight characters of the key's id, such as **API key 7d784d6c**.
 
-![The MCP server settings page with admin ticked under Roles that can connect an agent, the Content API and Admin API addresses with copy buttons, and Connected agents listing rows named API key followed by eight characters: two disconnected ones with an Allow button, and a connected one with its first and last use and a Disconnect button.](images/connect-ai-agents.png)
+![The MCP server settings page with the server on, admin ticked under Roles that can connect an agent, the Content API and Admin API addresses with copy buttons, and Connected agents listing one agent named API key followed by eight characters, with its first and last use and a Disconnect button.](images/connect-ai-agents.png)
 
 ## One connected agent without `ai-pro`
 
