@@ -339,10 +339,12 @@ Send one of two headers to make it refuse instead:
 A refused save changes nothing. The console's Schema builder sends one of the two on every save.
 
 `PUT /api/admin/schemas/{name}` replaces the definition of a content type that exists. It
-answers `404` for one that does not. It takes `super_admin` and ignores both headers. It
-refuses an invalid definition with `400` and the reason, where `POST` answers `422`. You can
-send back the answer of a `GET` on the same content type as the body: `version` and
-`deprecations` are read-only and ignored.
+takes `admin` or `super_admin`. It honors `If-Match` as `POST` does, and a request without it
+is read as `If-Match: *`. A content type that does not exist answers `404`, or `412` when the
+request carries `If-Match`. It refuses an invalid definition with `422`, as `POST` does, and
+a body that names another content type than the path answers `422` too. You can send back
+the answer of a `GET` on the same content type as the body: `version` and `deprecations` are
+read-only and ignored.
 
 Both answer `200` with the stored definition, and every save is recorded in the
 [audit log](audit-log.md).
@@ -589,7 +591,7 @@ route takes a signed-in session.
 | `GET` | `/api/admin/schemas/{name}` | signed in | One content type, with its `version` as the `ETag`. |
 | `GET` | `/api/admin/schemas/{name}/stats` | signed in | Your tenant's entry count as `rows`, the `table`, and `last_updated`. |
 | `POST` | `/api/admin/schemas` | `admin` | Create or update a content type. |
-| `PUT` | `/api/admin/schemas/{name}` | `super_admin` | Replace a content type's definition. |
+| `PUT` | `/api/admin/schemas/{name}` | `admin` | Replace a content type's definition. |
 | `DELETE` | `/api/admin/schemas/{name}` | `admin` | Delete a content type and its entries. `?content=soft` keeps the entries. |
 | `PUT` | `/api/admin/schemas/{name}/rename` | `admin` | Rename a content type. Body: `new_name`. |
 | `DELETE` | `/api/admin/schemas/{name}/rename` | `admin` | Abandon a rename that stopped partway. `{name}` is either name. |
@@ -624,7 +626,6 @@ The two you meet most:
 | `400` | `invalid JSON` | The body is not JSON. |
 | `400` | `request body carries a key that is not recognized: "<path>"`, code `VALIDATION_UNKNOWN_FIELD` | A save, an update, a preview or a rename with a key it does not take, such as `fields[2].requird`. |
 | `400` | `format_version 2 is not supported, and the supported version is 1` | A save, an update or a preview whose `format_version` is not `1`. |
-| `400` | The reason the definition was refused | `PUT` with an invalid field or option. |
 | `402` | `payment_required` | Saving the canvas layout needs `schema-pro`, or a configuration bundle route needs `config-sync`. |
 | `404` | `content type not found` or `field not found in content type` | Unknown name. |
 | `404` | `no unfinished rename of this content type` | An abandon names a content type no unfinished rename of your tenant holds. |
@@ -636,10 +637,11 @@ The two you meet most:
 | `409` | `the rename cannot be abandoned: a content type of another tenant holds its old name` | Another tenant created a content type under the old name. |
 | `409` | A message that starts `this content type conflicts with its table` | Another tenant's content type of the same name stores the field as another type, or with a name that differs only in case. |
 | `412` | `a content type of this name already exists, and this write was sent to create one only`, code `SCHEMA_EXISTS` | `POST` with `If-None-Match: *` names a content type that exists. |
-| `412` | `the content type changed since the version this write was sent with: read it again and make the change on what it holds now`, code `SCHEMA_VERSION_MISMATCH` | `POST` or a field rename with `If-Match` names a version the content type is no longer at. |
+| `412` | `the content type changed since the version this write was sent with: read it again and make the change on what it holds now`, code `SCHEMA_VERSION_MISMATCH` | `POST`, `PUT` or a field rename with `If-Match` names a version the content type is no longer at, or `PUT` with `If-Match` names a content type that does not exist. |
 | `413` | `layout too large` | The canvas layout is over 256 KiB. |
 | `422` | `content type name is required` | `POST` with no `name`. |
-| `422` | `invalid content type: ...` | `POST` with an invalid name, field or option, two fields of one name in any case, or a relation field with no `relation_to`. A refusal of a field, an index or a cross-field rule carries the code `SCHEMA_DEFINITION_INVALID` and `params`. See [Check a definition before you save it](#check-a-definition-before-you-save-it). |
+| `422` | `the body names another content type than the URL` | `PUT` with a body whose `name` differs from the name in the path. |
+| `422` | `invalid content type: ...` | `POST` or `PUT` with an invalid name, field or option, two fields of one name in any case, or a relation field with no `relation_to`. A refusal of a field, an index or a cross-field rule carries the code `SCHEMA_DEFINITION_INVALID` and `params`. See [Check a definition before you save it](#check-a-definition-before-you-save-it). |
 | `422` | A message that starts `field "<name>" cannot change from` | A type change no conversion can make. |
 | `422` | `This name is reserved for content types LyEve manages. Choose another name.`, code `schema_name_reserved` | A create or rename onto a reserved name, among them `presets`, `export`, `import` and `migrate`. A tenant that already holds one of these four keeps it. |
 | `422` | A message that says `its table can hold at most` and names the limit | A save that would take the table past the database's column, index or row size limit. Nothing changes. |
