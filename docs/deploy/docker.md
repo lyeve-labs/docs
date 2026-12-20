@@ -267,11 +267,15 @@ Run these checks on the host after [Run it](#run-it).
 The [quickstart](../getting-started/quickstart.md#2-create-the-first-administrator) continues
 from here with the first account.
 
-## Upgrading to engine 0.67.0 and console 0.33.0
+## Upgrading to engine 0.67.0 and console 0.33.1
 
-Upgrade the engine image first, then the console image. Console 0.33.0 drafts flows in the
+Upgrade the engine image first, then the console image. Console 0.33.1 drafts flows in the
 assistant panel only with engine 0.67.0. An older engine refuses every assistant prompt sent
 while a flow is open.
+
+Console 0.33.1 is console 0.33.0 built on Node 26.15.1, which fixes a critical flaw in JSON
+parsing that a crafted request could use to run code. A console already on 0.33.0 moves to
+0.33.1 by its image tag alone.
 
 Before you upgrade, find each published flow whose public API request trigger reaches an
 `api.call` or `content.fill` node with `auth: caller`. Switch the node to `auth: none` or
@@ -294,10 +298,10 @@ What else changes:
   private leaves it.
 - Since console 0.32.0 the console also reaches the engine through its own public address. A
   proxy inside your network stays the shorter hop.
-- Engine 0.67.0 still reads `ADMIN_CONSOLE_KEY`, and console 0.33.0 is also published under
+- Engine 0.67.0 still reads `ADMIN_CONSOLE_KEY`, and console 0.33.1 is also published under
   `ghcr.io/lyeve-labs/lyeve-admin`.
 
-[Docker Compose](docker-compose.md#upgrading-to-engine-0670-and-console-0330) explains each step.
+[Docker Compose](docker-compose.md#upgrading-to-engine-0670-and-console-0331) explains each step.
 
 ## Upgrading to console 0.31.0
 
@@ -430,7 +434,7 @@ and a realtime key's content scope.
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so run that image from now
 on. Every 0.25 release is also published under `ghcr.io/lyeve-labs/lyeve-admin` with the same
-tags and digests. The old name has received every release through 0.33.0 so far, and the tags
+tags and digests. The old name has received every release through 0.33.1 so far, and the tags
 already published there stay.
 [Docker Compose](docker-compose.md#upgrading-to-console-0250) has the details.
 

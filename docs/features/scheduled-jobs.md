@@ -127,7 +127,7 @@ use.
 </div>
 
 **2. Run it now instead of waiting for 02:00.** Only the API runs a job on
-demand: console v0.33.0 has no button for it. If you took the console path,
+demand: console v0.33.1 has no button for it. If you took the console path,
 get a token for your console account as
 [Sign in](../getting-started/quickstart.md#3-sign-in) shows. Then look up the
 job's id by its name and trigger the job:
@@ -152,7 +152,7 @@ seconds.
 
 Reload **Operations > Scheduled jobs**. **Last run** on the job's row shows
 when the job last ran. A check marks a run that worked, and a cross marks
-one that failed. Console v0.33.0 shows no status code or error, so read
+one that failed. Console v0.33.1 shows no status code or error, so read
 those with the API.
 
 </div>

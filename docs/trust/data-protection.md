@@ -122,7 +122,7 @@ tenant that returned a record, and is left out when none did. The tenants are
 never merged flat, because the same address can name two different people in
 two tenants. An install that runs without tenants answers the sweep with
 `400` and `cross-tenant export is not available on this engine`. The sweep is
-API only on console v0.33.0: the console asks of your own tenant.
+API only on console v0.33.1: the console asks of your own tenant.
 
 The export looks for the person under the addresses an erasure reaches (see
 [Right to erasure](#right-to-erasure)). It follows the same rule for tenants:
@@ -542,7 +542,7 @@ instead.
    `action` such as `gdpr.erase`, a `resource_id` equal to the digest and an
    empty `tenant_id`.
 
-This lookup is API only on console v0.33.0. The console's audit log search
+This lookup is API only on console v0.33.1. The console's audit log search
 reads a resource id only when it is a UUID.
 
 Without the `audit` feature, the server logs a warning that the operation
@@ -649,7 +649,7 @@ A super admin prunes the audit log by date with
 preserves, for disclosure to a court or a regulator. It takes a
 `super_admin` and the body `{"legal_hold_id": "...", "format": "json"}`, or
 `"csv"` for a spreadsheet. The answer is a file download named
-`compliance-export-<hold id>-<time>.json`. It is API only on console v0.33.0.
+`compliance-export-<hold id>-<time>.json`. It is API only on console v0.33.1.
 
 ## Retention
 
@@ -772,7 +772,7 @@ from.
 
 The report under **Where tenants are** counts **Regions**, **Tenants**,
 **Replicated** and **Not placed**. It lists each tenant with its region.
-Placing a tenant in a region is API only on console v0.33.0.
+Placing a tenant in a region is API only on console v0.33.1.
 
 </div>
 <div data-path="api">
@@ -949,7 +949,7 @@ covering it, so a tenant delete never leaves rows behind.
 The delete also removes the tenant's stored media files: each original, its
 thumbnails and its transformed versions. They go once the delete has
 committed. A file the storage provider refuses is tried again, after a
-restart too, until it is gone. The console's confirmation dialog on v0.33.0
+restart too, until it is gone. The console's confirmation dialog on v0.33.1
 still says the files stay in the storage backend, which the engine no longer
 does.
 

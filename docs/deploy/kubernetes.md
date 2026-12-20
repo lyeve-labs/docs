@@ -378,7 +378,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.33.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.33.1   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -799,11 +799,15 @@ persistent volumes instead.
 Without Redis, refresh tokens live in the pod's memory. Every restart or rollout therefore signs
 everyone out once their access token expires, after `JWT_EXPIRY_SECS`.
 
-## Upgrading to engine 0.67.0 and console 0.33.0
+## Upgrading to engine 0.67.0 and console 0.33.1
 
-Upgrade the engine first and the console once the engine is ready. Console 0.33.0 drafts flows
+Upgrade the engine first and the console once the engine is ready. Console 0.33.1 drafts flows
 in the assistant panel only with engine 0.67.0. An older engine refuses every assistant prompt
 sent while a flow is open.
+
+Console 0.33.1 is console 0.33.0 built on Node 26.15.1, which fixes a critical flaw in JSON
+parsing that a crafted request could use to run code. A console already on 0.33.0 moves to
+0.33.1 by its image tag alone.
 
 Before you upgrade:
 
@@ -825,14 +829,14 @@ What else changes:
 - Since console 0.32.0 the console also reaches the engine through its own public address. The
   [engine proxy](#console-deployment-and-service) inside the cluster stays the shorter hop.
 
-[Docker Compose](docker-compose.md#upgrading-to-engine-0670-and-console-0330) lists the rest. An
+[Docker Compose](docker-compose.md#upgrading-to-engine-0670-and-console-0331) lists the rest. An
 install made before the rename names its console Deployment and container `lyeve-admin`. Use
 that name in the commands.
 
 ```bash
 kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.67.0
 kubectl -n lyeve rollout status deploy/lyeve-core
-kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.33.0
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.33.1
 kubectl -n lyeve rollout status deploy/lyeve-console
 ```
 
@@ -1048,7 +1052,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.33.0 so far, and the tags already published there stay.
+has received every release through 0.33.1 so far, and the tags already published there stay.
 Point the console's Deployment at the new name. An install made before the rename names its
 Deployment and container `lyeve-admin`. Use that name in the command.
 

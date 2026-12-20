@@ -367,7 +367,7 @@ Legal is the last stage, so the answer is `200` with `"status": "published"`.
 
 The entry is published.
 
-**8. Read the log.** Only the API shows the log. The console in v0.33.0 shows the current stage
+**8. Read the log.** Only the API shows the log. The console in v0.33.1 shows the current stage
 and status, not the transitions before them.
 
 ```bash
