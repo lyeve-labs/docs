@@ -74,7 +74,7 @@ In LyEve Console, open **Insight > Observability > Synthetic monitoring**.
 ![The New probe form with Name, What it checks set to Health check, URL, Expected status 200, Interval, in seconds 300, Timeout, in seconds 10, Failures before an alert 3 and Run on the schedule turned on.](images/synthetic-monitoring-new-probe.png)
 
 The form has no region field, so a probe created there runs under all four
-labels. On console v0.33.0, results and response time trends are read with
+labels. On console v0.33.1, results and response time trends are read with
 the API only.
 
 ![The Synthetic monitoring page with two probes: Checkout API, a health check that is failing, and Partner feed webhook, a webhook delivery that is paused.](images/synthetic-monitoring.png)

@@ -65,7 +65,7 @@ Choose a tenant's name to open its page. It shows **Archive** at the top, then
 
 The console has no tenant switcher. A super admin's own session stays in its
 home tenant, so steps 3 to 5 of [Try it](#try-it) use the API on console
-v0.33.0.
+v0.33.1.
 
 To create an account in another tenant:
 
@@ -373,7 +373,7 @@ content on an install with several tenants.
 
 A mapping resolves only once it is verified. Send `"verified": true` when you
 have already proved control of the domain, or set it later with `PUT`. These
-routes need a super admin. The console v0.33.0 has no screen for them, so use
+routes need a super admin. The console v0.33.1 has no screen for them, so use
 the API.
 
 ```bash

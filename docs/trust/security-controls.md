@@ -207,7 +207,7 @@ as it stands, as described in [Audit log](../features/audit-log.md#verify-the-ch
 
 In the console, **Insight > Audit log** lists the entries, filters them,
 prunes them and exports them as JSON. Checking the chain is API only on
-console v0.33.0.
+console v0.33.1.
 
 **Check it:**
 
@@ -334,7 +334,7 @@ deploy it, revoke the old key. SCIM provisioning tokens do rotate in place
 
    The refused request from step 2 is recorded too.
 
-A key's history is API only on console v0.33.0.
+A key's history is API only on console v0.33.1.
 
 ## Rate limits
 

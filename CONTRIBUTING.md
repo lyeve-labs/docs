@@ -96,11 +96,11 @@ repository holds them:
 ```json
 {
   "engine": "v0.67.0",
-  "console": "v0.33.0"
+  "console": "v0.33.1"
 }
 ```
 
-With these values, the tabs read "Console v0.33.0" and "Engine API v0.67.0". After each engine
+With these values, the tabs read "Console v0.33.1" and "Engine API v0.67.0". After each engine
 or console release, a maintainer checks every block against the new release and then moves
 the versions in this file.
 

@@ -52,7 +52,7 @@ reads the counts again.
 ![The Realtime page with two server-sent event streams and two WebSocket connections open, all held by the default tenant, and the events pushed and broadcasts sent so far.](images/realtime.png)
 
 **Delivery > API labs** opens a stream and shows what arrives, as
-[Try it](#try-it) shows. Console v0.33.0 has no screen to broadcast or to list
+[Try it](#try-it) shows. Console v0.33.1 has no screen to broadcast or to list
 who is online, so those sections use the engine API.
 
 ## How it works

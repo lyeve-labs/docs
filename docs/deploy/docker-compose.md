@@ -416,16 +416,20 @@ docker compose up -d
 ```
 
 `latest` follows every stable release. For a deliberate upgrade, pin both images to a version
-tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.67.0` and `ghcr.io/lyeve-labs/lyeve-console:0.33.0`.
+tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.67.0` and `ghcr.io/lyeve-labs/lyeve-console:0.33.1`.
 Then change the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves. A new console in front of an older engine shows errors on those
 pages. Each section below names the releases it covers and what to do before you start.
 
-### Upgrading to engine 0.67.0 and console 0.33.0
+### Upgrading to engine 0.67.0 and console 0.33.1
 
-Upgrade the engine first, then the console. Console 0.33.0 drafts flows in the assistant panel
+Console 0.33.1 is console 0.33.0 built on Node 26.15.1, which fixes a critical flaw in JSON
+parsing that a crafted request could use to run code. A console already on 0.33.0 moves to
+0.33.1 by its image tag alone.
+
+Upgrade the engine first, then the console. Console 0.33.1 drafts flows in the assistant panel
 only with engine 0.67.0, and an older engine refuses every assistant prompt sent while a flow is
 open. Console 0.32.0 also runs in front of engine 0.66.0. The engine adds one optional setting,
 `FLOW_EXPRESSION_MEMORY_BYTES`, and refuses a few definitions that 0.66.0 accepted. Read these
@@ -500,7 +504,7 @@ before you start:
   blocked a tenant at once, so check the quotas saved that way. A feature your license does not
   include reads **Not included in your license**.
 - **The console key and the image name still apply.** Engine 0.67.0 still reads
-  `ADMIN_CONSOLE_KEY`, and console 0.33.0 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
+  `ADMIN_CONSOLE_KEY`, and console 0.33.1 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
   Move to `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below say.
 
 ```bash
@@ -911,7 +915,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.33.0 so far, and
+names it keeps updating. The old name has received every release through 0.33.1 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 

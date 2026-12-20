@@ -8,7 +8,7 @@ Go. _All under your control._
 Read it at [lyeve.com/docs](https://lyeve.com/docs/). This repository is its only source. Every
 page is a plain Markdown file with front matter, and each one renders on GitHub as it is. The
 site is built from each tagged release of this repository. The pages describe engine v0.67.0
-and LyEve Console v0.33.0, the releases `versions.json` names.
+and LyEve Console v0.33.1, the releases `versions.json` names.
 
 The pages say how to use LyEve, not how it is built. Each feature page opens with a line that
 says whether the feature is included free or needs a license. Most pages next say what the
