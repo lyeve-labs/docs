@@ -21,9 +21,31 @@ first request after idle time pays for both.
 
 ## Before you start
 
-- A Neon account with a project. Neon creates a database and an owner role with each project.
-- A role for the engine whose name is not `postgres`. The owner role Neon creates, such as
-  `neondb_owner`, works.
+- A Neon account with a project. Neon creates a database and an owner role with each project,
+  such as `neondb` and `neondb_owner`.
+- `psql`, or the **SQL Editor** in the Neon console.
+
+## Create the app user
+
+The owner role Neon creates is a member of `neon_superuser`, so it can create roles and
+databases. Give the engine a role of its own, with rights on its database only. Connected as
+the owner role, in the SQL Editor or with `psql`, run:
+
+```sql
+CREATE ROLE lyeve WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '<a-strong-password>';
+GRANT CREATE ON DATABASE neondb TO lyeve;
+GRANT USAGE, CREATE ON SCHEMA public TO lyeve;
+```
+
+Replace `neondb` with your database's name. Two things differ from a role you create in the
+Neon console:
+
+- A role created with SQL does not join `neon_superuser`. It starts with the rights a new
+  role has on any Postgres server, and the grants above add what the engine needs.
+- Neon refuses a password with less than 60 bits of entropy. The output of
+  `openssl rand -base64 24 | tr '+/' '-_'` has 192.
+
+[Create a database user](database-user.md) explains these rights and how to check them.
 
 The engine runs in production mode unless `APP_ENV` says otherwise. In production it refuses to
 start as `postgres`, and the start fails with a message that the URL "uses default/dev
@@ -32,13 +54,14 @@ credentials".
 ## Get the connection string
 
 1. Open your project in the Neon console and select **Connect**.
-2. Pick the database and the role the engine uses.
+2. Pick the database.
 3. Turn off **Connection pooling**. The host in the string loses its `-pooler` suffix, which
    marks the direct string.
-4. Copy the string. It has this shape:
+4. Copy the string, and put `lyeve` and its password in place of the role and password it
+   shows. It has this shape:
 
    ```text
-   postgresql://<role>:<password>@<endpoint>.<region>.aws.neon.tech/<dbname>?sslmode=require
+   postgresql://lyeve:<a-strong-password>@<endpoint>.<region>.aws.neon.tech/<dbname>?sslmode=require
    ```
 
    The engine accepts the string as Neon prints it, with `postgresql://` or `postgres://` at

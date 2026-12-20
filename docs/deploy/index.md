@@ -64,7 +64,17 @@ SQL Server needs read committed snapshot isolation turned on before it takes tra
 engine does not turn it on for you. When it is off, the engine logs the `ALTER DATABASE`
 statement that turns it on. See [Installation](../getting-started/installation.md).
 
-Use a dedicated database user. The engine runs in production mode unless `APP_ENV` is set to
+Use a dedicated database user that holds rights on its own database only. No database needs
+a superuser:
+
+| Database | The engine's user needs |
+|---|---|
+| PostgreSQL | To own its database, or CREATE on the database and on the `public` schema |
+| MySQL | ALL on its own database, and ALL on `` `tenant\_%`.* `` when you add tenants |
+| SQL Server | `db_owner` of its own database |
+
+[Create a database user](database-user.md) has the SQL that creates the user on each database
+and the query that checks it. The engine runs in production mode unless `APP_ENV` is set to
 `development`. In production mode it refuses to start as `postgres` on PostgreSQL, `root` on
 MySQL or `sa` on SQL Server.
 
@@ -81,9 +91,29 @@ with no server to run, use managed Postgres instead:
 
 - [Supabase](database-supabase.md): free managed Postgres.
 - [Neon](database-neon.md): free serverless Postgres that suspends when idle.
+- [Aiven](database-aiven.md): free managed Postgres that does not sleep, with 20 connections.
+- [Azure SQL](database-azure-sql.md): a free SQL Server database with a monthly allowance.
 
-Both are a `DATABASE_URL` value and nothing more. For an engine with no database at all, see
+Each is a `DATABASE_URL` value and nothing more. For an engine with no database at all, see
 [Stateless mode](stateless-mode.md).
+
+### Hosts that cannot run LyEve
+
+These hosts speak the PostgreSQL protocol, but each lacks something the engine relies on:
+
+- **CockroachDB:** `pg_try_advisory_lock` reports success without taking a lock, as its
+  [PostgreSQL compatibility page](https://docs.cockroachlabs.com/docs/stable/postgresql-compatibility)
+  says. The engine takes that lock so that two engines never update the tables at once.
+- **Nile:** it supports no triggers and no user-defined functions, as its
+  [compatibility page](https://www.thenile.dev/docs/postgres/postgres-compatibility) says.
+  The engine creates both when it starts.
+
+A poor fit for production:
+
+- **Prisma Postgres:** every credential has full access to its database, and none can be
+  narrowed, as its
+  [direct connections page](https://www.prisma.io/docs/postgres/database/direct-connections)
+  says. The engine cannot get a user of its own there.
 
 ## The console needs a server, not Vercel or Cloudflare Pages
 

@@ -105,6 +105,14 @@ Free Postgres plans have tight connection limits. An engine that restarts after 
 spin-down also reconnects each time, so keep `DATABASE_MAX_CONNECTIONS` small.
 [Supported databases](index.md#supported-databases) lists the URL forms.
 
+Render's own free Postgres suits a short trial only. It expires 30 days after you create it,
+and Render deletes it with its data 14 days later unless you upgrade it. It has 1 GB of
+storage and no backups, and a workspace holds one at a time. For a database that lasts, use
+[Supabase](database-supabase.md), [Neon](database-neon.md) or [Aiven](database-aiven.md).
+
+Whichever database you use, connect the engine as a user of its own, not the one the
+provider created with the database. [Create a database user](database-user.md) has the SQL.
+
 ## Health checks
 
 Set the service's health check path to `/readyz`. Both APIs serve `/healthz`, `/readyz` and

@@ -99,8 +99,18 @@ deploy fails.
 
 For a Railway Postgres service, use the internal connection string Railway generates. It
 stays on Railway's network. Use the public one only when something outside Railway reaches the
-database. Production refuses the database user `postgres`, so create a dedicated user for the
-engine. [Supported databases](index.md#supported-databases) lists the URL forms.
+database. [Supported databases](index.md#supported-databases) lists the URL forms.
+
+Railway generates the database's user and shows it as `PGUSER` on the database's
+**Variables** tab. Give the engine a user of its own instead:
+
+1. Connect to the database as `PGUSER` with a SQL client.
+2. Run the PostgreSQL block in [Create a database user](database-user.md#postgresql).
+3. Build `DATABASE_URL` from the internal connection string, with the new user and its
+   password in place of `PGUSER` and `PGPASSWORD`.
+
+Production refuses the database user `postgres`, so this step is required when `PGUSER`
+reads `postgres`.
 
 ## Health checks
 

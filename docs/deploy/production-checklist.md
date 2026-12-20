@@ -53,6 +53,7 @@ word such as `example` or `change-me`. Never copy a value from a sample file.
 
 ## Database
 
+- [ ] A dedicated database user that holds rights on its own database only, and no superuser, server role or global privilege. [Create a database user](database-user.md)
 - [ ] The database user is not the default superuser (refused): `postgres` on PostgreSQL, `root` on MySQL or `sa` on SQL Server. The check covers `DATABASE_URL` and `DATABASE_REPLICA_URL`. [Supported databases](index.md#supported-databases)
 - [ ] On PostgreSQL, `DATABASE_URL` sets `sslmode=require` or stronger outside a private network (warned). [Configuration](../reference/configuration.md#what-production-refuses)
 - [ ] `DATABASE_MAX_CONNECTIONS` times the replicas stays under the database's connection limit. The default is `25` per replica. [Scaling](../scaling/index.md#size-the-connection-pool)
