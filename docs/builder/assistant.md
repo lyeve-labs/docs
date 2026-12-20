@@ -6,13 +6,14 @@ sidebar:
 ---
 
 The builder has an assistant that builds with you. Ask it for a site, a page, a section, a
-change to one block or new theme colors, and it proposes each change as a draft. You see the
-change before anything is saved, and you apply it or reject it. Nothing the assistant makes is
-published: publishing stays with you.
+change to one block or new theme colors. It proposes each change as a draft. You see the
+change before anything is saved, and you apply it or reject it. The assistant never publishes:
+publishing stays with you.
 
 An agent outside the builder can do the same work. The assistant in LyEve Console and an agent
-connected over MCP read your sites and save drafts through the builder's agent operations, as
-[Let an agent build a site](#let-an-agent-build-a-site) describes.
+connected over MCP (the Model Context Protocol) read your sites and save drafts through the
+builder's agent operations. [Let an agent build a site](#let-an-agent-build-a-site) describes
+them.
 
 :::caution[Beta]
 The builder and AI are in beta, and the assistant with them.
@@ -20,95 +21,123 @@ The builder and AI are in beta, and the assistant with them.
 
 ## What it needs
 
-The assistant needs the same AI provider, monthly budget and switches as the assistant in
-LyEve Console, set up as [What it needs](../features/ai-assistant.md#what-it-needs) describes.
-The builder must be connected, as [Connect the builder](connect.md) describes.
+- An AI provider, a monthly budget and the assistant turned on in LyEve Console, the same setup
+  the console's own assistant needs. [What it needs](../features/ai-assistant.md#what-it-needs)
+  walks through it.
+- The builder turned on and connected, as [Connect the builder](connect.md) describes.
+
+When something is missing, the panel says what, such as **No AI provider is set up for this
+tenant**. When an administrator can fix it in LyEve Console, the panel says so.
 
 ## Ask the assistant
 
 1. Open a site in the builder and choose **Assistant** in the header. The button is on every
    screen with a site open. On a phone the header shows its icon alone.
-2. The assistant docks on the right of the screen. In a window narrower than 1024 pixels it
-   opens as a drawer over the screen instead.
-3. Type what you want under **Message**, such as `Add an About page with a short team
-   section`. Enter sends, and Shift+Enter starts a new line.
 
-The panel names what the question is about. In the page editor that is the open page, as
-**About:** and the page's title, and the block you selected, as **Selected block:** and its
-label. On any other screen it is **About: this site**.
+   The panel docks on the right of the screen. In a window narrower than 1024 pixels it opens
+   as a drawer over the screen instead. The page and section editors need more room, so there
+   it also opens as a drawer in a window from 1280 to 1679 pixels wide.
 
-While it works, the panel names each step it takes, and **Stop** ends the answer. One
-conversation runs per site, and **New conversation** starts another.
+2. Type what you want under **Message**, such as `Add an About page with a short team section`.
+3. Choose **Send**, or press Enter. Shift+Enter starts a new line instead.
+
+The panel names what the question is about:
+
+- In the page editor, **About:** and the page's title. With a block selected, also
+  **Selected block:** and the block's label.
+- On any other screen, **About: this site**.
+
+While the assistant works, the panel names each step it takes. **Stop** ends the answer, and
+anything not finished is not done.
+
+The conversation belongs to the open site. Opening another site starts a fresh one. To start
+over on the same site, choose **New conversation**, the pencil button at the top of the panel.
 
 ## What it can do
 
 | Ask for | What the assistant proposes |
 |---|---|
-| A new site | A draft site, blank or from a free preset, with the preset's pages, sections and theme |
+| A new site | A draft site, blank or from one of the builder's presets, with the preset's pages, sections and theme |
 | A new page | A draft page at its own path, with its blocks |
 | A shared section | A draft section, such as a header or a footer, that you place on many pages |
 | A change to a page or a section | A new draft of its blocks |
 | A change to one block | A draft of that block alone, on the page's draft |
-| New colors or fonts | A draft of the theme's tokens |
-| A fresh start on a page | Discarding the page's draft, which brings back its published version, or the blocks it was created with when it was never published |
+| New colors or fonts | A draft of the theme's tokens, the named colors and fonts the site draws with |
+| A fresh start on a page | Discarding the page's draft. The page goes back to its published version, or to the blocks it was created with when it was never published |
 
-The assistant reads the site's blocks and what each one is for, and says which block it placed
-and why. It reads the presets, the site's pages, sections, theme and media, and the content types
-and forms a page can use.
+The assistant reads the site's pages, sections, theme and media, and the presets. It reads
+which blocks the site can draw and what each one is for, and says which block it placed and
+why. It also reads the content types and forms a page can use.
 
-A field that a content type marks **Private** or **No AI** never reaches the assistant. While a
-page's or a section's blocks are marked, the assistant does not see them and proposes no change
-that saves them, and while the theme's tokens are marked it proposes no theme change.
+### Keep a field from the assistant
+
+A field that a content type marks **Private** or **No AI** never reaches the assistant. Both
+are columns in the content type's field list in LyEve Console, as
+[Keep a field from the assistant](../features/ai-assistant.md#keep-a-field-from-the-assistant)
+describes.
+
+A mark applies to every field of that name. So when a content type marks a field named
+`blocks`, the assistant sees no page's or section's blocks and proposes no change to them. A
+marked field named `tokens` stops theme changes the same way.
 
 ## Review and apply a change
 
-Each change comes as a **Change to review** with a badge for its effect, such as **Saves a
-draft**. The card leads with what applying it does, worked out from the change itself and the
-site as it stands now:
+Each change arrives as a card titled **Change to review**. Its badge names the effect, such as
+**Saves a draft**. The card leads with what applying it does, worked out from the change and
+the site as it stands now:
 
 - the blocks the change adds, changes and removes
 - the theme tokens it adds, changes and removes
 - for a new site, page or section, a line saying it is created as a draft
 
 Below that, under **The assistant's note**, the card shows what the assistant wrote about the
-change and why it chose each block. That note is the assistant's own words: the drawn change
-above it is what Apply saves. **Request** shows the call the change sends.
+change and why it chose each block. The note is the assistant's own words. The change drawn
+above it is what **Apply** saves. **Request** opens the call the change sends.
 
-- **Apply** saves the change to your drafts.
-- **Reject** sends nothing.
-- **Apply all** appears when one answer holds more than one change. It applies them in order and
-  stops at the first that fails. The changes applied before it stay in your drafts.
+1. Read the card.
+2. Choose **Apply** to save the change to your drafts, or **Reject** to send nothing.
 
-In the page or section editor, a change to what the editor holds lands there as one undo step,
-and so does a whole **Apply all**, so one **Undo** takes it back. The editor saves your own
-unsaved work first.
+When one answer holds more than one change, its last card also offers **Apply all** with the
+number of changes, such as **Apply all 3**. It applies them in order and stops at the first
+that fails. The changes applied before it stay in your drafts, and the panel says how many
+were applied.
 
-In a window narrower than 1024 pixels the editor is not open, so each applied card offers
-**Undo** instead, and the last card of an **Apply all** offers **Undo all**. It puts the page
-back as it was before you applied the change. When the page changed since, the change is not
-undone, and the card says so.
+In the page or section editor, a change to the open page or section lands in the editor as
+one undo step. A whole **Apply all** is one step too, so one **Undo** takes it back. The
+editor saves your own unsaved work before it applies the change.
 
-When the page, section or theme changed after the assistant read it, the change is not applied,
-and the card says so. Ask the assistant again, and it proposes the change against what is there
-now.
+In a window narrower than 1024 pixels the editor is not drawn. The card offers **Undo**
+instead, or **Undo all** with the number of changes after an **Apply all**. It puts the page
+back as it was before you applied the change. When the page changed since, nothing is undone,
+and the card says so.
+
+When the page, section or theme changed after the assistant read it, the change is not
+applied, and the card says so. Ask the assistant again, and it proposes the change against
+what is there now.
 
 Applying saves drafts only. Visitors see nothing until you publish, as [Publish](publishing.md)
 describes. The assistant never publishes, unpublishes, archives or deletes.
 
 ## Let an agent build a site
 
-The builder's agent operations let an agent read your sites and save drafts with a person's
-sign-in or an API key of the tenant:
+The builder's agent operations let an agent read your sites and save drafts. The agent signs
+in as a person or uses an API key of the tenant:
 
 - The assistant in LyEve Console reaches them with your session. See the
   [AI assistant](../features/ai-assistant.md).
-- An agent outside LyEve reaches them over MCP, which also describes the builder to it and gives
-  it the order of steps to build a site. See
+- An agent outside LyEve reaches them over MCP. MCP also describes the builder to the agent
+  and gives it the order of steps to build a site. See
   [Connect AI agents through MCP](../features/connect-ai-agents.md#build-a-site-with-an-agent).
 
-Each operation acts as an editor, whatever role the sign-in or key holds, and the caller must be
-an editor, an admin or a super admin of the tenant. The builder must be turned on for the tenant.
-Publishing, deleting and archiving have no agent operation, so a person does them in the builder.
+Who can call them:
+
+- The sign-in or key belongs to an editor, an admin or a super admin of the tenant. Each
+  operation then acts as an editor, whatever role the caller holds.
+- The builder is turned on for the tenant. While it is off, every operation answers `403`
+  with the code `builder_off`.
+
+Publishing, deleting and archiving have no agent operation, so a person does them in the
+builder.
 
 <details>
 <summary>The agent operations</summary>
@@ -140,28 +169,48 @@ Every path starts with `/api/v1/builder/agent`.
 
 </details>
 
-An API key that calls them needs the `editor` role or above and these scopes, as
-[API keys](../features/api-keys.md) describes:
+### Call them with an API key
 
-- `builder:read` for the reads and `builder:write` for the drafts
-- the content scopes of the builder's content types it reads and changes, such as
-  `content:read` and `content:write`
+A key that calls the agent operations needs the `editor` role or above and these scopes.
+[API keys](../features/api-keys.md) shows how to create one.
+
+- `builder:read` for the reads, and `builder:write` for the drafts.
+- The content scopes of the builder's content types it reads and changes, such as
+  `content:read` and `content:write`.
+- To list the presets, the scope to create content as well, such as `content:create` or
+  `content:write`.
+
+A key with the `viewer` role is refused with `403` and `Your role cannot use the builder.` A key
+that lacks a content scope is refused with `403` and `Your role cannot edit this site.`
+
+With the key in `KEY`, list the tenant's sites:
 
 ```bash
 curl http://localhost:3002/api/v1/builder/agent/sites \
   -H "X-API-Key: $KEY"
 ```
 
+A tenant with no site yet answers `200` with an empty list:
+
+```json
+{"data":[],"total":0,"limit":50,"offset":0}
+```
+
+Each site in `data` carries its `id`, which the other paths take as `{site}`.
+
 ### What holds an agent back
 
 | Limit | What happens |
 |---|---|
-| A field marked **Private** or **No AI** | Left out of every read. A draft that writes a marked field, a page's blocks or the theme's tokens, is refused with `403` and the code `field_withheld` |
-| Sites on the free tier | An agent can start a site only while the tenant has none. The second free site stays a person's, so a draft site past that is refused with `402` and `cap_exceeded` naming `builder.sites`. A license with `builder-pro` lifts it |
+| A field marked **Private** or **No AI** | Left out of every read. A draft that writes a marked field is refused with `403` and the code `field_withheld`. A field named `blocks` covers every page, section and block draft, and `tokens` covers the theme's draft |
+| Sites on the free tier | An agent can start a site only while the tenant has none. The second free site stays a person's, so a draft site past that is refused with `402` and `cap_exceeded`, naming `builder.sites`. A license with `builder-pro` lifts it |
 | Pages on the free tier | The last free page of a site and the tenant's last free page stay a person's too. An agent's page is refused with `402` and `cap_exceeded` while the site holds 9 pages, naming `builder.site-pages`, or the tenant holds 19, naming `builder.pages`. A license with `builder-pro` lifts it |
 | Writes a minute | Each API key, and each person across their sessions, may save as many drafts a minute as **Writes a minute for each connection** allows, `120` by default. Past it the answer is `429` with `Retry-After` |
 | Bytes an hour | Each API key, and each person across their sessions, may send 64 MiB of drafts an hour. Past it the answer is `429` with `Retry-After` |
-| A page changed since it was read | A save names the page's revision it read as `base_revision`, and a page that changed since answers `409`. Read the page again and retry |
+| A change since the read | A save names the revision it read as `base_revision`. When the page, section or theme changed since, the answer is `409`. Read it again and retry |
+
+**Writes a minute for each connection** is on the **Builder settings** tab, as
+[Turn the builder on](connect.md#turn-the-builder-on) shows.
 
 Every draft an agent saves is recorded in the [audit log](../features/audit-log.md) as
 `builder.agent.draft`, under the site, the page or the section it changed. The entry names the

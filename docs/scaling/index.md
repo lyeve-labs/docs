@@ -21,14 +21,19 @@ which settings to tune first.
 Every setting below is an environment variable. The full list is in
 [configuration](../reference/configuration.md).
 
-The CPU threads, the soft memory limit, the GC target and the database pool
-can also be changed while the engine runs, for every replica, on
-[runtime settings](../features/runtime-settings.md):
+Four settings can also change while the engine runs, on every replica at
+once: the CPU threads, the soft memory limit, the GC target and the database
+pool. [Runtime settings](../features/runtime-settings.md) covers them in
+full. To start from a preset in the console:
 
-- On one large server, start from the **One server** preset. With a memory
-  limit, it sets a GC target of 200, so the collector runs less often.
-- On several replicas, start from the **Replicas** preset. It gives each
-  replica its share of the database's connection limit.
+1. Open **Observability**, then the **Goroutine engine** tab, and scroll to
+   **Runtime and scaling**.
+2. Under **Start from**, pick a preset. The fields below it fill in.
+   - **One server** suits one large server. With a soft memory limit, it
+     sets the GC target to 200%, so the collector runs half as often.
+   - **Replicas** suits several replicas. It gives each replica its share
+     of the database's connection limit.
+3. Select **Save settings**. Nothing changes until you save.
 
 ## When one replica is enough
 
@@ -54,9 +59,10 @@ Run several replicas behind a load balancer, each connected to the same
 database. They share the database and nothing else by default, so a deployment
 of more than one replica needs three things:
 
-1. **The same signing key on every replica.** Each replica creates a key at
-   `JWT_KEY_PATH` on first boot, and a token signed by one fails on another.
-   Mount one key file on all of them. See
+1. **The same signing key on every replica.** Each replica creates a key on
+   first boot at `JWT_KEY_PATH` (default `/var/lib/lyeve/jwt_key.json`). A
+   token signed by one replica fails on another, so mount one key file on
+   all of them. See
    [Kubernetes](../deploy/kubernetes.md#the-signing-key).
 2. **One Redis for all of them.** Set `CACHE_DRIVER=redis`,
    `RATE_LIMIT_BACKEND=redis`, and `REALTIME_BACKEND=redis` where realtime is
@@ -65,9 +71,10 @@ of more than one replica needs three things:
 3. **Media in a bucket.** Uploads on local disk stay on one replica. Use
    [object storage](../features/object-storage.md).
 
-Set `LYEVE_SETUP_TOKEN` too if no account exists yet. Without it each replica
-prints a setup token of its own, and setup works only on the replica whose
-token you present.
+Set `LYEVE_SETUP_TOKEN` too if no account exists yet. It is the secret that
+creates the first account, at least 16 characters long. Without it, each
+replica prints a setup token of its own, and setup works only on the replica
+whose token you present.
 
 ### What is per replica and what is shared
 
@@ -81,7 +88,7 @@ token you present.
 | Idempotency keys | Per replica unless `REDIS_URL` reaches a Redis at start. See [idempotent requests](../features/idempotent-requests.md). |
 | Per-IP rate limit | Per replica unless `RATE_LIMIT_BACKEND=redis`, which counts in Redis at `RATE_LIMIT_REDIS_URL`, or `REDIS_URL` when that is unset. Per replica, N replicas admit N times the limit. See [rate limiting](../features/rate-limiting.md). |
 | Realtime fan-out | Per replica unless `REALTIME_BACKEND=redis`, which relays events through `REALTIME_REDIS_URL`, or `REDIS_URL` when that is unset. Per replica, a client hears only what its own replica published. The `Last-Event-ID` resume buffer stays per replica. See [realtime](../features/realtime.md). |
-| Uploaded media | Per replica on local disk. Use an S3-compatible bucket. |
+| Uploaded media | Per replica on local disk. Use a bucket in [object storage](../features/object-storage.md). |
 | Schema changes | Shared. Every replica sees a schema change within about a second. |
 | Permission, content and query caches | Shared within about a second with [replication](../features/replication.md), which needs a license with the `cluster` feature. Without it a change reaches other replicas when their cache entries expire. |
 | License renewals | Shared. A renewal is stored in the database, and a replica that starts later applies it at boot. A newer key in `LYEVE_LICENSE_KEY` wins. |
@@ -112,13 +119,14 @@ need it to stay in step with each other.
 ## Read replicas
 
 Set `DATABASE_REPLICA_URL` to a read replica of your database. The instance
-sends a few reads that tolerate lag to the replica, such as the entry counts
-and last change times the dashboard shows, and everything else, content types
-and content reads included, to the primary. `DATABASE_REPLICA_MAX_CONNS`
-caps that pool (default `30`). A replica connection is closed after an hour,
-or after five minutes idle, whatever the primary's pool settings say. If the
-replica cannot be reached at boot, the instance logs a warning and reads from
-the primary.
+sends only a few reads that tolerate lag to the replica, such as the entry
+counts and last change times the dashboard shows. Everything else goes to the
+primary, content types and content reads included.
+
+`DATABASE_REPLICA_MAX_CONNS` caps the replica's pool (default `30`). A
+replica connection is closed after an hour, or after five minutes idle,
+whatever the primary's pool settings say. If the replica cannot be reached at
+boot, the instance logs a warning and reads from the primary.
 
 For database high availability, use your database's own tooling: Patroni for
 PostgreSQL, InnoDB Cluster for MySQL, or Always On availability groups for SQL
@@ -134,7 +142,7 @@ The connection pool is what most deployments tune first.
 | `DB_POOL_MIN_CONNS` | Connections opened at boot, so the first requests skip the handshake. They close when idle like any other. | `2` |
 | `DB_CONN_MAX_LIFETIME` | Age at which a connection is retired. | `1h` |
 | `DB_POOL_HEALTH_CHECK_PERIOD` | Idle time before a connection is closed. | `30s` |
-| `DB_CONN_MAX_IDLE_TIME` | Has no effect: `DB_POOL_HEALTH_CHECK_PERIOD` always sets the idle time. | `5m` |
+| `DB_CONN_MAX_IDLE_TIME` | Idle time before a connection is closed, used only when `DB_POOL_HEALTH_CHECK_PERIOD` is `0s`. | `5m` |
 | `DATABASE_REPLICA_MAX_CONNS` | Ceiling for the read replica. | `30` |
 
 Durations are written like `90s`, `15m` or `2h`. A value that does not parse
@@ -151,21 +159,43 @@ replicas, and can change it without a restart.
 
 ### Watching the pool
 
-`GET /api/admin/pool/health` returns a live snapshot of the pool for an admin
-or super admin:
+`GET /api/admin/pool/health` answers a snapshot of the pool, taken every 30
+seconds. It needs an admin or super admin account.
 
-```bash
-curl http://localhost:3001/api/admin/pool/health \
-  -H "Authorization: Bearer $TOKEN"
-```
+1. Sign in on the Admin API, port 3001, with your admin account. `TOKEN`
+   then holds a session token, which lasts 15 minutes by default.
+
+   ```bash
+   TOKEN=$(curl -s http://localhost:3001/api/admin/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"email": "you@example.com", "password": "your-password"}' | jq -r .token)
+   ```
+
+2. Ask for the pool's health:
+
+   ```bash
+   curl http://localhost:3001/api/admin/pool/health \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+The answer looks like this:
 
 ```json
-{ "engine": "postgres", "healthy": true, "latency_ms": 0.646, "open_connections": 4, "in_use": 1, "idle": 3, "max_open_connections": 25, "wait_count": 0, "wait_duration_ms": 0, "max_idle_closed": 0, "max_lifetime_closed": 0, "stmt_cache_max_size": 100, "utilization": 0.04, "utilization_warning": false }
+{"engine":"postgres","healthy":true,"latency_ms":0.114,"open_connections":3,"in_use":1,"idle":2,"max_open_connections":25,"wait_count":31,"wait_duration_ms":70.582,"max_idle_closed":0,"max_lifetime_closed":0,"stmt_cache_max_size":100,"slow_queries":{"top_by_max_duration":null,"top_by_avg_duration":null,"tracked_shapes":0},"utilization":0.04,"utilization_warning":false}
 ```
 
-The real answer also carries `slow_queries`, the slowest statement shapes the
-pool has seen, ranked by maximum and by average duration.
-`utilization_warning` turns on above `0.8` whatever the thresholds below say.
+The fields to watch:
+
+- `healthy` is `false` when the database does not answer a ping or a
+  threshold below is crossed. An `errors` list appears when the check
+  finds a problem, and names it.
+- `wait_count` counts requests that waited for a free connection since the
+  replica started, and `wait_duration_ms` is their total wait.
+- `utilization` is `in_use` divided by `max_open_connections`.
+  `utilization_warning` turns on above `0.8`, whatever the thresholds say.
+- `slow_queries` lists the slowest statement shapes the pool has seen,
+  ranked by maximum and by average duration. It is empty until one is
+  recorded.
 
 Three thresholds decide when it reports the pool as unhealthy:
 
@@ -185,10 +215,18 @@ the pooler and size the pooler in its own configuration.
 
 :::caution
 `CONNECTION_POOLER`, `POOL_MAX_CLIENT_CONN`, `POOL_DEFAULT_POOL_SIZE`,
-`POOL_RESERVE_POOL_SIZE` and `POOL_TENANT_SIZES` are read at boot but change
-nothing: the instance neither configures the pooler nor reports these values.
-Invalid JSON in `POOL_TENANT_SIZES` still prints a warning when
-`CONNECTION_POOLER` is `pgbouncer` or `proxysql`.
+`POOL_RESERVE_POOL_SIZE` and `POOL_TENANT_SIZES` change nothing about how
+the instance connects, and it does not configure the pooler. Two of them
+are only reported:
+
+- The console shows `CONNECTION_POOLER` as **Connection pooler** under
+  **Runtime and scaling**.
+- With `CONNECTION_POOLER` set, the pool health answer carries `per_tenant`.
+  It shows each `POOL_TENANT_SIZES` entry's `pool_size` as
+  `configured_pool_size`, beside a `default` entry of `20`.
+
+Invalid JSON in `POOL_TENANT_SIZES` prints a warning at boot when
+`CONNECTION_POOLER` is set to anything other than `none`.
 :::
 
 ## Caching
@@ -201,9 +239,9 @@ Entry lifetimes and failover between cache servers are on the caching page.
 ## Shed load before the database does
 
 Load shedding is off by default. Switched on, it caps concurrent requests and
-starts refusing before the connection pool saturates, so an overloaded replica
-answers a fast `503` that the load balancer can route around instead of
-slowing down for everyone.
+starts refusing before the connection pool saturates. An overloaded replica
+then answers a fast `503` with a `Retry-After` header, which the load
+balancer can route around, instead of slowing down for everyone.
 
 | Variable | What it does | Default |
 |---|---|---|
@@ -252,13 +290,17 @@ through [metrics export](../features/metrics-export.md).
 tokens the Content API accepts. The instance fetches each issuer's keys from
 `{issuer}/.well-known/jwks.json`.
 
-Each user of an issuer gets an account of their own in the tenant that the
-issuer's entry in `TRUSTED_ISSUER_POLICIES` names, created on their first
-request. The account keeps the address from the token only when the token
-marks that address verified. When the tenant already holds an account for
-that address, the token is refused and the request counts as anonymous, so a
-user of an issuer never takes over an account the tenant created. An account
-with the same address in another tenant does not affect any of this.
+`TRUSTED_ISSUER_POLICIES` gives each issuer an entry that names the tenant
+its users act in and the roles they get. An issuer with no entry is never
+tried, so its tokens are ignored.
+
+Each user of an issuer gets an account of their own in that tenant, created
+on their first request. The account keeps the address from the token only
+when the token marks that address verified. When the tenant already holds an
+account for that address, the token is refused and the request counts as
+anonymous. A user of an issuer therefore never takes over an account the
+tenant created. An account with the same address in another tenant does not
+affect any of this.
 
 ## Related
 

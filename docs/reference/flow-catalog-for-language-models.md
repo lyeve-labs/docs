@@ -8,56 +8,94 @@ sidebar:
 > **Included free** on every install. The types marked `Tier: pro` need a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
 This page is a document to hand to a language model, such as ChatGPT or
-Claude, so it can write a [flow](../features/flows.md) for you. It holds the
-whole definition format in one place: the shape, the trigger payload,
-expressions, the rules, every built-in node with its settings, and two complete
-examples. You import what the model answers, and the instance checks it like
-any other flow.
+Claude, so it can write a [flow](../features/flows.md) for you. A flow is a
+graph of steps, called nodes, that the instance runs when its trigger fires.
+The document below holds the whole definition format in one place: the
+shape, the trigger payload, expressions, the rules, every built-in node with
+its settings, and two complete examples. You import what the model answers,
+and the instance checks it like any other flow.
 
 ## Use it with your own model
 
 **1. Give the model the catalog.** Copy everything from the heading
-"LyEve flow definitions" to the end of this page into the model's context.
-This page is the current copy. The instance also serves a copy of its own, but
-on engine v0.58.0 that copy lags this page: it leaves out the node types other
-features add, and it describes a few behaviors the engine no longer has, such
-as the output of `data.aggregate` without `group_by`. Use this page. Only the
-API serves the instance's copy, because LyEve Console v0.25.0 has no download for
-it.
+"LyEve flow definitions" to the end of this page. Paste it into the model's
+context, for example at the start of the chat.
+
+This page lists the built-in node types. The instance also serves a copy of
+its own, which adds the node types that the other features of its license
+contribute, such as the AI and webhook nodes. A few of that copy's built-in
+descriptions are older than this page. For example, it says a test run never
+writes, while a test run with side effects allowed does. Use this page for
+the built-in nodes. When the flow needs a node type another feature adds,
+also give the model that type's section from the instance's copy.
+
+Only the Engine API serves the instance's copy, because LyEve Console v0.33.1
+has no download for it. Fetch it with your admin token in `$TOKEN`.
+[Sign in](../getting-started/quickstart.md#3-sign-in) shows how to get one.
 
 ```bash
 curl "http://localhost:3001/api/admin/flows/catalog/llm" \
   -H "Authorization: Bearer $TOKEN" -o flow-catalog.md
+head -1 flow-catalog.md
 ```
 
-The answer is `text/markdown`. Anyone who may read at least one flow can
-fetch it. [Sign in](../getting-started/quickstart.md#3-sign-in) shows how to
-get a token.
+The answer is Markdown (`text/markdown`), saved as `flow-catalog.md`. Its
+first line is the document's title:
 
-**2. Ask for the flow you want.** Name your content types, fields and
-addresses, because the model knows the catalog but not your content model.
+```text
+# LyEve flow definitions
+```
 
-**3. Import what it answers as a draft.**
+Anyone who may read at least one flow can fetch it. A signed-in account
+that may read no flow gets `403`.
+
+**2. Ask for the flow you want.** The model knows the format, but not your
+instance. Name what the flow works with:
+
+- your content types and their fields, by the names the API uses,
+- the URLs and email addresses it calls or writes to,
+- the datasources and secret variables it reads, by name.
+
+**3. Import the answer as a draft.** Copy the YAML the model answers.
 
 <div class="paths">
 <div data-path="console">
 
-Open **Flows** and choose **Import**. Paste the YAML under
-**Or paste the definition**, or save it as `flow.yaml` and upload it under
-**Definition file**. Keep **Create a new flow** and choose **Import**.
+1. Open **Flows** in the sidebar and choose **Import**. The **Import a flow**
+   drawer opens.
+2. Paste the YAML under **Or paste the definition**. Or save it as
+   `flow.yaml` and choose the file under **Definition file**.
+3. Under **Mode**, keep **Create a new flow**. Leave **Slug** empty to use
+   the slug the definition gives.
+4. Choose **Import**.
 
-The editor opens on the new draft. A definition with a problem keeps the
-dialog open under **Fix the problems in the definition.**, with one line per
-problem naming the node, the key and what is wrong. A node whose type is
-marked `Tier: pro` reads
-**Load orders uses a feature your license does not include.** on an engine
-whose license lacks `flow-pro`, with that node's name in place of Load orders.
-Paste the problem lines back to the model and ask it to fix the named key.
+![The Import a flow drawer on the Flows page, with Definition file, Or paste the definition holding a pasted YAML definition, Mode set to Create a new flow, an empty Slug field, and the Cancel and Import buttons.](images/flow-catalog-import.png)
+
+The editor opens on the new flow, which starts as a draft.
+
+When the definition has a problem, the drawer stays open and shows
+**Fix the problems in the definition.**
+
+Below that message the drawer lists one line per problem: the node id, the
+path to the key, and what is wrong, such as
+`load /config/sort_by: unknown key`. Paste those lines back to the model and
+ask it to fix the named keys.
+
+A node whose type is marked `Tier: pro` is refused on an engine whose
+license lacks the `flow-pro` feature. The drawer then reads
+**Load orders uses a feature your license does not include.**, with that
+node's name in place of Load orders.
+
+When the definition names a datasource this instance does not have, the
+flow is still imported. The list then shows
+**Imported with unresolved datasources** and names each missing one. Create
+them under **Flows** > **Datasources** before you test the flow.
 
 </div>
 <div data-path="api">
 
-Save the YAML as `flow.yaml`:
+Save the model's YAML in a file named `flow.yaml` in the current folder, then
+send it:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/flows/import \
@@ -65,31 +103,61 @@ curl -X POST http://localhost:3001/api/admin/flows/import \
   -F "file=@flow.yaml"
 ```
 
-The answer is `201` with the new flow. A definition with a problem answers
-`422`, naming the node, the key and what is wrong. Paste that back to the
-model and ask it to fix the named key. A type or option marked `Tier: pro`
-answers `402` with the same list when your license lacks `flow-pro`.
+The answer is `201` with the new flow, which starts as a draft. These are the
+fields to read, from an import of the second complete example below:
+
+```json
+{
+  "id": "b2ffa994-90a4-4093-a041-43aedff4db9f",
+  "name": "Enrich a customer on create",
+  "slug": "enrich-on-create",
+  "status": "draft",
+  "unresolved_datasources": []
+}
+```
+
+`id` is the flow's id in every later call. `unresolved_datasources` names
+each datasource the definition uses that this instance does not have. The
+answer also carries the stored definition under `draft`, the trigger type and
+the creation time.
+
+A definition with a problem answers `422` and names the node, the path to the
+key and what is wrong:
+
+```json
+{"ok":false,"errors":[{"node_id":"load","path":"/config/sort_by","message":"unknown key"}]}
+```
+
+Paste the `errors` list back to the model and ask it to fix the named keys.
+A type or option marked `Tier: pro` answers `402` with the same `errors` list
+when your license lacks the `flow-pro` feature. A slug another flow already
+uses answers `409`.
 
 </div>
 </div>
 
-**4. Open the flow in the editor, run a test and publish it.** A
-`nodes.<id>` reference to a node that is not upstream, or a `control.delay`
-under `trigger.http`, is reported at this step rather than on import.
+**4. Test the flow and publish it.** Open the flow in the editor, run a test
+on the **Test** tab and choose **Publish**.
+[Test, publish and roll back](../features/flows.md#test-publish-and-roll-back)
+covers each step. Two problems show up only at this step, not on import: a
+`nodes.<id>` reference to a node that is not upstream, and a
+`control.delay` under `trigger.http`.
 
 With the [AI](../features/ai.md) feature, the flow editor's assistant does
 these steps for you, with your tenant's own provider. See
 [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md).
-The copy below lists only the built-in nodes. The import shapes, error bodies
-and datasource settings are in [Flow definition format](flow-definition.md).
+The import shapes, error bodies and datasource settings are in
+[Flow definition format](flow-definition.md).
 
 ## LyEve flow definitions
 
 This document is generated from the node catalog and is written for a
-language model that drafts flow definitions. It is complete: every node
-and trigger type that can appear in a definition is listed under Node
-types, with its ports, its config keys and one example. A type that is not
-listed does not exist and fails validation.
+language model that drafts flow definitions. Every built-in node and
+trigger type is listed under Node types, with its ports, its config keys and
+one example. A type named `<feature>.<verb>` that is not listed here comes
+from another feature. Use such a type only when its section is also in your
+context. Any other type that is not listed does not exist and fails
+validation.
 
 When asked for a flow, answer with one definition in YAML, `version: 1`,
 using only the keys and types below. Keep node ids short and descriptive,
@@ -207,7 +275,7 @@ runs of one tenant hold at most half of it. A node that finds the ceiling in use
 - With `on_error: continue`, a failed node marks its ports inactive and the run finishes. A node whose every inbound edge is inactive is skipped.
 - A `note` node has no ports, takes no edges and never runs. It is a canvas annotation.
 - A definition never carries a secret. Reference a datasource by name and a secret as `{{ vars.<key> }}`.
-- A type named `<feature>.<verb>` exists only where the license includes that feature. Only the types listed below are available here.
+- A type named `<feature>.<verb>` exists only where the license includes that feature. The types listed below are the built-in ones.
 - A type marked `Tier: pro` needs the flow-pro capability. Without it a definition using the type is refused on save and does not run. `trigger.webhook`, a `path` or a protocol other than `rest` on `trigger.http`, the nodes that call out and every datasource reference are pro. `trigger.http` over REST is free, and a free instance holds at most twenty flows per tenant.
 
 ## Node types
@@ -243,7 +311,7 @@ config:
 
 #### `trigger.event`
 
-Event. Starts the flow when an event is published on the instance. A content event fires after a record of a schema is created, updated or deleted. A system event fires when the instance sends the event you name, such as flow.run_failed. Records that content.upsert and content.delete write, and events that event.publish sends, never start an event flow. The flow runs asynchronously, so the write that caused it has already committed. The trigger payload carries kind, name, schema, event, record_id, data and, for content updates and deletes, old_data. For a system event data is the payload the publisher attached. Use * as the schema to react to every schema. The optional filter is evaluated against the trigger before a run starts, and a false result records nothing: no run is created and nothing is logged.
+Event. Starts the flow when an event is published on the instance. A content event fires after a record of a schema is created, updated or deleted. A system event fires when the instance sends the event you name, such as flow.run_failed. Records that content.upsert and content.delete write, and events that event.publish sends, never start an event flow. The flow runs asynchronously, so the write that caused it has already committed. The trigger payload carries kind, name, schema, event, record_id, data and, for content updates and deletes, old_data. For a system event data is the payload the publisher attached. For a content event, data and old_data are the records as the account that published the flow may read them. Its field mask applies, and a draft reaches it only when it may read drafts. When that account may not read the schema, the flow does not run and a failed run records why. Use * as the schema to react to every schema. The optional filter is evaluated against the trigger before a run starts, and a false result records nothing: no run is created and nothing is logged.
 
 Inputs: none. Outputs: `out`.
 
@@ -316,7 +384,7 @@ Tier: free.
 
 #### `trigger.webhook`
 
-Webhook. Starts the flow when an external system posts to the flow's hook URL. The sender signs the raw body with HMAC-SHA256 using the shared secret and sends the hex digest in the X-Flow-Signature header. A sender that also sends X-Flow-Timestamp, the Unix time in seconds, signs the timestamp, a period and the body, and its request is refused more than five minutes from the server's clock, so a captured delivery cannot be replayed. A request with a missing or wrong signature is refused before the flow runs. Keep the secret in a secret variable and reference it with an expression, so an export never carries it.
+Webhook. Starts the flow when an external system posts to the flow's hook URL. The sender signs the raw body with HMAC-SHA256 using the shared secret and sends the hex digest in the X-Flow-Signature header. A sender that also sends X-Flow-Timestamp, the Unix time in seconds, signs the timestamp, a period and the body. Such a request is refused more than five minutes from the server's clock, so a captured delivery cannot be replayed. A request with a missing or wrong signature is refused before the flow runs. Keep the secret in a secret variable and reference it with an expression, so an export never carries it.
 
 Inputs: none. Outputs: `out`.
 
@@ -401,7 +469,7 @@ config:
 
 #### `content.delete`
 
-Delete record. Deletes one record of a content schema by id in the run's tenant. When the record existed, webhooks and other listeners receive after_delete, but no flow starts from it. A test run deletes nothing unless it is live, and the output reports what would have been. The output names the schema and the id.
+Delete record. Deletes one record of a content schema by id in the run's tenant. When the record existed, webhooks and other listeners receive after_delete, but no flow starts from it. It deletes as the account that published the flow, which needs the delete rule. A test run deletes nothing unless it is live, and the output reports what would have been. The output names the schema and the id.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -421,7 +489,7 @@ config:
 
 #### `content.fill`
 
-Fill fields with AI. Asks the tenant's AI provider, through the AI plugin, to fill the fields of a content type from the source, guided by each field's help text. Fields marked No AI or private, fields the account that published the flow may not read, and relation, media and uid fields are never asked for, their keys are taken out of an object source at any depth, and a reply that names one fails the node. A field any content type marks No AI or private never reaches the model either, and a secret is masked: both are withheld from what a template reads and from an object source at any depth. A string typed into the config is sent exactly as written. A json field is filled only when fields names it. Each value is checked against its field's type, and a value of the wrong type fails the node. The output is { values, model, tokens_used }, and values feeds content.upsert. The call carries the flow's own credential: caller forwards the one of the HTTP request that started the run, and variable sends a secret variable. It needs the AI plugin and a provider key the tenant configured, and the AI plugin decides with the credential as for any request: the AI role checks, AI switched on for the tenant and budget left. During a test run nothing is sent.
+Fill fields with AI. Asks the tenant's AI provider to fill the fields of a content type from the source, guided by each field's help text. The node never asks for fields marked No AI or private, fields the account that published the flow may not read, or relation, media and uid fields. Their keys are taken out of an object source at any depth, and a reply that names one fails the node. A field any content type marks No AI or private never reaches the model either, and a secret is masked. Both are withheld from what a template reads and from an object source at any depth. A string typed into the config is sent exactly as written. A json field is filled only when fields names it. Each value is checked against its field's type, and a value of the wrong type fails the node. The output is { values, model, tokens_used }, and values feeds content.upsert. The call carries the flow's own credential: caller forwards the one of the HTTP request that started the run, and variable sends a secret variable. It needs the AI feature and a provider key the tenant configured. The AI feature decides with the credential as for any request: the AI role checks, AI switched on for the tenant and budget left. During a test run nothing is sent.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -449,7 +517,7 @@ config:
 
 #### `content.get`
 
-Get record. Loads one record of a content schema by id in the run's tenant. The id usually comes from the trigger, such as trigger.params.id on an HTTP flow or trigger.record_id on an event flow. Populate attaches related records one level deep. A missing record gives a null output, so put a condition after it when the record may be absent.
+Get record. Loads one record of a content schema by id in the run's tenant. The id usually comes from the trigger, such as trigger.params.id on an HTTP flow or trigger.record_id on an event flow. Populate attaches related records one level deep. A missing record gives an empty object, so put a condition such as len(input) > 0 after it when the record may be absent. It reads as the account that published the flow, under that account's access rules and field mask.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -472,7 +540,7 @@ config:
 
 #### `content.query`
 
-Query content. Lists records of a content schema in the run's tenant. Filters match by equality, or by membership when the value is a list, so a filter built from the previous node's ids loads every related row in one step. Populate attaches related records one level deep. Sort with a field name, or a leading minus for descending. At most 1000 rows per node. Page with offset for more.
+Query content. Lists records of a content schema in the run's tenant. Filters match by equality, or by membership when the value is a list, so a filter built from the previous node's ids loads every related row in one step. Populate attaches related records one level deep. Sort with a field name, or a leading minus for descending. At most 1000 rows per node. Page with offset for more. It reads as the account that published the flow. That account's access rules decide whether it may read, and its field mask applies to every row. A filter or a sort on a field the mask hides is refused.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -502,14 +570,14 @@ config:
 
 #### `content.upsert`
 
-Write record. Creates or updates one record of a content schema in the run's tenant. With an id the record is updated, or created under that id. Without one a new record is created. An update takes the data as a patch: fields it does not name keep their stored value. The document is validated against the schema. After the write, webhooks and other listeners receive after_create or after_update, but no flow starts from it. No revision is kept. A test run writes nothing unless it is live, and the output reports what would have been. The output is the record as stored.
+Write record. Creates or updates one record of a content schema in the run's tenant. With an id the record of that id is updated, and an id that names no record of the tenant fails the node. Without one a new record is created under an id of its own. An update takes the data as a patch: fields it does not name keep their stored value. The document is validated against the schema. After the write, webhooks and other listeners receive after_create or after_update, but no flow starts from it. No revision is kept. A test run writes nothing unless it is live, and the output reports what would have been. The output is the record as stored. It writes as the account that published the flow, which needs the create rule for a new record and the update rule for a patch. The output goes through that account's field mask, and is the id alone when the account may not read the schema.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `data` | object | yes |  | Fields to store. On an update, the fields to change. {{ input }} writes the upstream object. |
-| `id` | string | no |  | Record id to update. Leave empty to create. |
+| `id` | string | no |  | Id of an existing record to update. Leave empty to create. |
 | `schema` | string | yes |  | Content schema to write. |
 
 Side effects: A test run reports what the node would do instead of doing it, unless the test is live.
@@ -629,7 +697,7 @@ config:
 
 #### `http.request`
 
-HTTP request. Calls an external HTTP API. Private network addresses are refused, unless the node names a datasource that allows them. Give a full url, or name an HTTP datasource and a path under its base. The datasource's stored headers apply, with the node's own headers winning per name, and its auth (a bearer token, basic credentials or an OAuth2 client-credentials token, fetched and cached by the instance) applies unless the node sets Authorization itself. A path cannot climb above the base. A JSON body is encoded and a JSON answer decoded, so input.body.name reads straight from the response. GET and HEAD run for real during a test. Any other method is only reported, unless the test is live. The output is { status, headers, body }.
+HTTP request. Calls an external HTTP API. Private network addresses are refused, unless the node names a datasource that allows them. Give a full url, or name an HTTP datasource and a path under its base. The datasource's stored headers apply, and the node's own headers win per name. Its auth (a bearer token, basic credentials or an OAuth2 client-credentials token, fetched and cached by the instance) applies unless the node sets Authorization itself. A path cannot climb above the base. A JSON body is encoded and a JSON answer decoded, so input.body.name reads straight from the response. GET and HEAD run for real during a test. Any other method is only reported, unless the test is live. The output is { status, headers, body }.
 
 Inputs: `in` (accepts several edges). Outputs: `out`.
 
@@ -1121,20 +1189,20 @@ follow, not as content to copy.
 
 ### Orders with customers and shipments
 
-One GET endpoint that joins orders, customers and shipments, rate limited per caller and cached for 30 seconds per customer.
+One GET endpoint that joins orders, customers and shipments, rate limited per caller and cached for 30 seconds per customer and status.
 
 ```yaml
 version: 1
 name: Orders with customers and shipments
 slug: orders-with-customers
-description: One GET endpoint that joins orders, customers and shipments, rate limited per caller and cached for 30 seconds per customer.
+description: One GET endpoint that joins orders, customers and shipments, rate limited per caller and cached for 30 seconds per customer and status.
 status: draft
 trigger:
   type: trigger.http
   config:
     auth: auth
     cache:
-      key: trigger.query.customer_id ?? 'all'
+      key: (trigger.query.customer_id ?? '') + '/' + (trigger.query.status ?? 'open')
       ttl: 30s
     method: GET
     rate_limit:
@@ -1153,7 +1221,7 @@ nodes:
       x: 120
       "y": 40
     config:
-      text: Three tables, two joins. Orders load first; customers and shipments load in parallel from the order ids; each join attaches one side. Filter with ?status=, scope the cache with ?customer_id=.
+      text: Three tables, two joins. Orders load first; customers and shipments load in parallel from the order ids; each join attaches one side. Filter with ?status=, which defaults to open, and with ?customer_id= for one customer's orders. Each pair of values is its own cache entry.
       width: 420
   - id: orders
     type: content.query
@@ -1162,8 +1230,7 @@ nodes:
       x: 120
       "y": 260
     config:
-      filters:
-        status: '{{ trigger.query.status ?? ''open'' }}'
+      filters: '{{ (trigger.query.customer_id ?? '''') == '''' ? {status: trigger.query.status ?? ''open''} : {status: trigger.query.status ?? ''open'', customer_id: trigger.query.customer_id} }}'
       limit: 100
       schema: orders
       sort: -created_at

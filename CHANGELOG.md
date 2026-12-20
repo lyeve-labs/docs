@@ -4,6 +4,24 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.21.0] - 2026-12-20
+
+### Added
+
+- The start pages show the setup, sign-in and first-steps screens, and the feature, guide and how-to pages show the screens they describe, taken from the current console.
+- A page that sends a request shows the answer the engine returns and says where each value in the request comes from.
+- Long tasks are split into named steps, with sections for the cases a reader meets, such as a refused request, a value past a ceiling or a key to replace.
+
+### Changed
+
+- Every page is written in shorter sentences. Across the 134 pages, the median reading grade falls from 6.2 to 5.4, and sentences over 30 words fall from 333 to 7.
+- The documentation describes console 0.33.1, the 0.33.0 console built on Node 26.15.1, which fixes a critical flaw in JSON parsing. The deploy guides pin `0.33.1`, and each upgrade section says a console on 0.33.0 moves by its image tag alone.
+
+### Fixed
+
+- Every page was rechecked step by step against a running instance of the current release. The steps, labels, messages and answers that differed are corrected on the start, deploy, scaling, feature, guide, how-to, builder, reference, integration, SDK and trust pages.
+- The README and the contributing guide give the fork, branch and pull request steps in full, show what the commit check refuses, and name the releases the pages describe.
+
 ## [0.20.2] - 2026-12-18
 
 ### Fixed

@@ -5,10 +5,14 @@ sidebar:
   order: 14
 ---
 
-This page gives you the whole stack in two files: the engine
-(`ghcr.io/lyeve-labs/lyeve-core`), LyEve Console (`ghcr.io/lyeve-labs/lyeve-console`), a
-Postgres database and a Caddy proxy that obtains TLS certificates. Copy both files, write the
-`.env`, and run `docker compose up -d`.
+This page gives you the whole stack in two files. The stack has four parts:
+
+- the engine (`ghcr.io/lyeve-labs/lyeve-core`), which serves the APIs,
+- LyEve Console (`ghcr.io/lyeve-labs/lyeve-console`), the web screens you manage it from,
+- a Postgres database,
+- a Caddy proxy, which obtains TLS certificates for your domain.
+
+You copy both files, write a `.env` file with the secrets, and run `docker compose up -d`.
 
 :::tip[Best for]
 - **Production on one server**, with the console and TLS included.
@@ -22,100 +26,177 @@ You need more than one engine replica or failover. Use [Kubernetes](kubernetes.m
 
 ## Before you start
 
-- A server with Docker and Docker Compose, with ports 80 and 443 open.
-- Two DNS names pointing at it, such as `admin.yourdomain.com` and `api.yourdomain.com`.
+- A server with Docker and Docker Compose, which gives you the `docker compose` command.
+- Ports 80 and 443 open to the internet. Caddy needs both to obtain certificates.
+- Two DNS names pointing at the server, such as `admin.yourdomain.com` and `api.yourdomain.com`.
+  The first serves the console. The second serves the Content API to your sites and apps.
+- `openssl`, to generate the secrets.
 
 ## The Compose file
 
-```yaml
-# docker-compose.yml
-services:
-  db:
-    image: postgres:16
-    restart: unless-stopped
-    # The database serves TLS so the engine connects with sslmode=require.
-    # The Debian-based image ships a self-signed certificate, which
-    # sslmode=require accepts.
-    command:
-      - -c
-      - ssl=on
-      - -c
-      - ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem
-      - -c
-      - ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
-    environment:
-      POSTGRES_USER: lyeve
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: lyeve
-    volumes:
-      - db-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lyeve -d lyeve"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+1. Make a directory for the stack on the server, and work inside it.
+2. Save this file there as `docker-compose.yml`:
 
-  engine:
-    image: ghcr.io/lyeve-labs/lyeve-core:latest
-    restart: unless-stopped
-    mem_limit: 1g
-    environment:
-      DATABASE_URL: postgres://lyeve:${DB_PASSWORD}@db:5432/lyeve?sslmode=require
-      JWT_SECRET: ${JWT_SECRET}
-      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
-      LYEVE_AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY}
-      LYEVE_CONSOLE_KEY: ${LYEVE_CONSOLE_KEY}
-      RATE_LIMIT_RPS: "100"
-      SECURE_COOKIE: "true"
-      CORS_ORIGINS: https://admin.yourdomain.com
-      LYEVE_CONSOLE_URL: https://admin.yourdomain.com
-      TRUSTED_PROXIES: 172.28.0.0/24
-      LYEVE_LICENSE_KEY: ${LYEVE_LICENSE_KEY:-}
-      LYEVE_PLUGINS: ${LYEVE_PLUGINS:-}
-    volumes:
-      - engine-state:/var/lib/lyeve
-      - uploads-data:/app/uploads
-    depends_on:
-      db:
-        condition: service_healthy
+   ```yaml
+   # docker-compose.yml
+   services:
+     db:
+       image: postgres:16
+       restart: unless-stopped
+       # The database serves TLS so the engine connects with sslmode=require.
+       # The Debian-based image ships a self-signed certificate, which
+       # sslmode=require accepts.
+       command:
+         - -c
+         - ssl=on
+         - -c
+         - ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem
+         - -c
+         - ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
+       environment:
+         POSTGRES_USER: lyeve
+         POSTGRES_PASSWORD: ${DB_PASSWORD}
+         POSTGRES_DB: lyeve
+       volumes:
+         - db-data:/var/lib/postgresql/data
+       healthcheck:
+         test: ["CMD-SHELL", "pg_isready -U lyeve -d lyeve"]
+         interval: 10s
+         timeout: 5s
+         retries: 5
 
-  admin:
-    image: ghcr.io/lyeve-labs/lyeve-console:latest
-    restart: unless-stopped
-    environment:
-      ORIGIN: https://admin.yourdomain.com
-      CORE_INTERNAL_URL: http://proxy:8080
-      CORE_API_INTERNAL_URL: http://proxy:8080
-      LYEVE_CONSOLE_KEY: ${LYEVE_CONSOLE_KEY}
-      ADDRESS_HEADER: X-Forwarded-For
-      XFF_DEPTH: "1"
-    depends_on:
-      - proxy
+     engine:
+       image: ghcr.io/lyeve-labs/lyeve-core:latest
+       restart: unless-stopped
+       mem_limit: 1g
+       environment:
+         DATABASE_URL: postgres://lyeve:${DB_PASSWORD}@db:5432/lyeve?sslmode=require
+         JWT_SECRET: ${JWT_SECRET}
+         ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+         LYEVE_AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY}
+         LYEVE_CONSOLE_KEY: ${LYEVE_CONSOLE_KEY}
+         RATE_LIMIT_RPS: "100"
+         SECURE_COOKIE: "true"
+         CORS_ORIGINS: https://admin.yourdomain.com
+         LYEVE_CONSOLE_URL: https://admin.yourdomain.com
+         TRUSTED_PROXIES: 172.28.0.0/24
+         LYEVE_LICENSE_KEY: ${LYEVE_LICENSE_KEY:-}
+         LYEVE_PLUGINS: ${LYEVE_PLUGINS:-}
+       volumes:
+         - engine-state:/var/lib/lyeve
+         - uploads-data:/app/uploads
+       depends_on:
+         db:
+           condition: service_healthy
 
-  proxy:
-    image: caddy:2
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-    depends_on:
-      - engine
+     admin:
+       image: ghcr.io/lyeve-labs/lyeve-console:latest
+       restart: unless-stopped
+       environment:
+         ORIGIN: https://admin.yourdomain.com
+         CORE_INTERNAL_URL: http://proxy:8080
+         CORE_API_INTERNAL_URL: http://proxy:8080
+         LYEVE_CONSOLE_KEY: ${LYEVE_CONSOLE_KEY}
+         ADDRESS_HEADER: X-Forwarded-For
+         XFF_DEPTH: "1"
+       depends_on:
+         - proxy
 
-networks:
-  default:
-    ipam:
-      config:
-        - subnet: 172.28.0.0/24
+     proxy:
+       image: caddy:2
+       restart: unless-stopped
+       ports:
+         - "80:80"
+         - "443:443"
+       volumes:
+         - ./Caddyfile:/etc/caddy/Caddyfile:ro
+         - caddy-data:/data
+       depends_on:
+         - engine
 
-volumes:
-  db-data:
-  engine-state:
-  uploads-data:
-  caddy-data:
-```
+   networks:
+     default:
+       ipam:
+         config:
+           - subnet: 172.28.0.0/24
+
+   volumes:
+     db-data:
+     engine-state:
+     uploads-data:
+     caddy-data:
+   ```
+
+3. Save this file next to it as `Caddyfile`. The proxy reads it:
+
+   ```text
+   # Caddyfile
+
+   # Reachable inside the Compose network only. The console's server sends its
+   # engine calls here. The hop is plain HTTP, so the proxy tells the engine the
+   # browser's side was HTTPS. Without that, SECURE_COOKIE=true answers every
+   # call with a redirect.
+   http://proxy:8080 {
+     handle /api/admin/* {
+       reverse_proxy engine:3001 {
+         header_up X-Forwarded-Proto https
+       }
+     }
+     handle {
+       reverse_proxy engine:3002 {
+         header_up X-Forwarded-Proto https
+       }
+     }
+   }
+
+   # The console. The browser also calls the engine's APIs on this origin.
+   admin.yourdomain.com {
+     handle /api/admin/* {
+       reverse_proxy engine:3001
+     }
+     handle /api/* {
+       reverse_proxy engine:3002
+     }
+     handle /.well-known/* {
+       reverse_proxy engine:3002
+     }
+     handle {
+       reverse_proxy admin:3002
+     }
+   }
+
+   # The Content API for your sites and apps.
+   api.yourdomain.com {
+     reverse_proxy engine:3002
+   }
+   ```
+
+4. Replace `yourdomain.com` with your domain in both files. Caddy then obtains a certificate for
+   each public name.
+
+The engine listens on two ports inside the network. Port 3001 serves the admin API under
+`/api/admin/`, and port 3002 serves the Content API. The console also listens on 3002, in its
+own container.
+
+What the engine settings in the Compose file do:
+
+- `DATABASE_URL` points the engine at the `db` service.
+- `LYEVE_CONSOLE_KEY` is a key the console and the engine share. The console signs its calls to
+  the engine with it, so both services read the same value.
+- `RATE_LIMIT_RPS` caps the requests each client address makes per second. Production refuses
+  to start without it.
+- `SECURE_COOKIE` marks the sign-in cookies as HTTPS only.
+- `CORS_ORIGINS` and `LYEVE_CONSOLE_URL` name the console's public address. Mail for password
+  resets and sign-in links points at `LYEVE_CONSOLE_URL`.
+- `TRUSTED_PROXIES` names the network the engine trusts to report a client's address. It is the
+  subnet the Compose file gives its network. If you change one, change the other. If Docker
+  refuses to create the network because the subnet overlaps one it already has, choose another
+  private subnet and write it in both places.
+
+`mem_limit` caps the engine's memory. The engine sets Go's soft memory limit to 85% of it. Near
+the cap it collects garbage harder instead of being killed. Raise the cap if the engine serves
+large lists or many tenants. Without a container limit, the soft limit is 85% of the host's
+memory. Set `MEMORY_LIMIT_BYTES` or `GOMEMLIMIT` to choose another.
 
 :::note[PostgreSQL 18]
 From PostgreSQL 18, the official image keeps its data one level deeper and refuses to start
@@ -124,80 +205,41 @@ with a volume at `/var/lib/postgresql/data`. A new install on 18 mounts the volu
 PostgreSQL version.
 :::
 
-The proxy reads a `Caddyfile` next to the Compose file:
-
-```text
-# Caddyfile
-
-# Reachable inside the Compose network only. The console's server sends its
-# engine calls here. The hop is plain HTTP, so the proxy tells the engine the
-# browser's side was HTTPS. Without that, SECURE_COOKIE=true answers every
-# call with a redirect.
-http://proxy:8080 {
-  handle /api/admin/* {
-    reverse_proxy engine:3001 {
-      header_up X-Forwarded-Proto https
-    }
-  }
-  handle {
-    reverse_proxy engine:3002 {
-      header_up X-Forwarded-Proto https
-    }
-  }
-}
-
-# The console. The browser also calls the engine's APIs on this origin.
-admin.yourdomain.com {
-  handle /api/admin/* {
-    reverse_proxy engine:3001
-  }
-  handle /api/* {
-    reverse_proxy engine:3002
-  }
-  handle /.well-known/* {
-    reverse_proxy engine:3002
-  }
-  handle {
-    reverse_proxy admin:3002
-  }
-}
-
-# The Content API for your sites and apps.
-api.yourdomain.com {
-  reverse_proxy engine:3002
-}
-```
-
-Replace `yourdomain.com` in both files with your domain, so Caddy can obtain certificates for
-both public names. `TRUSTED_PROXIES` names the subnet the Compose file gives its network. If you
-change one, change the other.
-
-`mem_limit` caps the engine's memory. The engine sets Go's soft memory limit to 85% of it, so it
-collects garbage harder as it nears the cap instead of being killed at it. Raise it if the engine
-serves large lists or many tenants. Without a container limit the soft limit is 85% of the host's
-memory. Set `MEMORY_LIMIT_BYTES` or `GOMEMLIMIT` to choose another.
-
 ## Secrets and the `.env` file
 
-Compose fills `${VAR}` from a `.env` file next to the Compose file. Keep every secret there and
-keep that file out of version control. Generate it once:
+Compose fills each `${VAR}` in the Compose file from a `.env` file in the same directory. Keep
+every secret there, and keep that file out of version control.
 
-```bash
-cat > .env <<SECRETS
-DB_PASSWORD=$(openssl rand -hex 24)
-JWT_SECRET=$(openssl rand -hex 32)
-ENCRYPTION_KEY=$(openssl rand -hex 32)
-AUDIT_HMAC_KEY=$(openssl rand -hex 32)
-LYEVE_CONSOLE_KEY=$(openssl rand -hex 32)
-LYEVE_LICENSE_KEY=
-LYEVE_PLUGINS=
-SECRETS
-```
+1. Generate the file once, in the stack's directory:
 
-Leave `LYEVE_LICENSE_KEY` empty to run the free features only. An empty `LYEVE_PLUGINS` starts
-every feature the license allows. Store `JWT_SECRET` and `ENCRYPTION_KEY` somewhere durable:
-`ENCRYPTION_KEY` encrypts stored secrets such as MFA seeds and OAuth client secrets, so a new
-value makes them unreadable.
+   ```bash
+   cat > .env <<SECRETS
+   DB_PASSWORD=$(openssl rand -hex 24)
+   JWT_SECRET=$(openssl rand -hex 32)
+   ENCRYPTION_KEY=$(openssl rand -hex 32)
+   AUDIT_HMAC_KEY=$(openssl rand -hex 32)
+   LYEVE_CONSOLE_KEY=$(openssl rand -hex 32)
+   LYEVE_LICENSE_KEY=
+   LYEVE_PLUGINS=
+   SECRETS
+   ```
+
+   The command prints nothing. The file holds one random value for each secret.
+
+2. Copy `JWT_SECRET` and `ENCRYPTION_KEY` to a durable place, such as a password manager.
+   `ENCRYPTION_KEY` encrypts stored secrets such as MFA seeds and OAuth client secrets. A new
+   value makes them unreadable.
+
+What each value is for:
+
+- `DB_PASSWORD` is the database password. The `db` and `engine` services both read it.
+- `JWT_SECRET` and `ENCRYPTION_KEY` are required. `ENCRYPTION_KEY` must differ from
+  `JWT_SECRET` and hold at least 32 characters.
+- `AUDIT_HMAC_KEY` keys the audit log's hash chain. It must be exactly 64 hex characters, which
+  `openssl rand -hex 32` gives.
+- `LYEVE_CONSOLE_KEY` is the key the console and the engine share.
+- `LYEVE_LICENSE_KEY` holds your license key. Leave it empty to run the free features only.
+- `LYEVE_PLUGINS` limits which features start. Empty starts every feature the license allows.
 
 Each engine and console variable in these files is explained on
 [Docker images](docker.md), and every engine variable on
@@ -211,12 +253,13 @@ Four volumes hold state:
 
 - `db-data` holds the database. Every tenant, entry and user lives here.
 - `engine-state` holds the signing key and the cached license. Lose it and every issued token
-  stops working, so every user signs in again. Keeping it does not keep sessions through a
-  restart: refresh tokens live in the engine's memory unless `CACHE_DRIVER=redis` and
-  `REDIS_URL` point at a Redis, so after a restart everyone signs in again once their access
-  token expires, 15 minutes by default.
+  stops working, so every user signs in again.
 - `uploads-data` holds uploaded media when storage is on local disk, the default.
 - `caddy-data` holds the proxy's TLS certificates.
+
+Keeping `engine-state` does not keep sessions through a restart. Refresh tokens live in the
+engine's memory unless `CACHE_DRIVER=redis` and `REDIS_URL` point at a Redis. So after a
+restart, each person signs in again once their access token expires, 15 minutes by default.
 
 Back up `db-data` and `uploads-data` together, and keep a copy of `engine-state`. To keep media
 off the host, point storage at an S3-compatible bucket instead. See
@@ -224,49 +267,105 @@ off the host, point storage at an S3-compatible bucket instead. See
 
 ## Bring it up
 
-```bash
-docker compose up -d
-docker compose logs -f engine       # watch migrations and boot
-docker compose ps                   # engine shows (healthy)
-```
+1. Start the stack:
 
-The engine waits for the database health check, because it applies its migrations when it
-starts. Its image carries its own health check, which asks `/healthz`. The image has no shell,
-so do not replace that check with a `CMD-SHELL` one.
+   ```bash
+   docker compose up -d
+   ```
 
-The engine maps no host port, so ask for readiness from inside the network. The Caddy image has
-`wget`:
+   Compose starts the database first. Once its health check passes, it starts the engine, the
+   proxy and the console, and prints `Started` for each container.
 
-```bash
-docker compose exec proxy wget -qO- http://engine:3001/readyz
-```
+2. Watch the engine apply its migrations and boot. Press Ctrl+C to stop following the log. The
+   engine keeps running.
 
-The answer is `{"status":"ok", ...}` with its checks once the engine is ready.
-[Health endpoints](docker.md#health-endpoints) says what each probe checks.
+   ```bash
+   docker compose logs -f engine
+   ```
+
+3. Check that every container runs:
+
+   ```bash
+   docker compose ps
+   ```
+
+   The `STATUS` column reads `(healthy)` for `db`, `engine` and `admin` once each is ready. On
+   a test host that took about 15 seconds. The `proxy` row reads `Up` with no health state.
+
+   The engine waits for the database health check because it applies its migrations when it
+   starts. Its image carries its own health check, which asks `/healthz`. The image has no
+   shell, so do not replace that check with a `CMD-SHELL` one.
+
+4. Ask the engine whether it is ready. The engine maps no host port, so ask from inside the
+   network. The Caddy image has `wget`:
+
+   ```bash
+   docker compose exec proxy wget -qO- http://engine:3001/readyz
+   ```
+
+   A ready engine answers with `"status": "ok"` and each check it ran:
+
+   ```json
+   {
+     "status": "ok",
+     "checked_at": "2026-12-17T15:50:09Z",
+     "checks": [
+       {"name": "database", "passed": true, "took": "90.11µs"},
+       {"name": "disk", "passed": true, "took": "6.39µs"},
+       {"name": "goroutines", "passed": true, "took": "410ns"},
+       {"name": "pool_utilization", "passed": true, "took": "650ns"},
+       {"name": "plugins", "passed": true, "took": "14.45µs"}
+     ]
+   }
+   ```
+
+   [Health endpoints](docker.md#health-endpoints) says what each probe checks.
 
 ## Create the first administrator
 
-Creating the first administrator takes a setup token. The engine prints it at startup while no
-account exists:
+The first administrator is a super admin, the role that manages the whole instance. Creating it
+takes a setup token, a one-time code the engine prints at startup while no account exists.
 
-```bash
-docker compose logs engine | grep setup_token
-```
+1. Read the token from the engine's output:
 
-The engine writes the token to its standard error, not to its log. Its log carries a line that
-says where the token went, without the token.
+   ```bash
+   docker compose logs engine | grep setup_token
+   ```
 
-To choose the token yourself, set `LYEVE_SETUP_TOKEN` (16 characters or more) on the engine.
+   The answer is one line. The value after `setup_token=` is the token, 48 hex characters:
+
+   ```text
+   engine-1  | setup_token=dda51eee...
+   ```
+
+   The engine writes the token to its standard error, not to its log, and
+   `docker compose logs` shows both. The log carries a line that starts with
+   `setup: no account exists yet` and says where the token went, without the token. The token
+   works until the first super admin exists. A restart before then prints a new token, so use
+   the latest line.
+
+   To choose the token yourself, set `LYEVE_SETUP_TOKEN` on the engine, 16 characters or more.
+   Set it when you run more than one engine, because each one prints its own token.
+
+2. Create the account in the console or with the API.
 
 <div class="paths">
 <div data-path="console">
 
-Open `https://admin.yourdomain.com`. A fresh instance sends you to `/setup`. Paste the token
-into **Setup token**, enter your email address, and the password in **Password** and again in
-**Confirm password**, then choose **Create super admin account**. The console signs you in.
+1. Open `https://admin.yourdomain.com`. A fresh instance sends you to `/setup`, a page titled
+   **Set up LyEve**, at the step **Create the first super admin**.
+2. Paste the token into **Setup token**.
+3. Enter your email address in **Email**.
+4. Enter a password in **Password**, and the same password in **Confirm password**.
+5. Choose **Create super admin account**.
+
+The console signs you in and opens the **Dashboard**.
 
 </div>
 <div data-path="api">
+
+Send the token with your email address and password. Replace `<the token>` with the value after
+`setup_token=`:
 
 ```bash
 curl -X POST https://admin.yourdomain.com/api/admin/setup \
@@ -274,44 +373,71 @@ curl -X POST https://admin.yourdomain.com/api/admin/setup \
   -d '{"email": "you@yourdomain.com", "password": "<a password>", "setup_token": "<the token>"}'
 ```
 
-A success answers `201` with the new `user` and a `token`. The password has to meet the
-default policy: at least 12 characters, with an upper-case letter, a lower-case letter and a
-digit.
+A success answers `201` with the new account in `user`, a session token in `token` and a
+`csrf_token`. Send the session token as `Authorization: Bearer <token>` on later admin calls:
+
+```json
+{
+  "csrf_token": "uBdZ-uw8...",
+  "token": "eyJhbGci...",
+  "user": {
+    "created_at": "2026-12-17T15:51:55.493846Z",
+    "disabled": false,
+    "email": "you@yourdomain.com",
+    "id": "3bc199b1-396b-42c9-a8fb-4f9ee4c9c0b8",
+    "roles": ["super_admin"],
+    "tenant_id": "",
+    "tenant_local": false
+  }
+}
+```
+
+A token that is wrong, or that a finished setup already retired, answers `401` with the code
+`AUTH_SETUP_TOKEN_INVALID`.
 
 </div>
 </div>
+
+The password has to meet the default policy: at least 12 characters, with an upper-case letter,
+a lower-case letter and a digit. A password that breaks a rule is refused with a message that
+names it, such as `Password must be at least 12 characters.`
 
 Signing in to the console exercises the whole path: the proxy, the console, the engine and
 Postgres.
 
 ## Upgrades
 
-Pull and recreate. The engine applies any new migrations when it starts:
+Pull the new images and recreate the containers. The engine applies any new migrations when it
+starts:
 
 ```bash
 docker compose pull engine admin
 docker compose up -d
 ```
 
-`latest` follows every release. For a deliberate upgrade, pin both images to a version tag such
-as `ghcr.io/lyeve-labs/lyeve-core:0.67.0` and `ghcr.io/lyeve-labs/lyeve-console:0.33.0`, and change
-the tags when you choose to.
+`latest` follows every stable release. For a deliberate upgrade, pin both images to a version
+tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.67.0` and `ghcr.io/lyeve-labs/lyeve-console:0.33.1`.
+Then change the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
-release beside it serves, so a new console in front of an older engine shows errors on those
-pages.
+release beside it serves. A new console in front of an older engine shows errors on those
+pages. Each section below names the releases it covers and what to do before you start.
 
-### Upgrading to engine 0.67.0 and console 0.33.0
+### Upgrading to engine 0.67.0 and console 0.33.1
 
-Upgrade the engine first, then the console. Console 0.33.0 drafts flows in the assistant panel
+Console 0.33.1 is console 0.33.0 built on Node 26.15.1, which fixes a critical flaw in JSON
+parsing that a crafted request could use to run code. A console already on 0.33.0 moves to
+0.33.1 by its image tag alone.
+
+Upgrade the engine first, then the console. Console 0.33.1 drafts flows in the assistant panel
 only with engine 0.67.0, and an older engine refuses every assistant prompt sent while a flow is
 open. Console 0.32.0 also runs in front of engine 0.66.0. The engine adds one optional setting,
 `FLOW_EXPRESSION_MEMORY_BYTES`, and refuses a few definitions that 0.66.0 accepted. Read these
 before you start:
 
-- **Switch public flows off caller credentials first.** A published flow whose API request
-  trigger is public, and whose `api.call` or `content.fill` node uses `auth: caller`, fails each
-  time it runs after the upgrade. It answers again once its author switches the node to
+- **Switch public flows off caller credentials first.** Check each published flow whose API
+  request trigger is public. If its `api.call` or `content.fill` node uses `auth: caller`, it
+  fails each time it runs after the upgrade. It answers again once its author switches the node to
   `auth: none` or `auth: variable` and publishes it, so find such flows and switch them before
   you upgrade. Saving, testing or publishing one now answers `422`. A public URL, a webhook URL
   and a custom path forward no visitor's credential to a node.
@@ -322,45 +448,50 @@ before you start:
   flow redirects only to the host it was called at or to a host its trigger lists in
   `redirect_hosts`, and any other redirect fails the run. An answer a CDN cached before the
   upgrade keeps the old headers until it expires or you purge it.
-- **Testing or publishing a flow that reaches credentials needs an admin session.** A flow that
-  names a datasource, reads a secret variable or calls with `auth: variable` is tested and
-  published by an admin or a super admin signed in. An editor, an admin token or an API key
+- **Testing or publishing a flow that reaches credentials needs an admin session.** Such a flow
+  names a datasource, reads a secret variable or calls with `auth: variable`. Only a signed-in
+  admin or super admin tests and publishes it. An editor, an admin token or an API key
   gets `403`, so a pipeline that publishes such flows with a token signs in instead. A flow
   published before the upgrade keeps running.
 - **Flow expressions share a memory ceiling.** The expressions of every run on a server share
-  256 MiB unless `FLOW_EXPRESSION_MEMORY_BYTES` sets another number of bytes, one tenant's runs
-  hold at most half of it, and one run builds at most 64 MiB in at most 50 million steps.
+  256 MiB. `FLOW_EXPRESSION_MEMORY_BYTES` sets another number of bytes. One tenant's runs hold
+  at most half of it, and one run builds at most 64 MiB in at most 50 million steps.
   [Expressions](../reference/flow-definition.md#expressions) has the details.
 - **A webhook trigger can require a signed timestamp.** A sender that signs `X-Flow-Timestamp`
   is refused more than five minutes from the server's clock. Turn on `require_timestamp` once
   every sender signs one. Senders without a timestamp keep working while it is off.
 - **Webhooks name only the events they are sent.** The upgrade removes `before_create`,
-  `before_update` and `before_delete` from stored webhooks, and a webhook left with no event
-  fires on nothing, as before. The admin routes answer `400` for any other name, a
-  configuration bundle that names one applies nothing, and an engine in
+  `before_update` and `before_delete` from stored webhooks. A webhook left with no event fires
+  on nothing, as before. The admin routes answer `400` for any other event name. A
+  configuration bundle that names one applies nothing. An engine in
   [stateless mode](stateless-mode.md) does not start while a webhook it declares names one.
-- **A many-to-many field is written with the entry.** A create, an update or a bulk create on
-  the Content API whose data holds a `many_to_many` field now writes its links, and an update
-  replaces them, where the field was dropped. A client that sends such a field with old ids
+- **A many-to-many field is written with the entry.** Before, the Content API dropped a
+  `many_to_many` field. Now a create, an update or a bulk create writes its links, and an
+  update replaces them. A client that sends such a field with old ids
   now changes the links, so check what it sends. A `has_one` or `has_many` value that differs
   from what a read returns answers `422`, where it was dropped.
   [Relations](../concepts/data-model.md#relations) has the rules.
-- **Content type saves refuse more.** Two fields of one name in any case, a relation field
-  with no `relation_to`, the names `presets`, `export`, `import` and `migrate`, and a save that
-  would take a table past the database's limits answer `422`. A stored definition that repeats
-  a field name is repaired at start, keeping the first field of the name. Every content type
-  change, presets and bundles included, spends a budget of 2,000 per tenant in five minutes and
-  answers `429` past it. See [Schema changes](../features/schema-changes.md#limits).
+- **Content type saves refuse more.** These saves answer `422`:
+  - two fields with the same name, in any letter case,
+  - a relation field with no `relation_to`,
+  - a content type named `presets`, `export`, `import` or `migrate`,
+  - a save that would take a table past the database's limits.
+
+  A stored definition that repeats a field name is repaired at start, keeping the first field
+  of the name. Each tenant has a budget of 2,000 content type changes in five minutes, presets
+  and bundles included. A change past it answers `429`. See
+  [Schema changes](../features/schema-changes.md#limits).
 - **Public reads leave private fields out.** Public search never matches, quotes or indexes a
   field marked private, and the translation resolve route never serves one. With search on
-  Elasticsearch or Meilisearch, choose **Rebuild index** on **Search** once after the upgrade.
+  Elasticsearch or Meilisearch, choose **Rebuild index** under **Search > Settings** once after
+  the upgrade.
 - **The translation resolve route serves without a license again.** It serves what an
   `@anonymous` read rule opens, and writing that rule needs no license. See
   [Localization](../features/localization.md#resolve-an-entry-without-signing-in).
-- **Behind a proxy that ends TLS, the engine's calls to itself work.** With
-  `SECURE_COOKIE=true` and a `TRUSTED_PROXIES` that leaves out loopback, a call the engine makes
-  to its own API, such as the console assistant reading the API description, was redirected to
-  HTTPS. It now reaches the engine with no change from you.
+- **Behind a proxy that ends TLS, the engine's calls to itself work.** The engine calls its
+  own API, for example when the console assistant reads the API description. With
+  `SECURE_COOKIE=true` and a `TRUSTED_PROXIES` that leaves out loopback, such a call was
+  redirected to HTTPS. It now reaches the engine with no change from you.
 - **Two more fixes need nothing from you.** A confirmed password reset or a password change
   lifts the sign-in lockout on the account, on every replica. Two refreshes of the tenant usage
   and activity rollups that overlap no longer fail or store a tenant's row twice.
@@ -373,7 +504,7 @@ before you start:
   blocked a tenant at once, so check the quotas saved that way. A feature your license does not
   include reads **Not included in your license**.
 - **The console key and the image name still apply.** Engine 0.67.0 still reads
-  `ADMIN_CONSOLE_KEY`, and console 0.33.0 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
+  `ADMIN_CONSOLE_KEY`, and console 0.33.1 is also published as `ghcr.io/lyeve-labs/lyeve-admin`.
   Move to `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0 notes below say.
 
 ```bash
@@ -390,8 +521,8 @@ and refuses none that 0.30.0 accepts. Read these before you start:
 
 - **Upgrade the engine to 0.66.0 first.** From an older engine, follow
   [the 0.66.0 section](#upgrading-to-0660) and the ones it names, then come back here.
-- **Keep the engine address inside the network.** The console still cannot reach the engine
-  through its own public address, so `CORE_INTERNAL_URL` and `CORE_API_INTERNAL_URL` name the
+- **Keep the engine address inside the network.** Console 0.31.0 cannot reach the engine
+  through its own public address. Set `CORE_INTERNAL_URL` and `CORE_API_INTERNAL_URL` to the
   proxy's private address, as the Compose file's `http://proxy:8080` does.
 - **Leave the console's own headers in place.** The email template preview now loads in a
   frame from the console's address, under a policy of its own. A proxy that sets
@@ -405,9 +536,9 @@ and refuses none that 0.30.0 accepts. Read these before you start:
   `after_update` and `after_delete`. A webhook saved with `before_create`, `before_update` or
   `before_delete` never sent a delivery for that event, so give it the `after_` event it was
   meant for.
-- **Sign out says when it fails.** When the engine cannot end a session, the console keeps the
-  person signed in, says so and offers **Try again**, where it showed the sign-in page while
-  the session still worked.
+- **Sign out says when it fails.** Before, when the engine could not end a session, the console
+  showed the sign-in page while the session still worked. Now it keeps the person signed in,
+  says so and offers **Try again**.
 - **The image name still applies.** Console 0.31.0 is also published as
   `ghcr.io/lyeve-labs/lyeve-admin`. Move to `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0
   notes below say.
@@ -423,7 +554,7 @@ Console 0.30.0 also runs in front of engine 0.66.0, so this step changes only th
 [console 0.31.0](#upgrading-to-console-0310) follows it. The release adds no setting, refuses
 none that 0.65.0 accepts and adds no migration. Read these before you start:
 
-- **Upgrade for the Go fixes.** Engine 0.66.0 is built with Go 1.27.5, which fixes six standard
+- **Upgrade for the Go fixes.** Engine 0.66.0 is built with Go 1.27.5. It fixes six standard
   library advisories the engine reaches, in HTTP/2, host names, multipart forms, JSON decoding
   and media type parsing. Five of them are excessive CPU or memory use.
 - **With `DATABASE_REPLICA_URL` set, the replica now serves reads.** Earlier releases logged a
@@ -439,10 +570,10 @@ none that 0.65.0 accepts and adds no migration. Read these before you start:
   every start that the setting needs a plugin. It logs at Info that its own per-address limit
   counts in each process, beside the limit shared in Redis. An alert on the old warning stops
   firing.
-- **Builder presets add sample entries.** A site made from a preset whose pages list entries
-  also makes content types such as `menu_items`, `services` or `projects`, and fills them with
-  published entries anyone can read through delivery. A tenant that already has a content type
-  of that name in another form is refused.
+- **Builder presets add sample entries.** Some presets have pages that list entries. A site made
+  from one also makes content types such as `menu_items`, `services` or `projects`. It fills them
+  with published entries anyone can read through delivery. A tenant that already has a content
+  type of that name in another form is refused.
   [Sample entries](../builder/sites-and-pages.md#sample-entries) lists the rules.
 - **Two fixes need nothing from you.** On MySQL, a content type rename no longer deadlocks with
   another tenant's entry saves. With a replica attached, the DDL preview reads the definitions
@@ -468,10 +599,10 @@ Read these before you start:
 - **Upgrade the engine first, then the console.** Console 0.30.0 also runs in front of engine
   0.64.0. Its rate limit pages describe a tenant's own limit as engine 0.65.0 applies it, and
   in front of 0.64.0 the tenant limit page reads the global limit as before.
-- **A tenant's own rate limit replaces the global one.** With `RATE_LIMIT_RPS` set, a tenant
-  that has its own limit is counted against that limit alone, per tenant and client address,
-  in place of `RATE_LIMIT_RPS` and the install-wide global limit. It never goes above
-  `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST`. Before, it applied beside both and could only be
+- **A tenant's own rate limit replaces the global one.** This applies with `RATE_LIMIT_RPS` set. A
+  tenant that has its own limit is counted against that limit alone, per tenant and client
+  address. It takes the place of `RATE_LIMIT_RPS` and the install-wide global limit. It never goes
+  above `RATE_LIMIT_RPS` and `RATE_LIMIT_BURST`. Before, it applied beside both and could only be
   stricter. Review the tenants that set a limit before you upgrade.
   [Give a tenant its own limit](../features/rate-limiting.md#give-a-tenant-its-own-limit)
   explains it.
@@ -519,23 +650,23 @@ adds no migration. Read these before you start:
   licensed install blocks an address and account pair, 0.63.2 states no wait, and the page says
   sign-in is locked for a while. Engine 0.64.0 states the minutes left in that block too.
 - **On MySQL, stop every engine of an earlier release before the first 0.64.0 engine starts.**
-  Engine 0.64.0 names two kinds of lock for its database: the engine's own leader and
-  scheduled job locks, and the leader lock that picks the one engine that runs your
-  [scheduled jobs](../features/scheduled-jobs.md). Two installs whose databases share one MySQL
+  Engine 0.64.0 names two kinds of lock for its database. One kind is the engine's own leader
+  and scheduled job locks. The other is the leader lock that picks the one engine that runs
+  your [scheduled jobs](../features/scheduled-jobs.md). Two installs whose databases share one MySQL
   server no longer take each other's locks. Before, the second install ran no scheduled jobs
   while the first held the leader lock. An earlier engine takes the old names. While engines of
   both releases run, each can take the leader locks and run the same scheduled job, so a job
   can run twice until the earlier engine stops. The commands below stop the engine first. If
   you run more than one engine, stop all of them.
-- **Go straight to 0.64.0 from 0.62.0 or earlier.** On its first start, engine 0.64.0 puts back
-  rich text that 0.55 to 0.62 rewrote soon after its content type was created. Those releases
-  read the text the way a browser reads HTML, so a link such as `?a=1&region=eu` was stored as
-  `?a=1®ion=eu`. A value is restored as it was written only where the stored value is exactly
-  what that rewrite, and the upgrade cleanups after it, would have made of it. A value edited
-  since then, or one that differs for any other reason, is left as it is. An install on a 0.63
-  release gets the same repair on its first 0.64.0 start. Every note in
-  [the 0.63.2 section](#upgrading-to-0632-and-console-0290) below still applies, with 0.64.0 in
-  place of 0.63.2, and so does [the 0.63.0 section](#upgrading-to-0630).
+- **Go straight to 0.64.0 from 0.62.0 or earlier.** Releases 0.55 to 0.62 rewrote some rich text
+  soon after its content type was created. Engine 0.64.0 puts it back on its first start. Those
+  releases read the text the way a browser reads HTML, so a link such as `?a=1&region=eu` was
+  stored as `?a=1®ion=eu`. A value is restored as it was written only where the stored value is
+  exactly what that rewrite, and the upgrade cleanups after it, would have made of it. A value
+  edited since then, or one that differs for any other reason, is left as it is. An install on a
+  0.63 release gets the same repair on its first 0.64.0 start. Every note in [the 0.63.2
+  section](#upgrading-to-0632-and-console-0290) below still applies, with 0.64.0 in place of
+  0.63.2, and so does [the 0.63.0 section](#upgrading-to-0630).
 - **Clients that read the rate-limit headers see new values.** `RateLimit-Reset` stays a Unix
   timestamp in seconds, and now names when the whole allowance is back. `RateLimit-Remaining`
   counts the requests left after this one, so the last allowed request reads `0`. `Retry-After`
@@ -586,9 +717,9 @@ accept. Read these before you start:
   binds it to the site and shows it once. Set it as `LYEVE_API_KEY` on the site's server and
   deploy, as [Give the site its server key](../builder/forms.md#give-the-site-its-server-key)
   describes.
-- **Turn on MCP in the console.** Console 0.29.0 adds **Settings > MCP server**, which turns
-  the tenant's MCP server on or off and lists its connected agents, where 0.28.0 left it to
-  the API.
+- **Turn on MCP in the console.** Console 0.29.0 adds **Settings > MCP server**. It turns the
+  tenant's MCP server on or off and lists its connected agents. In 0.28.0 only the API did
+  that.
 - **The console key and the image name still apply.** Engine 0.63.2 and console 0.29.0 still
   read `ADMIN_CONSOLE_KEY`, and console 0.29.0 is also published as
   `ghcr.io/lyeve-labs/lyeve-admin`, with the same digest. Move to `LYEVE_CONSOLE_KEY` and
@@ -607,38 +738,38 @@ Console 0.28.0 stays the console for engine 0.63.0, so only the engine changes. 
 no setting and refuses none that 0.62.0 accepts, and the engine applies its new migrations on its
 first start. Read these before that start:
 
-- **The MCP server starts on every install.** The first start creates its tables, and each
+- **The MCP server starts on every install.** The first start creates its tables. Each
   tenant's server stays off until an administrator turns it on with
   `PUT /api/admin/mcp/settings`, as [Connect AI agents through MCP](../features/connect-ai-agents.md)
   shows. While it is off, `POST /api/v1/mcp` and `POST /api/admin/mcp` answer `403`. Without
-  `ai-pro` a tenant holds one connected agent, a new agent past it answers `402` with
-  `cap_exceeded`, and a person who connects one with their own sign-in needs one of the tenant's
+  `ai-pro`, a tenant holds one connected agent, and a new agent past it answers `402` with
+  `cap_exceeded`. A person who connects one with their own sign-in needs one of the tenant's
   agent roles, `admin` by default. If `LYEVE_PLUGINS` names the features to start, add `mcp` to it.
 - **AI starts on every install.** Without a license, a tenant connects one AI provider and keeps
   transcripts for 30 days, whatever `AI_TRANSCRIPT_RETENTION` says. A second provider answers
   `402` with `cap_exceeded`. [AI](../features/ai.md#what-is-free-and-what-ai-pro-adds) lists what
   `ai-pro` adds. If `LYEVE_PLUGINS` names the features to start, add `ai` to it.
-- **Keep a license that includes `ai`.** A license with `ai` counts as `ai-pro`, so a tenant
-  keeps every provider it has, its transcripts follow `AI_TRANSCRIPT_RETENTION`, and its MCP
+- **Keep a license that includes `ai`.** A license with `ai` counts as `ai-pro`. A tenant then
+  keeps every provider it has, and its transcripts follow `AI_TRANSCRIPT_RETENTION`. Its MCP
   server connects any number of agents in any role.
 - **Stored rich text is cleaned in the background.** From 0.63.0 every write cleans an `html`
   rich text value, as [Rich text](../concepts/data-model.md#rich-text) describes. The first
-  start queues every tenant's rich text fields, and the values entries already hold are then
+  start queues every tenant's rich text fields. The values entries already hold are then
   cleaned in the background by the same rules, without waiting for their next write. Until a
   field's turn comes, its values read as they were stored.
   `GET /api/admin/content/rich-text-repairs` lists the fields still being cleaned. A value the
-  rules refuse, such as an object stored in an `html` field, keeps what it holds, and its repair
+  rules refuse, such as an object stored in an `html` field, keeps what it holds. Its repair
   reads `"phase": "refused"` with `"needs_attention": true` until someone writes that value
   again. From now on a write that sends an object or a list to an `html` field answers `422`.
-- **Admins reach every content type until a rule names them.** An admin is allowed every action
-  on every content type and reads every field while no access rule names `admin` on that type
-  or on `*`. Once one does, the rule decides. See
+- **Admins reach every content type until a rule names them.** While no access rule names
+  `admin` on a content type or on `*`, an admin may take every action on that type and read
+  every field. Once one does, the rule decides. See
   [Access rules](../features/access-rules.md#how-rules-combine).
-- **Builder forms need the site's server key.** A refused form post is read back only by the
-  API key bound as the server key of the site that collected it. Until a key is bound, a site's
-  forms come back empty after a refused post. Console 0.28.0 has no screen for it, so bind the
-  key with the API, as
-  [Give the site its server key](../builder/forms.md#give-the-site-its-server-key) shows. Bind
+- **Builder forms need the site's server key.** Only one API key reads back a refused form post:
+  the key bound as the server key of the site that collected it. Until a key is bound, a site's
+  forms come back empty after a refused post. Console 0.28.0 has no screen for it, so bind the key
+  with the API, as [Give the site its server
+  key](../builder/forms.md#give-the-site-its-server-key) shows. Bind
   the key the site already sets as `LYEVE_API_KEY` when it holds `builder.form_refusals:read`,
   and nothing on the site changes. Otherwise create a new key, bind it, set it as
   `LYEVE_API_KEY` on the site's server and deploy.
@@ -658,7 +789,7 @@ refuses one that 0.61.0 and 0.27.0 accept, and the engine applies its new migrat
 first start. Read these before that start:
 
 - **The builder starts on every install.** It is free, with 2 sites per tenant, 10 pages in
-  each site and 20 pages in all, and a license with `builder-pro` lifts that ceiling. The first
+  each site and 20 pages in all. A license with `builder-pro` lifts that ceiling. The first
   start creates the builder's tables. Each tenant's builder stays off until an administrator
   turns it on, as [Builder](../features/builder.md) shows. If `LYEVE_PLUGINS` names the
   features to start, add `builder` to it.
@@ -669,13 +800,13 @@ first start. Read these before that start:
 - **The OpenAPI document answers every role.** `GET /api/admin/openapi.json` answers every
   signed-in role with the operations that role may call, where it answered admins and super
   admins only. The two halves under `/api/admin/openapi/` keep their roles.
-- **Check the CPU threads under a small limit.** Under a CPU limit of one core or less on a
-  machine with two or more CPUs, the engine runs its scheduler on one thread, where Go's default
-  gave two. The engine also reads the container's CPU and memory limits again every second.
+- **Check the CPU threads under a small limit.** Take a CPU limit of one core or less on a
+  machine with two or more CPUs. There the engine runs its scheduler on one thread, where Go's
+  default gave two. The engine also reads the container's CPU and memory limits again every second.
   `GOMAXPROCS` and `CPU_QUOTA` still set the thread count.
 - **Set a memory limit before a garbage collector target above 1000.**
-  `POST /api/admin/debug/gc-config` refuses a `gogc` above 1000 with `422` unless a memory
-  limit below the container's or the machine's memory is set.
+  `POST /api/admin/debug/gc-config` refuses a `gogc` above 1000 with `422`. Set a memory limit
+  below the container's or the machine's memory first.
 - **Upgrade for the Go fix.** Engine 0.62.0 is built with Go 1.27.4, which fixes a crash a
   client could cause in the engine's HTTP server on earlier builds.
 - **Rename the console key if you have not.** This note also applied to 0.61.0. Engine 0.62.0
@@ -703,13 +834,13 @@ straight to 0.62.0. An install on a release before 0.60.2 reads
   JSON keys, error codes and stored values keep their names, so a client that reads the error
   code needs no change.
 - **Expect integer and decimal fields from a schema import.** An import from Strapi,
-  Contentful, JSON Schema or OpenAPI maps a whole-number type to an integer field, and a
-  Strapi decimal to a decimal field of 18 digits with 2 after the point. Before 0.61.0, both
+  Contentful, JSON Schema or OpenAPI maps a whole-number type to an integer field. A Strapi
+  decimal becomes a decimal field of 18 digits with 2 after the point. Before 0.61.0, both
   imported as number. Importing the same source again over fields first imported as number
   changes their type, and the save answers `409` when stored values do not fit the new type.
-- **Expect timestamps in UTC on PostgreSQL.** With a `TZ` other than UTC, the answers about
-  tenants, domains, memberships, admin tokens, backups, costs, customization and migration
-  give their timestamps in UTC, as they already did on MySQL and SQL Server.
+- **Expect timestamps in UTC on PostgreSQL.** This applies with a `TZ` other than UTC. The
+  answers about tenants, domains, memberships, admin tokens, backups, costs, customization and
+  migration give their timestamps in UTC, as they already did on MySQL and SQL Server.
 - **Find console pages under tabs.** Crowded console pages are split into tabs, one feature per
   tab with an address of its own. The settings groups once called Workspace and Instance are
   Tenant and Engine.
@@ -746,13 +877,13 @@ Upgrade the engine first, then the console. Read these before the first start of
   name set to different values stop the engine's boot with an error that names both. Rename
   the variable in `.env` and in the `environment` block of both `engine` and `admin`, as the
   [Compose file](#the-compose-file) above does.
-- **Tell the console which header carries the browser's address.** A console served over
-  https behind a proxy refuses to start without `ADDRESS_HEADER`, usually `x-forwarded-for`,
-  and `XFF_DEPTH` set to the number of proxies in front of it. The Compose file above sets
-  both.
+- **Tell the console which header carries the browser's address.** A console served over https
+  behind a proxy refuses to start without two settings. `ADDRESS_HEADER` names the header, usually
+  `x-forwarded-for`. `XFF_DEPTH` is the number of proxies in front of it. The Compose file above
+  sets both.
 - **List the network of a Loki or Elasticsearch you run yourself.** The log sinks now check
-  the address they connect to, and every redirect, and refuse a loopback, private or
-  link-local one. Before, only the endpoint's spelling was checked, and only when it was
+  the address they connect to and every redirect. They refuse a loopback, private or
+  link-local address. Before, only the endpoint's spelling was checked, and only when it was
   saved. A sink on your own network stops sending until you list that network in
   `LOGGING_ALLOWED_PRIVATE_NETWORKS` on the engine, as [Logs](../features/logs.md#send-logs-to-loki-or-elasticsearch)
   explains.
@@ -761,11 +892,11 @@ Upgrade the engine first, then the console. Read these before the first start of
   later minor release. A file that still names it changes the console's `image:` line to
   `ghcr.io/lyeve-labs/lyeve-console`.
 - **Check how your identity provider signs SAML answers.** From 0.60.2, an answer that the
-  provider did not sign as a whole may carry only one assertion, and an assertion with no
+  provider did not sign as a whole may carry only one assertion. An assertion with no
   subject, no subject confirmation or no conditions is refused. A provider that signs the
   whole answer, or sends one complete assertion, keeps signing people in.
 - **Expect credentialed reads to reach the instance.** A CDN or proxy in front of the API no
-  longer caches reads made with a token, key or session, so those reads reach the instance.
+  longer caches a read made with a token, key or session. Those reads reach the instance.
 - **Rename a realtime key's content scope.** An API key that names a content type as
   `content:blog:read` now opens a realtime stream that carries nothing. Change it to
   `content.blog:read`.
@@ -784,7 +915,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.33.0 so far, and
+names it keeps updating. The old name has received every release through 0.33.1 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 
@@ -813,7 +944,7 @@ Upgrade the engine first, then the console. Read these before the first start of
 - **Decide how long slow query captures stay.** Captures older than 30 days are deleted every
   hour. Set `query_monitor_retention_days` to zero or less to keep them all.
 - **Check your quota grace periods.** A tenant past a hard limit with blocking on is now blocked
-  only once its grace period has passed, and the API sets it to 24 hours by default. Set the
+  only once its grace period has passed. The API sets that period to 24 hours by default. Set the
   grace period to `0` for an immediate block. See
   [Tenant quotas](../features/tenant-quotas.md).
 - **Update your directory and API clients.** A SCIM `PUT` keeps the attributes it leaves out,
@@ -821,8 +952,8 @@ Upgrade the engine first, then the console. Read these before the first start of
   draft and publish answers `422` with `VALIDATION_NO_DRAFTS`. Enabling or deleting an account
   whose erasure has not completed answers `409` with `USER_ERASURE_PENDING` until the erasure
   completes.
-- **Filter the audit log by the digests the engine gives you.** Entries written from 0.58.0
-  name the subject of an export, an erasure or a refused sign-in by a keyed digest. A tool that
+- **Filter the audit log by the digests the engine gives you.** From 0.58.0, an entry names the
+  subject of an export, an erasure or a refused sign-in by a keyed digest. A tool that
   filters by a SHA-256 it computes finds only the older entries, so ask
   `POST /api/admin/gdpr/subject-digests` for every value to filter by.
 - **Keep content with bulk import.** Bulk import refuses to start without the content feature,
@@ -851,9 +982,9 @@ Upgrade the engine first, then the console. Read these before the first start of
 - **Back up the database.** The first start indexes every content table and, on MySQL and SQL
   Server, rebuilds the accounts table. The backup is the way back.
 - **On MySQL or SQL Server, stop every engine first.** The first start rewrites every stored
-  account address into one Unicode form and rebuilds the accounts table, so an older engine
-  must not run beside it. On a test host the rebuild took about 18 seconds per million accounts
-  on MySQL, where account writes wait for it, and about 3 seconds per million on SQL Server,
+  account address into one Unicode form and rebuilds the accounts table. An older engine must
+  not run beside it. On a test host the rebuild took about 18 seconds per million accounts on
+  MySQL, where account writes wait for it. It took about 3 seconds per million on SQL Server,
   where reads and writes both wait. Start the new release on every instance together.
 - **Let the first start finish.** If it is stopped during the rebuild, the database rolls the
   change back and the next start refuses with `Dirty database version 12`. Set the recorded
@@ -861,7 +992,7 @@ Upgrade the engine first, then the console. Read these before the first start of
   (`dirty = 0` on SQL Server) and start again.
 - **Upgrade large instances in a quiet window.** The first start builds an index on every
   content table, one table at a time, while the engine serves. Writes to a table pause while its
-  index builds, from milliseconds on PostgreSQL to about 2 seconds on MySQL, and SQL Server
+  index builds, from milliseconds on PostgreSQL to about 2 seconds on MySQL. SQL Server
   Standard and Express hold writes for the whole build. Until it ends, saving that content
   type's definition answers `503` with `Retry-After`. The first start also removes duplicate
   rows from the query log and indexes it, which took up to 35 seconds for a million rows on SQL
@@ -869,22 +1000,21 @@ Upgrade the engine first, then the console. Read these before the first start of
 - **Read the first start's log on MySQL or SQL Server.** It names each account that kept its
   address because another account already holds that address. A SCIM record
   whose user name now collides with an earlier record of the same directory is deactivated and
-  renamed, the audit log records `scim_user.collision_rename` for it, and single sign-on through
+  renamed. The audit log records `scim_user.collision_rename` for it. Single sign-on through
   the directory is refused for that person until the directory renames or removes the record.
-- **Update your webhook receivers and flows.** An entry saved in the console, an import, a
-  scheduled publish or a release now reaches webhooks, flows and the message broker with each
-  field at the top level of `data` and the status under `data._status`, as a Content API write
-  does. A receiver that read `data.body.title` reads `data.title`, and on a content type with
-  drafts one that read `data.status` reads `data._status`. A flow that reads
-  `trigger.data.status` for the publication status, one made from the `chat-notify` or
-  `cdn-purge` template included, reads `trigger.data._status`. See
-  [Webhooks](../features/webhooks.md).
+- **Update your webhook receivers and flows.** Some writes now reach webhooks, flows and the
+  message broker in a new shape: an entry saved in the console, an import, a scheduled publish and
+  a release. Each field sits at the top level of `data`, and the status under `data._status`, as a
+  Content API write does. A receiver that read `data.body.title` reads `data.title`, and on a
+  content type with drafts one that read `data.status` reads `data._status`. A flow that reads
+  `trigger.data.status` for the publication status, one made from the `chat-notify` or `cdn-purge`
+  template included, reads `trigger.data._status`. See [Webhooks](../features/webhooks.md).
 - **Update your API clients.** `POST /api/admin/users` must name the account's roles, so send
   `"roles": ["editor"]` where a request with no roles used to create an editor. A data subject
   erasure through `POST /api/admin/gdpr/erase` reports `complete`: treat a `207` as unfinished
   and retry a `503`. An account under erasure cannot sign in until its erasure completes. A
-  person's own data export answers only a signed-in session, once an hour per account, so move
-  an API key or admin token that exported through it to a session or to
+  person's own data export answers only a signed-in session, once an hour per account. Move an
+  API key or admin token that exported through it to a session or to
   `POST /api/admin/gdpr/export`.
 - **Choose what an erasure does with form submissions.** An erasure deletes the files the
   person uploaded and, by default, each form submission that holds only the person's addresses.

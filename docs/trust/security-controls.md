@@ -6,17 +6,28 @@ sidebar:
 ---
 
 This page answers the security section of a vendor questionnaire. Each control
-is stated as the route, header or setting a reviewer can check against a running
-install with a `super_admin` token, and each section ends with how to check it.
-Where LyEve Console shows the same, the page gives both paths, and the
-console steps assume you are signed in as a super admin. Where a control does
-not exist, the page says so, and the last section lists what is not built.
-Configuration lives on each feature's page.
+is stated as a route, header or setting you can check on a running install.
+Each section ends with **Check it**, the steps that prove the control.
+
+The steps need a token for a `super_admin`, the role that may manage the whole
+install. Sign in with your own email and password, and keep the `token` field
+of the answer in `$TOKEN`:
+
+```bash
+TOKEN=$(curl -s http://localhost:3001/api/admin/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "you@example.com", "password": "your-password"}' | jq -r .token)
+```
+
+The token lasts 15 minutes by default. Sign in again when a step answers `401`.
+The console steps assume you are signed in to LyEve Console as a super admin.
+Where a control does not exist, the page says so, and the last section lists
+what is not built. Configuration lives on each feature's page.
 
 | Control | Requires |
 |---|---|
 | Security report, API keys, rate limit protections, sign-in, TOTP and backup codes, passkey and cross-device sign-in, the super admin MFA reset, one OpenID Connect provider, setup token, password recovery | Included free |
-| [Monthly request limits per API key](../features/api-key-request-limits.md) | A license with `apikey-pro` |
+| More than five active API keys per tenant, [request limits per API key](../features/api-key-request-limits.md), and a key's history older than 30 days | A license with `apikey-pro` |
 | Custom rate limit rules, and changes to a sign-in protection | A license with `rate-limit-pro` |
 | Passkey enrollment, and marking a passkey as the backup key | A license with `mfa-pro` |
 | More OpenID Connect providers, the Okta and Azure AD templates, role mapping and a backup provider | A license with `oauth-pro` |
@@ -26,47 +37,60 @@ Configuration lives on each feature's page.
 | Web application firewall | A license with `waf` |
 | SAML, SCIM | A license with `saml` or `scim` |
 
-See [pricing](https://lyeve.com/pricing/). Data subject requests, holds,
+An admin seat is an account that holds the `admin` or `super_admin` role. See
+[pricing](https://lyeve.com/pricing/). Data subject requests, holds,
 retention, residency and masking are on [Data Protection](data-protection.md).
 
 ## Is it enforcing?
 
-`GET /api/admin/security/controls`, `super_admin`. The server evaluates each
-security control at startup and logs the result. This route returns the same
-report evaluated live, so a control turned on by a license change after startup
-shows without a restart.
+The security report lists each control and whether it protects requests right
+now. The server logs the same report at startup. The route evaluates it live,
+so a control that a license change turns on after startup shows without a
+restart. Only a super admin can read it.
 
 <div class="paths">
 <div data-path="console">
 
-Open **Settings > Security**. The top row counts the controls that are **Enforcing**,
-**Not enforcing**, **Not configured** and **Not active**. Below it, each control has a card
-with its state, what it protects against and the engine's own detail line. A card that is not
-enforcing says **To turn it on** and what to do.
+1. Open **Settings > Security**.
+2. Read the top row. It counts the controls that are **Enforcing**,
+   **Not enforcing**, **Not configured** and **Not active**.
+3. Read the **Controls** list below it. Each row shows the control's name, its
+   state, what it protects against and the engine's own detail line.
+4. A row that is not enforcing ends with **To turn it on:** and the one thing
+   to do.
+
+![The Security screen in LyEve Console: counters for Enforcing, Not enforcing, Not configured and Not active, then the Controls list with Data residency marked Not configured and its To turn it on line.](images/security-controls-report.png)
 
 </div>
 <div data-path="api">
 
-```bash
-curl http://localhost:3001/api/admin/security/controls \
-  -H "Authorization: Bearer $TOKEN"
-```
+1. Ask for the report:
+
+   ```bash
+   curl http://localhost:3001/api/admin/security/controls \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+2. Read `controls`, one row per control, and `failures`, the number of rows
+   with the status `FAIL`.
 
 </div>
 </div>
 
-The answer, which the console reads:
+The answer, which the console reads, starts like this:
 
 ```json
 {
-  "checked_at": "2026-10-02T09:10:06Z",
+  "checked_at": "2026-12-18T03:37:03.697116927Z",
   "controls": [
-    {"control": "pii-mask", "status": "SKIP", "detail": "pii-mask plugin not active", "remedy": "Enable a plugin that masks personal data in responses and logs."},
-    {"control": "waf", "status": "PASS", "detail": "..."}
+    {"control": "pii-mask", "status": "PASS", "detail": "response masking + log PII handler active"},
+    {"control": "data-residency", "status": "WARN", "detail": "data-residency plugin active but INSTANCE_REGION not set", "remedy": "Set INSTANCE_REGION to the region this engine serves."}
   ],
   "failures": 0
 }
 ```
+
+The full answer has one row for each control this install includes.
 
 | Status | Console | Meaning |
 |---|---|---|
@@ -76,19 +100,32 @@ The answer, which the console reads:
 | `SKIP` | **Not active** | Included but not running, for example without a license |
 
 A row other than `PASS` carries `remedy`, the sentence that turns the control
-on. A control the server does not include has no row. The controls reported are
-`pii-mask`, `data-residency`, `quota/rate-limit`, `quota` (usage quota
-enforcement), `waf`, `mfa` and `session-anomaly` (login history and brute-force
-detection from [Trusted devices](../features/trusted-devices.md)). `FAIL` is the
-row that matters: a control that is configured and not enforcing. Start the
-questionnaire from this response.
+on. A control the server does not include has no row. The report can list
+these controls:
 
-The `data-residency` row follows `INSTANCE_REGION`. Without it, the row reads
-`WARN` and says to set it. With it, the row reads `PASS` and names the region
-once the engine checks Content API writes against it. A `WARN` with
-`INSTANCE_REGION` set means the engine has not started checking writes yet,
-and a restart fixes it. [Data Protection](data-protection.md#residency) shows
-how to prove it with a write.
+- `pii-mask`: masking of personal data in responses and logs
+- `data-residency`: writes held to one region
+- `quota/rate-limit`: rate limiting
+- `quota`: usage quota enforcement
+- `waf`: the web application firewall
+- `mfa`: multi-factor authentication
+- `session-anomaly`: login history and brute-force detection from
+  [Trusted devices](../features/trusted-devices.md)
+
+`FAIL` is the row that matters: a control that is configured and not
+enforcing. The console shows a red **Configured but not enforcing** banner
+while one exists. Start the questionnaire from this report.
+
+The `data-residency` row follows the `INSTANCE_REGION` setting:
+
+- Without it, the row reads `WARN` and says to set it.
+- With it, the row reads `PASS` and names the region once the engine checks
+  Content API writes against it.
+- A `WARN` with `INSTANCE_REGION` set means the engine has not started checking
+  writes yet. A restart fixes it.
+
+[Data Protection](data-protection.md#residency) shows how to prove it with a
+write.
 
 ## Audit trail
 
@@ -101,11 +138,14 @@ The [Audit log](../features/audit-log.md) records each entry with `sequence`,
 
 `chain_hash` is an HMAC-SHA256 over the previous entry's hash and every field
 above. Altering an entry outside the API breaks its hash and every position
-after it up to the next seal.
-The first entry links to a fixed starting value. The key is
-`LYEVE_AUDIT_HMAC_KEY` (64 hex characters). An install without one hashes with a
-zero key and logs a warning at startup, and production refuses to start without
-it. The chain is one sequence for the whole install, not one per tenant.
+after it, up to the next seal. A seal is a signed record the server leaves at
+a position it removed or redacted, so the chain still verifies there. The
+first entry links to a fixed starting value.
+
+The key is `LYEVE_AUDIT_HMAC_KEY`, exactly 64 hex characters. An install
+without one hashes with a zero key and logs a warning at startup. Production
+refuses to start without it. The chain is one sequence for the whole install,
+not one per tenant.
 
 What is recorded includes:
 
@@ -134,22 +174,29 @@ How entries change or leave, so a reviewer knows what the chain can and cannot
 show:
 
 - No route edits an entry's content.
-- Subject erasure redacts the person in place: it clears `user_id`, sets `ip`
+- Subject erasure redacts the person in place. It clears `user_id`, sets `ip`
   and `user_agent` to `[redacted]` and empties the before and after state. It
-  leaves a signed seal for each entry it redacts, and only for an entry that
-  verified first.
-- Entries are deleted by `POST /api/admin/audit-log/prune` (super admin), by a
-  retention policy, or by tenant deletion. Each leaves a signed seal for every
-  entry it removes, so the chain stays verifiable. A legal hold stops a prune
-  and a retention policy from deleting what it covers, and a tenant with an
-  active hold cannot be deleted.
+  leaves a seal for each entry it redacts, and only for an entry that verified
+  first.
+- A prune (`POST /api/admin/audit-log/prune`, super admin) and a retention
+  policy delete entries, and each leaves a seal for every entry it removes.
+- Tenant deletion deletes the tenant's entries. See the known defect below.
+- A legal hold stops a prune and a retention policy from deleting what it
+  covers. A tenant with an active hold cannot be deleted.
+
+:::caution[Known defect]
+On engine v0.67.0, deleting a tenant removes its audit entries without leaving
+seals. The verify route then reports every later position as broken, and
+`valid` stays `false`. A `POST /api/admin/audit-log/rehash` accepts the chain
+as it stands, as described in [Audit log](../features/audit-log.md#verify-the-chain).
+:::
 
 <details>
 <summary>Audit routes</summary>
 
 | Method | Path | Role |
 |---|---|---|
-| `GET` | `/api/admin/audit-log` | admin. Anyone but a super admin sees only their tenant, with `ip` and `user_agent` masked |
+| `GET` | `/api/admin/audit-log` | admin. Anyone but a super admin sees only their tenant, with `ip`, `user_agent` and the before and after state masked |
 | `POST` | `/api/admin/audit-log/prune` | super_admin. Body `{"older_than": "<RFC3339>"}`, answers `{"deleted": n}` |
 | `GET` | `/api/admin/audit-log/verify` | super_admin. Answers `valid`, `entries`, `sealed`, `broken` and `broken_sequences` |
 | `POST` | `/api/admin/audit-log/rehash` | super_admin. Optional body `{"previous_key": "<64 hex>"}` after a key change |
@@ -158,38 +205,70 @@ show:
 
 </details>
 
-In the console, **Insight > Audit log** lists the entries, filters them and
-exports them as JSON. Checking the chain is API only on v0.25.0.
+In the console, **Insight > Audit log** lists the entries, filters them,
+prunes them and exports them as JSON. Checking the chain is API only on
+console v0.33.1.
 
-**Check it:** call `GET /api/admin/audit-log/verify` as a super admin and expect
-`"valid": true`, with `"broken": 0` and an empty `broken_sequences`. The list route returns `chain_hash` per entry, but not the
-before and after state the hash covers, so the chain cannot be recomputed
-outside the server. See [Audit log](../features/audit-log.md#verify-the-chain).
+**Check it:**
+
+1. Ask the server to walk the chain:
+
+   ```bash
+   curl http://localhost:3001/api/admin/audit-log/verify \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+2. On an install that never deleted a tenant, expect `"valid": true`,
+   `"broken": 0` and an empty `broken_sequences`.
+
+On the install this page was checked on, a tenant had been deleted, so the
+answer was:
+
+```json
+{"valid": false, "entries": 784, "sealed": 0, "broken": 415, "broken_sequences": [371, 372, 374, 378, 379]}
+```
+
+The real list held the first 100 of the 415 broken positions, which is the
+most it lists. `entries` counts the entries read, and `sealed` counts the
+positions that verified through a seal.
 
 ## API keys
 
-> **Included free** on every install. Monthly request limits per key need `apikey-pro`.
+> **Included free** on every install. More than five active keys per tenant, request limits per key and history older than 30 days need `apikey-pro`.
 
-A key is `ly_` followed by 64 hex characters from 32 random bytes. The plaintext
-is returned once, in the `raw_key` field of the create response, and never
-stored. The server keeps an HMAC-SHA256 of the key under its pepper (plain
-SHA-256 when no pepper is configured), and never returns it. See
+An API key is a credential a program sends instead of signing in. It is `ly_`
+followed by 64 hex characters from 32 random bytes. The plaintext is returned
+once, in the `raw_key` field of the create answer, and never stored. The server
+keeps an HMAC-SHA256 of the key under its pepper, a server-side secret, or plain
+SHA-256 when no pepper is configured. It never returns that hash. See
 [API keys](../features/api-keys.md).
 
-A key carries `roles`, `schemas`, `scopes` (`resource:action`), `expires_at` and
-an optional `monthly_limit`. A key that holds the `admin` or `super_admin` role
-must expire, at most 90 days ahead. A key's roles cannot exceed its creator's,
-unless the creator is a super admin. Revoke disables the key in place. Delete
-removes it with its usage history. A disabled or expired key authenticates
-nothing. Clients send the key in the `X-API-Key` header, and every use is
-recorded in the key's history.
+A key carries:
 
-A key's roles go through the same access rules as a person's, field masks
-included. A key with a `schemas` list is refused every other content type with
-`403`, whatever its roles allow.
+- `roles`, the same roles a person holds
+- `schemas`, an optional list of the content types it may reach
+- `scopes`, each `resource:action`, such as `content:read`
+- `expires_at`
+- optional request limits per hour, day and month
 
-There is no rotate route. Rotation is: create the replacement, deploy it, revoke
-the old key. SCIM provisioning tokens do rotate in place
+A key that holds the `admin` or `super_admin` role must expire, at most 90 days
+ahead. Without an expiry the create answers `422` with
+`a key with the admin or super_admin role needs an expiry, at most 90 days away`.
+A key's roles cannot exceed its creator's, unless the creator is a super admin.
+
+Clients send the key in the `X-API-Key` header, and every use is recorded in
+the key's history. A key's roles go through the same access rules as a
+person's, field masks included. A key without the `admin` or `super_admin`
+role also needs a scope for the action: `content:read` covers every content
+type, and
+`content.<type>:read` covers one. A key with a `schemas` list is refused every
+other content type with `403`, whatever its roles allow.
+
+Revoke disables the key in place, and the key then answers `401`. Delete removes
+it with its usage history. A disabled or expired key authenticates nothing.
+
+There is no rotate route. Rotation is three steps: create the replacement,
+deploy it, revoke the old key. SCIM provisioning tokens do rotate in place
 (`POST /api/admin/scim/providers/{id}/rotate`).
 
 <details>
@@ -202,12 +281,60 @@ the old key. SCIM provisioning tokens do rotate in place
 | `DELETE` | `/api/admin/api-keys/{id}` | admin |
 | `GET` | `/api/admin/api-keys/{id}/audit` | admin |
 | `PATCH` | `/api/admin/api-keys/{id}/monthly-limit` | admin |
+| `PATCH` | `/api/admin/api-keys/{id}/limits` | admin |
 
 </details>
 
-**Check it:** create a key on **Access > API keys** or with `POST /api/admin/api-keys`, use
-it once, and read `GET /api/admin/api-keys/{id}/audit`. Each use is a row with its method,
-path, status and address. A key's history is API only on v0.25.0.
+**Check it:**
+
+1. Create a key. In the console, open **Access > API keys** and select
+   **New key**. With the API, send:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/api-keys \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "security-check", "roles": ["viewer"]}'
+   ```
+
+   The answer carries the key's `id` and, this one time, its `raw_key`:
+
+   ```json
+   {"id": "3ff28736-cf7b-4ad3-b54a-2592645c7834", "name": "security-check", "roles": ["viewer"], "schemas": [], "scopes": [], "raw_key": "ly_886f6..."}
+   ```
+
+   It also carries `tenant_id`, `enabled`, the three request limits and
+   `created_at`.
+
+2. Send one request to the Content API with the key in the `X-API-Key` header.
+   Put the `raw_key` from step 1 in place of `<raw-key>`:
+
+   ```bash
+   curl -s http://localhost:3002/api/v1/content/post -H "X-API-Key: <raw-key>"
+   ```
+
+   The key holds no scope, so the answer is `403`:
+
+   ```json
+   {"code": "forbidden", "error": "insufficient scope", "request_id": "21a31660b031406917fc0524e478e0ba"}
+   ```
+
+3. Read the key's history. Put the `id` from step 1 in place of `<key-id>`:
+
+   ```bash
+   curl http://localhost:3001/api/admin/api-keys/<key-id>/audit \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+   Each use is a row with its method, path, status and address:
+
+   ```json
+   [{"id": "90744633-ea68-4bee-beb3-37e674aa35e4", "api_key_id": "3ff28736-cf7b-4ad3-b54a-2592645c7834", "method": "GET", "path": "/api/v1/content/post", "status": 403, "ip": "10.39.0.4", "ts": "2026-12-18T03:37:03.730632Z"}]
+   ```
+
+   The refused request from step 2 is recorded too.
+
+A key's history is API only on console v0.33.1.
 
 ## Rate limits
 
@@ -215,14 +342,14 @@ path, status and address. A key's history is API only on v0.25.0.
 
 Every limit answers `429` with `Retry-After`, `RateLimit-Limit`,
 `RateLimit-Remaining`, `RateLimit-Reset`, `RateLimit-Policy` and the
-`X-RateLimit-*` equivalents.
+`X-RateLimit-*` equivalents. Three layers apply.
 
-**The built-in public limiter** is always on. It covers the public routes of
-features, `POST /api/v1/auth/token`, `POST /api/admin/auth/login`, `/refresh`
-and `/mfa-verify`, and the two subject request routes. First-run setup
-(`/api/admin/setup`) is outside it. Every client address shares one cap of 50
-requests per second with a burst of 100 across all of these routes, and these
-routes also have their own budget per address:
+**The built-in public limiter** is always on. It covers the sign-in routes
+(`POST /api/v1/auth/token`, `POST /api/admin/auth/login`, `/refresh` and
+`/mfa-verify`), the public routes of features and the subject request routes.
+First-run setup (`/api/admin/setup`) is outside it. Every client address shares
+one cap of 50 requests per second, with a burst of 100, across all these
+routes. Each route also has its own budget per address:
 
 | Route | Rate per second | Burst |
 |---|---|---|
@@ -235,55 +362,72 @@ routes also have their own budget per address:
 | Subject erasure | 5 | 10 |
 
 `PUBLIC_RATE_LIMITS` (`METHOD:/pattern=rate:burst,...`) and
-`PUBLIC_RATE_LIMIT_GLOBAL` (`rate:burst`) override them, and a malformed entry
-stops the server at startup. The Admin API and the Content API each keep their
-own limiter, each tracking at most 10,000 address and route pairs and dropping
-the least recently used.
+`PUBLIC_RATE_LIMIT_GLOBAL` (`rate:burst`) override them. A malformed entry stops
+the server at startup. The Admin API and the Content API each keep their own
+limiter. Each tracks at most 10,000 address and route pairs and drops the least
+recently used.
 
-**The global limiter** is `RATE_LIMIT_RPS`, a per-address limit on every
-request but a `GET` to a health probe. A tenant's own limit, never
-higher, takes its place for that tenant's requests. Production refuses to
-start without it. Counts are in memory per
-instance, or shared across replicas with `RATE_LIMIT_BACKEND=redis`, which is
-free.
+**The global limiter** is `RATE_LIMIT_RPS`, a per-address limit on every request
+except the health probes. A tenant's own limit takes its place for that
+tenant's requests, and it is never higher. Production refuses to start without
+`RATE_LIMIT_RPS`. Counts are kept in memory per instance. With
+`RATE_LIMIT_BACKEND=redis` they are shared across replicas, which is free.
 
-**The sign-in protections**, managed under
-[Rate limiting](../features/rate-limiting.md): `POST /api/v1/auth/token` and
-`POST /api/admin/auth/login` each allow 5 requests per 15 minutes with a burst
-of 5, plus the password reset, magic link and MFA limits. A protection can never
-be set to zero requests. Custom rules per endpoint pattern, tenant or role, and
-changes to a protection, need `rate-limit-pro`. A rule keeps enforcing after a
-license lapses. Only editing it is refused.
+**The sign-in protections** are managed under
+[Rate limiting](../features/rate-limiting.md). `POST /api/v1/auth/token` and
+`POST /api/admin/auth/login` each allow 5 requests per address every 15
+minutes. The password reset, magic link and MFA limits are listed beside them.
+A protection can never be set to zero requests. Custom rules per endpoint
+pattern, tenant or role, and changes to a protection, need `rate-limit-pro`. A
+rule keeps enforcing after a license lapses. Only editing it is refused.
 
-The client address comes from the connection unless `TRUSTED_PROXIES` names the
-proxy in front.
+The client address comes from the connection, unless `TRUSTED_PROXIES` names
+the proxy in front.
 
-**Check it:** send six logins in a row for a test account and read the `429`
-and its `Retry-After`. The protection counts per address, so use an address and
-an account you can afford to lock for 15 minutes.
+**Check it:**
+
+The check holds your address out of sign-in for up to 15 minutes. Run it from
+an address nobody else needs to sign in from.
+
+1. From one address, send six sign-in requests to `POST /api/admin/auth/login`
+   within 15 minutes, with the request from the start of this page. The
+   protection counts every request from the address, whatever the account or
+   password.
+2. Read the sixth answer. It is `429` with a `Retry-After` header and this body:
+
+   ```json
+   {"error": "rate limit exceeded", "limit": 5, "remaining": 0, "reset_at": "2026-12-18T03:47:21Z"}
+   ```
+
+   `Retry-After` is the number of seconds until the address may try once
+   more. The budget refills one request every three minutes. `reset_at` is
+   when all five requests are back. Every answer, the first five included,
+   carries `RateLimit-Remaining`, the requests the address has left.
 
 ## Web application firewall
 
 > **Requires** a license with the `waf` feature. See [pricing](https://lyeve.com/pricing/).
 
 The [web application firewall](../features/web-application-firewall.md)
-inspects the path and query (URL-decoded repeatedly), the body, the headers and
-the cookies of each request against rules in the categories `sqli`, `xss`,
-`path_traversal`, `tenant_injection`, `command_injection`, `ssrf` and `custom`.
-A rule's action is `block` or `log`, with a severity. A request is refused when a
-block rule matches or the summed anomaly score exceeds `anomaly_threshold`
-(default 5). The answer is `403` with
-`{"error":"request blocked by WAF","code":"waf_blocked", ...}` and the header
+inspects each request against rules in the categories `sqli`, `xss`,
+`path_traversal`, `tenant_injection`, `command_injection`, `ssrf` and
+`custom`. It reads the path and query (URL-decoded repeatedly), the body, the
+headers and the cookies.
+
+A rule's action is `block` or `log`, with a severity. A request is refused when
+a block rule matches, or when the summed anomaly score exceeds
+`anomaly_threshold` (default 5). The answer is `403` with the header
 `X-WAF-Block: true`, and the violation is stored.
 
 Deliberate exemptions a reviewer should know:
 
-- Body inspection stops at `max_inspect_body_bytes` (default 128 KiB), so a
-  large upload cannot stall the server.
-- The bodies of content writes (`/api/admin/content`, `/api/v1/content/*` on
-  POST, PUT and PATCH) are not inspected, because a CMS has to store an article
-  about SQL injection. Their path, query and headers still are.
-- Everything under `/api/admin/auth/`, the setup routes and the firewall's own
+- Body inspection stops at `max_inspect_body_bytes` (default 131072, which is
+  128 KiB), so a large upload cannot stall the server.
+- The bodies of content writes are not inspected, because a CMS has to store an
+  article about SQL injection. That covers POST, PUT and PATCH to
+  `/api/admin/content` and everything under it, and to `/api/v1/content/*`.
+  Their path, query and headers still are.
+- Everything under `/api/admin/auth/`, the setup route and the firewall's own
   `/api/admin/waf/` routes is skipped, so a false positive cannot lock every
   administrator out.
 
@@ -306,105 +450,153 @@ tenant or the whole install.
 
 </details>
 
-**Check it:** request `/api/v1/content/post?q=1%27%20OR%201=1--` and read the
-`403` and its `X-WAF-Block` header.
+**Check it:**
+
+1. Send a request whose query carries a SQL injection pattern:
+
+   ```bash
+   curl -i "http://localhost:3002/api/v1/content/post?q=1%27%20OR%201=1--"
+   ```
+
+2. Read the answer. It is `403` with `X-WAF-Block: true` and this body:
+
+   ```json
+   {"code": "waf_blocked", "error": "request blocked by WAF", "matches": 1, "score": 3}
+   ```
+
+   `matches` counts the rules that fired. The score was below the threshold
+   here, so a block rule refused the request.
 
 ## Sign-in
 
 > **Included free** on every install. Enrolling a passkey needs `mfa-pro`, more than one OpenID Connect provider needs `oauth-pro`, and SAML and SCIM need the `saml` and `scim` features.
 
-Passwords are hashed with bcrypt by default, or argon2id with
-`PASSWORD_HASH_ALGO=argon2id`. Sessions are tokens signed with Ed25519, key at
-`JWT_KEY_PATH`, lifetime `JWT_EXPIRY_SECS` (default 900, at most 3600 in
-production), with refresh tokens lasting `REFRESH_TOKEN_TTL_SECS` (default 30
-days). When the key file cannot be written, production refuses to start and
-development signs with HMAC-SHA256 over `JWT_SECRET` instead.
+**Passwords and sessions.** Passwords are hashed with bcrypt by default, or
+argon2id with `PASSWORD_HASH_ALGO=argon2id`. A session is a token signed with
+Ed25519. Its key is stored at `JWT_KEY_PATH` (default
+`/var/lib/lyeve/jwt_key.json`). The token lasts `JWT_EXPIRY_SECS` (default 900,
+at most 3600 in production). Refresh tokens last `REFRESH_TOKEN_TTL_SECS`
+(default 30 days). When the key file cannot be written, production refuses to
+start. Development then signs with HMAC-SHA256 over `JWT_SECRET` instead.
 
-After five failed logins in 15 minutes the account is locked for the rest of the
-window. MFA codes have their own limits: five failed codes per user in 15
-minutes, five attempts per challenge, and a challenge that verifies once cannot
-be used again. Every attempt, password or code, is counted before it is
-checked, so wrong guesses sent at the same time cannot get more checked than
-the limit allows. A correct answer gives back only its own attempt: the wrong
-ones before it stay counted, so four wrong, one right and one more wrong locks
-the account. A wrong six-digit code is counted even while backup codes cannot
-be read. With [Caching](../features/caching.md) on `CACHE_DRIVER=redis`
-and `REDIS_URL` set, this state is shared: replicas enforce one limit between
-them, a restart does not lift a lock, and a used challenge is refused on every
-replica. Without it the state is per instance, and the server says which at
-startup. If Redis cannot be read, a login is refused and an MFA challenge is not
-accepted.
+**Lockout.** Five failed passwords for one account from one network in 15
+minutes lock that network out of the account for the rest of the window. A
+network is one IPv4 address, or one IPv6 /64. Fifty failures from every network
+together lock the account. A locked account answers the way a wrong password
+does.
 
-**First-run setup.** `POST /api/admin/setup` is public because no account exists
-yet, so creating the first `super_admin` demands a setup token. It is
-`LYEVE_SETUP_TOKEN` when set (16 characters or more, or the server does not
-start), otherwise a random token the server prints to its log once at startup
-while no account exists, so reading it proves access to the host. Only a digest
-is kept, and a presented token is compared in constant time. A missing or wrong
-token answers `401`. When two claims arrive together exactly one wins, and
-creating the account retires the token. Once an account exists, setup answers
-`409`.
+MFA codes have their own limits:
 
-**MFA.** [Multi-factor authentication](../features/multi-factor-auth.md) offers
-TOTP and single-use backup codes on every install, and WebAuthn passkeys
-(resident keys and user verification preferred) with passwordless and
-cross-device login. Enrolling a passkey needs `mfa-pro`. A passkey enrolled
-under it keeps signing in after a license lapses. Routes are under
-`/api/admin/mfa/` for enrolled users and `/api/admin/auth/webauthn/` for login.
-TOTP secrets are encrypted with a per-tenant key derived from `ENCRYPTION_KEY`
-(HKDF-SHA256, AES-256-GCM). The server does not start without that key, and it
-must differ from `JWT_SECRET`. Backup codes are stored as SHA-256 hashes. `POST /api/admin/mfa/admin-reset` disables a
-user's MFA, requires a reason, needs a super admin not scoped to a
-tenant, and is audited as `mfa.admin.reset` under the tenant the reset account
-belongs to. A login answers
-`mfa_required: true` when the user has a factor enrolled. There is no setting
-that makes MFA mandatory for a role or a tenant. Enrollment is per user.
+- five failed codes per user in 15 minutes
+- five attempts per challenge
+- a challenge that verified once cannot be used again
+
+Every attempt, password or code, is counted before it is checked. Wrong guesses
+sent at the same time therefore cannot get more checks than the limit allows. A
+correct answer gives back only its own attempt. The wrong ones before it stay
+counted, so four wrong, one right and one more wrong reaches the limit. A wrong
+six-digit code is counted even while backup codes cannot be read.
+
+With [Caching](../features/caching.md) on `CACHE_DRIVER=redis` and `REDIS_URL`
+set, this state is shared. Replicas enforce one limit between them, a restart
+does not lift a lock, and a used challenge is refused on every replica. Without
+it the state is per instance, and the server logs which at startup. If Redis
+cannot be read, a login is refused and an MFA challenge is not accepted.
+
+**First-run setup.** `POST /api/admin/setup` creates the first `super_admin`.
+It is public because no account exists yet, so it demands a setup token:
+
+- The token is `LYEVE_SETUP_TOKEN` when set. It must be 16 characters or more,
+  or the server does not start.
+- Otherwise the server prints a random token to its standard error once at
+  startup, while no account exists. Reading it proves access to the host.
+
+Only a digest of the token is kept, and a presented token is compared in
+constant time. When two claims arrive together, exactly one wins. Creating the
+account retires the token. A missing, wrong or retired token answers `401`:
+
+```json
+{"error": "A valid setup token is required. Use LYEVE_SETUP_TOKEN, or the token the engine printed to its standard error at startup.", "code": "AUTH_SETUP_TOKEN_INVALID"}
+```
+
+The answer also carries a `request_id`. A `LYEVE_SETUP_TOKEN` that stays set
+is valid again after a restart. Presented once an account exists, it answers
+`409` and creates nothing.
+
+**MFA.** [Multi-factor authentication](../features/multi-factor-auth.md)
+offers TOTP codes and single-use backup codes on every install. It also offers
+WebAuthn passkeys, with passwordless and cross-device login. Passkeys prefer
+resident keys and user verification. Enrolling a passkey needs `mfa-pro`. A
+passkey enrolled under it keeps signing in after a license lapses.
+
+- Routes are under `/api/admin/mfa/` for enrolled users and
+  `/api/admin/auth/webauthn/` for login.
+- TOTP secrets are encrypted with a per-tenant key derived from
+  `ENCRYPTION_KEY` (HKDF-SHA256, AES-256-GCM). The server does not start
+  without that key, and it must differ from `JWT_SECRET`.
+- Backup codes are stored as SHA-256 hashes.
+- `POST /api/admin/mfa/admin-reset` disables a user's MFA. It requires a
+  reason and a super admin not scoped to a tenant. It is audited as
+  `mfa.admin.reset` under the reset account's tenant.
+
+A login answers `mfa_required: true` when the user has a factor enrolled. A
+sign-in that [Trusted devices](../features/trusted-devices.md) judges risky
+asks for a factor only when the account holds one. There is no setting that makes MFA mandatory for a role or a tenant.
+Enrollment is per user.
 
 **Single sign-on.** [OAuth sign-in](../features/oauth-sign-in.md) does OpenID
-Connect by discovery with nonce and JWKS validation of the id token. One
+Connect by discovery, with nonce and JWKS validation of the id token. One
 provider is free, from the Google, GitHub and Apple templates or by hand. More
 providers, the Okta and Azure AD templates, a custom roles claim or default
-roles, and a backup provider need `oauth-pro`. [SAML SSO](../features/saml-sso.md) is an SP-initiated SAML 2.0
-service provider with templates for Okta, Azure AD and OneLogin, just-in-time
-user creation, a role mapping from the assertion (default `editor`) and
-`POST /api/admin/saml-providers/{id}/rollover-cert` for certificate rotation.
+roles, and a backup provider need `oauth-pro`.
+
+[SAML SSO](../features/saml-sso.md) is an SP-initiated SAML 2.0 service
+provider. It has templates for Okta, Azure AD and OneLogin, creates users just
+in time and maps roles from the assertion (default `editor`). It rotates its
+certificate with `POST /api/admin/saml-providers/{id}/prepare-cert` and then
+`POST /api/admin/saml-providers/{id}/rollover-cert`.
+
 [SCIM provisioning](../features/scim-provisioning.md) serves SCIM 2.0 Users and
-Groups at `/api/v1/scim/v2/` behind a bearer token per provider, with PATCH and
-filtering.
+Groups at `/api/v1/scim/v2/` behind a bearer token per provider. It supports
+PATCH and filtering, and accepts bodies sent as `application/scim+json`.
 
-:::caution[Known defects]
-Today the Admin API refuses the form post an identity provider sends to the
-SAML assertion consumer route, and the Content API refuses SCIM requests sent as
-`application/scim+json`. Both answer `415`, so an identity provider that uses
-either cannot complete SAML sign-in or SCIM provisioning yet.
-:::
+**Recovering an account.** Two paths, both free:
 
-**Recovering an account.** Two paths, both free.
-[Password reset](../features/password-reset.md) answers `200` whether or not the
-address exists, sets the new password from a single-use token that lasts one
-hour, requires twelve characters or more, and ends the user's refresh tokens. Or
-a super admin sets the password, with the **Set password** action on the Users
-page or `PUT /api/admin/users/{id}/password` and `{"password": "..."}`. The new
-password is checked against the install's password policy, and on success every
-session the account held ends. [Magic link sign-in](../features/magic-link-sign-in.md)
-is the passwordless email login beside these.
+- [Password reset](../features/password-reset.md) answers `200` whether or not
+  the address exists. It sets the new password from a single-use token that
+  lasts one hour, requires twelve characters or more, and ends the user's
+  refresh tokens.
+- A super admin sets the password. In the console, open **Access > Users** and
+  select the key icon, labeled **Set password for** and the address, on the
+  account's row. With the API, send
+  `PUT /api/admin/users/{id}/password` with `{"password": "..."}`. The new
+  password is checked against the install's password policy. On success every
+  session the account held ends.
+
+[Magic link sign-in](../features/magic-link-sign-in.md) is the passwordless
+email login beside these.
 
 ## What the server never sends anywhere
 
 There is no telemetry channel to LyEve. Given a signed license token,
-verification is an offline signature check and the server makes no call to
+verification is an offline signature check, and the server makes no call to
 LyEve. [Verify Offline](verify-offline.md) shows how to confirm that with a
 network namespace, strace and a firewall.
 
-The one call to LyEve happens only for an opaque license key
-(`lyeve_live_...`), set in `LYEVE_LICENSE_KEY` or posted to
-`POST /api/admin/license/renew`. The server posts the key and its random install
-id over https to `LYEVE_LICENSE_SERVER_URL`, verifies the token it gets back
-against the public key built into the server, caches it, and exchanges again
-only when the cached token is within seven days of expiry or no token is
-active. A key the server
-refuses grants nothing. When the server cannot be reached, a cached token keeps
-working. See [Licensing and tiers](../concepts/licensing-and-tiers.md).
+The one call to LyEve happens only for an opaque license key, one that starts
+with `lyeve_live_` or `lyeve_test_`. You set it in `LYEVE_LICENSE_KEY` or post
+it to `POST /api/admin/license/renew`. Then:
+
+1. The server posts the key and its random install id over https to
+   `https://api.lyeve.com`, or to `LYEVE_LICENSE_SERVER_URL` when set.
+2. It verifies the token it gets back against the public key built into the
+   server, and caches it.
+3. It exchanges again only when the cached token is within seven days of
+   expiry, or when no token is active.
+
+A key the server refuses grants nothing. When the server cannot be reached, a
+cached token keeps working. See
+[Licensing and tiers](../concepts/licensing-and-tiers.md).
 
 Content leaves the install only through features an administrator configures,
 each to a destination that administrator chose:
@@ -413,18 +605,20 @@ each to a destination that administrator chose:
   data on an update, to the URLs you register.
 - [Email](../features/email.md) and the outbound nodes of
   [flows](../features/flows.md) send what you put in them.
-- The [AI](../features/ai.md) feature sends the request to the model provider
-  you configured: the system prompt, the conversation (which includes the record
-  being edited and its title), and for an image operation the picture. The
-  request carries no tenant identifier, and nothing is redacted before it is
-  sent. A local endpoint on your own network sends nothing to a third party.
-  Transcripts are stored in your database under the retention window you set,
-  and are covered by tenant deletion and by subject export and erasure.
+- The [AI](../features/ai.md) feature sends each request to the model provider
+  you configured. A request holds the system prompt and the conversation, which
+  includes the record being edited and its title. An image operation also sends
+  the picture. The request carries no tenant identifier.
+- The AI assistant leaves out fields marked private or No AI, and any value
+  under a key that names a credential. Everything else is sent as written. A
+  local endpoint on your own network sends nothing to a third party.
+- AI transcripts are stored in your database under the retention window you
+  set. Tenant deletion and subject export and erasure cover them.
 
 ## Where outbound requests may go
 
 Webhooks, flows, identity providers, JWKS fetches and alert channels resolve
-the host they call and refuse an address in any of these ranges:
+the host they call. They refuse an address in any of these ranges:
 
 | Range | What it is |
 |---|---|
@@ -440,21 +634,20 @@ the host they call and refuse an address in any of these ranges:
 | `64:ff9b:1::/48` | Local-use NAT64 |
 
 A NAT64 address under `64:ff9b::/96`, or a 6to4 address under `2002::/16`, is
-judged by the IPv4 address it carries, so `64:ff9b::a9fe:a9fe` is refused as
-`169.254.169.254` while the NAT64 form of a public address passes. A
+judged by the IPv4 address it carries. So `64:ff9b::a9fe:a9fe` is refused as
+`169.254.169.254`, while the NAT64 form of a public address passes. A
 network-specific NAT64 prefix is not recognized, so its addresses are judged as
 plain IPv6.
 
 An install that reaches its own services over Tailscale sets
-`LYEVE_OUTBOUND_ALLOW_CGNAT=true` to allow `100.64.0.0/10` for every tenant.
-[Email](../features/email.md) honors it too: an SMTP relay or an API provider
-host in that range is accepted without an entry in
+`LYEVE_OUTBOUND_ALLOW_CGNAT=true`. That allows `100.64.0.0/10` for every
+tenant. [Email](../features/email.md) honors it too: an SMTP relay or an API
+provider host in that range is accepted without an entry in
 `SMTP_ALLOWED_PRIVATE_NETWORKS`.
 
 ## Not yet
 
 - **SOC 2.** LyEve has no SOC 2 report.
-- **Recomputing the audit chain yourself.** The list route does not return the
-  before and after state the hash covers, so only the verify route can check it.
+- **Checking the audit chain in the console.** Only the verify route checks it.
 - **API key rotation in place.** Create, deploy, revoke.
 - **Mandatory MFA per role or tenant.** Enrollment is per user.

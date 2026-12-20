@@ -8,12 +8,14 @@ sidebar:
 > **Included free** on every install. A custom path, other protocols and the outbound nodes require a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
 Your frontend wants every open order with its customer and its shipments in
-one call. This guide builds that endpoint as a [flow](../features/flows.md):
-`GET /api/v1/flows/orders-with-customer`, reading three content types. You test
-it against real entries before it goes live, cache the answer for 30 seconds,
-allow each caller 120 calls a minute, call it with an API key, and export it as
-a file you can import anywhere. Everything here runs on the free tier, and
-every step works in LyEve Console or with the API.
+one call. This guide builds that endpoint as a [flow](../features/flows.md).
+A flow is a set of connected steps that the engine runs when something starts
+it, here a request to `GET /api/v1/flows/orders-with-customer`.
+
+The flow reads three content types and joins them. You test it on real entries
+before it goes live. Then you cache its answer, rate limit it, call it with an
+API key and export it as a file. Everything here runs on the free tier. Every
+step works in LyEve Console or with the API.
 
 ## Before you start
 
@@ -22,8 +24,9 @@ every step works in LyEve Console or with the API.
 - For the console steps, the console signed in as that administrator.
 - For the API steps, `curl`, `jq` and an admin token in `TOKEN`.
   [Sign in](../getting-started/quickstart.md#3-sign-in) shows how to get one.
-- Admin calls go to the Admin API on port `3001`, and the finished endpoint is
-  served by the Content API on port `3002`. See [the two APIs](../concepts/index.md).
+- Admin calls go to the Admin API on port `3001`. The finished endpoint is
+  served by the Content API on port `3002`. See
+  [the two APIs](../concepts/index.md#the-two-apis).
 
 ## 1. Create the three content types
 
@@ -43,11 +46,11 @@ An order belongs to a customer, and a shipment belongs to an order.
 4. Add a `text` field named `state` and tick **Idx**, then a `number` field
    named `total`. Choose **Save**.
 5. Choose **New content type** for `Shipment`, machine name `shipments`. Add a
-   relation named `order` that belongs to one **Order**, with **Req** ticked,
-   then two `text` fields, `carrier` and `tracking_number`. Choose **Save**.
+   relation named `order` that belongs to one **Order**, with **Req** ticked.
+   Then add two `text` fields, `carrier` and `tracking_number`. Choose **Save**.
 
-The schema builder in console v0.25.0 has no switch for a unique field, so
-`email` is not unique on this path. Nothing below depends on it.
+The schema builder has no switch for a unique field, so `email` is not unique
+on this path. Nothing below depends on it.
 
 </div>
 <div data-path="api">
@@ -77,7 +80,8 @@ curl -X POST http://localhost:3001/api/admin/schemas \
         {"name": "tracking_number", "field_type": "text"}]}'
 ```
 
-Each call answers `200` with the content type as stored.
+Each call answers `200` with the content type as stored. The stored `orders`
+type lists a `customer_id` field that the engine added for the relation.
 
 </div>
 </div>
@@ -99,10 +103,10 @@ The test run in step 5 needs entries to return.
 2. Pick **Order** and choose **New entry**. In **Customer**, type `Ada` and
    pick the customer. Enter `open` in **State** and `42` in **Total**, then
    choose **Create**.
-3. Pick **Shipment** and choose **New entry**. Choose **Order** and pick the
-   order. An order has no title field, so the picker lists it as
-   `Untitled entry`. Enter `DHL` in **Carrier** and `JD0001` in
-   **Tracking number**, then choose **Create**.
+3. Pick **Shipment** and choose **New entry**. Open **Order** and pick the
+   order. An order has no name field, so the picker lists it by its state,
+   `open`. Enter `DHL` in **Carrier** and `JD0001` in **Tracking number**,
+   then choose **Create**.
 
 </div>
 <div data-path="api">
@@ -124,31 +128,41 @@ curl -X POST http://localhost:3002/api/v1/content/shipments \
   -d '{"data": {"order_id": "'"$ORDER_ID"'", "carrier": "DHL", "tracking_number": "JD0001"}}'
 ```
 
-The last call answers `201` with the shipment, its `order_id` set to the order.
+The first two calls keep the new ids in `CUSTOMER_ID` and `ORDER_ID`. The last
+call answers `201` with the shipment, its `order_id` set to the order:
+
+```json
+{"id":"412399d0-1e05-4974-927a-7ad7f69e9015","data":{"carrier":"DHL","id":"412399d0-1e05-4974-927a-7ad7f69e9015","order_id":"e9891d4a-916c-4b13-9920-c31257915d1a","tracking_number":"JD0001"},"created_at":"2026-12-18T05:08:40.930003Z","updated_at":"2026-12-18T05:08:40.930003Z"}
+```
 
 </div>
 </div>
 
 ## 3. Create the account that publishes the flow
 
-The flow's content nodes read as the account that publishes it, and a test
-run reads as the account that runs it. The first administrator is a super
-admin, and no access rule limits a super admin. To hold the flow to the rules,
-create an admin of the tenant for the flow. An admin reads and writes every
-content type until a rule names `admin` on it, so the rules below hold this
-account to reading the three content types the flow uses. A free install holds
-three accounts with an admin role, the first administrator included.
+A published flow reads content as the account that published it. A test run
+reads as the account that runs it. The first administrator is a super admin,
+and no access rule limits a super admin.
+
+To hold the flow to the access rules, publish it from a second account with the
+`admin` role. An admin reads and writes every content type until a rule names
+`admin` on that type. The three rules below let this account only read the
+three content types the flow uses. A free install allows three accounts with
+the `admin` or super admin role, the first administrator included.
 
 <div class="paths">
 <div data-path="console">
 
 1. Open **Access > Users** and choose **New user**. Enter
-   `flows@example.com` in **Email** and a password in **Password**. Under
-   **Roles**, untick **editor** and tick **admin**, then choose **Create**.
-2. Open **Access > Permissions** and choose **Add a content type rule for admin**.
-   Pick `customers` in **Resource**, tick **Read** and choose **Create**.
+   `flows@example.com` in **Email**. In **Password**, enter at least 12
+   characters with upper case, lower case and a digit.
+2. Under **Roles**, untick **Viewer** and tick **Admin**. If the instance has
+   several tenants, pick yours in **Tenant**. Choose **Create**.
+3. Open **Access > Permissions**. In the **admin** row, choose the **+**
+   button, named **Add a content type rule for admin**.
+4. Pick `customers` in **Resource**, tick **Read** and choose **Create**.
    Do the same for `orders` and `shipments`.
-3. Sign out, and sign in again as `flows@example.com`.
+5. Sign out, and sign in again as `flows@example.com`.
 
 </div>
 <div data-path="api">
@@ -167,15 +181,14 @@ for type in customers orders shipments; do
 done
 ```
 
-The user call answers `201` and each rule `200`. Sign in as the new account
-and keep its token in `TOKEN` for the rest of the guide:
+The user call answers `201` and each rule `200`. Sign in as the new account.
+This keeps the `token` field of its answer in `TOKEN` for the rest of the
+guide:
 
 ```bash
-curl -X POST http://localhost:3001/api/admin/auth/login \
+TOKEN=$(curl -s -X POST http://localhost:3001/api/admin/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email": "flows@example.com", "password": "Flows-Publisher-2026"}'
-
-export TOKEN="<the token from the answer>"
+  -d '{"email": "flows@example.com", "password": "Flows-Publisher-2026"}' | jq -r .token)
 ```
 
 </div>
@@ -185,7 +198,9 @@ export TOKEN="<the token from the answer>"
 
 ## 4. Create the flow
 
-The flow has an HTTP trigger and four nodes:
+A flow starts at its trigger, and each step after it is a node. This flow has
+an HTTP trigger, which starts it when a request reaches its URL, and four
+nodes:
 
 | Node | Type | What it does |
 |---|---|---|
@@ -194,8 +209,9 @@ The flow has an HTTP trigger and four nodes:
 | `join` | `data.join` | Attaches each order's shipments to it as `shipments`. `how: left` keeps orders that have none yet. |
 | `respond` | `response` | Answers the caller with the joined list. |
 
-The edge from `orders` to `shipments` is what lets `shipments` read the orders
-as its `input`: a node can read only what reaches it through an edge.
+An edge connects two nodes. A node reads only what reaches it through an
+edge, so the edge from `orders` to `shipments` is what lets `shipments` read
+the orders as its `input`.
 
 Save the definition as `orders-with-customer.json`:
 
@@ -230,39 +246,58 @@ Then import it as a draft.
 <div class="paths">
 <div data-path="console">
 
-Open **Flows** and choose **Import**. Upload `orders-with-customer.json` under
-**Definition file**, keep **Create a new flow** and choose **Import**. The
-editor opens on the draft, with the four nodes drawn on the canvas.
+1. Open **Flows** and choose **Import**.
+2. Upload `orders-with-customer.json` under **Definition file**.
+3. Keep **Create a new flow** and choose **Import**.
+
+The editor opens on the draft. The trigger, shown as **API request**, and the
+four nodes are drawn on the canvas.
+
+![The flow editor for Orders with customer and shipments: the API request trigger connected to the orders, shipments, join and respond nodes on the canvas, with the Inspector showing the trigger's settings.](images/build-a-custom-api-with-flows.png)
 
 </div>
 <div data-path="api">
 
+This saves the answer in `flow.json`, prints the fields that matter here and
+keeps the flow's `id` in `FLOW_ID`:
+
 ```bash
-curl -X POST http://localhost:3001/api/admin/flows/import \
+curl -s -X POST http://localhost:3001/api/admin/flows/import \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d @orders-with-customer.json
+  -d @orders-with-customer.json \
+  | tee flow.json | jq -c '{id, slug, status, version, unresolved_datasources}'
+FLOW_ID=$(jq -r .id flow.json)
 ```
 
-The answer is `201` with the flow, `"status": "draft"`, `"version": 0` and
-`"unresolved_datasources": []`. Copy its `id` into `FLOW_ID`. The flow now
-appears under **Flows** in the console, drawn on the canvas.
+The answer is `201`:
+
+```json
+{"id":"5cc0e3c0-4ca5-488b-a542-59511d0b0b3c","slug":"orders-with-customer","status":"draft","version":0,"unresolved_datasources":[]}
+```
+
+It also carries the name, the definition under `draft` and the timestamps. The
+flow now appears under **Flows** in the console, drawn on the canvas.
 
 </div>
 </div>
 
 ## 5. Test it
 
-A test run executes the draft against a trigger payload you supply. Nothing is
-published.
+A test run executes the draft with a trigger payload you supply. The payload
+is the request the trigger would receive. Nothing is published.
 
 <div class="paths">
 <div data-path="console">
 
-On the **Test** tab below the canvas, add `"query": {"state": "open"}` to the
-JSON in **Trigger** and choose **Run test**. The run reads **Succeeded**, with
-the steps `trigger`, `orders`, `shipments`, `join` and `respond` listed beside
-it. Choose a step to see what went in and what came out.
+1. Open the **Test** tab below the canvas.
+2. In the JSON under **Trigger**, change `"query": {}` to
+   `"query": {"state": "open"}`.
+3. Choose **Run test**.
+
+The run reads **Succeeded**. The steps `trigger`, `orders`, `shipments`, `join`
+and `respond` are listed beside it, each marked **Succeeded**. Choose a step to
+see its input and its output.
 
 </div>
 <div data-path="api">
@@ -274,8 +309,8 @@ curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/test \
   -d '{"trigger": {"query": {"state": "open"}}}'
 ```
 
-The answer is the run, with the response body under `output` and one entry per
-step. Trimmed, it looks like this:
+The answer is `200` with the run. The response body is under `output`, and
+`steps` holds one entry per step. Trimmed, it looks like this:
 
 ```json
 {
@@ -283,12 +318,12 @@ step. Trimmed, it looks like this:
   "is_test": true,
   "output": [
     {
-      "id": "abab67c8-e941-4fb3-8d43-25bd70e46025",
+      "id": "e9891d4a-916c-4b13-9920-c31257915d1a",
       "state": "open",
       "total": 42,
-      "customer_id": "e3b09dae-3674-4cf6-8a55-2f4a2b7df61c",
-      "customer": { "id": "e3b09dae-3674-4cf6-8a55-2f4a2b7df61c", "name": "Ada Lovelace", "email": "ada@example.com" },
-      "shipments": [ { "id": "2f460c41-14b5-49f4-a433-7b2dd0f9162f", "order_id": "abab67c8-e941-4fb3-8d43-25bd70e46025", "carrier": "DHL", "tracking_number": "JD0001" } ]
+      "customer_id": "0dc4aed9-2ac2-46ef-a9f7-808748f27586",
+      "customer": { "id": "0dc4aed9-2ac2-46ef-a9f7-808748f27586", "name": "Ada Lovelace", "email": "ada@example.com" },
+      "shipments": [ { "id": "412399d0-1e05-4974-927a-7ad7f69e9015", "order_id": "e9891d4a-916c-4b13-9920-c31257915d1a", "carrier": "DHL", "tracking_number": "JD0001" } ]
     }
   ],
   "steps": [
@@ -301,21 +336,26 @@ step. Trimmed, it looks like this:
 }
 ```
 
-Each step also carries its `input`, `output`, `error` and `duration_ms`.
+Each entry in `output` also carries `created_at` and `updated_at`. Each step
+also carries its `input`, `output`, `error` and `duration_ms`. With
+[PII masking](../features/pii-masking.md) licensed, `email` reads
+`[redacted-email]`.
 
 </div>
 </div>
 
 ## 6. Add a cache and a rate limit
 
-Both live on the trigger.
+Both are settings of the trigger.
 
 <div class="paths">
 <div data-path="console">
 
-Choose the **API request** node. In the **Inspector**, under **Cache**, enter
-`30s` in **TTL**. Under **Rate limit**, enter `120` in **Requests** and `1m`
-in **Per**. Choose **Save**.
+1. Choose the **API request** node on the canvas. Its settings open in the
+   **Inspector** on the right.
+2. Under **Cache**, enter `30s` in **TTL**.
+3. Under **Rate limit**, enter `120` in **Requests** and `1m` in **Per**.
+4. Choose **Save**.
 
 </div>
 <div data-path="api">
@@ -328,21 +368,27 @@ curl -s http://localhost:3001/api/admin/flows/$FLOW_ID \
   | jq '{definition: (.draft | .trigger.config += {
           cache: {ttl: "30s"},
           rate_limit: {requests: 120, per: "1m"}})}' \
-  | curl -X PUT http://localhost:3001/api/admin/flows/$FLOW_ID \
+  | curl -s -X PUT http://localhost:3001/api/admin/flows/$FLOW_ID \
       -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
-      -d @-
+      -d @- \
+  | jq -c .draft.trigger.config
 ```
 
-The answer is `200` with the saved draft.
+The answer is `200` with the flow, its draft saved. The trigger settings now
+hold both:
+
+```json
+{"auth":"auth","cache":{"ttl":"30s"},"method":"GET","rate_limit":{"per":"1m","requests":120}}
+```
 
 </div>
 </div>
 
 The cache keeps each answer for 30 seconds, one entry per URL and caller, so
 `?state=open` and `?state=paid` never share one. The rate limit gives each
-caller 120 calls a minute. To key either one on something else, add a `key`
-expression, as
+caller 120 calls a minute from each IP address. To key either one on
+something else, add a `key` expression, as
 [Limit and cache an endpoint](../features/flows.md#limit-and-cache-an-endpoint)
 explains.
 
@@ -351,17 +397,22 @@ explains.
 <div class="paths">
 <div data-path="console">
 
-Choose **Publish**. The badge beside the slug reads **Published v1**.
+Choose **Publish**. The badge beside the slug at the top of the editor reads
+**Published v1**.
 
 </div>
 <div data-path="api">
 
 ```bash
-curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/publish \
-  -H "Authorization: Bearer $TOKEN"
+curl -s -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/publish \
+  -H "Authorization: Bearer $TOKEN" | jq -c '{status, version}'
 ```
 
-The answer is `200` with `"status": "active"` and `"version": 1`.
+The answer is `200` with the flow:
+
+```json
+{"status":"active","version":1}
+```
 
 </div>
 </div>
@@ -371,7 +422,9 @@ until you publish again.
 
 ## 8. Create an API key for the frontend
 
-A key that calls flows needs the `flows:read` scope.
+An API key is a credential your frontend sends instead of a sign-in. A scope
+names what the key may call, and a key that calls a flow's `GET` URL needs the
+`flows:read` scope.
 
 <div class="paths">
 <div data-path="console">
@@ -381,24 +434,35 @@ administrator.
 
 1. Open **Access > API keys** and choose **New key**.
 2. Enter `orders-frontend` in **Name**.
-3. Under **Content**, untick **Read**. Open **Flows** and tick **Read**. The summary
-   below the sections reads `1 scope: flows:read`.
-4. Choose **Create**.
+3. Under **Content**, untick **Read**.
+4. Open the **Flows** section and tick **Read**. The summary below the
+   sections reads `1 scope: flows:read`.
+5. Choose **Create**.
 
 The dialog shows the key once. Copy it into `API_KEY` for the next step.
 
 </div>
 <div data-path="api">
 
+This saves the answer in `key.json` and keeps the key in `API_KEY`:
+
 ```bash
-curl -X POST http://localhost:3001/api/admin/api-keys \
+curl -s -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "orders-frontend", "scopes": ["flows:read"]}'
+  -d '{"name": "orders-frontend", "scopes": ["flows:read"]}' \
+  | tee key.json | jq -c '{name, scopes, raw_key}'
+API_KEY=$(jq -r .raw_key key.json)
 ```
 
-The answer is `201` and carries the key once, as `raw_key`. Copy it into
-`API_KEY`.
+The answer is `201`. It carries the key once, as `raw_key`, and no later call
+shows it again:
+
+```json
+{"name":"orders-frontend","scopes":["flows:read"],"raw_key":"ly_e49a5..."}
+```
+
+It also carries the key's `id`, its limits and when it was created.
 
 </div>
 </div>
@@ -414,19 +478,29 @@ curl -i "http://localhost:3002/api/v1/flows/orders-with-customer?state=open" \
   -H "X-API-Key: $API_KEY"
 ```
 
+Trimmed to the headers this guide set up, the answer starts like this:
+
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 Ratelimit-Limit: 120
+Ratelimit-Policy: 120;w=60
 Ratelimit-Remaining: 119
-Ratelimit-Reset: 1790917634
+Ratelimit-Reset: 1797582257
 X-Flow-Cache: miss
 ```
 
-The body is the same list the test returned. Send the call again within 30
-seconds and `X-Flow-Cache` says `hit`: the flow did not run. Past 120 calls in
-a minute, a call answers `429` with a `Retry-After` header. A call with no credentials
-answers `401`.
+- `Ratelimit-Remaining` is how many calls this caller has left in the window.
+- `Ratelimit-Reset` is the Unix time, in seconds, when the full limit is back.
+- `X-Flow-Cache: miss` means the flow ran to make this answer.
+
+The answer also carries `X-Ratelimit-*` copies of the limit headers and the
+usual security headers. The body is the same list the test returned.
+
+Send the call again within 30 seconds and `X-Flow-Cache` says `hit`, because
+the answer came from the cache and the flow did not run. A cached answer still
+counts toward the rate limit. Past 120 calls in a minute, a call answers `429`
+with a `Retry-After` header. A call with no credentials answers `401`.
 
 ## 10. Export it and import a copy
 
@@ -435,10 +509,12 @@ Download the flow as YAML, then import it as a new draft under another slug.
 <div class="paths">
 <div data-path="console">
 
-1. Open the flow, choose **More actions** (the `...` button beside **Flows**)
-   and then **Export**. Choose **YAML**, then **Download YAML**.
-2. Open **Flows**, choose **Import** and upload `orders-with-customer.yaml`.
-3. Keep **Create a new flow**, enter `orders-v2` in **Slug** and choose
+1. Open the flow and choose **More actions**, the `...` button just left of
+   the flow's name at the top. Choose **Export**.
+2. Choose **YAML**, then **Download YAML**. The file is named
+   `orders-with-customer.yaml`.
+3. Open **Flows**, choose **Import** and upload `orders-with-customer.yaml`.
+4. Keep **Create a new flow**, enter `orders-v2` in **Slug** and choose
    **Import**.
 
 The editor opens on `orders-v2` as a draft.
@@ -447,16 +523,22 @@ The editor opens on `orders-v2` as a draft.
 <div data-path="api">
 
 ```bash
-curl "http://localhost:3001/api/admin/flows/$FLOW_ID/export?format=yaml" \
+curl -s "http://localhost:3001/api/admin/flows/$FLOW_ID/export?format=yaml" \
   -H "Authorization: Bearer $TOKEN" -o orders-with-customer.yaml
 
-curl -X POST "http://localhost:3001/api/admin/flows/import?mode=create&slug=orders-v2" \
+curl -s -X POST "http://localhost:3001/api/admin/flows/import?mode=create&slug=orders-v2" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "file=@orders-with-customer.yaml"
+  -F "file=@orders-with-customer.yaml" \
+  | jq -c '{id, slug, status, version, unresolved_datasources}'
 ```
 
-The import answers `201` with the new flow as a `draft`, and
-`"unresolved_datasources": []`, because this flow uses no saved connection.
+The import answers `201` with the new flow as a draft. Its
+`unresolved_datasources` list is empty, because this flow uses no saved
+connection:
+
+```json
+{"id":"a517cd5d-a82c-4033-b317-42778f98d060","slug":"orders-v2","status":"draft","version":0,"unresolved_datasources":[]}
+```
 
 </div>
 </div>
@@ -469,9 +551,9 @@ send the import as a super admin with `X-Tenant-ID` naming that tenant, as
 
 ## Next
 
-- [Flow templates](flow-templates.md): eighteen starter flows, among them a
-  larger version of this one. It filters on a `status` field, so change its
-  `orders` filter to `state` to run it on the types from this guide.
+- [Flow templates](flow-templates.md): twenty-four starter flows, among them a
+  larger version of this one. It filters on a `status` field. Change `status`
+  to `state` in its `orders` filter to run it on the types from this guide.
 - [Keep the content model and flows in git](schema-and-flows-as-code.md):
   review flow files in pull requests and promote them on release.
 - [Flows](../features/flows.md#your-own-endpoint-path): serve the endpoint at a

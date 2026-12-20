@@ -7,26 +7,30 @@ sidebar:
 
 > **Included free** on every install, with spike alerts by email and 30 days of events to read. Slack, Discord, PagerDuty and webhook alerts, a tenant's own spike threshold and older events need a license with the `alerts-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
-Error tracking keeps a list of the failures you report, grouped so you see each
-distinct problem once with a count beside it. You register error codes, send
-events from your own services or from a [flow](flows.md), and read them back
-by code, endpoint, tenant, severity or day. You resolve, ignore or assign each
-alert, and when the error rate jumps, your team gets an [alert](alerts.md).
+Error tracking keeps a list of the failures you report. It groups repeats, so
+you see each distinct problem once with a count beside it. You register error
+codes, send events from your own services or from a [flow](flows.md), and read
+them back by code, endpoint, tenant, severity or day. You resolve, ignore or
+assign each alert. When the error rate jumps, your team gets an
+[alert](alerts.md).
 
-It records only what you send. Errors inside the instance itself are not
-recorded on their own: [logs](logs.md) hold those.
+It records the events you send and the panics the engine recovers. A recovered
+panic is filed under the built-in `PANIC` code, with its stack trace and the
+route it happened on, or the name of the background task that panicked. Other
+errors inside the instance are in [logs](logs.md).
 
 :::tip[Best for]
 - **Knowing which failure to fix first.** The top list ranks error codes by
   how often they happened.
 - **Grouping a noisy error into one alert.** Events sent with a stack trace
-  that share a tenant, endpoint, status, top frame and message count into one
-  alert that you resolve once.
+  count into one alert when they share a tenant, endpoint, status, top frame
+  and message. Numbers and ids in the message are ignored, so you resolve the
+  alert once.
 - **Sharing out the fixing.** Assign each alert to the person who owns it, and
   ignore the ones you have decided to live with.
 - **Hearing about an outbreak before your users report it.** A spike check
-  every minute emails the team, or with `alerts-pro` posts to Slack, Discord,
-  PagerDuty or your own webhook.
+  runs every minute and emails the team. With `alerts-pro` it also posts to
+  Slack, Discord, PagerDuty or your own webhook.
 - **Recording failures from your automations.** The `error_tracking.capture`
   flow node files an event when a step goes wrong.
 :::
@@ -46,7 +50,8 @@ recorded on their own: [logs](logs.md) hold those.
 |---|---|
 | **Error code** | A name you register once, such as `PAYMENT_GATEWAY_DOWN`, with a title, severity and category. Every event points at one. |
 | **Event** | One occurrence: where it happened, the message, the status your service answered. |
-| **Alert** | A group of events with a stack trace that look the same, with a count of occurrences, a status (`open`, `resolved` or `ignored`) and an assignee. |
+| **Fingerprint** | The grouping key of an event sent with a stack trace. Events with the same fingerprint belong to one alert. |
+| **Alert** | A group of events with one fingerprint. It carries a count of occurrences, a status (`open`, `resolved` or `ignored`) and an assignee. |
 | **Spike** | An error count over the last five minutes well above the six windows before it. |
 
 Email addresses in a message or detail are replaced with `[email_address]`
@@ -54,32 +59,39 @@ before anything is stored.
 
 :::caution[Resolve rather than acknowledge]
 A resolved alert opens again when the same error comes back. An acknowledged
-one does not: later events raise its `error_count` and `last_seen`, but it
+one does not. Later events raise its `error_count` and `last_seen`, but it
 stays acknowledged and no longer shows under `unacknowledged_only=true`. Use
 resolve for a fix you want to confirm, and ignore for an error you have
 decided to live with.
 :::
 
-In LyEve Console, error tracking is under **Insight > Observability > Errors**. The top row
-counts the **Unacknowledged failures**, the ones **New in the last day** and the **Distinct
-failures tracked**. **Failures** lists each alert with its code's title, its message and top
-frame, its status, severity and how often it was seen, narrowed to **All**, **Open**,
-**Resolved** or **Ignored**. Each row carries buttons to acknowledge, resolve, ignore, reopen
-and assign it. **Recent events** lists the newest events with their time, endpoint, status and
-message. **Spike alerts** sets where a spike is reported and what counts as one, as
-[Get told when errors spike](#get-told-when-errors-spike) describes. Registering codes and
-sending events are done with the API.
+In LyEve Console, error tracking is under **Insight > Observability > Errors**.
+The page has four parts:
+
+- The top row counts the **Unacknowledged failures**, the ones **New in the
+  last day** and the **Distinct failures tracked**.
+- **Failures** lists each alert. A row shows its code's title, its message, its
+  top frame, its status, its severity and how often it was seen. The filter
+  above it shows **All**, **Open**, **Resolved** or **Ignored**.
+- **Recent events** lists the newest events with their time, endpoint, status
+  and message.
+- The **Spike alerts** button at the top opens where a spike is reported and
+  what counts as one, as
+  [Get told when errors spike](#get-told-when-errors-spike) describes.
+
+Registering codes and sending events are done with the API.
 
 ![The Recent events table with six events: Gateway timed out three times at /checkout with status 504, Unsupported color profile in cover.png twice at /uploads/cover with 422, and Sync stopped after 30 seconds once at /jobs/newsletter-sync with 500.](images/error-tracking.png)
 
 ## Try it
 
-For the console steps, you are signed in to the console as a super admin. Steps 1 and 2
-are API calls, because the console has no control for them on v0.25.0, so every reader needs a
-super admin token in `TOKEN`. The [quickstart](../getting-started/quickstart.md) shows how to
-get one.
+Steps 1 and 2 are API calls, because console v0.33.1 has no screen for them.
+Step 1 needs a super admin token in `TOKEN`, and the
+[quickstart](../getting-started/quickstart.md) shows how to get one. For the
+console steps, sign in to the console as an admin.
 
-**1. Register a code.** This needs a super admin:
+**1. Register a code.** Only a super admin may do this, because every tenant
+shares the list of codes:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/error-tracking/codes \
@@ -88,8 +100,14 @@ curl -X POST http://localhost:3001/api/admin/error-tracking/codes \
   -d '{"code": "PAYMENT_GATEWAY_DOWN", "title": "Payment gateway unreachable", "severity": "CRITICAL", "category": "network"}'
 ```
 
-The answer is `200` with the saved code. Copy its `id` into `CODE_ID`. Sending the same `code`
-again updates it.
+The answer is `200` with the saved code:
+
+```json
+{"id":"a6059d97-1699-409e-909e-d16acf80798a","code":"PAYMENT_GATEWAY_DOWN","title":"Payment gateway unreachable","severity":"CRITICAL","category":"network","description":"","created_at":"2026-12-17T14:38:41.498795Z","updated_at":"2026-12-18T09:05:26.383444Z"}
+```
+
+Store its `id` in `CODE_ID`, for example `CODE_ID=a6059d97-1699-409e-909e-d16acf80798a`
+with your own id. Sending the same `code` again updates it.
 
 **2. Send an event with a stack trace,** so it groups into an alert:
 
@@ -100,38 +118,48 @@ curl -X POST http://localhost:3001/api/admin/error-tracking/events/stack \
   -d '{"error_code_id": "'"$CODE_ID"'", "endpoint": "/checkout", "message": "Gateway timed out", "http_status": 504, "stack_trace": "main.charge()\n\t/app/pay/gateway.go:42"}'
 ```
 
-The answer is `201` with the event, its `fingerprint`, and the `source_file` and `source_line`
-read from the top frame.
+The answer is `201` with the event:
+
+```json
+{"id":"3d3b8a7e-279e-4e49-9531-1ba8d15735b1","error_code_id":"a6059d97-1699-409e-909e-d16acf80798a","endpoint":"/checkout","tenant_id":"default","message":"Gateway timed out","http_status":504,"ts":"2026-12-18T09:05:26.392048504Z","stack_trace":"main.charge()\n\tgateway.go:42","source_file":"/app/pay/gateway.go","source_line":42,"fingerprint":"b215a8cb55996cde03ed88af"}
+```
+
+- `tenant_id` is the tenant you are signed in to.
+- `source_file` and `source_line` are read from the top frame of the stack
+  trace. The stored trace keeps only the file name of each frame.
+- `fingerprint` is the grouping key. The next event with the same fingerprint
+  joins the same alert.
 
 **3. List the open alerts.**
 
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Observability > Errors** and choose **Open** above **Failures**. The row reads
-**Payment gateway unreachable**, with `Gateway timed out` and `/app/pay/gateway.go:42`, status
-**Open**, severity **CRITICAL**, seen `1` time.
+Open **Insight > Observability > Errors** and choose **Open** above
+**Failures**. The row reads **Payment gateway unreachable**, with
+`Gateway timed out` and `/app/pay/gateway.go:42` under it. Its status is
+**Open**, its severity **CRITICAL**, and **Seen** is `1`. A **Still happening**
+badge shows while its last event is under 15 minutes old.
 
 </div>
 <div data-path="api">
 
 ```bash
-curl "http://localhost:3001/api/admin/error-tracking/alerts?unacknowledged_only=true" \
+curl "http://localhost:3001/api/admin/error-tracking/alerts?status=open" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+The answer lists every open alert in your tenant in `data`, with
+`total_count`, `limit` and `offset` beside it. The alert from step 2 reads:
+
 ```json
-{
-  "data": [
-    { "id": "fcef431f-f7ef-4750-9d06-f48d9979b7d3", "fingerprint": "b215a8cb55996cde03ed88af", "message_sample": "Gateway timed out", "error_count": 1, "acknowledged": false, "status": "open", "assigned_to": "", "first_seen": "2026-10-23T11:46:59.735998Z", "last_seen": "2026-10-23T11:46:59.735998Z" }
-  ],
-  "limit": 50,
-  "offset": 0,
-  "total_count": 1
-}
+{"id":"997f7f05-8467-4c2c-a08a-4e9fe7306f0b","fingerprint":"b215a8cb55996cde03ed88af","error_code_id":"a6059d97-1699-409e-909e-d16acf80798a","source_file":"/app/pay/gateway.go","source_line":42,"message_sample":"Gateway timed out","error_count":4,"first_seen":"2026-12-17T14:38:41.503125Z","last_seen":"2026-12-18T09:05:26.392048Z","acknowledged":false,"acknowledged_by":"","created_at":"2026-12-17T14:38:41.505448Z","status":"open","assigned_to":""}
 ```
 
-Copy the alert's `id` into `ALERT_ID`.
+`error_count` counts the events in the alert. It is `1` after a single event,
+and `4` here because this install had received the same error before.
+`message_sample` is the first message the alert saw. Store the alert's `id` in
+`ALERT_ID`.
 
 </div>
 </div>
@@ -141,8 +169,9 @@ Copy the alert's `id` into `ALERT_ID`.
 <div class="paths">
 <div data-path="console">
 
-Choose the resolve button on its row, labeled **Resolve this failure**. The alert leaves the
-**Open** list, and **Resolved** lists it with the status **Resolved**.
+Choose **Resolve** on its row. It is the button labeled **Resolve this
+failure**. The alert leaves the **Open** list, and **Resolved** lists it with
+the status **Resolved**.
 
 </div>
 <div data-path="api">
@@ -153,38 +182,45 @@ curl -X POST http://localhost:3001/api/admin/error-tracking/alerts/$ALERT_ID/res
 ```
 
 ```json
-{ "status": "resolved" }
+{"status":"resolved"}
 ```
 
 </div>
 </div>
 
-Send the event from step 2 again, and the alert is open once more.
+**5. Send the event from step 2 again.** The alert is open once more, and its
+`error_count` is one higher.
 
 ## Triage alerts
 
-Every install resolves, ignores, reopens and assigns alerts. Each answers with
-the new state. In the console, the buttons on a row of **Failures** do the same:
-**Assign** asks for an **Assignee** and saves it with **Save**.
+Every install resolves, ignores, reopens and assigns alerts. Each request
+answers with the new state.
+
+In the console, each row of **Failures** carries its own buttons. An open row
+has **Resolve** and **Ignore**, and a resolved or ignored row has **Reopen**.
+**Acknowledge** shows until someone acknowledges the alert. **Assign** opens
+**Assign this failure**: type a name, an email or a user id in **Assignee**,
+then choose **Save**.
 
 | Request | What it does |
 |---|---|
 | `POST /api/admin/error-tracking/alerts/{id}/resolve` | Marks the alert `resolved`. The next matching event opens it again. |
 | `POST /api/admin/error-tracking/alerts/{id}/ignore` | Marks it `ignored`. It stays ignored when the error comes back. |
 | `POST /api/admin/error-tracking/alerts/{id}/reopen` | Marks it `open` again. |
-| `PUT /api/admin/error-tracking/alerts/{id}/assignee` | Assigns it: `{"assignee": "dana@example.com"}`, at most 255 characters. An empty assignee clears it. |
-| `POST /api/admin/error-tracking/alerts/{id}/acknowledge` | Marks it seen. Send `{}` as the body. |
+| `PUT /api/admin/error-tracking/alerts/{id}/assignee` | Assigns it: `{"assignee": "Dana Reyes"}`, at most 255 characters. An empty assignee clears it. The answer is `{"assigned_to": "Dana Reyes"}`. |
+| `POST /api/admin/error-tracking/alerts/{id}/acknowledge` | Marks it seen. Send `{}` as the body. A second acknowledge answers `404`. |
 
 `GET /api/admin/error-tracking/alerts?status=open` lists one state: `open`,
 `resolved` or `ignored`. Each alert carries `status`, `resolved_at` and
-`assigned_to`.
+`assigned_to`. An assignee that is an email address reads back as
+`[redacted-email]` when [PII masking](pii-masking.md) is on.
 
 ## Send an event
 
 `POST /api/admin/error-tracking/events` records an event without grouping it.
 `POST /api/admin/error-tracking/events/stack` takes the same fields plus
-`stack_trace` and groups it into an alert, with `http_status` defaulting to
-`500`.
+`stack_trace` and groups the event into an alert. Its `http_status` defaults
+to `500`.
 
 | Field | Meaning |
 |---|---|
@@ -202,25 +238,31 @@ the new state. In the console, the buttons on a row of **Failures** do the same:
 | Request | Answers |
 |---|---|
 | `GET /api/admin/error-tracking/events` | Events, newest first. |
-| `GET /api/admin/error-tracking/aggregate?by=severity` | Counts by `error_code`, `endpoint`, `tenant` or `severity`. |
-| `GET /api/admin/error-tracking/top?n=10` | The codes seen most, 10 by default. |
+| `GET /api/admin/error-tracking/aggregate?by=severity` | Counts by `error_code`, `endpoint`, `tenant` or `severity`. Default `error_code`. |
+| `GET /api/admin/error-tracking/top?n=10` | The codes seen most. `n` is 10 by default, and a value over 100 reads as 10. |
 | `GET /api/admin/error-tracking/trend?bucket=day` | Counts per `hour`, `day`, `week` or `month`. Default `day`. |
 | `GET /api/admin/error-tracking/fingerprints` | Counts per alert group. |
 
-Each takes these filters: `from` and `to` (RFC 3339), `endpoint`, `category`,
-`severity`, `limit`, `offset`, and `tenant_id`, which only a super admin may
-set. Everyone else sees their own tenant.
+Each takes these filters:
 
-Without `alerts-pro`, these reads cover the last 30 days. Older events are
-kept until the retention below deletes them, and the events list and the fingerprint report count them in
-`hidden_older`, so you can see how much history waits, and state the window as
-`window_days`, which is `30`. With `alerts-pro` every event reads, `hidden_older` is
-`0` and `window_days` is `null`. A license that lapses deletes nothing.
+- `from` and `to`, as RFC 3339 times
+- `endpoint`, `category` and `severity`
+- `limit` and `offset`, which page the events list and the fingerprint
+  report: 50 by default, at most 500
+- `tenant_id`, which only a super admin may set. Everyone else sees their own
+  tenant.
+
+Without `alerts-pro`, these reads cover the last 30 days. Older events are kept
+until the retention below deletes them. The events list and the fingerprint
+report count them in `hidden_older`, so you can see how much history waits.
+They state the window as `window_days`, which is `30`. With `alerts-pro`,
+every event reads, `hidden_older` is `0` and `window_days` is `null`. A
+license that lapses deletes nothing.
 
 Every install deletes error events older than `ERROR_TRACKING_RETENTION_DAYS`,
 90 days by default, licensed or not. `0` keeps every event. The sweep runs at
-start and then every hour, on one replica at a time. Alerts are not deleted:
-each keeps its count and its first and last occurrence after its events are
+start and then every hour, on one replica at a time. Alerts are not deleted.
+Each keeps its count and its first and last occurrence after its events are
 gone.
 
 ## Capture an error from a flow
@@ -250,17 +292,17 @@ A test run writes nothing and reports the alert the event would join.
 ## Get told when errors spike
 
 Every minute, each tenant's error count over the last five minutes is compared
-with the six windows before it. A count of at least 10 that sits more than 2.5
-standard deviations above the average of those windows is a spike. A tenant
+with the six windows before it. A spike is a count of at least 10 that sits
+more than 2.5 standard deviations above the average of those windows. A tenant
 hears about at most one spike every 15 minutes.
 
 Each tenant chooses where its spike alerts go with
-`PUT /api/admin/error-tracking/alert-settings`: email on every install, and
-Slack, Discord, PagerDuty or a signed webhook with `alerts-pro`, which also
-lets the tenant set its own `spike_min_count` and `spike_z_score`.
-[Alerts](alerts.md#alert-on-an-error-spike) covers the setting. With no
-channel set, a spike is logged only, unless the operator set the instance-wide
-webhooks below.
+`PUT /api/admin/error-tracking/alert-settings`, or with **Spike alerts** in the
+console. Email works on every install. Slack, Discord, PagerDuty and a signed
+webhook need `alerts-pro`, and so does a tenant's own `spike_min_count` and
+`spike_z_score`. [Alerts](alerts.md#alert-on-an-error-spike) covers the
+setting. With no channel set, a spike is only logged, unless the operator set
+the instance-wide webhooks below.
 
 ## Settings
 
@@ -314,13 +356,13 @@ admin.
 |---|---|
 | `400` | `invalid JSON body`, `invalid query parameters` |
 | `400` | `code is required`, `title is required` |
-| `400` | `error_code_id is required`, `error_code_id: invalid UUID` |
-| `400` | A validation error with a `fields` object, such as a `stack_trace` over 8,192 characters |
+| `400` | `error_code_id is required`, `error_code_id: invalid UUID`, `id: invalid UUID` |
+| `400` | A validation error with a `fields` list, such as a `stack_trace` over 8,192 characters |
 | `400` | `tenant_id must be a tenant slug` |
 | `400` | `by must be one of: error_code, endpoint, tenant, severity` |
 | `400` | `status must be one of: open, resolved, ignored` |
 | `402` | `payment_required`, naming `feature:alerts-pro`, on a paid alert channel or a spike threshold |
-| `403` | `super_admin required` |
+| `403` | `insufficient permissions`, when someone other than a super admin registers a code |
 | `404` | `error code not found`, `alert not found or already acknowledged`, `alert not found` |
 | `422` | `assignee must be at most 255 characters` |
 | `422` | An alert setting that breaks a rule on [Alerts](alerts.md#errors) |

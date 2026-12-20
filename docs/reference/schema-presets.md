@@ -7,11 +7,14 @@ sidebar:
 
 > **Included free** on every install. Saving a preset of your own needs a license with the `schema-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
-A preset creates a small set of content types in one call, with their fields, relations and
-validation already written. It is a starting point you own. Once created, the content types
-are ordinary ones that you edit, rename and delete like any other, and nothing ties them back
-to the preset. Three presets are built in and free on every install. With Schema Pro you can save your own
-beside them.
+A content type is a kind of entry, such as a post or a form, with the fields each entry
+holds. A preset creates a small set of content types in one step, with their fields,
+relations and validation already written.
+
+A preset is a starting point you own. Once created, its content types are ordinary ones.
+You edit, rename and delete them like any other, and nothing ties them back to the preset.
+Three presets are built in and free on every install. With a `schema-pro` license you can
+save presets of your own beside them.
 
 ## Pick a preset
 
@@ -30,94 +33,142 @@ To bring definitions from another instance or another CMS, see
 <div class="paths">
 <div data-path="console">
 
-Open **Schema builder** and choose **Presets**. **Use a preset** lists each preset with what
-it is for and the content types it creates. Choose **Create** on the one you want. The page
-confirms **Preset created**, and its content types are in the list.
+1. In the sidebar, open **Schema builder**.
+2. Choose **Presets** in the toolbar. On an install with no content types yet, you can
+   also choose **Use a preset** in the middle of the page.
+
+   The **Use a preset** drawer opens. Each card shows a preset's name, what it is for and
+   the content types it creates.
+3. Choose **Create** on the card you want.
+
+   The drawer closes. The page confirms **Preset created** and names the content types it
+   created, for example `Created 2 content types: forms, form_submissions.` They are now
+   in the content type list.
 
 </div>
 <div data-path="api">
 
-With a token in `TOKEN` for an `admin` or `super_admin` (the
-[quickstart](../getting-started/quickstart.md) shows how to get one):
+Put a token for an `admin` or `super_admin` account in `TOKEN`. The
+[quickstart](../getting-started/quickstart.md) shows how to get one. Then send
+`POST /api/admin/schemas/presets/<id>`, where `<id>` is the preset's id from the table
+above:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/schemas/presets/forms \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+The answer is `201` with the names of the content types it created, in order:
+
 ```json
-{ "created": ["forms", "form_submissions"] }
+{"created":["forms","form_submissions"]}
 ```
 
-The answer is `201`.
-
 </div>
 </div>
 
-The content types are created in the order the preset lists them, exactly as if you had
-posted each one to `POST /api/admin/schemas`.
+LyEve creates the content types in the order the preset lists them. Each one is created
+exactly as if you had sent it to `POST /api/admin/schemas` yourself.
 
-- **A name you already use.** If any content type the preset creates already exists, LyEve Console
-  shows the error, the API answers `409` with `a content type the preset creates already exists`,
-  and nothing is created. A
-  preset never merges into an existing content type, because nothing can know whether the
-  fields it would add are wanted. Rename or delete yours first, or copy the fields you want
-  from the definitions below.
-- **A failure part way.** Some databases cannot roll back a table change, so a preset that
-  fails after its first content type keeps the ones it created. Check which exist before you
-  try again.
+- **A name you already use.** If any content type the preset creates already exists,
+  nothing is created. LyEve Console shows the error on the preset's card, and the API
+  answers `409` with `a content type the preset creates already exists`. A preset never
+  merges into an existing content type, because nothing can know whether the fields it
+  would add are wanted. Rename or delete yours first, or copy the fields you want from the
+  definitions below.
+- **A failure part way.** Some databases cannot roll back a table change. A preset that
+  fails after its first content type keeps the ones it already created. Check which exist
+  before you try again.
 
-`GET /api/admin/schemas/presets` answers `{"presets": [...], "can_save": true}` with every
-built-in and saved preset: its `id`, `name`, `description`, `source` (`builtin` or `saved`)
-and the full definition of each content type it creates. A saved one also carries
-`updated_at`, and `source_url` when it was read from a URL. `can_save` says whether saving a
-preset of your own would be accepted on this install.
+### List the presets
+
+`GET /api/admin/schemas/presets` lists every built-in and saved preset:
+
+```bash
+curl http://localhost:3001/api/admin/schemas/presets \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Here are the fields that name each preset, trimmed from a real answer on an install with no
+saved presets:
+
+```json
+{"presets":[{"id":"comments","name":"Comments","source":"builtin"},{"id":"forms","name":"Forms","source":"builtin"},{"id":"seo","name":"SEO metadata","source":"builtin"}],"can_save":true}
+```
+
+Each preset also carries its `description` and `schemas`. In full, a preset carries these
+fields:
+
+- `id`: the name you use to apply it.
+- `name` and `description`: what the console shows on its card.
+- `source`: `builtin` for one that ships with LyEve, `saved` for one your team saved.
+- `schemas`: the full definition of each content type it creates, in the shape
+  `POST /api/admin/schemas` accepts.
+- `updated_at`: when a saved preset was last saved. Built-in presets have none.
+- `source_url`: the address a saved preset was read from. It is absent for one pasted in.
+
+`can_save` is `true` when this install's license lets you save a preset of your own.
 
 ## Save a preset of your own
 
-A preset of your own carries your team's starting model, such as an events calendar, so every
-new tenant or project starts from the same definitions. Saving one needs a license with the
-`schema-pro` feature, and without it `POST /api/admin/schemas/presets` answers `402`. Listing,
-applying and deleting a preset you already saved stay free, so a lapsed license keeps every
-preset you saved and only stops you saving more.
+A preset of your own carries your team's starting model, such as an events calendar. A
+saved preset belongs to the tenant that saved it. To start another tenant from the same
+model, save the preset in that tenant too, for example from the same URL. Saving one needs a license
+with the `schema-pro` feature. Without it, `POST /api/admin/schemas/presets` answers `402`.
+Listing, applying and deleting a saved preset stay free. A lapsed license keeps every preset
+you saved and only stops you saving more.
+
+A preset document is JSON or YAML with four keys:
+
+- `id`: a lower-case slug that names the preset, such as `events`.
+- `name` and `description`: what the console shows on the preset's card.
+- `schemas`: the content types it creates, each in the shape `POST /api/admin/schemas`
+  accepts.
+
+This one is an events calendar. It creates a `venue` content type and an `event` content
+type that points at a venue:
+
+```json
+{
+  "id": "events",
+  "name": "Events",
+  "description": "Events at a venue.",
+  "schemas": [
+    { "name": "venue", "fields": [{ "name": "name", "field_type": "text", "required": true }] },
+    { "name": "event", "fields": [
+      { "name": "title", "field_type": "text", "required": true },
+      { "name": "venue", "field_type": "relation", "relation_to": "venue", "relation_type": "belongs_to" }
+    ] }
+  ]
+}
+```
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Schema builder** and choose **Presets**.
-2. In **Use a preset**, open **Save a preset from a URL or a file**.
-3. Enter the document's address in **URL**, pick it in **Or a file**, or paste it in
-   **Or paste the document**. This one is an events calendar:
+1. In **Schema builder**, choose **Presets**.
+2. In the **Use a preset** drawer, open **Save a preset from a URL or a file**.
+3. Give the document in one of three ways:
+   - Enter the address it is served from in **URL**.
+   - Choose a JSON or YAML file in **Or a file**.
+   - Paste the document in **Or paste the document**.
+4. Choose **Save**.
 
-   ```json
-   {
-     "id": "events",
-     "name": "Events",
-     "description": "Events at a venue.",
-     "schemas": [
-       { "name": "venue", "fields": [{ "name": "name", "field_type": "text", "required": true }] },
-       { "name": "event", "fields": [
-         { "name": "title", "field_type": "text", "required": true },
-         { "name": "venue", "field_type": "relation", "relation_to": "venue", "relation_type": "belongs_to" }
-       ] }
-     ]
-   }
-   ```
-
-4. Choose **Save**. The page confirms **Preset saved**, and the preset joins the list with a
-   **Saved** badge and the content types it creates.
+   The console confirms **Preset saved**. The preset joins the list with a **Saved** badge
+   and the content types it creates.
 5. Choose **Create** on it, as on a built-in preset.
 
 ![The Use a preset drawer on an install licensed for schema-pro, with the saved Events preset listed under its Saved badge beside the built-in presets, creating venue and event.](images/schema-presets-saved.png)
 
-Without `schema-pro`, **Use a preset** says that saving your own presets from a URL or a
-file is not included in this instance's license, and lists the presets already there.
+Without `schema-pro`, the drawer says `Your license does not include saving your own
+presets from a URL or a file. The presets below are always available.` The built-in and
+already saved presets stay listed.
 
 </div>
 <div data-path="api">
 
-`POST /api/admin/schemas/presets` takes either a `document` or a `url` to read one from, never
-both:
+Send the document in `document`, or send the address to read it from in `url`. Send one of
+the two, never both:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/schemas/presets \
@@ -126,69 +177,119 @@ curl -X POST http://localhost:3001/api/admin/schemas/presets \
   -d '{"document": {"id": "events", "name": "Events", "description": "Events at a venue.", "schemas": [{"name": "venue", "fields": [{"name": "name", "field_type": "text", "required": true}]}, {"name": "event", "fields": [{"name": "title", "field_type": "text", "required": true}, {"name": "venue", "field_type": "relation", "relation_to": "venue", "relation_type": "belongs_to"}]}]}}'
 ```
 
-The answer is `201` with the saved preset. Apply it with
-`POST /api/admin/schemas/presets/events`, like a built-in one.
+The answer is `201` with the saved preset:
+
+```json
+{"id":"events","name":"Events","description":"Events at a venue.","schemas":[{"name":"venue","fields":[{"name":"name","field_type":"text","required":true}]},{"name":"event","fields":[{"name":"title","field_type":"text","required":true},{"name":"venue","field_type":"relation","relation_to":"venue","relation_type":"belongs_to"}]}],"source":"saved"}
+```
+
+Then apply it by its `id`, like a built-in preset. The answer is `201`:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/schemas/presets/events \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"created":["venue","event"]}
+```
 
 </div>
 </div>
 
-- The document has the shape of the built-in presets below, as JSON or YAML. A YAML document
-  goes in `document` as a JSON string.
-- The `id` is a lower-case slug, and cannot be the id of a built-in preset.
-- Every content type needs at least one field, and a relation may only point at its own
-  content type or at one listed before it.
-- A preset declares at most 20 content types. A YAML document that uses an alias answers `422`.
-- A tenant keeps at most 100 saved presets, together at most 4 MiB. A save past either answers
-  `409`. Delete a saved preset to make room.
-- A document is at most 1 MiB. A URL must be `http` or `https`. One that resolves to a
-  private, loopback or link-local address is never fetched, at every redirect too, and answers
-  `502` like a URL that does not serve a preset.
-- Saving the same id again replaces it, which is how a preset read from a URL is refreshed.
+A saved preset follows these rules:
 
-`DELETE /api/admin/schemas/presets/{id}` removes a saved preset and answers `204`. The content
-types it already created stay.
+- A YAML document goes in `document` as a JSON string. A YAML document that uses an alias
+  answers `422`.
+- The `id` cannot be the id of a built-in preset, and cannot be `import`.
+- Every content type needs at least one field.
+- A relation may only point at its own content type or at one listed before it.
+- A preset declares at most 20 content types.
+- A tenant keeps at most 100 saved presets, together at most 4 MiB. A save past either
+  limit answers `409`. Delete a saved preset to make room.
+- A document is at most 1 MiB.
+- A URL must be `http` or `https`. LyEve never fetches an address that resolves to a
+  private, loopback or link-local network, at any redirect either. Such a URL answers
+  `502`, like a URL that does not serve a preset. With the
+  [web application firewall](../features/web-application-firewall.md) on, a URL that
+  names a private IP address directly is refused first, with `403`.
+- Saving the same id again replaces the preset. Save the same URL again to refresh a
+  preset read from it.
+
+### Delete a saved preset
+
+In the drawer, choose the trash icon beside the preset's **Saved** badge, then **Delete**.
+With the API, send `DELETE /api/admin/schemas/presets/<id>`, which answers `204`. Either
+way, the content types the preset already created stay.
 
 ## Apply a preset document once
 
-A preset document from another instance or a file can be applied without saving it.
-`POST /api/admin/schemas/presets/import` takes the document in `document`, as JSON or as a YAML
-string, runs every check a preset apply runs and saves nothing. It needs no `schema-pro`,
-because it creates only content types you could create one by one. On the current release this
-is done with the API only.
+You can apply a preset document from another instance or a file without saving it. LyEve
+runs every check a preset apply runs and saves no preset. This needs no `schema-pro`,
+because it creates only content types you could create one by one.
+
+<div class="paths">
+<div data-path="console">
+
+1. In **Schema builder**, choose **Presets**.
+2. In **Preset file** at the top of the drawer, choose a JSON or YAML file of up to 1 MB.
+3. Choose **Import file**.
+
+   The drawer says **Content types created.**, and the new content types are in the list.
+
+</div>
+<div data-path="api">
+
+Send the document to `POST /api/admin/schemas/presets/import` in `document`, as a JSON
+object or a YAML string:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/schemas/presets/import \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"document": {"id": "events", "name": "Events", "description": "Events at a venue.", "schemas": [{"name": "venue", "fields": [{"name": "name", "field_type": "text", "required": true}]}]}}'
+  -d '{"document": {"id": "glossary", "name": "Glossary", "description": "Terms and what they mean.", "schemas": [{"name": "glossary_term", "fields": [{"name": "term", "field_type": "text", "required": true}, {"name": "definition", "field_type": "text", "required": true}]}]}}'
 ```
 
-The answer is `201` with `{"created": ["venue"]}`. A content type that already exists answers
-`409`, as a preset apply does, and a document that breaks the rules above answers `422`.
+The answer is `201`:
+
+```json
+{"created":["glossary_term"]}
+```
+
+</div>
+</div>
+
+A content type that already exists answers `409`, as a preset apply does. A document that
+breaks the rules above answers `422`.
 
 <details>
 <summary>Errors from the preset routes</summary>
 
+Every error answers a JSON body whose `error` field holds the message below.
+
 | Status | Message |
 |---|---|
 | `400` | `invalid JSON` |
-| `402` | `payment_required`, when saving a preset without `schema-pro` |
+| `402` | `payment_required`, when you save a preset without `schema-pro` |
 | `404` | `preset not found` |
 | `409` | `a content type the preset creates already exists` |
 | `409` | `a built-in preset already uses that id` |
 | `409` | `a built-in preset cannot be deleted` |
-| `409` | `You can keep up to 100 saved presets. Delete a saved preset first.`, or the same for 4 MiB in total |
+| `409` | `You can keep up to 100 saved presets. Delete a saved preset first.` |
+| `409` | `Your saved presets can take up to 4 MiB in total. Delete a saved preset first.` |
 | `422` | `a document is required`, from the import route |
-| `422` | `a url or a document is required`, `send a url or a document, not both`, `the URL must be http or https`, or what is wrong with the document |
-| `422` | `invalid schema in preset` |
+| `422` | `a url or a document is required` or `send a url or a document, not both` |
+| `422` | `the URL must be http or https` |
+| `422` | What is wrong with the document, such as `the id must be a lower-case slug` |
+| `422` | `This name is reserved for content types LyEve manages. Choose another name.` |
 | `502` | `the URL did not answer with a preset document` |
 
 </details>
 
 ## The `comments` preset
 
-A comment names the entry it belongs to by content type and id, so one `comments` content type
-serves every kind of entry.
+A comment names the entry it belongs to by content type and id. One `comments` content type
+therefore serves every kind of entry.
 
 | Field | Purpose |
 |-------|---------|
@@ -208,8 +309,8 @@ serves every kind of entry.
 | `voter_key` | Whatever identifies the voter to you: a user id, a session id, a hash. |
 | `value` | The vote, such as `1` or `-1`. |
 
-A site lists approved comments through the Content API with
-`?filters[target_schema]=post&filters[target_id]=<id>&filters[status]=approved`, and posts a
+A site lists the approved comments on a post through the Content API with
+`?filters[target_schema]=post&filters[target_id]=<id>&filters[status]=approved`. It posts a
 comment as a content write, which lands as `pending`. Moderation is a change of `status`,
 which the `comment-moderation` flow template can make for you.
 
@@ -220,7 +321,7 @@ which the `comment-moderation` flow template can make for you.
 {
   "id": "comments",
   "name": "Comments",
-  "description": "Threaded comments on any content type, with votes. A comment names the schema and row it belongs to, answers to a parent comment through the parent relation (its column is parent_id), and starts pending until a moderation flow approves it. Moderation, spam scoring, mention parsing and vote de-duplication are not part of the preset; a flow on comments.after_create carries what the tables cannot.",
+  "description": "Threaded comments on any content type, with votes. A comment names the content type and row it belongs to, answers to a parent comment through the parent relation (its column is parent_id), and starts pending until a moderation flow approves it. Moderation, spam scoring, mention parsing and vote de-duplication are not part of the preset; a flow on comments.after_create carries what the tables cannot.",
   "schemas": [
     {
       "name": "comments",
@@ -262,7 +363,7 @@ which the `comment-moderation` flow template can make for you.
 
 ## The `forms` preset
 
-A form is data: its field list is JSON that your page renders, so you add a form without a
+A form is data: its field list is JSON that your page renders. You add a form without a
 deploy.
 
 | Field | Purpose |
@@ -281,9 +382,9 @@ deploy.
 | `data` | The submitted values, as JSON. |
 | `status` | One of `new`, `read` or `spam`, checked on every write. Defaults to `new`. |
 
-A page reads the form through the Content API, renders `fields`, and posts the answers as a
-`form_submissions` entry. Reading and triage are content edits. A file a form collects goes
-through [Media](../features/media.md), and the submission carries its link.
+A page reads the form through the Content API, renders `fields` and posts the answers as a
+`form_submissions` entry. Reading and sorting submissions are content edits. A file a form
+collects goes through [Media](../features/media.md), and the submission carries its link.
 
 <details>
 <summary>The forms preset as the server ships it</summary>
@@ -292,7 +393,7 @@ through [Media](../features/media.md), and the submission carries its link.
 {
   "id": "forms",
   "name": "Forms",
-  "description": "Form definitions and the submissions they collect. A form carries its field layout as JSON and a notification address; a submission holds the posted data as JSON and starts as new. Delivery of the notification, uploads, honeypot scoring and a submit endpoint of its own are not part of the preset; a flow on form_submissions.after_create sends the email and calls out.",
+  "description": "The content types behind a contact form or any other form: the form definitions and the submissions they collect. A form carries its field layout as JSON and a notification address, and a submission holds the posted data as JSON and starts as new. Delivery of the notification, uploads, honeypot scoring and a submit endpoint of its own are not part of the preset. A flow on form_submissions.after_create sends the email and calls out.",
   "schemas": [
     {
       "name": "forms",
@@ -356,7 +457,7 @@ and `entry_id`, and writes the tags.
 {
   "id": "seo",
   "name": "SEO metadata",
-  "description": "Search and social metadata for any content entry. A row names the schema and entry it describes and carries the title, description and canonical URL a page head needs, the robots directive, the Open Graph and Twitter card fields, and structured data as JSON-LD. A front end reads it through the content API in the locale it renders, and the sitemap and robots.txt documents that follow the content are flow templates rather than part of the preset.",
+  "description": "Search and social metadata for any content entry. A row names the content type and entry it describes and carries the title, description and canonical URL a page head needs, the robots directive, the Open Graph and Twitter card fields, and structured data as JSON-LD. A front end reads it through the content API in the locale it renders, and the sitemap and robots.txt documents that follow the content are flow templates rather than part of the preset.",
   "schemas": [
     {
       "name": "seo_metadata",
@@ -386,12 +487,12 @@ and `entry_id`, and writes the tags.
 ## Flow templates that act on presets
 
 A content type stores data. It does not act on it. Four [flow templates](../how-to/flow-templates.md)
-carry the behavior, each an ordinary flow you own and edit:
+carry the behavior. Each one creates an ordinary flow you own and edit:
 
 | Template | What it does | Needs |
 |---|---|---|
 | `comment-moderation` | On each new `pending` comment, posts it to an HTTP datasource named `moderation` and sets the status to `spam` or `approved` from the answer. An answer with no verdict leaves it `pending` for an editor. With the [AI](../features/ai.md) feature licensed, an `ai.classify` node can stand in for the request. | `flow-pro` |
-| `form-submitted` | On each new submission, emails it to the form's `notify_email`, and posts it to an HTTP datasource named `form_webhook` when the `form_webhook` variable is `on`. | `flow-pro` and a configured [email](../features/email.md) sender |
+| `form-submitted` | On each new submission, emails it to the form's `notify_email`. It also posts it to an HTTP datasource named `form_webhook` when the `form_webhook` variable is `on`. | `flow-pro` and a configured [email](../features/email.md) sender |
 | `seo-sitemap` | A public `GET` that renders `sitemap.xml` from the `pages` entries whose `status` is `published`, using their `slug` and `updated_at`. Needs a `site_url` variable. | Free |
 | `seo-robots` | A public `GET` that renders `robots.txt` from a `robots_rules` content type, one line per entry, with a `Sitemap` line from the `sitemap_url` variable. | Free |
 

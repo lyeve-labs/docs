@@ -30,44 +30,52 @@ still change before it is marked stable.
 :::note[Use something else when]
 - Changes need a recorded approval before they go live.
   [Editorial review](editorial-review.md) has stages, a role per stage and a
-  comment at each decision, and it is free.
+  comment at each decision. One review workflow per tenant is free.
 :::
 
 ## How it works
 
 | Part | What it does |
 |---|---|
-| Thread | A first comment with no `parent_id`. It can be resolved and reopened. |
+| Thread | A first comment, sent with no `parent_id`. You resolve a thread when it is settled and reopen it if it is not. |
 | Reply | A comment whose `parent_id` is the thread's first comment. A reply to a reply lands in the same thread. |
-| Mention | A user id in `mentions`. Each person mentioned gets an email when [email](email.md) is set up. Without it the comment is still saved and nobody is mailed. |
+| Mention | A user id in `mentions`. Each person mentioned gets an email when [email](email.md) is set up, except the comment's author. Without email the comment is still saved and nobody is mailed. |
 
 Threads belong to the entry and are deleted with it. When a person's data is
 erased, their comments keep the text and lose the author.
 
 :::caution[Mentions reach accounts of the tenant only]
-A mention must name an account whose own tenant is the one you are working in.
-The first super admin of an install started without `MULTI_TENANT=true`
-belongs to no tenant, so mentioning that account answers `400` with
-`a mentioned person has no account here`. LyEve Console's **Mention** list offers that account
-too, and the console shows the same refusal.
+A mention must name an account of the tenant you are working in. The first
+super admin of an install started without `MULTI_TENANT=true` belongs to no
+tenant. Mentioning that account through the API answers `400` with
+`a mentioned person has no account here`. The console's **Mention** list
+leaves that account out.
 :::
 
 ## Try it
 
-Run this on an install whose license carries `content-pro`. For the console steps, you are
-signed in to the console as an `admin` or `super_admin`. For the API steps, you need a
-token in `TOKEN`. The [quickstart](../getting-started/quickstart.md) shows how to get one.
-Use an entry from [Content lifecycle](content-lifecycle.md#try-it). For the API steps, copy
-its id into `ENTRY_ID`.
+Before you start:
+
+- The install's license carries `content-pro`.
+- For the console steps, you are signed in to the console as an `admin` or `super_admin`.
+- For the API steps, you have a token in `TOKEN`. The
+  [quickstart](../getting-started/quickstart.md) shows how to get one.
+- You have an entry to comment on. [Content lifecycle](content-lifecycle.md#try-it) creates
+  a `story` entry. For the API steps, copy the entry's `id` into `ENTRY_ID`. The `id` is in
+  the answer that created the entry. In the console, it is the last part of the entry's
+  **API address**.
 
 **1. Open a thread.**
 
 <div class="paths">
 <div data-path="console">
 
-Open the entry under **Content**. The **Comments** card sits below its fields. Write
-`Can we shorten the second paragraph?` in **New thread** and choose **Comment**. The thread
-shows under **Open**, and the card's title counts it.
+1. Open **Content**, pick **story** and choose the entry's title.
+2. Scroll to the **Comments** card below the entry's fields.
+3. Write `Can we shorten the second paragraph?` in **New thread**.
+4. Choose **Comment**.
+
+The thread shows under **Open**, and the card's title reads **Comments (1 open)**.
 
 </div>
 <div data-path="api">
@@ -79,20 +87,22 @@ curl -X POST http://localhost:3001/api/admin/content/entries/$ENTRY_ID/comments 
   -d '{"body": "Can we shorten the second paragraph?"}'
 ```
 
+The answer is `201` with the new comment. `author_id` is your own account's id:
+
 ```json
 {
-  "id": "f57403a3-5392-4663-90bb-9554fc919823",
-  "entry_id": "059b65ff-ef7e-4e3a-8ea8-fa543834804a",
-  "author_id": "3e7cc859-1207-4c7c-9af2-363fa5079e0b",
+  "id": "e5d2065f-ef86-475c-b7d4-0ec6e4b2ea70",
+  "entry_id": "a4a1aa32-f07f-4c28-8c9c-11191fc7b367",
+  "author_id": "59086821-48e8-48e8-bc9b-ed367570f029",
   "body": "Can we shorten the second paragraph?",
   "mentions": [],
   "resolved": false,
-  "created_at": "2026-10-03T15:06:55Z",
-  "updated_at": "2026-10-03T15:06:55Z"
+  "created_at": "2026-12-19T07:42:17.325051658Z",
+  "updated_at": "2026-12-19T07:42:17.325051658Z"
 }
 ```
 
-The answer is `201`. Copy its `id` into `THREAD_ID`.
+Copy its `id` into `THREAD_ID`.
 
 </div>
 </div>
@@ -102,8 +112,11 @@ The answer is `201`. Copy its `id` into `THREAD_ID`.
 <div class="paths">
 <div data-path="console">
 
-Choose **Reply** on the thread, write `Done, it is two sentences now.` in the **Reply** box
-and choose **Reply** under it. The reply shows under the thread.
+1. Choose **Reply** under the thread. A **Reply** box opens.
+2. Write `Done, it is two sentences now.` in the **Reply** box.
+3. Choose **Reply** below the box.
+
+The reply shows under the thread, indented.
 
 </div>
 <div data-path="api">
@@ -115,6 +128,22 @@ curl -X POST http://localhost:3001/api/admin/content/entries/$ENTRY_ID/comments 
   -d '{"body": "Done, it is two sentences now.", "parent_id": "'"$THREAD_ID"'"}'
 ```
 
+The answer is `201` with the reply. Its `parent_id` is the thread's first comment:
+
+```json
+{
+  "id": "cd9728fb-8d53-4fc3-ba7d-51fd224d2f61",
+  "entry_id": "a4a1aa32-f07f-4c28-8c9c-11191fc7b367",
+  "parent_id": "e5d2065f-ef86-475c-b7d4-0ec6e4b2ea70",
+  "author_id": "59086821-48e8-48e8-bc9b-ed367570f029",
+  "body": "Done, it is two sentences now.",
+  "mentions": [],
+  "resolved": false,
+  "created_at": "2026-12-19T07:42:17.341355627Z",
+  "updated_at": "2026-12-19T07:42:17.341355627Z"
+}
+```
+
 </div>
 </div>
 
@@ -123,8 +152,10 @@ curl -X POST http://localhost:3001/api/admin/content/entries/$ENTRY_ID/comments 
 <div class="paths">
 <div data-path="console">
 
-Choose **Resolve** on the thread. It leaves **Open** and shows under **Resolved**, with
-**Reopen** to bring it back.
+Choose **Resolve** beside the thread.
+
+The thread leaves the **Open** view, which now reads `No open threads`. The card's title
+drops its count and reads **Comments**.
 
 </div>
 <div data-path="api">
@@ -134,8 +165,26 @@ curl -X POST http://localhost:3001/api/admin/content/entries/$ENTRY_ID/comments/
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is the first comment with `"resolved": true`, `resolved_by` and `resolved_at`.
-`.../reopen` brings it back.
+The answer is `200` with the thread's first comment. `resolved_by` is the account that
+resolved it, and `resolved_at` is when:
+
+```json
+{
+  "id": "e5d2065f-ef86-475c-b7d4-0ec6e4b2ea70",
+  "entry_id": "a4a1aa32-f07f-4c28-8c9c-11191fc7b367",
+  "author_id": "59086821-48e8-48e8-bc9b-ed367570f029",
+  "body": "Can we shorten the second paragraph?",
+  "mentions": [],
+  "resolved": true,
+  "resolved_by": "59086821-48e8-48e8-bc9b-ed367570f029",
+  "resolved_at": "2026-12-19T07:42:17.34907Z",
+  "created_at": "2026-12-19T07:42:17.325051Z",
+  "updated_at": "2026-12-19T07:42:17.34907Z"
+}
+```
+
+To reopen the thread, send the same request to `.../reopen` instead of `.../resolve`.
+The answer then has `"resolved": false` and no `resolved_by` or `resolved_at`.
 
 </div>
 </div>
@@ -145,7 +194,10 @@ The answer is the first comment with `"resolved": true`, `resolved_by` and `reso
 <div class="paths">
 <div data-path="console">
 
-Choose **Resolved** on the **Comments** card. It lists the thread with its reply.
+Choose **Resolved** at the top of the **Comments** card.
+
+The card lists the thread with its reply. The thread has a **Reopen** button that brings it
+back to **Open**.
 
 </div>
 <div data-path="api">
@@ -155,7 +207,32 @@ curl "http://localhost:3001/api/admin/content/entries/$ENTRY_ID/comments?state=r
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `{"data": [...]}`, with the thread and its reply under `replies`.
+The answer is `200`. `data` holds each resolved thread, with its replies under `replies`:
+
+```json
+{
+  "data": [
+    {
+      "id": "e5d2065f-ef86-475c-b7d4-0ec6e4b2ea70",
+      "body": "Can we shorten the second paragraph?",
+      "resolved": true,
+      "resolved_at": "2026-12-19T07:42:17.34907Z",
+      "replies": [
+        {
+          "id": "cd9728fb-8d53-4fc3-ba7d-51fd224d2f61",
+          "parent_id": "e5d2065f-ef86-475c-b7d4-0ec6e4b2ea70",
+          "body": "Done, it is two sentences now.",
+          "resolved": false
+        }
+      ]
+    }
+  ]
+}
+```
+
+Each comment also carries the other fields from steps 1 and 3. A reply reads
+`"resolved": false` even in a resolved thread, because the state belongs to the thread's
+first comment.
 
 </div>
 </div>
@@ -167,20 +244,63 @@ set up, the person gets an email with the subject `You were mentioned on "<entry
 <div class="paths">
 <div data-path="console">
 
-Write the comment in **New thread**, pick the person under **Mention**, and choose
-**Comment**.
+1. Write `Can you check the claim in the first line?` in **New thread**.
+2. Open **Mention** and choose the person's email address. The list holds the accounts of
+   your tenant.
+3. Choose **Comment**.
+
+The new thread shows the person's address as a badge, such as `@mira.costa@example.com`.
 
 </div>
 <div data-path="api">
 
-`GET /api/admin/users` lists the accounts. Copy the person's `id` into `USER_ID`, then put it
-in `mentions`:
+List the accounts to find the person's id:
+
+```bash
+curl http://localhost:3001/api/admin/users \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is a list with one object per account. This is the one for the person to
+mention:
+
+```json
+[
+  {
+    "created_at": "2026-12-17T14:35:11.775273Z",
+    "disabled": false,
+    "email": "mira.costa@example.com",
+    "id": "4ab72a45-8f77-43fd-9d58-626cca33d451",
+    "roles": ["editor"],
+    "tenant_id": "default",
+    "tenant_local": false
+  }
+]
+```
+
+Pick an account whose `tenant_id` is your tenant, here `default`. Copy its `id` into
+`USER_ID`, then put it in `mentions`:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/content/entries/$ENTRY_ID/comments \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"body": "Can you check the claim in the first line?", "mentions": ["'"$USER_ID"'"]}'
+```
+
+The answer is `201` with the new thread. `mentions` lists the person's id:
+
+```json
+{
+  "id": "b403e735-9b5b-4e7b-892f-08c056381e96",
+  "entry_id": "a4a1aa32-f07f-4c28-8c9c-11191fc7b367",
+  "author_id": "59086821-48e8-48e8-bc9b-ed367570f029",
+  "body": "Can you check the claim in the first line?",
+  "mentions": ["4ab72a45-8f77-43fd-9d58-626cca33d451"],
+  "resolved": false,
+  "created_at": "2026-12-19T07:42:17.374387893Z",
+  "updated_at": "2026-12-19T07:42:17.374387893Z"
+}
 ```
 
 </div>
@@ -192,13 +312,13 @@ curl -X POST http://localhost:3001/api/admin/content/entries/$ENTRY_ID/comments 
 
 | Field | Meaning |
 |---|---|
-| `body` | The comment, required, at most 10,000 bytes. |
+| `body` | The comment text. Required, at most 10,000 bytes. |
 | `parent_id` | The first comment of the thread to reply to. Leave it out to open a thread. |
-| `mentions` | Up to 20 user ids of people in your tenant. |
+| `mentions` | Up to 20 user ids of accounts in your tenant. |
 
-`GET .../comments` takes `?state=open`, `resolved` or `all`, the default. Each
-thread comes with its replies, oldest first. `.../resolve` and `.../reopen`
-work on the first comment of a thread only.
+`GET .../comments` takes `?state=open`, `resolved` or `all`. Without `state`, it lists
+all threads. Threads come oldest first, and so do the replies in each. `.../resolve` and
+`.../reopen` work on the first comment of a thread only.
 
 ## If the license lapses
 
@@ -223,19 +343,21 @@ and write with `content:write`.
 | Status | Message | Cause |
 |---|---|---|
 | `400` | `invalid JSON body` | The body does not parse. |
+| `400` | `validation failed on field "body": failed on 'max=10000'` | `body` is longer than 10,000 characters. The answer also lists the field under `fields`. |
+| `400` | `validation failed on field "mentions": failed on 'max=20'` | More than 20 mentions. The answer also lists the field under `fields`. |
 | `400` | `state must be open, resolved or all` | An unknown `state`. |
 | `400` | `a mentioned person has no account here` | A mention is not an account of your tenant. |
-| `400` | `the comment replied to is not on this entry` | `parent_id` belongs to another entry. |
-| `400` | `only the first comment of a thread can be resolved or reopened` | Resolve the thread, not a reply. |
+| `400` | `the comment replied to is not on this entry` | `parent_id` is not a comment of this entry. |
+| `400` | `only the first comment of a thread can be resolved or reopened` | You sent a reply's id. Resolve the thread's first comment. |
 | `402` | `payment_required`, naming `feature:content-pro` | Writing a comment without `content-pro`. |
-| `404` | `entry or comment not found` | No such entry or comment in your tenant. |
-| `422` | `body is required and at most 10000 bytes` | Fix the body. |
-| `422` | `a comment mentions at most 20 people` | Mention fewer people. |
+| `404` | `content not found` | No such entry in your tenant. |
+| `404` | `entry or comment not found` | No such comment on the entry. |
+| `422` | `body is required and at most 10000 bytes` | `body` is empty or only spaces, or is over 10,000 bytes. |
 
 ## Related
 
 - [Content lifecycle](content-lifecycle.md): the entries comments belong to.
-- [Content releases](content-releases.md): the other part of `content-pro`.
+- [Content releases](content-releases.md): another capability of `content-pro`.
 - [Editorial review](editorial-review.md): approvals in stages, with a comment
   at each decision.
 - [Content editing](../guides/user/content-editing.md): the entry page in the console.

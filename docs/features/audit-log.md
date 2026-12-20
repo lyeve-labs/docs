@@ -19,10 +19,10 @@ kept.
   an encrypted S3 object.
 - **Keeping a copy in your SIEM.** With `audit-pro`, each new entry is
   [streamed](audit-log-streaming.md) to Splunk, Datadog or your own HTTPS
-  endpoint 10 to 30 seconds after it is written.
+  endpoint. It arrives 10 to 30 seconds after it is written.
 - **Keeping records exactly as long as a policy says.** Retention policies
-  delete or archive by action and resource type, and legal holds keep what a
-  case needs.
+  delete or archive by action and resource type. Legal holds keep what a case
+  needs.
 :::
 
 :::note[Use something else when]
@@ -34,48 +34,64 @@ kept.
 
 ## How it works
 
-- Nothing in the API edits an entry, except a privacy erasure, which
-  anonymizes the subject's personal data in their entries. Entries leave the
-  log only through a super admin prune, a retention policy or the deletion of
-  their tenant.
-- Each entry carries a `sequence` and a `chain_hash`, a keyed hash of the
-  entry and the hash stored on the entry before it.
-- A tenant admin sees only their own tenant, with IP addresses and user agents
-  masked. A super admin sees full values and every tenant.
-- A super admin's work on a tenant other than their own, such as creating,
-  cloning, restoring, moving or deleting it, is filed under no tenant. Only a
-  super admin who is not scoped to a tenant sees those entries.
-- Actions are named by area and verb, such as `mfa.admin.reset` or
-  `ai.settings.update`. Resource types are plain names, such as `user`.
+- Each entry is one action. Its **action** names the area and the verb, such
+  as `schema.create` or `auth.login`. Its **resource type** is a plain name,
+  such as `user` or `schema`, and its **resource id** names the one thing
+  acted on.
+- Nothing in the API edits an entry, except a privacy erasure. An erasure
+  anonymizes the subject's personal data in their entries.
+- Entries leave the log in three ways: a super admin prune, a retention
+  policy, or the deletion of their tenant.
+- Each entry carries a `sequence` and a `chain_hash`. The sequence is the
+  entry's position in the log. The chain hash is a keyed hash of the entry and
+  of the entry before it. A changed or missing entry therefore shows.
+- A tenant admin sees only their own tenant. IP addresses and user agents are
+  masked, and so is every text value in an entry's before and after state. A
+  super admin sees full values and every tenant.
+- A super admin's work on a tenant other than their own is filed under no
+  tenant. Creating, cloning, restoring, moving or deleting a tenant are such
+  actions. Only a super admin sees those entries.
 
-A prune, a retention pass and a tenant delete each leave a signed seal for
-every entry they remove, and an erasure seals each entry it anonymizes. The
-chain stays verifiable through all four, and a super admin checks it with
-[`GET /api/admin/audit-log/verify`](#verify-the-chain).
+A prune, a retention pass and an erasure leave a signed seal for each entry
+they remove or anonymize. A seal keeps the chain verifiable across the gap.
+A super admin checks the chain with
+[`GET /api/admin/audit-log/verify`](#verify-the-chain). On this release,
+deleting a tenant removes its entries without a seal, so verify reports the
+positions after them as broken.
 
 ## In the console
 
-Open **Insight > Audit log**. The **Entries** tab lists the log, newest first,
-with the time, action, resource, user and address of each entry. Type an
-action, resource type or user id in the search box, or pick an action under
-**All actions** and a **From** and **To** date, then choose **Search**. A
-super admin also sees **Prune**.
+Open **Insight > Audit log**. The page has three tabs.
 
-**Export JSON**, and **Export all** for a super admin, sit beside **Prune**. Each
-downloads the log as JSON, under the filter in force.
+- **Entries** lists the log, newest first. Each row shows the time, action,
+  resource, user and IP address.
+- **Retention and holds** lists the retention **Policies** and the **Legal
+  holds**.
+- **Streaming** holds [audit log streaming](audit-log-streaming.md).
+
+On **Entries**, the list filters as you type in the search box. The box takes
+a user id, an action such as `auth.login`, or a resource type such as
+`schema`. It matches whole values only. A UUID matches the user who acted, or
+the resource id when no user matches. Pick an action under **All actions**, or
+a **From** and **To** date, to narrow it further.
+
+**Export JSON** downloads the entries that match the dates, action and
+resource type, up to 100,000. A super admin also sees **Export all**, which
+exports every tenant, and **Prune**.
 
 ![The Entries tab of the audit log listing recent actions, newest first, each with its time, action, resource and the user who acted.](images/audit-log.png)
 
-The **Retention and holds** tab lists the retention **Policies** and the
-**Legal holds**. **New policy** and **New hold** add one, the release button
-on a hold removes it, and **Enforce now** runs enforcement at once. The
-**Streaming** tab holds [audit log streaming](audit-log-streaming.md).
+On **Retention and holds**, **New policy** and **New hold** add one.
+**Enforce now** runs the policies at once. The open padlock button at the end
+of a hold's row releases the hold after you confirm with **Release**.
 
-![The Retention and holds tab with a policy that keeps every event on user for six months and archives it to default, and a legal hold named Case 2026-114 that protects entries on user.](images/audit-log-retention.png)
+![The Retention and holds tab: a policy keeps every event on user for 1 year, and the hold Case 2026-114 protects entries on user.](images/audit-log-retention.png)
 
-Checking the chain, rehashing it, sending an export to S3 and the compliance
-export of a hold are done with the API. LyEve Console has no control for them on
-this release.
+These tasks have no console control on this release, so they use the API:
+
+- checking the chain and rehashing it
+- sending an export to S3
+- exporting what a legal hold preserves
 
 ## Turn it on
 
@@ -87,120 +103,166 @@ this release.
    protected by a secret.
 
 Keep `LYEVE_AUDIT_HMAC_KEY` stable. Changing it breaks the chain for entries
-written before the change, until a [rehash](#verify-the-chain) given the old
-key re-signs it. Without the license, the routes are not served and
-answer `404`.
+written before the change. A [rehash](#verify-the-chain) given the old key
+re-signs it. Without the license, the audit log routes answer `402` with
+`payment_required`.
 
 ## Try it
 
-This needs a license with `audit`. Sign in as an admin. The steps read the
-`schema.create` entry that creating the `post` type in the
-[quickstart](../getting-started/quickstart.md) wrote.
+This needs a license with `audit` and an admin account. The steps read the
+entries the [quickstart](../getting-started/quickstart.md) wrote when it
+created the `post` content type.
 
-Read the newest entries:
+The API steps need a token in `TOKEN`. Get one by signing in, as
+[Sign in](../getting-started/quickstart.md#3-sign-in) in the quickstart shows.
+
+Read the newest entry:
 
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Audit log**. The **Entries** tab shows the newest entry on
-top, with its time, action, resource, user and address. The count of entries
-is under the title.
+1. Open **Insight > Audit log**.
+
+The **Entries** tab shows the newest entry on top. The count of entries is
+under the title and on the **Entries** tab.
 
 </div>
 <div data-path="api">
 
-You need a token in `TOKEN`. The quickstart shows how to get one.
+1. Ask for one entry:
 
-```bash
-curl "http://localhost:3001/api/admin/audit-log?limit=1" \
-  -H "Authorization: Bearer $TOKEN"
-```
+   ```bash
+   curl "http://localhost:3001/api/admin/audit-log?limit=1" \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+The answer holds the newest entry. Here it is a sign-in:
 
 ```json
 {
   "data": [
     {
-      "id": "ae2e0796-abb9-4fe9-a5c7-4d60e0f7966e",
-      "sequence": 1,
+      "id": "debd2f8c-3b17-4a0a-8453-50cdc7a3fe05",
+      "sequence": 531,
       "tenant_id": "default",
-      "user_id": "caeb8ec2-5c16-4d9d-96dd-a5b1b19f8fd8",
-      "action": "schema.create",
-      "resource_type": "schema",
-      "resource_id": "post",
-      "ip": "172.31.184.5:38982",
+      "user_id": "59086821-48e8-48e8-bc9b-ed367570f029",
+      "action": "auth.login",
+      "resource_type": "user",
+      "resource_id": "59086821-48e8-48e8-bc9b-ed367570f029",
+      "ip": "10.39.0.4",
       "user_agent": "curl/8.18.0",
-      "created_at": "2026-10-23T16:53:34.819104Z",
-      "chain_hash": "8fabd4295ac7fadc4520f577fbbb0731f6da13f69c3e24a9bcd0777807ac10ee"
+      "created_at": "2026-12-17T16:39:24.397707Z",
+      "chain_hash": "c713bcefb6c8295e09e37c75165eead97a5a677111d48f07c04e6cf69d1f2bf8",
+      "after_state": {"step": "password", "method": "password", "status": 200}
     }
   ],
-  "total": 1,
+  "total": 524,
   "limit": 1,
   "offset": 0
 }
 ```
 
-`total` holds the number of entries.
+- `user_id` is the account that acted.
+- `ip` and `user_agent` say where the request came from.
+- `after_state` is what the action recorded about the change. Some actions
+  also record a `before_state`.
+- `total` is the number of entries you can read.
+
+A tenant admin reads the address masked, such as `***.***.***.4`, and each
+text value in the state as `[redacted]`.
 
 </div>
 </div>
 
-Narrow it to actions on content types:
+Narrow the list to changes to content types:
 
 <div class="paths">
 <div data-path="console">
 
-Type `schema` in the search box and choose **Search**. The list shows the
-**schema.create** entry with **schema/post** as its resource. To narrow by one
-action instead, pick it under **All actions** and choose **Search**.
+1. Type `schema` in the search box.
+
+The list shows only entries whose resource type is `schema`. The quickstart's
+entry reads **schema.create** with **schema/post** as its resource.
 
 </div>
 <div data-path="api">
 
-```bash
-curl "http://localhost:3001/api/admin/audit-log?resource_type=schema&limit=10" \
-  -H "Authorization: Bearer $TOKEN"
+1. Filter by resource type and resource id:
+
+   ```bash
+   curl "http://localhost:3001/api/admin/audit-log?resource_type=schema&resource_id=post&limit=10" \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+The answer holds the `schema.create` entry for `post`:
+
+```json
+{
+  "data": [
+    {
+      "sequence": 6,
+      "action": "schema.create",
+      "resource_type": "schema",
+      "resource_id": "post",
+      "created_at": "2026-12-17T14:35:05.099706Z"
+    }
+  ],
+  "total": 1,
+  "limit": 10,
+  "offset": 0
+}
 ```
 
-The answer holds the `schema.create` entry with `"resource_id": "post"`.
+The entry also carries the user, address and chain hash. Its `after_state`
+holds the content type's definition as it was created.
 
 </div>
 </div>
 
-Download the newest rows as CSV, two at most. The console exports JSON only, so this step
-is an API call. If you work in the console, sign in over the API to get a token, as
-[Turn on drafts and publishing](../getting-started/first-content-type.md#5-turn-on-drafts-and-publishing)
-shows, and keep it in `TOKEN`:
+Download the two newest entries as CSV. The console exports JSON only, so
+this step uses the API:
 
-```bash
-curl -X POST http://localhost:3001/api/admin/audit-log/export \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"format": "csv", "limit": 2}'
-```
+1. Ask for a CSV export with a limit of 2:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/audit-log/export \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"format": "csv", "limit": 2}'
+   ```
+
+The answer is a CSV file with a header row and one line per entry:
 
 ```text
-id,user_id,action,resource_type,resource_id,ip,user_agent,ts
-ae2e0796-abb9-4fe9-a5c7-4d60e0f7966e,caeb8ec2-5c16-4d9d-96dd-a5b1b19f8fd8,schema.create,schema,post,***.***.***.5:38982,curl/8.18.0,2026-10-23T16:53:34.819104Z
+id,user_id,action,resource_type,resource_id,ip,user_agent,ts,before_state,after_state
+debd2f8c-3b17-4a0a-8453-50cdc7a3fe05,59086821-48e8-48e8-bc9b-ed367570f029,auth.login,user,59086821-48e8-48e8-bc9b-ed367570f029,***.***.***.4,curl/8.18.0,2026-12-17T16:39:24.397707Z,,"{""method"":""[redacted]"",""status"":200,""step"":""[redacted]""}"
+140f156e-5ecc-40db-99c9-9ed0cbbb5aa0,59086821-48e8-48e8-bc9b-ed367570f029,config_sync.apply,config_bundle,"flows,permissions,settings,webhooks",***.***.***.4:49216,curl/8.18.0,2026-12-17T16:38:53.835466Z,,
 ```
 
-On an install where creating `post` is the only entry so far, as here, the file
-holds that one row. The address is masked in the export.
+The export masks the address and the text values in the state, even for a
+super admin.
 
 List the retention policies. A new install has none:
 
 <div class="paths">
 <div data-path="console">
 
-Open the **Retention and holds** tab. **Policies** reads **No retention
-policies yet** and **Legal holds** reads **No legal holds yet**.
+1. Open the **Retention and holds** tab.
+
+**Policies** reads **No retention policies yet**, and **Legal holds** reads
+**No legal holds yet**.
 
 </div>
 <div data-path="api">
 
-```bash
-curl http://localhost:3001/api/admin/retention-policies \
-  -H "Authorization: Bearer $TOKEN"
-```
+1. List the policies:
+
+   ```bash
+   curl http://localhost:3001/api/admin/retention-policies \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+The answer holds an empty list:
 
 ```json
 { "data": [], "limit": 50, "offset": 0, "total_count": 0 }
@@ -212,8 +274,8 @@ curl http://localhost:3001/api/admin/retention-policies \
 ## Search the log
 
 `GET /api/admin/audit-log` needs an admin. An
-[admin token](../how-to/admin-tokens.md) can call it when it holds the
-`audit:read` grant.
+[admin token](../how-to/admin-tokens.md) can call it, and the tenant export,
+when it holds the `audit:read` grant.
 
 | Parameter | Meaning | Default |
 |---|---|---|
@@ -224,7 +286,7 @@ curl http://localhost:3001/api/admin/retention-policies \
 | `from` | RFC 3339, inclusive. | none |
 | `to` | RFC 3339, exclusive. Must be after `from`. | none |
 | `tenant_id` | One tenant. Super admin only, ignored for anyone else. | your tenant, or every tenant for a super admin |
-| `limit` | Page size, at most 500. | `50` |
+| `limit` | Page size. A larger value reads 500. | `50` |
 | `offset` | Rows to skip. | `0` |
 
 The list writes out pending entries before it reads, so an action you just
@@ -249,13 +311,17 @@ Both take the same body. Every field is optional except `format`.
 | `limit` | Rows. `0` means the default. Values above 1,000,000 are capped. | `100000` |
 | `s3` | `{"bucket", "key", "region"}`. Uploads the export instead of returning it. | none |
 
-IP addresses are masked in both exports, and user agents are cut to the
-browser or client name and version. A compliance export of a legal hold
-(below) keeps full values.
+Both exports mask IP addresses and the text values in the state. User agents
+are cut to the browser or client name and version. A compliance export of a
+legal hold (below) keeps full values.
 
 A download starts streaming before every row is read. If a row fails midway,
 the file ends early and the status is still `200`. Compare the row count with
 what you expect.
+
+Every `export-all` records an `audit.export.all_tenants` entry, filed under
+no tenant. It names the format, the filters and whether the rows went to a
+download or to S3.
 
 ### Send an export to S3
 
@@ -266,39 +332,51 @@ answer is:
 { "rows_written": 5210, "object_key": "audit-exports/acme/2026/10/01/audit-export.csv", "bucket": "my-audit", "elapsed": "1.84s" }
 ```
 
+- `region` is required. Without it the export answers `503` with
+  `s3: failed to create client`.
+- When the instance finds no AWS credentials, or S3 refuses the upload, the
+  export answers `503` with `s3: upload failed`.
 - Objects are encrypted at rest with S3 server-side encryption (`AES256`).
 - On the tenant export the object key is always under
-  `audit-exports/<tenant>/<YYYY/MM/DD>/`, and a `key` you send is ignored. On
-  `export-all` the `key` you send is used. It is required and cannot contain
-  `..`. The format extension is added when the key lacks it.
+  `audit-exports/<tenant>/<YYYY/MM/DD>/`, and a `key` you send is ignored.
+- On `export-all` the `key` you send is used. It is required and cannot
+  contain `..`. The format extension is added when the key lacks it.
 - Credentials come from the standard AWS sources: environment variables, the
-  shared config file, or the instance role. `region` in the request wins over
-  `AWS_REGION`.
+  shared config file, or the instance role.
 
 ## Prune old entries
 
-A prune deletes entries older than a cutoff in the caller's tenant. It needs a
-super admin.
+A prune deletes the entries in your tenant that are older than a cutoff. It
+needs a super admin.
 
 <div class="paths">
 <div data-path="console">
 
-On **Insight > Audit log**, choose **Prune**. Pick a date under **Delete
-entries older than** and choose **Delete**. Pruned entries cannot be recovered
-or exported afterwards.
+1. On **Insight > Audit log**, choose **Prune**.
+2. The dialog asks **Delete older audit entries?** Pick a date under
+   **Delete entries older than**.
+3. Choose **Delete**.
+
+When entries were deleted, the page says **Pruned** with the count, such as
+**Pruned 12 audit log entries.** Pruned entries cannot be recovered or
+exported afterward.
 
 </div>
 <div data-path="api">
 
-```bash
-curl -X POST http://localhost:3001/api/admin/audit-log/prune \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"older_than": "2025-01-01T00:00:00Z"}'
-```
+1. Send the cutoff as an RFC 3339 time:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/audit-log/prune \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"older_than": "2025-01-01T00:00:00Z"}'
+   ```
+
+The answer counts the deleted entries. A new install has none that old:
 
 ```json
-{ "deleted": 3812 }
+{ "deleted": 0 }
 ```
 
 A cutoff later than now answers `400`.
@@ -312,30 +390,40 @@ it removed.
 
 ## Verify the chain
 
-`GET /api/admin/audit-log/verify` walks the whole chain, every tenant's
-entries and the seals left by deletions and erasures. It needs a super admin.
+`GET /api/admin/audit-log/verify` walks the whole chain. It reads every
+tenant's entries and the seals left by deletions and erasures. It needs a
+super admin.
 
 ```bash
 curl http://localhost:3001/api/admin/audit-log/verify \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+This answer comes from an instance where a tenant was deleted:
+
 ```json
-{ "valid": true, "entries": 3812, "sealed": 140, "broken": 0, "broken_sequences": [] }
+{ "valid": false, "entries": 816, "sealed": 0, "broken": 447 }
 ```
 
-`entries` counts the entries read and `sealed` the positions that verified
-through a seal. A broken chain still answers `200`, with `valid` false,
-`broken` holding the number of broken positions and `broken_sequences` the
-first 100 of them. A changed entry breaks every position after it up to the
-next seal, so the first broken sequence is where to look.
+- `valid` is `true` when every position verifies.
+- `entries` counts the entries read.
+- `sealed` counts the positions that verified through a seal.
+- `broken` counts the positions that did not verify.
 
-On an install that pruned, enforced retention, erased a subject or deleted a
-user before 0.55.0, verify reports those positions as broken.
+The answer also carries `broken_sequences`, the first 100 broken positions.
+A broken chain still answers `200`. A changed or missing entry breaks every
+position after it up to the next seal, so the first broken sequence is where
+to look.
+
+Positions also read as broken on an install that pruned, enforced retention,
+erased a subject or deleted a user before 0.55.0.
 `POST /api/admin/audit-log/rehash` accepts every entry as it stands and
 re-signs the seals that still verify. A seal that does not verify stays broken
-and is listed in `left_broken`. After you change `LYEVE_AUDIT_HMAC_KEY`, send
-the old key so the seals signed under it are re-signed under the new one:
+and is listed in `left_broken`. The answer also carries `rehashed`, `before`
+and `resealed_from_previous_key`.
+
+After you change `LYEVE_AUDIT_HMAC_KEY`, send the old key. The seals signed
+under it are then re-signed under the new one:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/audit-log/rehash \
@@ -350,126 +438,201 @@ broken before it ran. A body over 1 KiB answers `413`.
 
 ## Retention policies and legal holds
 
-A retention policy says how many days entries of an action and resource type
-are kept, and whether they are archived to your storage backend before they
-are deleted. A legal hold keeps matching entries past their retention window
-until the hold is removed.
+A **retention policy** says how many days entries of an action and resource
+type are kept. It can archive them to your storage backend before it deletes
+them. A **legal hold** keeps matching entries past their retention window
+until the hold is released.
 
 A license with `audit` includes these routes. If the license lapses while the
-instance runs, they answer `402` and nothing is enforced. A license change
-applies without a restart. A privacy erasure of a subject that an active hold
-names in `filter_resource_id` or `filter_actor` erases nothing and reports the
-hold instead, whatever the license says. A hold set in any tenant counts.
+instance runs, policies, enforcement, placing a hold and the compliance export
+answer `402`, and nothing is enforced. Listing and releasing holds still
+work. A license change applies without a restart.
+
+An active hold can name a person in `filter_resource_id` or `filter_actor`.
+A privacy erasure of that person then erases nothing and reports the hold,
+whatever the license says. A hold set in any tenant counts.
 
 Enforcement runs once at start and then every 24 hours. Set
 `RETENTION_ENFORCE_INTERVAL` to a duration such as `6h` to change that.
 
-Create a policy that keeps user entries for 180 days and archives them first.
-A super admin creates policies and holds:
+Create a policy that keeps sign-in entries for 180 days and archives them
+before it deletes them. A super admin creates policies and holds:
 
 <div class="paths">
 <div data-path="console">
 
 1. On **Insight > Audit log**, open **Retention and holds** and choose
    **New policy**.
-2. Leave **Event type** empty, enter `user` in **Resource type** and `180` in
-   **Keep for, in days**.
-3. Leave **Archive before deleting** on, which the form turns on for you.
-   Enter `default` in **Archive to** and `audit-archive/` in **Path prefix**.
-4. Choose **Create**. The page says **Policy created**, and the policy reads
-   **Every event on user**, kept for **6 months**, then **Archived to
-   default**.
+2. Enter `auth.login` in **Event type**, `user` in **Resource type** and
+   `180` in **Keep for, in days**.
+3. Turn on **Archive before deleting**.
+4. Enter `default` in **Archive to** and `audit-archive/` in **Path prefix**.
+5. Choose **Create**.
+
+The page says **Policy created**. The new row reads **auth.login on user**,
+kept for **6 months**, then **Archived to default**.
 
 </div>
 <div data-path="api">
 
-```bash
-curl -X POST http://localhost:3001/api/admin/retention-policies \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"event_type": "", "resource_type": "user", "retention_days": 180, "archival_enabled": true, "archival_path_prefix": "audit-archive/"}'
+1. Send the policy:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/retention-policies \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"event_type": "auth.login", "resource_type": "user", "retention_days": 180, "archival_enabled": true, "archival_path_prefix": "audit-archive/"}'
+   ```
+
+The answer is `201` with the policy:
+
+```json
+{
+  "id": "a11c0180-c550-477f-ad81-a24de06604a6",
+  "event_type": "auth.login",
+  "resource_type": "user",
+  "retention_days": 180,
+  "archival_enabled": true,
+  "archival_storage": "default",
+  "archival_path_prefix": "audit-archive/",
+  "tenant_id": "default",
+  "created_at": "2026-12-18T03:42:38.215068158Z",
+  "updated_at": "2026-12-18T03:42:38.215068208Z"
+}
 ```
 
-The answer is `201` with the policy, and `archival_storage` is `default`.
-
 </div>
 </div>
 
-`event_type` is the action. An empty `event_type` or `resource_type` matches
-everything. `retention_days` defaults to `365` when you leave it out. An
-explicit `0` deletes matching entries on the next run.
+- `event_type` is the action. An empty `event_type` or `resource_type`
+  matches everything.
+- Both are stored in lower case.
+- A tenant has one policy per event type and resource type. A second one
+  answers `409`.
+- `retention_days` defaults to `365` when you leave it out. An explicit `0`
+  deletes matching entries on the next run.
+- `archival_storage` defaults to `default`, and `archival_path_prefix` to
+  `audit-archives/`.
+- Archiving needs a storage backend. Without one, a policy that archives
+  answers `422`.
 
 Each archive is a CSV object under
-`<archival_path_prefix>/<event_type>/<time>/policy-<id>-<run id>.csv`, where
+`<archival_path_prefix>/<event_type>/<time>/policy-<id>-<run id>.csv`.
 `<time>` reads like `20261020-030000` in UTC. The run id keeps two runs in the
 same second from writing one object.
 
-Create a hold:
+Create a hold that keeps every entry on users:
 
 <div class="paths">
 <div data-path="console">
 
-On **Retention and holds**, choose **New hold**. Enter `Case 2026-114` in
-**Name** and `user` in **Resource type**, then choose **Create**. The form
-also filters on **Action**, **Resource id** and **Tenant**. A date range or an
-actor is set with the API.
+1. On **Retention and holds**, choose **New hold**.
+2. Enter `Case 2026-114` in **Name** and `user` in **Resource type**.
+3. Choose **Create**.
+
+The page says **Hold Case 2026-114 created**. The form also filters on
+**Action**, **Resource id** and **Tenant**. A date range or an actor is set
+with the API.
 
 </div>
 <div data-path="api">
 
-```bash
-curl -X POST http://localhost:3001/api/admin/legal-holds \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Case 2026-114", "filter_resource_type": "user", "filter_from": "2026-01-01T00:00:00Z"}'
+1. Send the hold. This one also sets `filter_from`, so it keeps only the
+   entries from 2026 onward:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/legal-holds \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"name": "Case 2026-114", "filter_resource_type": "user", "filter_from": "2026-01-01T00:00:00Z"}'
+   ```
+
+The answer is `201` with the hold:
+
+```json
+{
+  "id": "6aadc430-3b68-44b4-bab1-97508122c414",
+  "name": "Case 2026-114",
+  "description": "",
+  "filter_action": "",
+  "filter_resource_type": "user",
+  "filter_resource_id": "",
+  "filter_from": "2026-01-01T00:00:00Z",
+  "filter_tenant_id": "",
+  "tenant_id": "default",
+  "created_at": "2026-12-18T03:42:38.232654944Z",
+  "created_by": "59086821-48e8-48e8-bc9b-ed367570f029"
+}
 ```
 
 </div>
 </div>
 
-Holds filter on `filter_action`, `filter_resource_type`, `filter_resource_id`,
-`filter_actor`, `filter_from`, `filter_to` and `filter_tenant_id`. `name` is
-required. A removed hold keeps protecting its entries for 30 days. A
-`filter_resource_id` that is a UUID is stored in lower case and matches the id
-written in lower or upper case.
+- Holds filter on `filter_action`, `filter_resource_type`,
+  `filter_resource_id`, `filter_actor`, `filter_from`, `filter_to` and
+  `filter_tenant_id`. `name` is required.
+- `filter_tenant_id` takes the tenant's slug, such as `acme`. A tenant UUID
+  answers `422`.
+- A `filter_resource_id` that is a UUID is stored in lower case. It matches
+  the id written in lower or upper case.
+- A released hold leaves the list, but it keeps protecting its entries for 30
+  days.
 
 Run enforcement now:
 
 <div class="paths">
 <div data-path="console">
 
-On **Retention and holds**, choose **Enforce now**. The dialog asks **Enforce
-retention now?** and warns that it is not a dry run. Choose **Delete them**.
-The page reports how many policies ran and how many entries were deleted.
+1. On **Retention and holds**, choose **Enforce now**.
+2. The dialog asks **Enforce retention now?** and says it cannot be undone.
+   Choose **Delete them**.
+
+The page reports how many policies ran and how many entries were deleted,
+such as **Retention enforced across 2 policies. 0 entries were deleted.**
 
 </div>
 <div data-path="api">
 
-```bash
-curl -X POST http://localhost:3001/api/admin/retention/enforce \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{}'
-```
-
-Send `{"cleanup_only": true}` to delete without archiving. The answer lists
-each policy with `entries_archived`, `entries_deleted` and `elapsed`.
-
-</div>
-</div>
-
-Export what a hold preserves. Only the API does this on this release, with a
-super admin token in `TOKEN`. A hold made in the console works the same way.
-
-1. List the holds and copy the hold's `id` into `HOLD_ID`:
+1. Ask for a run:
 
    ```bash
-   HOLD_ID=$(curl -s http://localhost:3001/api/admin/legal-holds \
+   curl -X POST http://localhost:3001/api/admin/retention/enforce \
      -H "Authorization: Bearer $TOKEN" \
-     | jq -r '.data[] | select(.name == "Case 2026-114") | .id')
+     -H "Content-Type: application/json" \
+     -d '{}'
    ```
 
-2. Export it:
+The answer has one entry in `results` for each policy. This instance also had
+a policy on every `user` event:
+
+```json
+{
+  "policies_processed": 2,
+  "results": [
+    {"policy_id": "c9190594-4162-4494-9737-c75471ba9ae3", "event_type": "", "resource_type": "user", "entries_archived": 0, "entries_deleted": 0, "elapsed": "0s"},
+    {"policy_id": "a11c0180-c550-477f-ad81-a24de06604a6", "event_type": "auth.login", "resource_type": "user", "entries_archived": 0, "entries_deleted": 0, "elapsed": ""}
+  ],
+  "elapsed": "1.768357ms"
+}
+```
+
+Send `{"cleanup_only": true}` to delete without archiving.
+
+</div>
+</div>
+
+Export what a hold preserves. Only the API does this on this release, and it
+needs a super admin token in `TOKEN`. A hold made in the console works the
+same way.
+
+1. Copy the hold's `id` from the answer that created it. To find it later,
+   list the holds with `GET /api/admin/legal-holds`. Keep it in `HOLD_ID`:
+
+   ```bash
+   export HOLD_ID="<the id of the hold>"
+   ```
+
+2. Export the entries it matches:
 
    ```bash
    curl -X POST http://localhost:3001/api/admin/retention/compliance-export \
@@ -478,8 +641,15 @@ super admin token in `TOKEN`. A hold made in the console works the same way.
      -d "{\"legal_hold_id\": \"$HOLD_ID\", \"format\": \"csv\"}" -o hold.csv
    ```
 
-The answer is `200` with a CSV file of the entries the hold matches. A hold
-that matches no entry yet gives a file with the header line only.
+The answer is `200`. `hold.csv` holds the matching entries with full values,
+oldest first. Its first lines read:
+
+```text
+id,user_id,action,resource_type,resource_id,ip,user_agent,ts
+decc8d16-4f6c-4e07-b0bc-13e630c028dc,59086821-48e8-48e8-bc9b-ed367570f029,auth.login,user,59086821-48e8-48e8-bc9b-ed367570f029,10.39.0.4,curl/8.18.0,2026-12-17T14:34:41Z
+```
+
+A hold that matches no entry yet gives a file with the header line only.
 
 <details>
 <summary>Retention and hold routes</summary>
@@ -492,7 +662,9 @@ that matches no entry yet gives a file with the header line only.
 | `DELETE` | `/api/admin/retention-policies/{id}` | Super admin | Delete a policy. |
 | `GET` | `/api/admin/legal-holds` | Admin | List holds. |
 | `POST` | `/api/admin/legal-holds` | Super admin | Create a hold. |
-| `DELETE` | `/api/admin/legal-holds/{id}` | Super admin | Remove a hold. |
+| `DELETE` | `/api/admin/legal-holds/{id}` | Super admin | Release a hold. |
+| `GET` | `/api/admin/legal-holds/settings` | Super admin | Read the tenant's choice about data its holds cover. |
+| `PUT` | `/api/admin/legal-holds/settings` | Super admin | Change that choice. |
 | `POST` | `/api/admin/retention/enforce` | Super admin | Run enforcement now. |
 | `POST` | `/api/admin/retention/compliance-export` | Super admin | Export what a hold preserves. |
 
@@ -501,9 +673,10 @@ that matches no entry yet gives a file with the header line only.
 ## Stream the log to an outside sink
 
 With `audit-pro` on the same license as `audit`, a tenant streams each new
-entry to Splunk, Datadog or an HTTPS endpoint of its own, in order and about 10
-to 30 seconds after it is written. Streams already set up keep shipping after
-`audit-pro` lapses. See [Audit log streaming](audit-log-streaming.md).
+entry to Splunk, Datadog or an HTTPS endpoint of its own. Entries go out in
+order, about 10 to 30 seconds after they are written. Streams already set up
+keep shipping after `audit-pro` lapses. See
+[Audit log streaming](audit-log-streaming.md).
 
 ## Record and read from a flow
 
@@ -542,7 +715,8 @@ it.
 | `400` | `invalid filter parameters` | A list parameter is malformed, or `to` is not after `from`. |
 | `400` | `format must be 'json' or 'csv'` | Export or compliance export with another format. |
 | `400` | `'to' must be after 'from'` | Export range is reversed. |
-| `400` | `limit must be >= 0` | Export with a negative limit. |
+| `400` | `validation failed on field "limit": failed on 'min=0'` | Export with a negative limit. |
+| `400` | `s3 key must not be empty` | `export-all` to S3 without a `key`. |
 | `400` | `older_than must be RFC 3339 (e.g. 2024-01-01T00:00:00Z)` | Prune cutoff is not a timestamp. |
 | `400` | `older_than must not be later than now` | Prune cutoff is in the future. |
 | `400` | `previous_key must be 64 hexadecimal characters` | Rehash with a malformed old key. |
@@ -551,8 +725,14 @@ it.
 | `402` | `payment_required` | The license lapsed while the instance ran. |
 | `403` | `tenant context required for export` | Tenant export from a token with no tenant. |
 | `403` | `insufficient permissions` | A tenant admin called a super admin route, such as prune or `export-all`. |
-| `422` | `s3 bucket is not a valid bucket name` | The bucket name breaks S3 naming rules. |
-| `503` | `failed to load audit log`, `s3: upload failed` | The database or S3 did not answer. Retry. |
+| `409` | `failed to create retention policy` | The tenant already has a policy for that event type and resource type. |
+| `413` | `request body too large` | Rehash body over 1 KiB. |
+| `422` | `s3 bucket is not a valid bucket name` | The bucket name holds a character other than letters, digits, dots, underscores and hyphens. |
+| `422` | `archival needs a storage backend: configure one, or send archival_enabled false` | A policy archives, and the instance has no storage backend. |
+| `422` | `filter_tenant_id names the tenant by its slug, such as acme, not by its UUID` | A hold names its tenant by UUID. |
+| `503` | `failed to load audit log` | The database did not answer. Retry. |
+| `503` | `s3: upload failed` | No AWS credentials were found, or S3 refused or did not answer the upload. |
+| `503` | `s3: failed to create client` | The S3 export has no `region`, or the region is malformed. |
 
 ## Related
 

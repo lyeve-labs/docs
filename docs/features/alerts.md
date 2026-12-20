@@ -8,14 +8,18 @@ capability_of: cron
 
 > **Included free** on every install, with alerts by email. Slack, Discord, PagerDuty and signed webhook channels, a tenant's own error spike threshold and error events older than 30 days need a license with the `alerts-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
-Four features watch your instance and can tell people when something breaks: a
-[scheduled job](scheduled-jobs.md) that keeps failing, an
-[error](error-tracking.md) rate that spikes, a [log](logs.md) volume that
-passes a limit, and an [uptime probe](synthetic-monitoring.md) that goes down.
-Each one sends its alert to the channels you set on it. Email works on every
+Four features watch your instance and tell people when something breaks:
+
+- a [scheduled job](scheduled-jobs.md) that keeps failing
+- an [error](error-tracking.md) rate that spikes
+- a [log](logs.md) volume that passes a limit
+- an [uptime probe](synthetic-monitoring.md) that goes down
+
+Each one sends its alert to the channels you set on it. A channel is a place
+an alert goes, such as an email list or a Slack webhook. Email works on every
 install. With `alerts-pro`, the same alert also reaches Slack, Discord,
-PagerDuty or a webhook of yours that can check the alert came from your
-instance.
+PagerDuty or a webhook of yours. Your webhook can check that the alert came
+from your instance.
 
 :::caution[Beta]
 The paid channels are in beta. They work as this page describes, and their
@@ -45,10 +49,10 @@ fields can still change before they are marked stable.
 
 | What is watched | When it alerts | Where you set the channels | Who sets them |
 |---|---|---|---|
-| A scheduled job | After a number of failed runs in a row that you choose, from 1 to 100. The first run that works sends a recovery notice. | The job's `alerts` object | The job's tenant admin |
-| Error spikes | When the tenant's error count over the last five minutes stands well above the six windows before it. At most one alert every 15 minutes per tenant. | `PUT /api/admin/error-tracking/alert-settings` | The tenant's admin |
+| A scheduled job | After a number of failed runs in a row that you choose, from 1 to 100. The first run that works sends a recovery notice. | The job's `alerts` object | An admin of the job's tenant |
+| Error spikes | When the tenant's error count over the last five minutes stands well above the six windows before it. At most one alert every 15 minutes per tenant. | `PUT /api/admin/error-tracking/alert-settings` | An admin of the tenant |
 | Log volume | When the entries a rule watches pass its `max_count` within its window. At most once per `cooldown`. | Each rule's `channels` | A super admin |
-| An uptime probe | When the probe raises an alert after repeated failures. The next passing run sends a recovery notice. | `PUT /api/admin/synthetic-monitoring/probes/{id}/alert-channels` | The probe's tenant admin |
+| An uptime probe | When the probe raises an alert after repeated failures, three by default. The next passing run sends a recovery notice. | `PUT /api/admin/synthetic-monitoring/probes/{id}/alert-channels` | An admin of the probe's tenant |
 
 Every alert also stays where its feature keeps it: the job's history, the
 error alert list, the live log tail and the probe's alert list. Those need no
@@ -60,48 +64,56 @@ channel and no license.
 | Slack | `slack_url` | `alerts-pro` | `{"text": "..."}` on a Slack incoming webhook. |
 | Discord | `discord_url` | `alerts-pro` | `{"content": "..."}` on a Discord webhook. |
 | PagerDuty | `pagerduty_routing_key` | `alerts-pro` | An event on the PagerDuty Events API v2. |
-| Your webhook | `webhook_url` | `alerts-pro` | A signed JSON body, below. |
+| Your webhook | `webhook_url` | `alerts-pro` | A signed JSON body, described below. |
 
-Every surface takes the same channel fields, so a setting you write for one
-works on the others.
+Every watched feature takes the same channel fields, so a setting you write
+for one works on the others.
 
 ## In the console
 
-Each watched feature has its own channel form in LyEve Console, with the same
-five fields: **Email**, **Slack webhook URL**, **Discord webhook URL**,
-**HTTPS webhook URL** and **PagerDuty routing key**.
+Each watched feature has its own channel form in LyEve Console. Every form
+has the same five fields: **Email**, **Slack webhook URL**,
+**Discord webhook URL**, **HTTPS webhook URL** and **PagerDuty routing key**.
 
 | What is watched | Where to open it |
 |---|---|
-| A scheduled job | **Operations > Scheduled jobs**, under **Failure alerts** in the job's form, with **Alert after this many failures in a row**. |
-| Error spikes | **Insight > Observability > Errors**, then **Spike alerts**. With `alerts-pro`, **What counts as a spike** sets a **Default** or **Custom** threshold. |
+| A scheduled job | **Operations > Scheduled jobs**. The job's form has **Failure alerts**, with **Alert after this many failures in a row**. |
+| Error spikes | **Insight > Observability > Errors**, then **Spike alerts**. With `alerts-pro`, **Threshold** under **What counts as a spike** switches between **Default** and **Custom**. |
 | Log volume | **Insight > Logs**, then **Volume alerts**. Each rule from **New rule** has its own **Channels**. |
-| An uptime probe | **Insight > Observability > Synthetic monitoring**, then **Notice channels** on the probe's row. |
+| An uptime probe | **Insight > Observability > Synthetic monitoring**, then the bell button, **Notice channels**, on the probe's row. |
 
-![The Spike alerts page on an install without alerts-pro: two addresses in Email, then Not enabled on this instance above the empty Slack, Discord, HTTPS webhook and PagerDuty fields.](images/alerts.png)
+![The Spike alerts page with two addresses in Email and a Slack webhook URL typed in, above the empty Discord, HTTPS webhook and PagerDuty fields.](images/alerts.png)
 
 ## Try it
 
-For the console steps, you are signed in to the console as a super admin.
-For the API steps, you need an admin token in `TOKEN`. The
+For the console steps, sign in to the console as a super admin. Only a super
+admin sees **Scheduled jobs** in the menu. For the API steps, you need an
+admin token in `TOKEN`. The
 [quickstart](../getting-started/quickstart.md#3-sign-in) shows how to get one.
+
 Email needs a working [email](email.md) transport. Without one, the email
 channel is skipped and everything else still works.
 
 **1. Create a job that fails on every run and emails you after the second
 failure.**
 
+The job calls `https://httpbin.org/status/500`, a public test address that
+always answers `500`.
+
 <div class="paths">
 <div data-path="console">
 
-Console v0.25.0 cannot run a job on demand, so this job runs every minute.
+The console cannot run a job on demand, so this job runs every minute.
 
 1. Open **Operations > Scheduled jobs** and choose **New job**.
-2. Enter `always-fails` in **Name**, `* * * * *` in **Cron schedule** and
-   `https://httpbin.org/status/500` in **Endpoint URL**.
-3. Under **Failure alerts**, enter `you@example.com` in **Email** and `2` in
-   **Alert after this many failures in a row**.
-4. Choose **Create**.
+2. Enter `always-fails` in **Name**.
+3. Enter `* * * * *` in **Cron schedule**. That means every minute.
+4. Enter `https://httpbin.org/status/500` in **Endpoint URL**.
+5. Under **Failure alerts**, enter your address in **Email**.
+6. Enter `2` in **Alert after this many failures in a row**.
+7. Choose **Create**.
+
+The job joins the list, and **Last run** reads **Never**.
 
 </div>
 <div data-path="api">
@@ -118,7 +130,14 @@ curl -X POST http://localhost:3001/api/admin/cron/jobs \
       }'
 ```
 
-The answer is `201`. Copy its `id` into `JOB_ID`.
+The answer is `201` with the new job:
+
+```json
+{"id": "4b98bf2a-edb4-4098-9112-0c9e3fe23fa1", "tenant_id": "default", "name": "always-fails", "schedule": "0 3 * * *", "endpoint": "https://httpbin.org/status/500", "enabled": true, "created_at": "2026-12-17T16:36:56.503243Z", "updated_at": "2026-12-17T16:36:56.503243Z", "alerts": {"email": ["you@example.com"], "failure_threshold": 2}, "consecutive_failures": 0}
+```
+
+Copy its `id` into `JOB_ID`. The schedule `0 3 * * *` runs once a day at
+03:00, so the next step runs the job by hand.
 
 </div>
 </div>
@@ -128,8 +147,8 @@ The answer is `201`. Copy its `id` into `JOB_ID`.
 <div class="paths">
 <div data-path="console">
 
-Wait two minutes. The job runs at the start of each minute, and **Last run**
-shows a cross after each failed run.
+Wait two minutes. The job runs at the start of each minute. After each
+failed run, **Last run** shows a red cross beside the time.
 
 </div>
 <div data-path="api">
@@ -141,8 +160,16 @@ curl -X POST http://localhost:3001/api/admin/cron/jobs/$JOB_ID/trigger \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-Each answer is `202`. After the second run, `consecutive_failures` on
-`GET /api/admin/cron/jobs/$JOB_ID` is `2`.
+Each answer is `202` with `{"message": "job triggered"}`. The run itself
+takes a few seconds. Read the job afterward with
+`GET /api/admin/cron/jobs/$JOB_ID`:
+
+```json
+{"last_status": "error", "consecutive_failures": 2, "alerts": {"email": ["you@example.com"], "failure_threshold": 2}}
+```
+
+`consecutive_failures` counts the failed runs since the last one that worked.
+The answer also carries the job's other fields, as in step 1.
 
 </div>
 </div>
@@ -150,17 +177,22 @@ Each answer is `202`. After the second run, `consecutive_failures` on
 After the second failure the email arrives with the subject
 `Cron job "always-fails" failed 2 runs in a row. The endpoint answered 500.`
 
-**3. Ask whether this install may add a paid channel.**
+**3. Check whether this install may add a paid channel.**
 
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Observability > Errors** and choose **Spike alerts**. On an
-install without `alerts-pro`, the page says **Not included in your license**
-above the Slack, Discord, HTTPS webhook and PagerDuty fields, and those fields
-take no input. On the job, choose **Edit** and enter a Slack URL in
-**Slack webhook URL**. Saving says **This needs alerts-pro**, and nothing is
-changed.
+1. Open **Insight > Observability > Errors** and choose **Spike alerts**.
+2. Look below **Email**. On an install without `alerts-pro`, a badge reads
+   **Not included in your license**. The empty Slack, Discord, HTTPS webhook
+   and PagerDuty fields below it take no input.
+3. Open **Operations > Scheduled jobs**. Choose the pencil button on the
+   `always-fails` row to edit the job.
+4. Enter a Slack URL in **Slack webhook URL** and choose **Save**.
+
+Without `alerts-pro`, the form shows **Not included in your license** with
+**Your license does not include this. Nothing was changed.** With the
+license, the job saves.
 
 </div>
 <div data-path="api">
@@ -170,12 +202,14 @@ curl http://localhost:3001/api/admin/error-tracking/alert-settings \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+On an install licensed for `alerts-pro` the answer is:
+
 ```json
-{"channels": {}, "spike_min_count": null, "spike_z_score": null, "defaults": {"spike_min_count": 10, "spike_z_score": 2.5}, "licensed": false, "free_event_window_days": 30}
+{"channels": {}, "spike_min_count": null, "spike_z_score": null, "defaults": {"spike_min_count": 10, "spike_z_score": 2.5}, "licensed": true, "free_event_window_days": 30}
 ```
 
-`licensed` is `false` on an install without `alerts-pro`. Adding a Slack
-URL to the job now answers `402` naming `feature:alerts-pro`, and the job
+`licensed` is `false` on an install without `alerts-pro`. There, adding a
+Slack URL to the job answers `402` naming `feature:alerts-pro`, and the job
 keeps its email alert.
 
 </div>
@@ -186,8 +220,11 @@ keeps its email alert.
 <div class="paths">
 <div data-path="console">
 
-Choose **Delete** on the job's row and confirm. Its schedule stops and its
-run history goes with it.
+1. Choose the trash button on the `always-fails` row.
+2. Choose **Delete** in the dialog.
+
+The page says **Job deleted.** The schedule stops, and the run history is
+deleted with the job.
 
 </div>
 <div data-path="api">
@@ -197,7 +234,7 @@ curl -X DELETE http://localhost:3001/api/admin/cron/jobs/$JOB_ID \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `204`.
+The answer is `204` with no body.
 
 </div>
 </div>
@@ -205,7 +242,9 @@ The answer is `204`.
 ## Alert on a failing job
 
 Send `alerts` in the body of any route that creates or updates a job:
-`POST` and `PUT` on `/api/admin/cron/jobs` and on `/api/admin/jobs`.
+`POST` and `PUT` on `/api/admin/cron/jobs` and on `/api/admin/jobs`. For
+example, this part of a body sends to email, Slack and PagerDuty after three
+failures:
 
 ```json
 {
@@ -224,8 +263,8 @@ Send `alerts` in the body of any route that creates or updates a job:
 | `failure_threshold` | Failed runs in a row before the alert, from 1 to 100. | `1` |
 
 - A run fails when the endpoint answers `400` or above, or cannot be reached.
-- Each channel hears once per streak of failures, not once per failed run,
-  and the first run that works sends the recovery notice to the same channels.
+- Each channel hears once per streak of failures, not once per failed run.
+  The first run that works sends the recovery notice to the same channels.
 - An update that leaves `alerts` out keeps the job's current setting.
   `"alerts": null`, or an object naming no channel, removes them.
 
@@ -233,20 +272,23 @@ The line a chat channel receives reads
 `Cron job "nightly-export" failed 3 runs in a row. The endpoint answered 500.`,
 or `Cron job "nightly-export" recovered after 3 failed runs in a row.`
 
-With `alerts-pro`, the same alert can go to a signed webhook of yours:
+With `alerts-pro`, the same alert can go to a signed webhook of yours. Use
+your endpoint's `https://` address in place of
+`https://hooks.example.com/lyeve-alerts`. The address must resolve to a
+public host, or the save answers `422`.
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Operations > Scheduled jobs** and choose **New job**, or **Edit** on
-   a job's row.
-2. Under **Failure alerts**, enter your endpoint's `https://` address in
-   **HTTPS webhook URL**, and the count in
-   **Alert after this many failures in a row**.
-3. Choose **Create**, or **Save** on an existing job.
+1. Open **Operations > Scheduled jobs**. Choose **New job**, or the pencil
+   button on a job's row.
+2. Under **Failure alerts**, enter your endpoint's address in
+   **HTTPS webhook URL**.
+3. Enter the count in **Alert after this many failures in a row**.
+4. Choose **Create**, or **Save** on an existing job.
 
 A dialog, **Alert signing secret**, shows the secret the job signs its alerts
-with. Copy it to your endpoint then, because it is not shown again. The next
+with. Copy it to your endpoint now, because it is not shown again. The next
 failure that reaches the count posts a signed `cron.job.failed` call to the
 address.
 
@@ -265,9 +307,19 @@ curl -X POST http://localhost:3001/api/admin/cron/jobs \
       }'
 ```
 
-The answer is `201` and carries `alert_signing_secret` once. Its `alerts`
-shows the URL masked and `"webhook_signed": true`. Copy its `id` into
-`JOB_ID`. The schedule runs once a day, so trigger the job twice instead of
+The answer is `201`. These fields are the ones that matter here:
+
+```json
+{"alerts": {"webhook_url": "https://hooks.example.com/...erts", "webhook_signed": true, "failure_threshold": 2}, "alert_signing_secret": "d97eaa06..."}
+```
+
+- `alert_signing_secret` is the secret, 64 hex characters, in this answer
+  only. Store it with your endpoint.
+- `webhook_url` comes back masked, and `webhook_signed` says the job signs
+  its calls.
+
+The answer also carries the job's other fields, as in step 1. Copy its `id`
+into `JOB_ID`. The schedule runs once a day, so run the job twice instead of
 waiting two days. Each call answers `202`:
 
 ```bash
@@ -275,10 +327,10 @@ curl -X POST http://localhost:3001/api/admin/cron/jobs/$JOB_ID/trigger \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-After the second failed run the endpoint gets:
+After the second failed run, your endpoint gets:
 
 ```json
-{"event": "cron.job.failed", "job_id": "5a6a7018-e851-4d76-97a5-c6f14e4ad526", "job_name": "always-fails", "tenant_id": "default", "status_code": 500, "error": "endpoint returned 500", "consecutive_failures": 2, "time": "2026-10-23T17:31:12.354501984Z"}
+{"event": "cron.job.failed", "job_id": "ff562196-4361-4c7c-b59c-24cb30b5c80f", "job_name": "always-fails", "tenant_id": "default", "status_code": 500, "error": "endpoint returned 500", "consecutive_failures": 2, "time": "2026-12-17T16:38:35.85761Z"}
 ```
 
 The first run that works sends `cron.job.recovered` to the same address.
@@ -296,9 +348,12 @@ Each tenant sets where its spike alerts go.
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Observability > Errors** and choose **Spike alerts**. Enter
-`ops@example.com` in **Email**, one address per line or comma, and choose
-**Save**. The page says **Spike alerts saved.**
+1. Open **Insight > Observability > Errors** and choose **Spike alerts**.
+2. Enter `ops@example.com` in **Email**. Separate several addresses with a
+   comma or a new line.
+3. Choose **Save**.
+
+The page says **Spike alerts saved.**
 
 </div>
 <div data-path="api">
@@ -310,9 +365,13 @@ curl -X PUT http://localhost:3001/api/admin/error-tracking/alert-settings \
   -d '{"channels": {"email": ["ops@example.com"]}}'
 ```
 
-The answer is the setting, as `GET` on the same path returns it:
-`channels`, the tenant's own thresholds (`null` for the default), the
-`defaults`, `licensed` and `free_event_window_days`.
+The answer is `200` with the setting, as `GET` on the same path returns it:
+
+```json
+{"channels": {"email": ["ops@example.com"]}, "spike_min_count": null, "spike_z_score": null, "defaults": {"spike_min_count": 10, "spike_z_score": 2.5}, "licensed": true, "free_event_window_days": 30}
+```
+
+A `null` threshold means the tenant uses the value in `defaults`.
 
 </div>
 </div>
@@ -335,15 +394,18 @@ With `alerts-pro`, set a threshold of the tenant's own:
 <div data-path="console">
 
 1. Open **Insight > Observability > Errors** and choose **Spike alerts**.
-2. Under **What counts as a spike**, pick **Custom** in **Threshold**.
-3. Enter `5` in **Minimum errors in a window** and `3` in **Z-score**, then
-   choose **Save**. The page says **Spike alerts saved.**
+2. Under **What counts as a spike**, choose **Custom** in **Threshold**.
+3. Enter `5` in **Minimum errors in a window**.
+4. Enter `3` in **Z-score**.
+5. Choose **Save**.
 
-A new **HTTPS webhook URL** saved on the same form opens a
-**Webhook signing secret** dialog first, with the secret shown once, and the
-field then reads **Signed**.
+The page says **Spike alerts saved.**
 
-![The What counts as a spike part of the Spike alerts page on an install licensed for alerts-pro, with the Custom threshold picked, 5 minimum errors in a window and a z-score of 3.](images/alerts-threshold.png)
+A new **HTTPS webhook URL** saved on the same form first opens a
+**Webhook signing secret** dialog, with the secret shown once. The field then
+shows a **Signed** badge.
+
+![The What counts as a spike card on the Spike alerts page, with Custom chosen in Threshold, 5 in Minimum errors in a window and 3 in Z-score.](images/alerts-threshold.png)
 
 </div>
 <div data-path="api">
@@ -355,11 +417,16 @@ curl -X PUT http://localhost:3001/api/admin/error-tracking/alert-settings \
   -d '{"spike_min_count": 20, "spike_z_score": 3.5}'
 ```
 
-The answer is `200` with `"spike_min_count": 20` and `"spike_z_score": 3.5`
-beside the `defaults`. A z-score of `30` answers `422` with
-`spike_z_score must be null or a number from 0.5 to 20`. A new `webhook_url` in
-`channels` answers `webhook_signing_secret` once, and sending the masked URL
-back answers none.
+The answer is `200`:
+
+```json
+{"channels": {"email": ["ops@example.com"]}, "spike_min_count": 20, "spike_z_score": 3.5, "defaults": {"spike_min_count": 10, "spike_z_score": 2.5}, "licensed": true, "free_event_window_days": 30}
+```
+
+A z-score of `30` answers `422` with
+`spike_z_score must be null or a number from 0.5 to 20`. A new `webhook_url`
+in `channels` adds `webhook_signing_secret` to the answer once. Sending the
+masked URL back keeps the secret and answers none.
 
 </div>
 </div>
@@ -372,23 +439,31 @@ configuration and send on every install.
 ## Alert on log volume
 
 A super admin writes the volume rules, and each rule carries its own
-channels.
+channels. A new install lists two starting rules: **ERROR entries** past
+**100 in 5m**, which is on, and **All entries** past **10,000 in 1h**, which
+is off.
 
 <div class="paths">
 <div data-path="console">
 
 1. Open **Insight > Logs** and choose **Volume alerts**, then **New rule**.
-2. Keep `ERROR` in **Level**, enter `100` in **Ceiling** and `5m` in
-   **Window**. Leave **Tenant** empty to count every tenant's entries.
-3. Under **Channels**, enter `ops@example.com` in **Email** and choose
-   **Create**.
+2. Keep `ERROR` in **Level**.
+3. Enter `100` in **Ceiling**, the entry count that fires the rule.
+4. Enter `5m` in **Window**, the span the entries are counted over.
+5. Leave **Tenant** empty to count every tenant's entries.
+6. Under **Channels**, enter `ops@example.com` in **Email**.
+7. Choose **Create**.
 
-The rule joins the list as `ERROR entries 100 in 5m`. **Cooldown**, below the
-list, sets the quiet time after a rule fires, such as `10m`, with its own
-**Save**.
+The rule joins the list. It reads **ERROR entries** under **Watches**,
+**100 in 5m** under **Fires past** and **1 email** under **Channels**.
+
+The **Cooldown** card below the list sets
+**Quiet time after a rule fires**, such as `10m`. It has its own **Save**.
 
 </div>
 <div data-path="api">
+
+`PUT` replaces every rule, so send each rule you want to keep:
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/logging/alerts \
@@ -407,6 +482,12 @@ curl -X PUT http://localhost:3001/api/admin/logging/alerts \
       }'
 ```
 
+The answer is `200` with the rules as stored:
+
+```json
+{"thresholds": [{"id": "errors", "level": "ERROR", "max_count": 100, "window": "5m", "enabled": true, "channels": {"email": ["ops@example.com"]}}], "cooldown": "10m", "licensed": true}
+```
+
 </div>
 </div>
 
@@ -417,28 +498,30 @@ curl -X PUT http://localhost:3001/api/admin/logging/alerts \
   counts every tenant's.
 - Every firing also reaches the live log tail as an `ALERT` entry.
 
-`POST /api/admin/logging/alerts` adds a single rule, and
-`GET`, `PUT` and `DELETE /api/admin/logging/alerts/{id}` handle one rule at a time.
-`GET /api/admin/logging/alerts` answers `licensed` beside the rules. A super
-admin reads every rule. A tenant admin reads only the rules scoped to their
-own tenant, with each email address shortened. [Logs](logs.md#watch-log-volume)
-covers the rule fields.
+`POST /api/admin/logging/alerts` adds a single rule.
+`GET`, `PUT` and `DELETE /api/admin/logging/alerts/{id}` handle one rule at a
+time. `GET /api/admin/logging/alerts` answers `licensed` beside the rules. A
+super admin reads every rule. A tenant admin reads only the rules scoped to
+their own tenant, with each email address shortened.
+[Logs](logs.md#watch-log-volume) covers the rule fields.
 
 ## Alert when a probe goes down
 
-Each probe has its own channels.
+Each probe has its own channels. The steps use a probe named `Public site`.
+Use the name of one of your probes.
 
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Observability > Synthetic monitoring** and choose
-**Notice channels** on the probe's row. Enter `ops@example.com` in **Email**
-and choose **Save**.
+1. Open **Insight > Observability > Synthetic monitoring**.
+2. Choose the bell button, **Notice channels**, on the probe's row.
+3. Enter `ops@example.com` in **Email**.
+4. Choose **Save**.
 
 </div>
 <div data-path="api">
 
-Look up the probe's id by its name, here `Public site`:
+Look up the probe's id by its name:
 
 ```bash
 PROBE_ID=$(curl -s http://localhost:3001/api/admin/synthetic-monitoring/probes \
@@ -455,49 +538,56 @@ curl -X PUT http://localhost:3001/api/admin/synthetic-monitoring/probes/$PROBE_I
   -d '{"email": ["ops@example.com"]}'
 ```
 
-The body is the channels object itself, or `null` to clear it. The answer,
-like `GET` on the same path, carries `channels` and `licensed`.
+The body is the channels object itself, or `null` to clear it. The answer is
+`200`, the same as `GET` on the path returns:
+
+```json
+{"channels": {"email": ["ops@example.com"]}, "licensed": true}
+```
 
 </div>
 </div>
 
 When the probe raises an alert, the channels receive
-`Probe "Public site" is down: 3 failed checks in a row.`, and the first
-passing run after that resolves the alert and sends
-`Probe "Public site" recovered.`
+`Probe "Public site" is down: 3 failed checks in a row.` The first passing
+run after that resolves the alert and sends `Probe "Public site" recovered.`
 
 ## Rules every channel follows
 
 - Every URL must be an absolute `https://` URL of at most 2,048 characters.
-  One that points at a private, loopback or link-local address, or at a name
-  that resolves to one, answers `422` when you save it, and every delivery
-  checks again.
+- A URL that points at a private, loopback or link-local address answers
+  `422` when you save it. So does a name that resolves to one, or a name that
+  does not resolve. Every delivery checks the address again.
 - A PagerDuty routing key is the 32-character integration key of an Events
   API v2 integration.
-- The URLs and the routing key are credentials, so they are encrypted at rest
+- The URLs and the routing key are credentials. They are encrypted at rest
   and masked in every answer, keeping the host and the last four characters.
-  Storing one needs `ENCRYPTION_KEY`. Email addresses are stored readable, so
-  a privacy erasure request finds them.
+  Storing one needs `ENCRYPTION_KEY`.
+- Email addresses are stored readable, so a privacy erasure request finds
+  them.
 - Sending a masked value back keeps the stored one, so a form that resends
   what it read changes nothing.
 - A Slack, Discord, PagerDuty or webhook delivery that fails is retried once.
-  A channel that still cannot be reached misses that alert, and the other
+  A channel that still cannot be reached misses that alert. The other
   channels still receive theirs.
 
 ## Verify a webhook alert
 
-The write that sets a new `webhook_url` answers its signing secret once:
-`alert_signing_secret` on a job, `webhook_signing_secret` on the other three.
-An unchanged URL keeps its secret, and a new URL gets a new one. Each call to
-the webhook carries:
+The write that sets a new `webhook_url` answers its signing secret once.
+It is `alert_signing_secret` on a job and `webhook_signing_secret` on the
+other three. An unchanged URL keeps its secret, and a new URL gets a new one.
+Each call to the webhook carries two headers:
 
 | Header | Value |
 |---|---|
 | `X-Lyeve-Timestamp` | Unix seconds |
 | `X-Lyeve-Signature` | `sha256=` and the hex HMAC-SHA256 of the timestamp, a `.` and the raw body, keyed with the signing secret |
 
-Recompute the signature over the raw body before you parse it, compare in
-constant time, and refuse a timestamp more than a few minutes old.
+To check a call:
+
+1. Recompute the signature over the raw body before you parse it.
+2. Compare it with the header in constant time.
+3. Refuse a timestamp more than a few minutes old.
 
 | `event` | Other fields |
 |---|---|
@@ -506,33 +596,39 @@ constant time, and refuse a timestamp more than a few minutes old.
 | `logging.volume.exceeded` | `rule_id`, `level`, `tenant_id`, `plugin`, `window`, `count`, `max_count`, `exceeded_by`, `time` |
 | `synthetic.probe.down`, `synthetic.probe.recovered` | `probe_id`, `probe_name`, `probe_type`, `tenant_id`, `consecutive_failures`, `error`, `time` |
 
-A field with no value is left out.
+A job, log or probe event leaves out a field with no value. A spike event
+always carries every field.
 
 ## PagerDuty incidents
 
 A failing job and a probe that goes down each open one incident, and their
-recovery resolves it. An error spike opens one incident per tenant and a log
-volume rule one per rule, so repeated alerts fold into the open incident.
-Resolve those in PagerDuty.
+recovery resolves it. An error spike opens one incident per tenant, and a log
+volume rule one per rule. Repeated alerts fold into the open incident.
+Resolve spike and log volume incidents in PagerDuty.
 
 ## A license from before Alerts Pro
 
-Before these alerts covered errors, logs and probes, they were sold for
-scheduled jobs alone as Cron Failure Alerts, and a license bought then carries
-the name `cron-pro`. The engine accepts `cron-pro` as `alerts-pro` through the
-next minor release, so that license opens every channel on this page. A
-license issued now carries `alerts-pro` in its place.
+A license bought when these alerts covered scheduled jobs alone may carry the
+name `cron-pro`. The engine accepts `cron-pro` as `alerts-pro`, so that
+license opens every channel on this page. A license issued now carries
+`alerts-pro` in its place.
 
 ## If the license lapses
 
 Channels set while the license was active keep sending, so you keep hearing
-about problems. Changing the email list, removing a channel, clearing a
-threshold and sending back the stored setting stay free. Adding or changing a
-Slack, Discord, PagerDuty or webhook channel, or setting a spike threshold,
-needs `alerts-pro` again. Error event reads go back to the last 30 days, and
-the lapse deletes nothing. A super admin can also withhold `alerts-pro` from
-one tenant, as [Tenants](tenants.md#choose-what-each-tenant-may-use)
-describes, and that tenant then meets the same `402`.
+about problems. These changes stay free:
+
+- changing the email list
+- removing a channel
+- clearing a threshold
+- sending back the stored setting
+
+Adding or changing a Slack, Discord, PagerDuty or webhook channel, or setting
+a spike threshold, needs `alerts-pro` again. Error event reads go back to the
+last 30 days, and the lapse deletes nothing. A super admin can also withhold
+`alerts-pro` from one tenant, as
+[Tenants](tenants.md#choose-what-each-tenant-may-use) describes. That tenant
+then meets the same `402`.
 
 ## Errors
 
@@ -543,14 +639,19 @@ describes, and that tenant then meets the same `402`.
 | `422` | `invalid alert channels: at most 10 email recipients` | Too many addresses. |
 | `422` | `invalid alert channels: "<value>" is not an email address` | An address does not parse. |
 | `422` | `invalid alert channels: slack_url must be an absolute https:// URL` | A URL is not `https://`. The message names the field. |
-| `422` | `invalid alert channels: webhook_url must point to a public address this instance sends to` | The URL points at a private address. |
+| `422` | `invalid alert channels: webhook_url must point to a public address this engine sends to` | The URL points at a private address, or its name does not resolve. |
 | `422` | `invalid alert channels: pagerduty_routing_key must be the 32 character key of an Events API v2 integration` | The routing key has the wrong shape. |
 | `422` | `... is a masked value that is not stored here, so send the whole value` | A masked value that does not match the stored one. |
 | `422` | `spike_min_count must be null or a whole number from 1 to 1000000`, `spike_z_score must be null or a number from 0.5 to 20` | A spike threshold is out of range. |
 | `503` | `alert channels other than email cannot be stored right now` | The instance has no `ENCRYPTION_KEY`. Email still saves. |
 
-A body that breaks a rule answers `422` before the license is read, so fix the
-fields first. The 402 body in full:
+With the [web application firewall](web-application-firewall.md) on, a URL
+with a private IP address written in it can answer `403` with
+`request blocked by WAF` before these checks run.
+
+A malformed field answers `422` before the license is read, so fix the
+fields first. The check that a URL reaches a public address runs after the
+license check. The 402 body in full:
 
 ```json
 {"error": "payment_required", "plugin": "cron", "feature": "feature:alerts-pro", "upgrade_url": ""}

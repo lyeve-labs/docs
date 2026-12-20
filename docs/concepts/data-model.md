@@ -21,39 +21,110 @@ shape, such as one blog post. This page builds a small blog, a `post` that belon
 
 ## Content types
 
-Build a content type in LyEve Console's **Schema builder**, or send its definition to
-`POST /api/admin/schemas`. The blog needs two. The author comes first, because the post
-points at it:
+The blog needs two content types. Create the author first, because the post points at it.
 
-```json
-{
-  "name": "author",
-  "display_name": "Author",
-  "fields": [
-    { "name": "name", "field_type": "text", "required": true },
-    { "name": "email", "field_type": "email", "unique": true }
-  ]
-}
-```
+A definition sent to the Engine API under a name your tenant already holds replaces that
+definition. The console refuses a new content type whose name is taken. If your tenant
+already has an `author` or a `post`, try the blog on a tenant without them.
 
-```json
-{
-  "name": "post",
-  "display_name": "Post",
-  "with_draft_publish": true,
-  "with_soft_delete": true,
-  "fields": [
-    { "name": "title", "field_type": "text", "required": true, "indexed": true },
-    { "name": "body", "field_type": "rich_text" },
-    { "name": "published_on", "field_type": "date" },
-    { "name": "author", "field_type": "relation", "relation_to": "author", "relation_type": "belongs_to" }
-  ]
-}
-```
+<div class="paths">
+<div data-path="console">
+
+1. In the sidebar, open **Schema builder** and choose **New content type**.
+2. Type `Author` in **Display name** and `author` in **Machine name**.
+3. Choose **Add field**. Name it `name`, keep the type `text` and tick **Req**.
+4. Choose **Add field** again. Name it `email` and set its type to `email`.
+5. Choose **Save**. A **Saved Author** notice appears, and Author joins the
+   **Content types** list.
+6. Choose **New content type** again. Type `Post` in **Display name** and `post` in
+   **Machine name**.
+7. Under **Table settings**, tick **Draft and publish** and **soft_delete**.
+8. Add the fields `title` (`text`, with **Req** and **Idx** ticked), `body` (`rich_text`)
+   and `published_on` (`date`).
+9. Choose **Add relation** and name it `author`. Keep **Belongs to one** under
+   **Relation**, and set **Target content type** to Author.
+10. Choose **Save**. A **Saved Post** notice appears, and Post joins the list.
+
+    ![The schema builder with the Post content type saved. The author field is a relation, Belongs to one is selected under Relation, and Target content type is set to Author.](images/data-model-post-relation.png)
+
+The schema builder has no switch for **unique** on the current release. Send the author's
+definition with the Engine API to make `email` unique.
+
+</div>
+<div data-path="api">
+
+You need an admin token in `TOKEN`. Step 3 of the
+[quickstart](../getting-started/quickstart.md#3-sign-in) shows how to get one.
+
+1. Send the author's definition to `POST /api/admin/schemas`:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/schemas \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "name": "author",
+       "display_name": "Author",
+       "fields": [
+         { "name": "name", "field_type": "text", "required": true },
+         { "name": "email", "field_type": "email", "unique": true }
+       ]
+     }'
+   ```
+
+   The engine answers `200` with the saved definition. It adds the `id` field, and
+   `version` changes on every save:
+
+   ```json
+   {"name":"author","display_name":"Author","fields":[{"name":"id","field_type":"uid","required":true,"unique":true,"indexed":true,"system":true},{"name":"name","field_type":"text","required":true,"unique":false,"indexed":false},{"name":"email","field_type":"email","required":false,"unique":true,"indexed":false}],"version":"03bbc56a358b94f4e91e1a9b0f1659a0"}
+   ```
+
+2. Send the post's definition:
+
+   ```bash
+   curl -X POST http://localhost:3001/api/admin/schemas \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "name": "post",
+       "display_name": "Post",
+       "with_draft_publish": true,
+       "with_soft_delete": true,
+       "fields": [
+         { "name": "title", "field_type": "text", "required": true, "indexed": true },
+         { "name": "body", "field_type": "rich_text" },
+         { "name": "published_on", "field_type": "date" },
+         { "name": "author", "field_type": "relation", "relation_to": "author", "relation_type": "belongs_to" }
+       ]
+     }'
+   ```
+
+   The answer lists the fields you sent plus two the engine adds. `id` holds each entry's id,
+   and `author_id` holds the id of the author a post links to:
+
+   ```json
+   {
+     "name": "post",
+     "fields": [
+       {"name":"author","field_type":"relation","required":false,"unique":false,"indexed":false,"relation_to":"author","relation_type":"belongs_to"},
+       {"name":"author_id","field_type":"uid","required":false,"unique":false,"indexed":true,"system":true}
+     ],
+     "with_soft_delete": true,
+     "with_draft_publish": true
+   }
+   ```
+
+   The full answer also lists `id`, `title`, `body` and `published_on`, with the
+   `display_name` and a new `version`.
+
+</div>
+</div>
+
+These keys make up a definition:
 
 | Key | Meaning |
 |---|---|
-| `name` | Letters, digits and `_`, starting with a letter or `_`, at most 63 characters. Any other name answers `422` and changes nothing. A new name that differs only in case from one your tenant already holds, such as `Post` beside `post`, answers `409`. |
+| `name` | The machine name. Letters, digits and `_`, starting with a letter or `_`, at most 63 characters. Any other name answers `422` and changes nothing. A name that differs only in case from one your tenant holds, such as `Post` beside `post`, answers `409`. |
 | `display_name` | The label the console shows. |
 | `fields` | The fields, described in the next section. |
 | `with_draft_publish` | Each entry carries a status. See [Statuses](#statuses). |
@@ -61,15 +132,19 @@ points at it:
 | `with_created_at`, `with_updated_at` | Lists that timestamp among the fields. The console shows an entry's **Updated** time only when `with_updated_at` is set. |
 
 Every entry gets an `id`, a `created_at` and an `updated_at` whether or not you list them.
-Leave out `with_localization`: a content type that sets it reads back with a `deprecations`
-list, and [Localization](../features/localization.md) translates entries field by field
-instead.
+Leave out `with_localization`. A content type that sets it reads back with a `deprecations`
+list. [Localization](../features/localization.md) translates entries field by field instead.
 
-Content types belong to a tenant. Two tenants can each define a `post` with different
-fields, and neither sees the other's. Reading content types takes any signed-in role.
-Creating, changing and deleting them takes `admin` or `super_admin`.
+Content types belong to a tenant. Two tenants can each define a `post`, and neither sees the
+other's definition or entries. Both definitions share one table, though. A field one tenant
+stores as text cannot be a number in the other, and that save answers `409`.
+
+Any signed-in role can read content types. Creating, changing and deleting them takes the
+`admin` or `super_admin` role.
 
 ## Fields
+
+Each field in `fields` is an object with these keys:
 
 | Key | Meaning |
 |---|---|
@@ -83,9 +158,9 @@ Creating, changing and deleting them takes `admin` or `super_admin`.
 | `help_text` | A hint shown with the field in the console's editor, at most 500 characters. |
 | `no_ai` | Keeps the field from the [assistant](../features/ai-assistant.md#keep-a-field-from-the-assistant). |
 
-A field the engine owns, such as `id`, `created_at`, `updated_at` or a relation's `<field>_id`
-column, takes neither `help_text` nor `no_ai`, and a save that sets one answers `422`. Mark the
-relation itself to keep its column from the assistant.
+The engine owns some fields: `id`, `created_at`, `updated_at` and a relation's `<field>_id`
+column. Those take neither `help_text` nor `no_ai`, and a save that sets one answers `422`.
+To keep a relation's column from the assistant, mark the relation itself.
 
 | `field_type` | What it holds | What you send |
 |---|---|---|
@@ -104,10 +179,14 @@ relation itself to keep its column from the assistant.
 | `relation` | A link to another entry | See [Relations](#relations). |
 | `uid` | A unique identifier | A UUID string |
 
-`number` is unchanged. A `decimal` field takes `precision`, the number of digits it holds, from 1
-to 38, and `scale`, how many of those digits follow the point, from 0 to 30 and no more than
-`precision`. A field that sets neither holds 18 digits, 2 of them after the point. A value with
-more digits than the field holds answers `422`. It is never rounded.
+A `decimal` field takes two sizes:
+
+- `precision` is how many digits it holds, from 1 to 38.
+- `scale` is how many of those digits follow the point, from 0 to 30 and no more than
+  `precision`.
+
+A field that sets neither holds 18 digits, 2 of them after the point. A value with more
+digits than the field holds answers `422`. It is never rounded.
 
 JavaScript's `JSON.parse` rounds an integer past 9007199254740991, so a browser reads a larger
 `integer` value wrong. When a browser client needs larger values exactly, use a `decimal` field
@@ -126,27 +205,34 @@ with `scale` 0, which arrives as a string.
 A post summary limited to 160 characters would be
 `{ "name": "summary", "field_type": "text", "validation": [{ "rule": "max", "params": { "max": 160 } }] }`.
 
-A content type can also carry `cross_field_validation` rules that name two fields in
-`targets`. `required_with` refuses a write that fills the second field and leaves the first
-empty. `lt_field`, `gt_field`, `lte_field` and `gte_field` compare two number fields, such as
-a `max_age` that must be at least the `min_age`. A write that breaks any rule answers `422`
-with an `errors` list naming each field, and nothing is stored.
+A content type can also carry `cross_field_validation` rules, each naming two fields in
+`targets`:
+
+- `required_with` refuses a write that fills the second field and leaves the first empty.
+- `lt_field`, `gt_field`, `lte_field` and `gte_field` compare two number fields. For example,
+  a `max_age` must be at least the `min_age`.
+
+A write that breaks any rule answers `422` with an `errors` list naming each field, and
+nothing is stored.
 
 ### Rich text
 
 A `rich_text` field takes a `format`, `html` or `document`. A field that names none is `html`.
 Set it in the definition you send to `POST /api/admin/schemas`. The console's schema builder
-does not set it on the current release. A field whose entries hold values cannot change format,
-and the save answers `409` until those values are cleared.
+does not set it on the current release. A field whose entries hold values cannot change format.
+That save answers `409` until those values are cleared.
 
-**`html`** stores HTML. Every write cleans it, through the Content API, the Admin API, GraphQL,
-an import or a flow, and stores the cleaned HTML:
+**`html`** stores HTML. Every write cleans it and stores the cleaned HTML. That holds for the
+Content API, the Admin API, GraphQL, an import and a flow. Cleaning works like this:
 
-- It keeps paragraphs, headings, bulleted and numbered lists up to four levels deep, one level
-  of quote, bold, italic, underline, strike, inline code, code blocks, tables, horizontal rules,
-  formulas written in TeX, and images whose address is `https` or a file of the
+- It keeps paragraphs, headings, quotes one level deep, and bold, italic, underline, strike
+  and inline code.
+- It keeps bulleted and numbered lists up to four levels deep, code blocks, tables, horizontal
+  rules and formulas written in TeX.
+- It keeps an image whose address is `https` or a file of the
   [media library](../features/media.md). An image with any other address, such as `http` or a
-  relative path, keeps only its alt text. An `h1` becomes an `h2`, and `h4` to `h6` become `h3`.
+  relative path, keeps only its alt text.
+- An `h1` becomes an `h2`, and `h4` to `h6` become `h3`.
 - It keeps a link to an `http`, `https`, `mailto` or `tel` address, a path on the same site or
   an anchor. A link to any other address, such as `javascript:`, keeps its text and loses the
   link.
@@ -155,18 +241,22 @@ an import or a flow, and stores the cleaned HTML:
 - Inline styles, scripts, style sheets, frames, forms and their inputs go. Any other element
   keeps its text.
 - A value with no tags is plain text. Each run of lines between blank lines becomes its own
-  paragraph, and a character reference such as `&lt;` becomes the character it names.
+  paragraph. A character reference such as `&lt;` is read as the character it names.
 
 Cleaning cleaned HTML gives the same HTML, so a value you read and write back does not change.
 `null` and the empty string clear the field. An object or a list sent to an `html` field
-answers `422`, and so does a value whose cleaned content passes 256 KiB.
+answers `422`. So does a value whose cleaned content passes 256 KiB.
 
 **`document`** stores the rich text document the [builder](../builder/index.md) writes, beside
-the HTML drawn from it. A write sends either the document as `{"document": {"type": "doc",
-"content": [...]}}` or a string of HTML, which is read into a document. HTML sent beside a
-document is ignored, because the engine draws its own. A document that breaks the format answers
-`422`, naming the field. An image in a document has to be a file of the media library. A read
-answers the field as an object holding both, here for a field named `body`:
+the HTML drawn from it. A write sends one of two things:
+
+- The document, as `{"document": {"type": "doc", "content": [...]}}`.
+- A string of HTML, which is read into a document.
+
+HTML sent beside a document is ignored, because the engine draws its own. A document that
+breaks the format answers `422`, naming the field. An image in a document has to be a file of
+the media library. A read answers the field as an object holding both, here for a field named
+`body`:
 
 ```json
 {
@@ -193,119 +283,149 @@ A `relation` field takes `relation_to`, the content type it points at, and a
 
 - A `belongs_to` is the only kind where `required` means anything.
 - A `has_one` or `has_many` is set on the other entry. To list an author's posts, give
-  `author` a `has_many` field with `relation_to: "post"`. A write that sends a value for one
-  is accepted when the value equals what a read returns, so an entry read with `populate`
-  saves back unchanged. Any other value answers `422` naming the field.
-- A `has_one` or `has_many` reads the key a `belongs_to` on the other content type holds
-  when it points back here. With one such `belongs_to`, its key is read, whatever the field is
-  called, so the blog's works whether the post's field is `author` or `writer`. With two, name
-  the key column in `relation_fk_name`, such as `"relation_fk_name": "writer_id"`. Without
-  either, a field on the other type named after this type with `_id`, such as `author_id`, is
-  read. A save that adds or changes a `has_one` or `has_many` with no key to read answers `422`
-  naming the field.
+  `author` a `has_many` field with `relation_to: "post"`.
+- A write may send a value for a `has_one` or `has_many` only when it equals what a read
+  returns. So an entry read with `populate` saves back unchanged. Any other value answers
+  `422` naming the field.
 - Nothing enforces the "one" of a `has_one`. When several entries point here, the newest one
-  you may read is served, and entries created at the same instant follow their id, highest
-  first.
+  you may read is served. Entries created at the same instant follow their id, highest first.
 - `unique` and `indexed` are ignored on a relation.
 
-On the Content API, a `belongs_to` reads back as the linked entry's id under
-`<field>_id`, such as `author_id`. Add `?populate=author` to a read to get the author's
-fields in its place. `populate` takes a comma-separated list, and a dot path such as
-`author.team` follows a relation of the related entry. `*` follows every relation of the entry,
-and `author.*` every relation of the author. `?depth=2` follows every relation two levels down.
-`depth` takes a whole number from 0 to 10, and any other value answers `400`.
+A `has_one` or `has_many` reads the key of a `belongs_to` on the other content type that
+points back here. Which key it reads depends on how many there are:
+
+- **One such `belongs_to`.** Its key is read, whatever the field is called. The blog's
+  works whether the post's field is `author` or `writer`.
+- **Two.** Name the key column in `relation_fk_name`, such as
+  `"relation_fk_name": "writer_id"`.
+- **None.** A field on the other type named after this type plus `_id`, such as `author_id`,
+  is read.
+
+A save that adds or changes a `has_one` or `has_many` with no key to read answers `422`
+naming the field.
+
+### Read related entries
+
+On the Content API, a `belongs_to` reads back as the linked entry's id under `<field>_id`,
+such as `author_id`. Two query parameters return related entries in its place:
+
+- `populate` takes a comma-separated list of relation fields, such as `?populate=author`. A
+  dot path such as `author.team` follows a relation of the related entry. `*` follows every
+  relation of the entry, and `author.*` every relation of the author.
+- `depth` follows every relation that many levels down, such as `?depth=2`. It takes a whole
+  number from 0 to 10, and any other value answers `400`.
 
 `populate` and `depth` work on the list, the cursor list and the read by id. One read serves
-at most 5,000 related entries, where an entry served under several entries counts once for each,
-at most 32 MiB of related data, and at most 1,000 relation reads. A read past any of these
-answers `400` with a message that says to name fewer relations, a smaller depth or a smaller
-page. A relation into a content type that was deleted is left out of the entry. A `has_one` or
-`has_many` with no key to read answers `400` naming the field when `populate` names it, and is
-left out when `*`, `author.*` or `depth` reaches it. One whose key an access rule hides from you
-on the other type is left out either way. The
+at most:
+
+- 5,000 related entries. An entry served under several entries counts once for each.
+- 32 MiB of related data.
+- 1,000 relation reads.
+
+A read past any of these answers `400`. Its message says to name fewer relations, a smaller
+depth or a smaller page. The
 [public delivery routes](../features/content-delivery.md#the-url-grammar) keep their own,
 smaller limits.
 
+Some relations are left out of a populated read:
+
+- A relation into a content type that was deleted is left out of the entry.
+- A `has_one` or `has_many` with no key to read answers `400` naming the field when
+  `populate` names it. It is left out when `*`, `author.*` or `depth` reaches it.
+- A relation whose key an access rule hides from you on the other type is left out either way.
+
+### Write many-to-many links
+
 A `many_to_many` is written with the entry. On a create, an update or a bulk create, send the
-field as a list of ids, or of entries as `populate` returns them, and the links are written in
-the same transaction as the entry. An update that names the field replaces its links. The
-links are also read with `GET /api/v1/content/{type}/{id}/relations/{field}` and replaced with
-`PUT` on the same path and `{"ids": ["<id>", "<id>"]}`. A `many_to_many` from a content type
-to itself keeps no links, and a value sent for one answers `422` naming the field.
+field as a list of ids. A list of entries as `populate` returns them works too. The links are
+written in the same transaction as the entry, and an update that names the field replaces its
+links.
+
+`GET /api/v1/content/{type}/{id}/relations/{field}` reads the links. A `PUT` on the same path
+with `{"ids": ["<id>", "<id>"]}` replaces them and answers `204`. A `many_to_many` from a
+content type to itself keeps no links, and a value sent for one answers `422` naming the field.
 
 Relations behave the same on PostgreSQL, MySQL and SQL Server.
 
 ## Entries
 
 Your site or app writes entries through the Content API, with the field values under
-`data`. You need a token in `TOKEN`. The
-[quickstart](../getting-started/quickstart.md) shows how to get one.
+`data`. You need a token in `TOKEN`, as in the API steps above.
 
-```bash
-curl -X POST http://localhost:3002/api/v1/content/author \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"data": {"name": "Ada Lovelace", "email": "ada@example.com"}}'
-```
+1. Create an author:
 
-```json
-{
-  "id": "ce7168fd-648d-4fee-830f-db1a65b8e2af",
-  "data": { "id": "ce7168fd-648d-4fee-830f-db1a65b8e2af", "name": "Ada Lovelace", "email": "ada@example.com" },
-  "created_at": "2026-10-02T05:05:16.951534Z",
-  "updated_at": "2026-10-02T05:05:16.951534Z"
-}
-```
+   ```bash
+   curl -X POST http://localhost:3002/api/v1/content/author \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"data": {"name": "Ada Lovelace", "email": "ada@example.com"}}'
+   ```
 
-A post sends the author's id in its `author` field:
+   The engine answers `201` with the new entry. The top-level `id` is the entry's id:
 
-```bash
-curl -X POST http://localhost:3002/api/v1/content/post \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"data": {"title": "Hello, world", "body": "<p>First post.</p>", "published_on": "2026-10-01", "author": "ce7168fd-648d-4fee-830f-db1a65b8e2af"}}'
-```
+   ```json
+   {"created_at":"2026-12-17T16:24:19.936911Z","data":{"email":"[redacted-email]","id":"93c6a475-a96d-403b-8486-57e76d51a2f7","name":"Ada Lovelace"},"id":"93c6a475-a96d-403b-8486-57e76d51a2f7","updated_at":"2026-12-17T16:24:19.936911Z"}
+   ```
 
-Reading it with `?populate=author` returns the author inside the post:
+   The address reads `[redacted-email]` because [PII masking](../features/pii-masking.md) is on
+   for this install. Without it, you see the address you sent.
 
-```bash
-curl "http://localhost:3002/api/v1/content/post/$POST_ID?populate=author" \
-  -H "Authorization: Bearer $TOKEN"
-```
+2. Keep the author's `id` from that answer:
 
-```json
-{
-  "id": "909f3fb8-64ca-4a5e-a724-d60dd332e0b7",
-  "data": {
-    "title": "Hello, world",
-    "body": "<p>First post.</p>",
-    "published_on": "2026-10-01",
-    "author_id": "ce7168fd-648d-4fee-830f-db1a65b8e2af",
-    "author": {
-      "id": "ce7168fd-648d-4fee-830f-db1a65b8e2af",
-      "name": "Ada Lovelace",
-      "email": "ada@example.com",
-      "created_at": "2026-10-02T05:05:16.951534Z",
-      "updated_at": "2026-10-02T05:05:16.951534Z"
-    },
-    "_status": "published",
-    "deleted_at": null
-  },
-  "created_at": "2026-10-02T05:05:20.792407Z",
-  "updated_at": "2026-10-02T05:05:20.792407Z"
-}
-```
+   ```bash
+   export AUTHOR_ID="<the id from the answer>"
+   ```
 
-A list is `GET /api/v1/content/{type}`, newest first, 25 entries at a time by default and at
-most 200, with `limit` and `offset`. `?filters[<field>]=<value>` keeps the entries whose field
-equals the value, and `?sort=-published_on` orders them. Other operators, filters on a related
-entry's fields and every field a sort takes are in
-[Filter and sort a list](../reference/api-endpoints.md#filter-and-sort-a-list).
+3. Create a post that names the author in its `author` field:
 
-The console writes entries through the Admin API instead, at `/api/admin/content`.
-There an entry also carries a **title**, a **slug** and a **status**, and its field values
-travel under `body`. Both write the same entries, and an entry written through the Admin API
-is served by the Content API under the same `id`.
+   ```bash
+   curl -X POST http://localhost:3002/api/v1/content/post \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"data": {"title": "Hello, world", "body": "<p>First post.</p>", "published_on": "2026-10-01", "author": "'"$AUTHOR_ID"'"}}'
+   ```
+
+   The answer holds the link as `author_id`. `_status` is `published` because the write named
+   no status, and `deleted_at` is `null` because the post is not deleted:
+
+   ```json
+   {"id":"c1665d5e-993a-47b4-9243-e2d033e714e6","data":{"_status":"published","author_id":"93c6a475-a96d-403b-8486-57e76d51a2f7","body":"<p>First post.</p>","deleted_at":null,"id":"c1665d5e-993a-47b4-9243-e2d033e714e6","published_on":"2026-10-01","title":"Hello, world"},"created_at":"2026-12-17T16:24:19.980042Z","updated_at":"2026-12-17T16:24:19.980042Z"}
+   ```
+
+4. Keep the post's `id` from that answer:
+
+   ```bash
+   export POST_ID="<the id from the answer>"
+   ```
+
+5. Read the post with `?populate=author`:
+
+   ```bash
+   curl "http://localhost:3002/api/v1/content/post/$POST_ID?populate=author" \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+   The author's fields arrive inside the post, under `author`:
+
+   ```json
+   {"created_at":"2026-12-17T16:24:19.980042Z","data":{"_status":"published","author":{"created_at":"2026-12-17T16:24:19.936911Z","email":"[redacted-email]","id":"93c6a475-a96d-403b-8486-57e76d51a2f7","name":"Ada Lovelace","updated_at":"2026-12-17T16:24:19.936911Z"},"author_id":"93c6a475-a96d-403b-8486-57e76d51a2f7","body":"\u003cp\u003eFirst post.\u003c/p\u003e","deleted_at":null,"published_on":"2026-10-01","title":"Hello, world"},"id":"c1665d5e-993a-47b4-9243-e2d033e714e6","updated_at":"2026-12-17T16:24:19.980042Z"}
+   ```
+
+   This answer writes `<` and `>` as the JSON escapes `\u003c` and `\u003e`. A JSON parser reads
+   them back as the same characters.
+
+A list is `GET /api/v1/content/{type}`, newest first. It returns 25 entries at a time by
+default and at most 200, paged with `limit` and `offset`. `?filters[<field>]=<value>` keeps
+the entries whose field equals the value, and `?sort=-published_on` orders them newest date
+first. Other operators, filters on a related entry's fields and every field a sort takes are
+in [Filter and sort a list](../reference/api-endpoints.md#filter-and-sort-a-list).
+
+### The Admin API
+
+The console writes entries through the Admin API instead, at `/api/admin/content`. There an
+entry also carries a **title**, a **slug** and a **status**, and its field values travel under
+`body`. Both APIs write the same entries. An entry written through the Admin API is served by
+the Content API under the same `id`.
 
 | | Content API, `/api/v1/content/{type}` | Admin API, `/api/admin/content` |
 |---|---|---|
@@ -315,9 +435,10 @@ is served by the Content API under the same `id`.
 | Rich text | Cleaned on every write | Cleaned on every write |
 | Revisions, when history is on | A copy before every update | Numbered, from `1` |
 
-On the Admin API the title and the slug are required. A slug is unique across the whole
-tenant, not only within one content type, so a second entry with the same slug answers `409`
-and names the content type that holds it.
+On the Admin API the title and the slug are required. A write without one answers `400` with
+`title is required` or `slug is required`. A slug is unique across the whole tenant, not only
+within one content type. A second entry with the same slug answers `409` and names the
+content type that holds it.
 [Content lifecycle](../features/content-lifecycle.md) covers that API in full.
 
 ## Statuses
@@ -333,33 +454,60 @@ one. The `author` does not, so every author is live.
 | `published` | Live. `published_at` holds the time of a publish. A publish in the console or with the Admin API sets it each time. A publish with the Content API or in a release sets it only when the entry has none, and a rollback leaves it as it was. |
 | `archived` | Retired, but kept. |
 
-On the Content API:
+To take the blog's post offline and back on the Content API:
 
-- An entry created there takes the `_status` its `data` names, and is published when it names
+1. Unpublish it. The engine answers `204` with no body:
+
+   ```bash
+   curl -X PUT http://localhost:3002/api/v1/content/post/$POST_ID/unpublish \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+2. List the drafts. The `-g` flag stops curl from reading the brackets as a pattern:
+
+   ```bash
+   curl -g "http://localhost:3002/api/v1/content/post?filters[_status]=draft" \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+   The post is there with `_status` set to `draft`:
+
+   ```json
+   [{"id":"c1665d5e-993a-47b4-9243-e2d033e714e6","data":{"_status":"draft","author_id":"93c6a475-a96d-403b-8486-57e76d51a2f7","body":"<p>First post.</p>","deleted_at":null,"published_on":"2026-10-01","title":"Hello, world"},"created_at":"2026-12-17T16:24:19.980042Z","updated_at":"2026-12-17T16:26:10.632634Z"}]
+   ```
+
+3. Publish it again. The engine answers `204`:
+
+   ```bash
+   curl -X PUT http://localhost:3002/api/v1/content/post/$POST_ID/publish \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+These rules hold on the Content API:
+
+- An entry created there takes the `_status` its `data` names. It is published when it names
   none.
-- `PUT /api/v1/content/{type}/{id}/unpublish` makes it a draft and
-  `PUT /api/v1/content/{type}/{id}/publish` publishes it again. Both answer `204`.
-- A list returns published entries only. Add `?filters[_status]=draft` to list the drafts.
-- Drafts and archived entries reach only a caller who may read drafts: one that holds both the
-  read and the update permission on the content type. An API key with no `admin` or
-  `super_admin` role also needs the read and the update scope on it, such as `content:read` with
-  `content:write`. See [access rules](../features/access-rules.md).
+- A list returns published entries only, unless a filter on `_status` names another status.
+- Drafts and archived entries reach only a caller who may read drafts. That caller holds both
+  the read and the update permission on the content type.
+- An API key with no `admin` or `super_admin` role also needs the read and the update scope
+  on the content type, such as `content:read` with `content:write`. See
+  [access rules](../features/access-rules.md).
 - Any other caller gets published entries only. A read by id of an entry that is not published
-  answers `404`, a status filter other than `published` answers `403`, and revisions and related
-  entries leave unpublished ones out.
+  answers `404`, and a status filter other than `published` answers `403`. Revisions and
+  related entries leave unpublished ones out.
 - A response that can carry drafts is served with `Cache-Control: private, no-store`, so no
   shared cache keeps it.
 
 A status set in the console or through `/api/admin/content` holds on the Content API too.
-
 The console and the Admin API set the status directly and can schedule a publish. See
 [Drafts and publishing](../guides/user/drafts-and-publishing.md) for the console and
 [Content lifecycle](../features/content-lifecycle.md) for the API.
 
 ## Soft delete
 
-A content type with `with_soft_delete` keeps a deleted entry and hides it from every read: a
-list leaves it out and a read by id answers `404`. Without the switch, a delete removes the
+A content type with `with_soft_delete` keeps a deleted entry and hides it from every read. A
+list leaves it out, and a read by id answers `404`. Without the switch, a delete removes the
 entry. The blog's posts are soft deleted, so a post deleted by mistake is still in your
 database.
 
@@ -367,20 +515,20 @@ database.
 
 LyEve keeps earlier versions of an entry when [content history](../features/content-history.md)
 is on for its content type. History is off on a new install. An administrator turns it on for
-every content type, for the ones they choose, or for one. Each API keeps versions its own way.
+every content type or for the ones they choose. Each API keeps versions its own way:
 
 - **Admin API and console.** Every write that changes something keeps a numbered
   revision: the title, the body, the metadata, the status and a change note. A save that
-  changes nothing keeps none. Revisions start at `1`, never change once written, and can be
-  compared two at a time. Restoring one writes a new revision with the old content.
+  changes nothing keeps none. Revisions start at `1` and never change once written. You can
+  compare two at a time. Restoring one writes a new revision with the old content.
 - **Content API.** Every update first keeps a copy of the entry as it was.
-  `GET /api/v1/content/{type}/{id}/revisions` lists the copies, newest first, and
-  `PUT /api/v1/content/{type}/{id}/revisions/{revision_id}/restore` writes one back. The
-  restore keeps a copy of what it replaced.
+  `GET /api/v1/content/{type}/{id}/revisions` lists the copies, newest first.
+  `PUT /api/v1/content/{type}/{id}/revisions/{revision_id}/restore` writes one back and keeps
+  a copy of what it replaced.
 
 Revisions are kept for as long as the tenant's [retention](../features/content-history.md#retention)
-says, and forever when it sets none. A free install reads the last 30 days of them and each
-entry's newest revision, and a license with `content-pro` reads them all. See
+says, and forever when it sets none. A free install reads each entry's newest revision and
+the revisions of the last 30 days. A license with `content-pro` reads them all. See
 [Content lifecycle](../features/content-lifecycle.md#how-far-back-you-can-read).
 
 ## Changing a content type

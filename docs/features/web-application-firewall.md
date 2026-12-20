@@ -7,10 +7,10 @@ sidebar:
 
 > **Requires** a license with the `waf` feature. See [pricing](https://lyeve.com/pricing/).
 
-The web application firewall inspects every request to both APIs and blocks
-the ones that look like attacks. It ships with 37 built-in rules, scores each
-request by how many rules it trips and how serious they are, and logs every
-match so you can see what it caught and tune what it gets wrong.
+The web application firewall inspects every request to both APIs. It blocks
+the ones that look like attacks before any handler runs. It ships with 36 or
+37 built-in rules, depending on your database. Every match is logged, so you
+can see what it caught and tune what it gets wrong.
 
 :::tip[Best for]
 - **An instance on the public internet.** SQL injection, cross-site
@@ -18,8 +18,8 @@ match so you can see what it caught and tune what it gets wrong.
   and tenant injection are refused before a handler runs.
 - **Blocking a path you retired.** Your own regular expression, for your
   tenant, blocks or logs anything that matches.
-- **Catching a probe that trips several small rules.** Severities add up, so
-  several low signals can block a request no single rule would.
+- **Catching a probe that trips several small rules.** Rules set to log only
+  still add to a request's score, and a high enough score blocks it.
 - **Seeing who is probing you.** Every match is logged with the rule, the
   path, the client address and the user agent.
 :::
@@ -32,9 +32,11 @@ match so you can see what it caught and tune what it gets wrong.
 
 ## How it works
 
-The path, query string, headers, cookies and body are inspected. Encoded input
-is decoded first, and JSON, form and multipart bodies are read field by field.
-Each match adds to the request's score by the rule's severity:
+The firewall reads the path, query string, headers, cookies and body of each
+request. It decodes encoded input first. It reads JSON, form and multipart
+bodies field by field.
+
+Each match adds the rule's severity to the request's score:
 
 | Severity | Score |
 |---|---|
@@ -43,9 +45,12 @@ Each match adds to the request's score by the rule's severity:
 | `medium` | 2 |
 | `low` | 1 |
 
-A request is blocked when a rule with the action `block` matches, or when the
-total score is above the anomaly threshold (`5` by default). A match that does
-not block is still logged.
+A request is blocked in two cases:
+
+- A rule whose action is `block` matches.
+- The total score is above the anomaly threshold, which is `5` by default.
+
+A match that does not block is still logged.
 
 These are not inspected:
 
@@ -53,32 +58,69 @@ These are not inspected:
   `/api/admin/waf/`, and first-run setup at `/api/admin/setup`.
 - The body of a write (`POST`, `PUT`, `PATCH`) to `/api/admin/content`,
   `/api/admin/content/*` or `/api/v1/content/*`. A content entry is stored as
-  data, never run as a query. The path, query string, headers and cookies of
-  those requests are still inspected.
-- A body beyond `max_inspect_body_bytes`, 128 KiB by default. The rest of the
-  body still reaches the API.
+  data and never run as a query. The path, query string, headers and cookies
+  of those requests are still inspected.
+- The contents of an uploaded file. Its file name is still inspected.
+- The part of a body beyond `max_inspect_body_bytes`, 128 KiB by default. The
+  whole body still reaches the API.
 
 There is no switch that turns inspection off. To stop a rule from blocking,
 set it to log only.
 
 ## Turn it on
 
-1. Run with a license that carries `waf`, and restart the instance. The
-   built-in rules apply from that start. See
-   [licensing and tiers](../concepts/licensing-and-tiers.md).
-2. Watch the violation log for a few days, and add exceptions for false
-   positives before you tighten anything.
+1. Run the engine with a license that carries `waf`, and restart it. The
+   built-in rules apply from that start. If you set `LYEVE_PLUGINS`, include
+   `waf` in it. See [licensing and tiers](../concepts/licensing-and-tiers.md).
+2. Check that the firewall is enforcing, as the next section shows.
+3. Watch the violation log for a few days. Add exceptions for false positives
+   before you tighten anything.
 
-If you set `LYEVE_PLUGINS`, include `waf` in it.
+## Check that it is enforcing
+
+You need an account with the `super_admin` role.
+
+<div class="paths">
+<div data-path="console">
+
+1. In the console's sidebar, open **Settings > Security**.
+2. Find **Web application firewall** under **Controls**.
+
+The row's badge reads **Enforcing**.
+
+![The Security page under Settings, with the Web application firewall row under Controls showing the Enforcing badge.](images/waf-security-controls.png)
+
+</div>
+<div data-path="api">
+
+You need a token for that account in `TOKEN`. The
+[quickstart](../getting-started/quickstart.md#3-sign-in) shows how to get one.
+
+1. Ask for the security report:
+
+   ```bash
+   curl http://localhost:3001/api/admin/security/controls \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+2. Find the entry whose `control` is `waf`:
+
+   ```json
+   {"control": "waf", "status": "PASS", "detail": "waf middleware active (normalization via engine.Match)"}
+   ```
+
+`PASS` means the firewall is inspecting requests.
+
+</div>
+</div>
 
 ## Try it
 
-LyEve Console v0.25.0 shows whether the firewall is enforcing under **Settings > Security**. It
-has no screen for the rules, the violation log, exceptions or settings, so the steps on this page
-use the engine API.
+Console v0.33.1 has no screen for the rules, the violation log, exceptions
+or the firewall's settings. The steps below use the engine API.
 
 You need an admin token in `TOKEN`. The
-[quickstart](../getting-started/quickstart.md) shows how to get one.
+[quickstart](../getting-started/quickstart.md#3-sign-in) shows how to get one.
 
 1. List the rules:
 
@@ -87,25 +129,47 @@ You need an admin token in `TOKEN`. The
      -H "Authorization: Bearer $TOKEN"
    ```
 
-   Each rule has an `id` such as `SQLI-001`, a `name`, a `category`, a
-   `severity`, an `action` (`block` or `log`), the `targets` it reads and
-   whether it is `enabled`.
+   The answer is a list of every rule. The first one:
 
-2. Send a request that looks like SQL injection:
+   ```json
+   {
+     "id": "SQLI-001",
+     "name": "UNION SELECT injection",
+     "description": "Detects UNION SELECT injection attempts across all query/body/header/cookie targets.",
+     "category": "sqli",
+     "severity": "critical",
+     "action": "block",
+     "pattern": "(?i)\\bUNION\\s+(?:ALL\\s+)?SELECT\\b",
+     "targets": ["query_string", "body", "headers", "cookie"],
+     "enabled": true,
+     "order": 1
+   }
+   ```
+
+   `id` names the rule in every other call. `action` is `block` or `log`.
+   `targets` names the parts of a request the rule reads.
+
+2. Send a request that looks like SQL injection to the content API:
 
    ```bash
    curl -i "http://localhost:3002/api/v1/content/post?q=1%20UNION%20SELECT%20password%20FROM%20users"
    ```
 
+   The firewall answers `403` before the content API reads the request:
+
    ```http
    HTTP/1.1 403 Forbidden
-   X-Waf-Block: true
    Content-Type: application/json
+   X-Waf-Block: true
 
-   {"code": "waf_blocked", "error": "request blocked by WAF", "matches": 1, "score": 5}
+   {"code":"waf_blocked","error":"request blocked by WAF","matches":1,"score":5}
    ```
 
-3. Find it in the violation log:
+   The real answer carries more headers. `matches` counts the rules that
+   matched, and `score` is their total. The answer never names a rule, so a
+   caller cannot learn which pattern to work around.
+
+3. Find the match in the violation log:
 
    ```bash
    curl "http://localhost:3001/api/admin/waf/violations?category=sqli&limit=1" \
@@ -116,28 +180,35 @@ You need an admin token in `TOKEN`. The
    {
      "data": [
        {
-         "id": 9,
-         "timestamp": "2026-10-01T11:02:19Z",
+         "action": "block",
+         "category": "sqli",
+         "client_ip": "[redacted-ip]",
+         "created_at": "0001-01-01T00:00:00Z",
+         "id": 30,
+         "method": "GET",
+         "param": "query_string",
+         "path": "/api/v1/content/post",
          "rule_id": "SQLI-001",
          "rule_name": "UNION SELECT injection",
-         "category": "sqli",
          "severity": "critical",
-         "action": "block",
          "target": "query_string",
-         "param": "query_string",
-         "value": "q=1 UNION SELECT password FROM users",
-         "path": "/api/v1/content/post",
-         "method": "GET",
-         "client_ip": "203.0.113.7",
          "tenant_id": "default",
-         "user_agent": "curl/8.5.0"
+         "timestamp": "2026-12-19T07:17:09.160805Z",
+         "user_agent": "curl/8.18.0",
+         "value": "q=1 UNION SELECT password FROM users"
        }
      ],
      "limit": 1,
      "offset": 0,
-     "total_count": 1
+     "total_count": 8
    }
    ```
+
+   `timestamp` is when the request arrived. `created_at` is not filled in on
+   this list, so read `timestamp`. `value` is the matched text, and
+   `total_count` counts every logged match in the category. `client_ip`
+   reads `[redacted-ip]` when [PII masking](pii-masking.md) runs, and the
+   caller's address otherwise.
 
 4. Read the summary:
 
@@ -146,12 +217,30 @@ You need an admin token in `TOKEN`. The
      -H "Authorization: Bearer $TOKEN"
    ```
 
-   The answer holds `total`, `by_category`, `by_severity`, `top_rules`,
-   `last_24h`, `total_rules` and `enabled_rules`.
+   ```json
+   {
+     "by_category": {"sqli": 8, "ssrf": 22},
+     "by_severity": {"critical": 23, "high": 7},
+     "enabled_rules": 37,
+     "last_24h": 6,
+     "top_rules": [
+       {"count": 21, "rule_id": "SSRF-004", "rule_name": "Internal IP as a URL host in a body"},
+       {"count": 7, "rule_id": "SQLI-003", "rule_name": "OR 1=1 / AND 1=1 always-true"},
+       {"count": 1, "rule_id": "SQLI-001", "rule_name": "UNION SELECT injection"},
+       {"count": 1, "rule_id": "SSRF-002", "rule_name": "Metadata service endpoints"}
+     ],
+     "total": 30,
+     "total_rules": 37
+   }
+   ```
+
+   `total` counts every logged match in your tenant, and `last_24h` the ones
+   from the last day. `total_rules` and `enabled_rules` count the built-in
+   rules and your custom ones.
 
 ## Tune a rule
 
-Set a rule to log only, or turn it off:
+Set a rule to log only:
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/waf/rules/SQLI-003 \
@@ -160,7 +249,15 @@ curl -X PUT http://localhost:3001/api/admin/waf/rules/SQLI-003 \
   -d '{"action": "log"}'
 ```
 
-A change to a built-in rule is saved as an override for your tenant.
+The answer is the rule as it now applies:
+
+```json
+{"id":"SQLI-003","name":"OR 1=1 / AND 1=1 always-true","description":"Detects classic always-true SQL injection patterns.","category":"sqli","severity":"high","action":"log","pattern":"(?i)\\b(?:OR|AND)\\s+\\d+\\s*=\\s*\\d+\\b","targets":["query_string","body"],"enabled":true,"order":3,"tenant_id":"default"}
+```
+
+Send `{"enabled": false}` to turn a rule off, and `{"action": "block"}` to
+make it block again. A change to a built-in rule is saved as an override for
+your tenant, and `tenant_id` names that tenant.
 
 ## Add your own rule
 
@@ -181,9 +278,13 @@ curl -X POST http://localhost:3001/api/admin/waf/rules \
   }'
 ```
 
-The answer is `201` with the rule. A custom rule applies to requests of the
-tenant that created it, and a tenant can hold up to 500. A custom rule whose
-`id` matches a built-in one replaces it for the tenant.
+The answer is `201` with the rule, now carrying your tenant in `tenant_id`.
+From then on, a request to a path such as `/api/v1/legacy-export` gets
+`403` with `waf_blocked` and a `score` of `3`.
+
+A custom rule applies to requests of the tenant that created it. A tenant
+can hold up to 500. A custom rule whose `id` matches a built-in one replaces
+it for the tenant.
 
 | Field | Values |
 |---|---|
@@ -208,22 +309,97 @@ curl -X POST http://localhost:3001/api/admin/waf/false-positives \
   -d '{"rule_id": "XSS-002", "path_glob": "/api/v1/forms/*", "param_name": "*", "reason": "Support form accepts HTML"}'
 ```
 
-In `path_glob`, `*` matches any run of characters, slashes included.
-`param_name` is compared with the `param` of a match: `*` matches any, a
-header or cookie name matches that header or cookie, and for the path, query
-string and body the `param` is the target itself (`path`, `query_string` or
-`body`). Delete an exception with `DELETE /api/admin/waf/false-positives/{id}`.
+The answer is `201` with the exception:
+
+```json
+{"id":1,"rule_id":"XSS-002","path_glob":"/api/v1/forms/*","param_name":"*","reason":"Support form accepts HTML","tenant_id":"default","created_at":"2026-12-19T07:17:09.240216839Z"}
+```
+
+The exception applies to your tenant at once. The fields:
+
+- `rule_id`: the rule to exempt, from the rule list or the violation log.
+- `path_glob`: the paths it covers. A `*` matches any run of characters,
+  slashes included.
+- `param_name`: the part of the request it covers. It is compared with the
+  `param` of a logged match. `*` matches any part. For a header or cookie,
+  name that header or cookie. For the path, query string and body, write
+  `path`, `query_string` or `body`.
+- `reason`: a note for whoever reads the list later.
+
+`GET /api/admin/waf/false-positives` lists the exceptions. Delete one with
+`DELETE /api/admin/waf/false-positives/{id}`, using the `id` from the answer
+above. It answers `204`.
+
+## Let a private network through
+
+Rule `SSRF-004` blocks a request body that names a private IP address as the
+host of a URL. A database, broker or log sink on your own network has such an
+address, so saving its URL gets `403`. List its network in
+`WAF_ALLOWED_PRIVATE_NETWORKS` to let that request through.
+
+The value is a comma-separated list of CIDR ranges or single addresses, such
+as `10.20.0.0/16`. Each entry must sit inside a private, loopback or
+unique-local range, and link-local addresses are never allowed. The list
+applies only to admin requests from an `admin` or `super_admin`. The route
+that takes the address still runs its own outbound check.
+
+You can set it as an environment variable before the engine starts, or save
+it while the engine runs. Saving needs the `super_admin` role and applies at
+once.
+
+<div class="paths">
+<div data-path="console">
+
+1. In the console's sidebar, open **Operations > Plugins**, then **WAF**.
+2. Select **Settings**. The **Configuration** page opens with the firewall's
+   setting, `WAF_ALLOWED_PRIVATE_NETWORKS`.
+3. Type the networks, such as `10.20.0.0/16`, and select **Save**.
+
+</div>
+<div data-path="api">
+
+1. Save the setting:
+
+   ```bash
+   curl -X PUT http://localhost:3001/api/admin/config \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"values": {"WAF_ALLOWED_PRIVATE_NETWORKS": "10.20.0.0/16"}}'
+   ```
+
+2. Read the answer:
+
+   ```json
+   {"saved":[{"key":"WAF_ALLOWED_PRIVATE_NETWORKS","source":"admin","value":"10.20.0.0/16","editable":true}]}
+   ```
+
+To remove the saved value, send `null` as the value.
+
+</div>
+</div>
+
+A saved entry outside the private ranges is stored but not used. The
+firewall keeps the networks it had, and the engine log names the bad entry.
+[Change a setting](../how-to/change-a-setting.md) covers the other places a
+setting can live.
 
 ## Clean up the log
 
-`DELETE /api/admin/waf/violations?older_than_hours=720` deletes old entries
-and answers `{"pruned": <count>}`. Without a valid value it deletes entries
-older than 30 days. The list takes `rule_id`, `category`, `severity`, `since`,
-and `limit` (default 50, at most 500).
+`DELETE /api/admin/waf/violations?older_than_hours=720` deletes your tenant's
+entries older than 720 hours and answers `{"pruned": <count>}`. Without a
+valid value it deletes entries older than 30 days.
+
+The violation list takes these query parameters:
+
+- `rule_id`, `category` and `severity` filter by those fields.
+- `since` keeps entries from that time on, in RFC 3339 form such as
+  `2026-12-01T00:00:00Z`. A value in another form is ignored.
+- `limit` sets the page size, 50 by default and at most 500. `offset` skips
+  that many entries.
 
 ## Settings
 
-Settings apply to the whole instance, so only a super admin changes them:
+Settings apply to the whole instance, so only a `super_admin` changes them:
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/waf/config \
@@ -232,12 +408,18 @@ curl -X PUT http://localhost:3001/api/admin/waf/config \
   -d '{"anomaly_threshold": 8, "max_inspect_body_bytes": 131072, "max_violation_body_length": 500}'
 ```
 
+The answer holds the settings now in force:
+
+```json
+{"anomaly_threshold":8,"max_violation_body_length":500,"max_inspect_body_bytes":131072}
+```
+
 A `PUT` changes only the settings it sends. A setting left out keeps its
 saved value, or its default when none is saved.
 
 | Setting | What it does | Default |
 |---|---|---|
-| `anomaly_threshold` | A request whose score is above this is blocked. `0` becomes `5`, and a negative value is refused. | `5` |
+| `anomaly_threshold` | A request whose score is above this is blocked. `0` becomes `5`, and a negative value is refused with `400`. | `5` |
 | `max_inspect_body_bytes` | How much of a body is inspected. `0` takes the default, `-1` inspects whole bodies. | `131072` |
 | `max_violation_body_length` | How many bytes of a matched value a logged violation keeps, cut between characters. `0` keeps none. A match is already cut to 200 bytes and marked with `...`, so a higher setting keeps no more. | `500` |
 
@@ -248,7 +430,7 @@ Saved settings apply again after a restart. `GET /api/admin/waf/config`
 shows the ones in force.
 
 :::caution
-If the license lapses, the firewall's routes answer `402`, but inspection and
+If the license lapses, the firewall's routes answer `402`. Inspection and
 blocking go on with the rules already loaded.
 :::
 
@@ -265,8 +447,8 @@ blocking go on with the rules already loaded.
 | `PUT` | `/api/admin/waf/rules/{id}` | `admin` | Change a rule's `action` or `enabled` |
 | `GET` | `/api/admin/waf/violations` | `admin` | List violations, paginated |
 | `DELETE` | `/api/admin/waf/violations` | `admin` | Delete old violations |
-| `GET` | `/api/admin/waf/false-positives` | `admin` | List exceptions |
-| `POST` | `/api/admin/waf/false-positives` | `admin` | Add an exception |
+| `GET` | `/api/admin/waf/false-positives` | `admin` | List exceptions, paginated |
+| `POST` | `/api/admin/waf/false-positives` | `admin` | Add an exception. `201` |
 | `DELETE` | `/api/admin/waf/false-positives/{id}` | `admin` | Remove an exception. `204` |
 | `GET` | `/api/admin/waf/config` | `admin` | Read the settings |
 | `PUT` | `/api/admin/waf/config` | `super_admin` | Change the settings |
@@ -292,6 +474,7 @@ blocking go on with the rules already loaded.
 | `404` | `rule not found` | No rule with that id. |
 | `400` | `rule_id is required` | An exception named no rule. |
 | `403` | `only a super admin may scope a false positive outside its own tenant` | An admin set another tenant on an exception. |
+| `400` | `validation failed on field "anomaly_threshold": failed on 'min=0'` | A setting was below its minimum. |
 
 </details>
 

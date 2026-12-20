@@ -8,19 +8,20 @@ sidebar:
 > **Included free** on every install, with one sign-in provider per install, added by hand or from the Google, GitHub and Apple templates. More providers, the Okta and Azure AD templates, role mapping and a backup provider need a license with the `oauth-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
 OAuth sign-in puts a **Sign in with** button on LyEve Console's login page
-for each identity provider you configure. Your team signs in with the account
-they already use at work, and LyEve creates their console account the first
-time they arrive.
+for each identity provider you configure. An identity provider is the
+service that already holds your team's accounts, such as Google Workspace or
+Okta. Your team signs in with the account they use at work. LyEve creates
+their console account the first time they arrive.
 
 :::tip[Best for]
 - **A team on Google Workspace, Okta or Azure AD.** People sign in with the
-  account their company already manages, and cannot sign in again once the
-  company turns that account off. Okta and Azure AD need `oauth-pro`.
+  account their company manages. Once the company turns that account off,
+  they cannot sign in again. Okta and Azure AD need `oauth-pro`.
 - **A self-hosted identity server.** Keycloak, Authentik, Zitadel or any other
   OpenID Connect provider, added by its issuer URL.
 - **Fewer passwords to manage.** An account created through a provider starts
-  with no password, so the LyEve login page refuses every password for it until
-  the person sets one through [password reset](password-reset.md).
+  with no password. The login page refuses every password for it until the
+  person sets one through [password reset](password-reset.md).
 - **Staying up when a provider is down.** With `oauth-pro`, a backup provider
   takes over while the first one keeps failing.
 :::
@@ -36,19 +37,32 @@ time they arrive.
 
 ## In the console
 
-Open **Access > OAuth providers**. Only a super admin sees it. The list shows
-each provider with its issuer, scopes and roles, and whether it is enabled.
+Open **Access > OAuth providers**. Only a super admin sees this entry. The
+page counts your **Providers** and how many are **Enabled**. Its table lists
+each provider with its sign-in path, **Issuer**, **Scopes** and **Roles**,
+and an **Enabled** or **Disabled** badge.
 
-1. Choose **New provider**.
+1. Choose **New provider**. The **New provider** panel opens.
 2. Fill in **Provider name**, **Issuer URL**, **Client ID** and **Client
-   secret**. **Scopes**, **Roles claim** and **Default roles** are optional.
-3. **Enabled** is off when the form opens. Turn it on to offer the provider on
-   the login page, then choose **Create**.
+   secret**. Your identity provider gives you the client ID and secret when
+   you register LyEve with it.
+3. Leave **Scopes**, **Roles claim** and **Default roles** as they open:
+   `openid, email, profile`, `roles` and `editor`. Changing the roles claim
+   or the default roles needs `oauth-pro`.
+4. Turn on **Enabled**. It is off when the panel opens, and a disabled
+   provider gets no button on the login page.
+5. Choose **Create**. The panel closes, and the table shows the new provider
+   with an **Enabled** badge.
 
-The pencil on a row edits a provider. Leave **New client secret** blank to keep
-the stored one. Templates and the backup provider are set over the API below.
+To change a provider, choose the pencil on its row. The **Edit** panel
+names the provider, and its secret field is **New client secret**. Leave it
+blank to keep the stored secret, then choose **Save**. The trash icon
+deletes a provider after you confirm. Templates and the backup provider are
+set over the API below.
 
 ![Access > OAuth providers listing google and keycloak, both disabled, with their issuers, scopes and roles.](images/oauth-sign-in.png)
+
+![The New provider panel with Provider name, Issuer URL, Client ID and Client secret, Scopes prefilled with openid, email, profile, Roles claim roles, Default roles editor, and the Enabled switch off.](images/oauth-sign-in-new-provider.png)
 
 ## How it works
 
@@ -61,9 +75,11 @@ the stored one. Templates and the backup provider are set over the API below.
 
 What you can rely on:
 
-- The sign-in uses the authorization code flow with PKCE, a CSRF `state` and an
-  OIDC `nonce`. The ID token's signature, issuer, audience and expiry are
-  checked before anyone is signed in.
+- The sign-in uses the authorization code flow with PKCE and a CSRF `state`.
+  An OpenID Connect provider also gets an OIDC `nonce`. LyEve checks the ID
+  token's signature, issuer, audience and expiry before anyone is signed in.
+- A GitHub provider issues no ID token. LyEve reads the account from
+  GitHub's API instead and accepts only its primary address.
 - A provider must report the email as verified. An unverified email is refused.
 - A provider can never grant `admin` or `super_admin`. Those roles are dropped
   from whatever the provider sends.
@@ -71,56 +87,64 @@ What you can rely on:
   only when the sign-in creates the user.
 - An account OAuth creates belongs to the tenant it signed up in. See
   [accounts a tenant's provider creates](../integrations/oauth-sso.md#accounts-a-tenants-provider-creates).
-  Its password, reset and magic link sign-ins stay open for the tenant's
-  [sign-in window](../integrations/oauth-sso.md#sign-in-without-the-provider)
-  after each sign-in through the provider.
+- Each sign-in through the provider keeps that account's password, reset and
+  magic link sign-ins open for the tenant's
+  [sign-in window](../integrations/oauth-sso.md#sign-in-without-the-provider).
 - Client secrets are encrypted at rest and never returned by any route.
 - A session from OAuth sign-in lasts `JWT_EXPIRY_SECS` and comes with no
-  refresh token, so the person signs in again when it ends.
+  refresh token. The person signs in again when it ends.
 
 ## Turn it on
 
 1. Check what your tier allows in [free and oauth-pro](#free-and-oauth-pro).
 2. Set `LYEVE_BASE_URL` to the public address of the instance, such as
    `https://lyeve.example.com`. Every callback address is built from it, never
-   from the request's `Host` header.
+   from the request's `Host` header. Without it, every sign-in answers `503`.
 3. Set `SECURE_COOKIE=true` when the instance is served over HTTPS.
 4. Restart the instance, then add a provider in the console or with the
    API below.
 
 ## Try it
 
-This adds Google as the install's provider. Create an OAuth client in the
-Google Cloud console first, and register
-`<LYEVE_BASE_URL>/api/admin/auth/oauth/google/callback` as its redirect
-address. Sign in as a super admin.
+This adds Google as the install's provider. Before you start:
+
+- In the Google Cloud console, create an OAuth client of type Web
+  application. Google shows its client ID and client secret on the
+  Credentials page.
+- Register `<LYEVE_BASE_URL>/api/admin/auth/oauth/google/callback` as the
+  client's authorized redirect URI.
+- Sign in to LyEve as a super admin.
 
 <div class="paths">
 <div data-path="console">
 
 1. Open **Access > OAuth providers** and choose **New provider**.
-2. Enter `google` in **Provider name**, `https://accounts.google.com` in
-   **Issuer URL**, and your client's **Client ID** and **Client secret**.
-   Leave **Scopes**, **Roles claim** and **Default roles** empty, which saves
-   `openid email profile`, `roles` and `editor`.
-3. Turn **Enabled** on and choose **Create**. The row shows the provider as
-   enabled.
+2. Enter `google` in **Provider name** and `https://accounts.google.com` in
+   **Issuer URL**.
+3. Paste your Google client's ID into **Client ID** and its secret into
+   **Client secret**.
+4. Leave **Scopes**, **Roles claim** and **Default roles** as they open.
+5. Turn on **Enabled** and choose **Create**. The table shows `google` with
+   an **Enabled** badge.
 
 </div>
 <div data-path="api">
 
-You need a super admin token in `TOKEN`. The
-[quickstart](../getting-started/quickstart.md) shows how to get one.
+You need a super admin session token in `TOKEN`. The
+[quickstart](../getting-started/quickstart.md) shows how to get one. These
+routes refuse an admin token.
 
-1. List the templates:
+1. List the templates. A template fills in a provider's issuer, scopes and
+   roles for you:
 
    ```bash
    curl http://localhost:3001/api/admin/oauth-templates \
      -H "Authorization: Bearer $TOKEN"
    ```
 
-   The answer lists five templates (`google`, `github`, `okta`, `azuread` and
-   `apple`), each with the `fields` it needs.
+   The answer's `data` list holds five templates: `google`, `github`,
+   `okta`, `azuread` and `apple`. Each names the `fields` you fill in, and
+   `okta` and `azuread` carry `"capability": "oauth-pro"`.
 
 2. Read the Google template and the callback address to register:
 
@@ -129,7 +153,8 @@ You need a super admin token in `TOKEN`. The
      -H "Authorization: Bearer $TOKEN"
    ```
 
-   The answer holds the `template` and a `redirect_uri` such as
+   The answer holds the `template` and a `redirect_uri` built from
+   `LYEVE_BASE_URL`, such as
    `https://lyeve.example.com/api/admin/auth/oauth/google/callback`. Without
    `LYEVE_BASE_URL` the answer is `409`:
 
@@ -137,19 +162,22 @@ You need a super admin token in `TOKEN`. The
    {"code":"oauth.base_url_required","error":"OAuth is not configured: set base_url in configuration"}
    ```
 
-3. Apply the template with your client's values:
+3. Apply the template with your client's values. `hosted_domain` is
+   optional and admits only accounts of that Google Workspace domain:
 
    ```bash
    curl -X POST http://localhost:3001/api/admin/oauth-templates/apply \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"key": "google", "overrides": {"client_id": "1234.apps.googleusercontent.com", "client_secret": "GOCSPX-...", "enabled": true}}'
+     -d '{"key": "google", "overrides": {"client_id": "1234.apps.googleusercontent.com", "client_secret": "<your-client-secret>", "hosted_domain": "example.com", "enabled": true}}'
    ```
+
+   The answer is `201`:
 
    ```json
    {
      "provider": {
-       "id": "1f04498a-c8d8-48f0-8165-8001a04a20b3",
+       "id": "52725026-7531-4c57-a503-0f92078f2a09",
        "name": "google",
        "client_id": "1234.apps.googleusercontent.com",
        "issuer_url": "https://accounts.google.com",
@@ -157,35 +185,36 @@ You need a super admin token in `TOKEN`. The
        "roles_claim": "roles",
        "default_roles": ["editor"],
        "enabled": true,
-       "hosted_domain": "",
+       "hosted_domain": "example.com",
        "kind": "oidc",
        "org": "",
-       "created_at": "2026-10-01T09:30:00Z",
-       "updated_at": "2026-10-01T09:30:00Z"
+       "created_at": "2026-12-18T04:33:07.382146055Z",
+       "updated_at": "2026-12-18T04:33:07.382146055Z"
      },
      "redirect_uri": "https://lyeve.example.com/api/admin/auth/oauth/google/callback",
      "template": "google"
    }
    ```
 
-   The answer is `201`. A provider made from a template is disabled unless
-   `overrides` holds `"enabled": true`.
+   A provider made from a template is disabled unless `overrides` holds
+   `"enabled": true`. A second provider with the same name answers `409`.
 
 </div>
 </div>
 
-Check what the login page will offer. The route is public:
+Check what the login page will offer. This route is public and needs no
+token:
 
 ```bash
 curl http://localhost:3001/api/admin/auth/oauth-providers
 ```
 
 ```json
-[{ "name": "google" }]
+[{"name":"google"}]
 ```
 
 Open the console's login page. Under **or continue with** it shows
-**Sign in with google**, which sends the browser to Google.
+**Sign in with Google**, which sends the browser to Google.
 
 ## Free and oauth-pro
 
@@ -197,12 +226,14 @@ Open the console's login page. Under **or continue with** it shows
 | Failover | Health checks and the circuit reset | Also a `backup_provider_id` |
 
 Providers belong to the instance, because the callback address is the
-instance's, so every tenant shares the one free provider. Updating, disabling
-and deleting a provider, the health view and every account link route are free.
-The license is read on every request. A provider set up with `oauth-pro` keeps
-signing people in with what it stored after a license lapses, and only a new
-provider or a change to a paid option is refused. A second provider on a free
-install answers:
+instance's. Every tenant shares the one free provider. Updating, disabling
+and deleting a provider, the health view and every account link route are
+free.
+
+The license is read on every request. When a license lapses, a provider set
+up with `oauth-pro` keeps signing people in with what it stored. Only a new
+provider or a change to a paid option is refused. A second provider on a
+free install answers `402`:
 
 ```json
 {"error": "cap_exceeded", "cap": "oauth.providers", "limit": 1, "current": 1, "upgrade_url": "https://app.lyeve.com/pricing?skus=plugin-oauth-pro&utm_campaign=oauth.providers&utm_medium=product&utm_source=admin"}
@@ -215,39 +246,51 @@ A paid template or option answers `402` with
 
 | Template | Fields in `overrides` |
 |---|---|
-| `google` | `client_id`, `client_secret` |
-| `github` | `client_id`, optional `client_secret` |
+| `google` | `client_id`, `client_secret`, optional `hosted_domain` |
+| `github` | `client_id`, optional `client_secret` and `org` |
 | `okta` | `domain`, `client_id`, `client_secret`, optional `authorization_server`. Needs `oauth-pro`. |
 | `azuread` | `tenant_id` (a directory id, `common` or `consumers`), `client_id`, `client_secret`. Needs `oauth-pro`. |
 | `apple` | `client_id` (the Service ID), `client_secret`, `team_id`, `key_id` |
 
-Every template also takes `name`, to save the provider under another name, and
-`enabled`. With `name` set, register the `redirect_uri` from the apply answer,
-because the callback path uses the name.
+Every template also takes `name`, to save the provider under another name,
+and `enabled`. The callback path uses the name. With `name` set, register
+the `redirect_uri` from the apply answer.
+
+Two optional fields limit who can sign in:
+
+- `hosted_domain` on `google` admits only accounts of that Google Workspace
+  domain. A personal Google account is refused.
+- `org` on `github` admits only active members of that GitHub organization.
+  Sign-in then also asks GitHub for the `read:org` scope.
+
+A `github` provider leaves out `client_secret` when it is a GitHub App,
+which signs in with PKCE alone.
 
 :::caution
-- The `google` template's `hosted_domain` and the `github` template's `org`
-  are accepted but discarded before the provider is saved. They do not limit
-  who can sign in.
-- Apple expects a client secret that is a token signed with your private key.
-  The `apple` template asks for the private key and says it builds that token,
-  but it does not: it sends the value of `client_secret` as it is, and
-  `team_id` and `key_id` are discarded. Sign-in fails at the token exchange
-  with `502 token exchange failed`.
+Apple expects a client secret that is a token signed with your private key.
+The `apple` template asks for the private key and says it builds that token,
+but it does not. It sends `client_secret` as it is, and it discards
+`team_id` and `key_id`. Sign-in fails at the token exchange with
+`502 token exchange failed`.
 :::
 
 ## Add any OpenID Connect provider
 
-Register `{LYEVE_BASE_URL}/api/admin/auth/oauth/{name}/callback` as the
-redirect address with the provider, using the name you give it here.
+First register `<LYEVE_BASE_URL>/api/admin/auth/oauth/<name>/callback` as
+the redirect address with your provider. `<name>` is the provider name you
+give it in LyEve below.
 
 <div class="paths">
 <div data-path="console">
 
-On **Access > OAuth providers**, choose **New provider**. Enter `keycloak` in
-**Provider name**, the realm's address in **Issuer URL**, such as
-`https://sso.example.com/realms/staff`, and the client's **Client ID** and
-**Client secret**. Leave **Enabled** on and choose **Create**.
+1. On **Access > OAuth providers**, choose **New provider**.
+2. Enter `keycloak` in **Provider name**.
+3. Enter the realm's address in **Issuer URL**, such as
+   `https://sso.example.com/realms/staff`.
+4. Paste the client's ID and secret from Keycloak into **Client ID** and
+   **Client secret**.
+5. Turn on **Enabled** and choose **Create**. The table shows `keycloak`
+   with an **Enabled** badge.
 
 </div>
 <div data-path="api">
@@ -259,7 +302,7 @@ curl -X POST http://localhost:3001/api/admin/oauth-providers \
   -d '{
     "name": "keycloak",
     "client_id": "lyeve-admin",
-    "client_secret": "s3cr3t",
+    "client_secret": "<your-client-secret>",
     "issuer_url": "https://sso.example.com/realms/staff",
     "roles_claim": "roles",
     "default_roles": ["editor"],
@@ -267,13 +310,14 @@ curl -X POST http://localhost:3001/api/admin/oauth-providers \
   }'
 ```
 
-The answer is `201` with the saved provider. Leave out `enabled` and the
-provider is saved turned off.
+The answer is `201` with the saved provider, in the shape of the `provider`
+object above. Leave out `enabled` and the provider is saved turned off.
 
 </div>
 </div>
 
-An issuer address that is private, internal or does not resolve is refused.
+LyEve refuses an issuer address that is private, internal or does not
+resolve, with `400`.
 
 <details>
 <summary>Provider fields</summary>
@@ -282,10 +326,13 @@ An issuer address that is private, internal or does not resolve is refused.
 |---|---|---|
 | `name` | The provider's name in the sign-in URL. Lowercased, spaces become `_` | required |
 | `client_id`, `client_secret` | The client registered with the provider | `client_id` required |
-| `issuer_url` | The provider's OIDC issuer. An address that is private, internal or does not resolve is refused | required |
+| `issuer_url` | The provider's OIDC issuer. An address that is private, internal or does not resolve is refused | required for `oidc` |
+| `kind` | `oidc`, or `github` for GitHub. Fixed once the provider exists | `oidc` |
 | `scopes` | Scopes to request | `["openid", "email", "profile"]` |
 | `roles_claim` | The ID token claim that carries roles. Another claim needs `oauth-pro` | `roles` |
 | `default_roles` | Roles a new user gets when the provider sends none. Other roles need `oauth-pro` | `["editor"]` |
+| `hosted_domain` | `oidc` only: admit only accounts whose ID token carries this domain | none |
+| `org` | `github` only: admit only active members of this organization | none |
 | `enabled` | Whether the login page offers it | `false` |
 | `backup_provider_id` | Another provider to send sign-ins to while this one is failing. Needs `oauth-pro` | none |
 
@@ -296,14 +343,15 @@ you send a new one.
 
 ## When an email already has an account
 
-When a provider identity signs in for the first time and a user with the same
-email already exists in the tenant, the sign-in is refused with `409`. An
-address that only another tenant holds is not a conflict: the sign-in creates
-an account of this tenant's own. LyEve never links an
-existing account on its own, because someone holding that email at another
-provider could otherwise take the account over. Sign in through a provider
-before creating a password account for the same person, or remove the
-password account first.
+A provider identity may sign in for the first time with the email of an
+existing user in the same tenant. LyEve refuses that sign-in with `409`. An
+address that only another tenant holds is not a conflict, and the sign-in
+creates an account of this tenant's own.
+
+LyEve never links an existing account on its own. Otherwise someone holding
+that email at another provider could take the account over. Sign in through
+a provider before creating a password account for the same person, or remove
+the password account first.
 
 A link ties one LyEve user to one identity at one provider. Links belong to a
 tenant, and a user can hold several. A super admin reads them under
@@ -313,8 +361,12 @@ identity to another user.
 <details>
 <summary>Manage account links</summary>
 
+List a user's links with `GET /api/admin/account-links?user_id=<user id>`.
+The answer's `data` list holds each link's `id`, `provider_name`,
+`provider_sub` and `provider_email`.
+
 Unlinking takes a CSRF token. Read the link first, which sets a `csrf_token`
-cookie, then send the same value back as the cookie and the `X-CSRF-Token`
+cookie. Then send the same value back as the cookie and the `X-CSRF-Token`
 header:
 
 ```bash
@@ -326,7 +378,7 @@ curl -b jar -X DELETE -H "Authorization: Bearer $TOKEN" \
 ```
 
 ```json
-{ "message": "unlinked" }
+{"message":"unlinked"}
 ```
 
 A user's last link cannot be removed: that answers `409`.
@@ -357,18 +409,27 @@ deletes the source user.
 
 ## Keep sign-in up when a provider fails
 
-Each enabled provider's discovery address is checked every 30 seconds.
-`GET /api/admin/oauth-providers/health` returns a `providers` list, one entry per provider, with
-`healthy`, `latency_ms`, `last_checked_at`, `last_error` and a `circuit` whose
-`state` is `closed`, `open` or `half_open`.
+LyEve checks each enabled OpenID Connect provider's discovery address every
+30 seconds. A GitHub provider has no discovery address, so only its
+sign-ins count.
 
-After 5 failures within 60 seconds a provider's state turns `open`. While it
-is open, a sign-in through it goes to its `backup_provider_id` (set with
-`oauth-pro`) when that
-provider is enabled, and to the provider itself when there is no backup. After
-30 seconds the next sign-in tries the provider again, and a success closes the
-circuit. `POST /api/admin/oauth-providers/{id}/circuit/reset` sets it back to
-`closed` at once.
+`GET /api/admin/oauth-providers/health` returns a `providers` list, one entry
+per provider. Each entry carries `healthy`, `latency_ms`, `last_checked_at`,
+`last_error` and a `circuit`. The circuit's `state` is `closed`, `open` or
+`half_open`. It is empty until the provider is first checked, and a disabled
+provider is never checked.
+
+1. After five failures in a row, each within 60 seconds of the last, the
+   state turns `open`.
+2. While it is open, a sign-in goes to the provider's `backup_provider_id`
+   (set with `oauth-pro`). The backup must be enabled and have the same
+   `hosted_domain` and `org`. Without such a backup, the sign-in still goes
+   to the provider itself.
+3. After 30 seconds the next sign-in tries the provider again. A success
+   closes the circuit.
+
+`POST /api/admin/oauth-providers/{id}/circuit/reset` sets the state back to
+`closed` at once and answers `{"message":"circuit reset","state":"closed"}`.
 
 ## Settings
 
@@ -415,7 +476,7 @@ refused on them with `403`.
 
 | Status | Message | Cause |
 |---|---|---|
-| `503` | `OAuth sign-in is not available on this install` | A sign-in step ran while `LYEVE_BASE_URL` is not set. |
+| `503` | `OAuth sign-in is not available on this engine` | A sign-in step ran while `LYEVE_BASE_URL` is not set. |
 | `409` | `OAuth is not configured: set base_url in configuration`, code `oauth.base_url_required` | A template was read while `LYEVE_BASE_URL` is not set. |
 | `403` | `email address is not verified by the identity provider` | The provider sent an unverified email. |
 | `409` | `an account with this email already exists; please log in with your existing credentials and link this provider from your account settings` | See [when an email already has an account](#when-an-email-already-has-an-account). |
@@ -432,9 +493,14 @@ refused on them with `403`.
 | `400` | `oauth error: <code>` | The provider refused the sign-in and said why. |
 | `401` | `authentication failed` | The account is disabled. |
 | `403` | `identity token validation failed` | The ID token did not verify. |
+| `403` | `this account is not in the domain allowed to sign in` | The account is outside the provider's `hosted_domain`. |
+| `403` | `this account is not a member of the organization allowed to sign in` | The GitHub account is not an active member of the provider's `org`. |
+| `404` | `template not found` | No template has that key. |
+| `409` | `failed to save provider` | Another provider already has that name. |
 | `422` | `name, client_id, and issuer_url are required` | A provider was created without them. |
 | `422` | `template application failed` | A template was applied without one of its required fields. |
-| `422` | `base_url is required for redirect URI computation: set base_url in configuration or provide it in the request body` | A template was applied with no base URL. |
+| `422` | `base_url is required for redirect URI computation: set base_url in configuration or provide it in the request body` | A template was applied while `LYEVE_BASE_URL` is not set and the body holds no `base_url`. |
+| `422` | `hosted_domain applies to the google template only` or `org applies to the github template only` | A limit was sent to a template that does not take it. |
 | `400` | `issuer_url is not allowed (blocked destination)` | The issuer is private, internal or does not resolve. |
 | `409` | `cannot unlink last account: user must have at least one linked provider` | Unlinking a user's only link. |
 | `402` | `cap_exceeded` | A second provider without `oauth-pro`. |

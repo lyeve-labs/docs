@@ -7,35 +7,35 @@ sidebar:
 
 > **Included free** on every install.
 > A free tenant connects one AI provider and keeps transcripts for 30 days. A license with the
-> `ai-pro` feature lifts both, and the limit of one agent connected through the
+> `ai-pro` feature lifts both limits, and also the limit of one agent connected through the
 > [MCP server](connect-ai-agents.md). See [pricing](https://lyeve.com/pricing/).
 > The [support desk](#support-desk) needs the `support` capability, and it is beta.
 
-AI puts the model providers you choose, with your own keys, behind LyEve Console, the API and your flows. Your code drafts, rewrites and translates
-entries through the API, the media library suggests alt text for an image, and
-flows classify, extract and generate. Each tenant can
-switch AI off, write the instructions every call runs under, and read a
-transcript of what was asked and answered. Nothing goes anywhere except to the
-provider endpoint you configure.
+AI connects LyEve to the model providers you choose, with your own keys. Your
+code drafts, rewrites and translates entries through the API. The media
+library suggests alt text for an image. Flows classify, extract and generate.
+Each tenant (one separate workspace on your instance, with its own content and
+settings) can switch AI off. It can also edit the instructions every call runs
+under, and read a transcript of what was asked and answered. Nothing goes
+anywhere except to the provider endpoint you configure.
 
 :::caution[Beta]
 AI is in beta. Providers, prompts, transcripts, text, embeddings, images and the
-flow nodes work. Describing an image and translating a field answer with the
-text and save nothing: in the media library a suggested alt text is kept only
-when you save the image's details, and a translation has to be copied into the
-entry yourself. The [support desk](#support-desk) has limits of its own, listed
-in its section.
+flow nodes work. Describing an image and translating a field return the text
+and save nothing. In the media library, a suggested alt text is kept only when
+you save the image's details. A translation has to be copied into the entry
+yourself. The [support desk](#support-desk) has limits of its own, listed in
+its section.
 :::
 
 :::tip[Best for]
 - **Drafting and rewriting from your own code.** The content assistant route
   writes a first draft, changes the tone, shortens or translates an entry. On
-  console v0.28.0 it is API only.
+  console v0.33.1 it is API only.
 - **Translating a field.** Send one field and a target locale, keep product
   names with a glossary, and get text marked as machine translation.
 - **Alt text for the media library.** **Suggest alt text** describes an image
-  in one sentence for
-  screen readers.
+  in one sentence for screen readers.
 - **Sorting and extracting in a flow.** Route support tickets by topic, flag
   spam comments, or pull a name and an email out of a message.
 - **Building flows from plain words.** Describe a flow and get a validated
@@ -59,11 +59,11 @@ in its section.
 | **Tenant switch** | Turns AI, storing transcripts and the assistant on or off for one tenant | A tenant admin |
 | **Prompt** | The instructions a kind of call runs under, kept as numbered versions | A tenant admin |
 | **Transcript** | The record of one conversation: what was asked, what came back, the model, tokens and estimated cost | Written by every call |
-| **Price table** | What a model costs per 1,000 tokens or per image, so each call carries an estimate | A super admin |
+| **Price table** | What a model costs per 1,000 tokens or per image, so each call carries a cost estimate | A super admin |
 
 A call goes to the tenant's enabled providers in priority order, highest
-`priority` first, and the first one that can do the job answers. An operation
-no provider can do answers `409` rather than going somewhere unexpected.
+`priority` first. The first one that can do the job answers. An operation that
+no provider can do answers `409`, so a call never goes somewhere unexpected.
 
 ## What is free and what `ai-pro` adds
 
@@ -79,47 +79,57 @@ the [assistant](ai-assistant.md). A license that carries `ai` counts as
 `ai-pro`.
 
 A disabled provider still counts toward the limit, so delete it to make room
-for another. A second provider answers `402` and creates nothing:
+for another. Without `ai-pro`, a second provider answers `402` and creates
+nothing:
 
 ```json
 {"error": "cap_exceeded", "cap": "ai.providers", "limit": 1, "current": 1, "upgrade_url": "https://app.lyeve.com/pricing?skus=plugin-ai-pro&utm_campaign=ai.providers&utm_medium=product&utm_source=admin"}
 ```
 
-`upgrade_url`, repeated in the `X-Upgrade-URL` header, opens the pricing page
-on `ai-pro`. `GET /api/admin/ai/providers` answers `provider_limit` beside the list: `1`
-without `ai-pro`, with the same `upgrade_url`, and `0`, meaning no limit, with
-it.
+`upgrade_url` opens the pricing page on `ai-pro`, and the `X-Upgrade-URL`
+header repeats it. `GET /api/admin/ai/providers` answers `provider_limit`
+beside the list. It is `1` without `ai-pro`, with the same `upgrade_url`. With
+`ai-pro` it is `0`, which means no limit.
 
-The license is read on every request, so a new license lifts the limit on the
-next create with no restart. When `ai-pro` lapses, the tenant keeps every
-provider it has and only the next create is refused. The transcript window
+The license is read on every request. A new license lifts the limit on the
+next create, with no restart. When `ai-pro` lapses, the tenant keeps every
+provider it has, and only the next create is refused. The transcript window
 goes back to 30 days, and the next hourly cleanup removes older transcripts.
 
 ## In the console
 
-Open **Operations > AI**. Its tabs are **Providers**, **Prompts**,
-**Transcripts**, **Prices** and **Settings**. **Providers** counts the enabled
-providers, the calls, their average latency and their cost. Below that, each
-provider shows its kind, priority and modalities, whether a key is stored, and
-whether it is enabled. **New provider** adds one. With **Enabled** off, a
-provider is kept and takes no calls.
+In the sidebar, open **Operations > AI**. The section has five tabs:
+**Providers**, **Prompts**, **Transcripts**, **Prices** and **Settings**.
+
+**Providers** opens first. At the top it counts the enabled providers, the
+calls, their average latency and their cost. The table below lists each
+provider with its kind, priority and modalities (what it may serve: `text`,
+`embed` for embeddings, or `image`). **Key** says whether a key is stored, and
+**Status** says whether the provider is enabled. A disabled provider keeps its
+settings and takes no calls. **New provider** adds one, and **Manage** on a row
+opens it.
 
 ![The AI providers page with one OpenAI-compatible provider named Example gateway at https://example.com/v1, priority 10, serving text, embeddings and images, with its key stored and the provider disabled.](images/ai.png)
 
 ## Try it
 
-You need a key from your provider. For the console steps, you are signed in
-to the console as a super admin. For the API steps, you need a super
-admin token in `TOKEN`. The [quickstart](../getting-started/quickstart.md)
-shows how to get one.
+You need three things:
+
+- An API key from your provider. These steps use OpenAI.
+- For the console steps, a sign-in as a super admin, the role that manages the
+  whole instance. The account created at setup is one.
+- For the API steps, a super admin token in `TOKEN`. The
+  [quickstart](../getting-started/quickstart.md) shows how to get one.
 
 **1. Check that AI is on for your tenant.**
 
 <div class="paths">
 <div data-path="console">
 
-Open **Operations > AI** and choose the **Settings** tab. **AI for this
-tenant** is on.
+1. In the sidebar, open **Operations > AI**.
+2. Choose the **Settings** tab.
+3. Check that **AI for this tenant** is on. It is on until someone turns it
+   off.
 
 </div>
 <div data-path="api">
@@ -130,8 +140,13 @@ curl http://localhost:3001/api/admin/ai/settings \
 ```
 
 ```json
-{ "tenant_id": "default", "enabled": true, "transcripts_enabled": true, "assistant_enabled": true, "updated_at": "0001-01-01T00:00:00Z" }
+{"tenant_id":"default","enabled":true,"transcripts_enabled":true,"assistant_enabled":true,"updated_at":"0001-01-01T00:00:00Z","transcript_retention":{"value":"720h","source":"config","editable":true}}
 ```
+
+`enabled` is the tenant switch. An `updated_at` of `0001-01-01T00:00:00Z`
+means nobody has changed the settings yet. `transcript_retention` is how long
+transcripts are kept. Without `ai-pro` it reads `"source": "free_tier"` and
+`"editable": false`.
 
 </div>
 </div>
@@ -141,11 +156,18 @@ curl http://localhost:3001/api/admin/ai/settings \
 <div class="paths">
 <div data-path="console">
 
-On the **Providers** tab, choose **New provider**. Enter `openai` in
-**Name**, choose **OpenAI** under **Kind**, paste your key in **API key**,
-enter `gpt-4o-mini` in **Default model** and `10` in **Priority**. Turn
-**Enabled** on and choose **Create**. The key is encrypted and never shown
-again.
+1. Choose the **Providers** tab, then **New provider**.
+2. In **Name**, enter `openai`.
+3. Under **Kind**, choose **OpenAI**.
+4. In **API key**, paste the key from your OpenAI account.
+5. In **Default model**, enter `gpt-4o-mini`.
+6. In **Priority**, enter `10`. The form starts at `100`.
+7. Leave **Enabled** on, and choose **Create**.
+
+The provider appears in the table with **Stored** under **Key** and
+**Enabled** under **Status**. The key is encrypted and never shown again.
+
+![The New provider drawer with openai in Name, OpenAI chosen under Kind, a key in API key, gpt-4o-mini in Default model, 10 in Priority and Enabled on.](images/ai-new-provider.png)
 
 </div>
 <div data-path="api">
@@ -159,13 +181,22 @@ curl -X POST http://localhost:3001/api/admin/ai/providers \
   -d '{"name": "openai", "kind": "openai", "api_key": "sk-your-key", "default_model": "gpt-4o-mini", "enabled": true, "priority": 10}'
 ```
 
-The answer is `201` with the provider. The key is never returned:
-`"has_key": true` says one is stored.
+The answer is `201` with the provider. These are the fields this step is
+about:
+
+```json
+{"id":"41a69dbc-b858-4641-a7e0-918c54fc6ff1","name":"openai","kind":"openai","has_key":true,"needs_key":false,"priority":10,"modalities":["text","embed","image"]}
+```
+
+The key is never returned. `"has_key": true` says one is stored. The answer
+also carries every other field from [Connect a provider](#connect-a-provider)
+and the times the provider was created and updated.
 
 </div>
 </div>
 
-**3. Summarize a text.** The summarize route has no control in the console, so this step is an API call:
+**3. Summarize a text.** The summarize route has no control in the console, so
+this step is an API call:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/ai/summarize \
@@ -176,18 +207,24 @@ curl -X POST http://localhost:3001/api/admin/ai/summarize \
 
 ```json
 {
-  "summary": "LyEve adds eighteen ready-made flows.",
   "model": "example-model",
-  "tokens_used": 177,
-  "tokens_in": 167,
+  "tokens_used": 153,
+  "tokens_in": 143,
   "tokens_out": 10,
   "cost_estimate": "0",
-  "transcript_id": "0012b17e-a03d-4924-b187-c91e5f3e717d"
+  "transcript_id": "304f1899-ed83-44da-ab6f-bb1f11d22107",
+  "summary": "LyEve adds eighteen ready-made flows."
 }
 ```
 
-The summary text, the model and the token counts depend on the provider and
-model you connect.
+- `summary` is the text the model wrote.
+- `tokens_in` and `tokens_out` are what the provider counted, and
+  `tokens_used` is their sum.
+- `cost_estimate` is in US dollars, from the [price table](#track-and-cap-spend).
+- `transcript_id` names the transcript of this call.
+
+This sample came from a local model named `example-model`. Your text, model
+and counts depend on the provider and model you connect.
 
 A key the provider refuses answers `503` with `ai summarization failed`.
 
@@ -196,9 +233,11 @@ A key the provider refuses answers `503` with `ai summarization failed`.
 <div class="paths">
 <div data-path="console">
 
-Choose the **Transcripts** tab. The newest transcript is first. Open it to
-read its messages, download it as **JSON** or **Markdown**, or ask for a
-recap.
+1. Choose the **Transcripts** tab. The newest transcript is first.
+2. Choose **Open** on its row. The page shows each message with its tokens and
+   estimated cost.
+3. To download the transcript, choose **JSON** or **Markdown**. To ask the
+   provider for a short summary of it, choose **Recap**.
 
 </div>
 <div data-path="api">
@@ -208,8 +247,15 @@ curl "http://localhost:3001/api/admin/ai/transcripts?kind=route&limit=1" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The newest transcript is first, with its model, prompt version and number
-of messages. `GET /api/admin/ai/transcripts/{id}` adds the messages.
+The newest transcript is first. These are the fields this step is about:
+
+```json
+{"data":[{"id":"304f1899-ed83-44da-ab6f-bb1f11d22107","kind":"route","caller":"/api/admin/ai/summarize","model":"example-model","prompt_use_case":"summarize","prompt_version":0,"message_count":2,"created_at":"2026-12-17T15:53:01.371988Z"}],"limit":1,"offset":0,"total_count":2}
+```
+
+Each entry also names its provider and the user who started it.
+`GET /api/admin/ai/transcripts/{id}` adds `messages`, each with its `role`,
+`content`, tokens, latency and cost.
 
 </div>
 </div>
@@ -217,21 +263,22 @@ of messages. `GET /api/admin/ai/transcripts/{id}` adds the messages.
 ## Connect a provider
 
 A super admin adds providers with **New provider** on the **Providers** tab, or
-with `POST /api/admin/ai/providers`. The console form has the fields below. The
-hint under **Priority** says higher is tried first, as the table says. Keys are encrypted with
-`ENCRYPTION_KEY`, one derived key per tenant. Without `ai-pro` a tenant holds
-one provider, as [what is free](#what-is-free-and-what-ai-pro-adds) says.
+with `POST /api/admin/ai/providers`. Keys are encrypted with `ENCRYPTION_KEY`,
+with one derived key per tenant. Without `ai-pro` a tenant holds one provider,
+as [what is free](#what-is-free-and-what-ai-pro-adds) says.
 
-| Field | Meaning |
-|---|---|
-| `name`, `kind` | Required. The kind is one of the four below |
-| `api_key` | Required for `openai` and `anthropic`. Optional for a compatible server |
-| `base_url` | Required for a compatible kind, unless a `preset` fills it |
-| `default_model` | The model used when a call names none |
-| `enabled` | `false` unless you send `true` |
-| `priority` | `-1000` to `1000`. The highest goes first |
-| `modalities` | Which of `text`, `embed` and `image` it may serve. All three when left out |
-| `max_budget_usd` | A monthly cap on estimated spend. `0` means no cap |
+| Field | In the console | Meaning |
+|---|---|---|
+| `name` | **Name** | Required |
+| `kind` | **Kind** | Required. One of the four kinds below |
+| `api_key` | **API key** | Required for `openai` and `anthropic`. Optional for a compatible server |
+| `base_url` | **Base URL** | Required for a compatible kind, unless a `preset` fills it |
+| `default_model` | **Default model** | The model used when a call names none |
+| `enabled` | **Enabled** | `false` unless you send `true`. The console form starts with it on |
+| `priority` | **Priority** | `-1000` to `1000`, and `0` when left out. The form starts at `100`. The highest goes first |
+| `modalities` | **Modalities** | Which of `text`, `embed` and `image` it may serve. All three when left out |
+| `rate_limit_rpm` | **Rate limit** | Most calls a minute. `0` means no limit |
+| `max_budget_usd` | **Monthly budget** | A monthly cap on estimated spend, in US dollars. `0` means no cap |
 
 | Kind | Text | Embeddings | Images | Describe an image |
 |---|---|---|---|---|
@@ -240,18 +287,22 @@ one provider, as [what is free](#what-is-free-and-what-ai-pro-adds) says.
 | `openai_compatible` | yes | when the server has an embedding model, named in the call | when the server has an image model | when the model can see |
 | `anthropic_compatible` | yes | no | no | when the model can see |
 
-`GET /api/admin/ai/providers/{id}/models` lists the provider's models, and
-`.../capabilities?model=` says what one model can do. In the console, open a
-provider and choose **List models**.
+`GET /api/admin/ai/providers/{id}/models` lists the models the provider
+offers. `.../capabilities?model=` says what one model can do. In the console,
+choose **Manage** on the provider's row, then **List models**. Under
+**Capabilities**, enter a model and choose **Check**.
 
 ### Compatible servers and presets
 
-`openai_compatible` speaks the OpenAI API and `anthropic_compatible` the
-Anthropic one, to a gateway, another vendor or a server on your network. Besides
-`base_url` they take `key_header`, the header the key travels in (empty means
-`Authorization: Bearer` for the OpenAI shape and `x-api-key` for the Anthropic
-one), and `query_string`, appended to every request, which Azure OpenAI needs
-for its `api-version`.
+`openai_compatible` speaks the OpenAI API, and `anthropic_compatible` speaks
+the Anthropic one. Use them for a gateway, another vendor or a server on your
+network. Besides `base_url` (**Base URL**), they take two more fields:
+
+- `key_header` (**Key header**) is the header the key travels in. Empty means
+  `Authorization: Bearer` for the OpenAI shape and `x-api-key` for the
+  Anthropic one.
+- `query_string` (**Query string**) is added to every request. Azure OpenAI
+  needs it for its `api-version`.
 
 With `"kind": "openai_compatible"`, a `preset` fills in what you left empty:
 
@@ -266,22 +317,25 @@ With `"kind": "openai_compatible"`, a `preset` fills in what you left empty:
 | `gemini` | `https://generativelanguage.googleapis.com/v1beta/openai`, with your Gemini API key |
 | `azure` | `key_header: api-key`. You supply your deployment's URL |
 
-A provider URL that resolves to a private, loopback or link-local address is
-refused unless the provider sets `allow_private: true`, which a local Ollama,
-vLLM or LM Studio needs. In the console form it is the **Allow a private
-address** switch, shown for the compatible kinds. The address is checked when
-the provider is saved and again on every call, and the instance's own database
-address is always refused.
+In the console, the **Preset** list fills the same fields. Its **Azure OpenAI**
+entry also fills **Query string** with `api-version=2024-10-21`.
 
-If `ENCRYPTION_KEY` changes, stored keys can no longer be read, and calls
-skip those providers. With no other provider left, a call answers `503`.
-Enter each key again.
+A provider URL that resolves to a private, loopback or link-local address is
+refused unless the provider sets `allow_private: true`. A local Ollama, vLLM or
+LM Studio needs it. In the console form it is the **Allow a private address**
+switch, shown for the compatible kinds. The address is checked when the
+provider is saved and again on every call. The instance's own database address
+is always refused.
+
+If `ENCRYPTION_KEY` changes, stored keys can no longer be read, and calls skip
+those providers. With no other provider left, a call answers `503`. Enter each
+key again.
 
 :::caution[Web application firewall]
 With the [web application firewall](web-application-firewall.md) licensed, its
 rule `SSRF-004` refuses a provider whose body names a private or loopback IP
-address, such as `127.0.0.1` or `10.0.0.5`, with `403` and
-`request blocked by WAF`. Name the server by its host name, such as
+address, such as `127.0.0.1` or `10.0.0.5`. The answer is `403` with
+`request blocked by WAF`. Name the server by its host name instead, such as
 `localhost` or `ollama`, or use a `preset`, together with `allow_private`. To
 keep the address, read the rule id in the violation log and
 [add an exception](web-application-firewall.md#add-an-exception) for it on
@@ -290,9 +344,16 @@ that path.
 
 ## Turn AI off for a tenant
 
-A tenant admin sets three switches on the **Settings** tab of
-**Operations > AI**: **AI for this tenant**, **Store transcripts** and
-**Assistant**. Each saves as soon as you change it. Over the API:
+A tenant admin turns AI off on the **Settings** tab:
+
+1. Open **Operations > AI** and choose the **Settings** tab.
+2. Turn off the switch you need. Each saves as soon as you change it.
+   - **AI for this tenant** turns off all of AI.
+   - **Store transcripts** stops storing what calls ask and answer.
+   - **Assistant** turns off only the [assistant](ai-assistant.md) in the
+     console's header and the builder's **Assistant** tab.
+
+Over the API, send the field to change:
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/ai/settings \
@@ -301,25 +362,46 @@ curl -X PUT http://localhost:3001/api/admin/ai/settings \
   -d '{"enabled": false}'
 ```
 
-A field you leave out keeps its value. Off means off everywhere: every AI and
-support desk route except the settings pair answers `404` with
-`AI is switched off for this tenant`, the flow nodes refuse to run, and the
-content, flow and console assistants refuse.
+The answer is the settings, as in step 1 of [Try it](#try-it), now with
+`updated_by` and `updated_at` set. A field you leave out keeps its value. The
+other fields are `transcripts_enabled` and `assistant_enabled`.
 
-**Assistant** (`assistant_enabled`) turns off only the
-[assistant](ai-assistant.md) in the console's header and the builder's
-**Assistant** tab, while the rest of AI keeps working.
+Off means off everywhere. Every AI and support desk route except the settings
+pair answers `404` with `AI is switched off for this tenant`. The flow nodes
+refuse to run, and the content, flow and console assistants refuse.
 
 ## Set the prompts
 
-Every call runs under the prompt for its use case: `default`, `assistant` (the
-content assistant and `generate`), `flow_assistant` (the flow editor),
-`engine_assistant` (the [assistant](ai-assistant.md) in the console's header),
-`translate`, `summarize`, `suggest` (search suggestions), `alt_text`,
-`classify`, `extract`, `recap` and `support`. On the **Prompts** tab, choose
-**Manage** beside a use case, edit the text and choose **Save as version 2**
-(the button names the next version). **Make the shipped default current** goes
-back to version 0. Over the API:
+Every call runs under the prompt for its use case:
+
+| Use case | In the console | Used by |
+|---|---|---|
+| `default` | Default | Any call that names no use case |
+| `assistant` | Editor assistant | The content assistant and `generate` |
+| `flow_assistant` | Flow assistant | The flow editor's assistant |
+| `engine_assistant` | Engine assistant | The [assistant](ai-assistant.md) in the console's header |
+| `translate` | Translate | `translate` |
+| `summarize` | Summarize | `summarize` |
+| `suggest` | Search suggestions | `suggestions` |
+| `alt_text` | Alt text | Describing an image |
+| `classify` | Classify | The `ai.classify` flow node |
+| `extract` | Extract | The `ai.extract` flow node |
+| `recap` | Transcript recap | A transcript's recap |
+| `support` | Support | The [support desk](#support-desk) |
+
+To change one in the console:
+
+1. Choose the **Prompts** tab. Each row shows a use case and its current
+   version.
+2. Choose **Manage** on the use case's row.
+3. Edit **System prompt**, and choose **Save as version 2**. The button names
+   the next version.
+
+To go back to the shipped text, choose the history icon on the **v0** row. Its
+label is **Make the shipped default current**. It saves the shipped text as a
+new version, because no version is ever deleted.
+
+Over the API:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/ai/prompts/summarize \
@@ -328,11 +410,15 @@ curl -X POST http://localhost:3001/api/admin/ai/prompts/summarize \
   -d '{"body": "Summarize for a product newsletter. Use plain words."}'
 ```
 
+```json
+{"id":"5e27b519-625a-44bd-b6cb-2c6c39c986ad","tenant_id":"default","use_case":"summarize","version":1,"body":"Summarize for a product newsletter. Use plain words.","created_by":"59086821-48e8-48e8-bc9b-ed367570f029","created_at":"2026-12-17T15:53:01.475362519Z"}
+```
+
 The answer is `201` with the new `version`, which becomes active. Versions are
-never edited, the shipped default is version 0, and each transcript records
+never edited, and the shipped default is version 0. Each transcript records
 the version it ran under, so you can always read what a call was told.
-`GET /api/admin/ai/prompts` lists every use case with its default, its active
-version and its history.
+`GET /api/admin/ai/prompts` lists every use case with its shipped text, its
+active version and its saved versions.
 
 The instructions a call sends are, in order:
 
@@ -351,13 +437,16 @@ readers. The suggestion is not saved until you save it.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Media library** and choose the image.
-2. Under **Details**, choose **Suggest alt text**. The suggestion fills
-   **Alt text**.
-3. Read it, change it if it is wrong, and choose **Save**.
+1. Open **Media library** and choose the image. The **Preview** drawer opens.
+2. Under **Details**, choose **Suggest alt text**. The suggestion replaces the
+   text in **Alt text**.
+3. Read it, correct it if it is wrong, and choose **Save**. **Cancel** keeps
+   the old text.
 
 </div>
 <div data-path="api">
+
+`$MEDIA_ID` is the image's `id` from `GET /api/admin/media`.
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/ai/media/$MEDIA_ID/describe \
@@ -365,16 +454,11 @@ curl -X POST http://localhost:3001/api/admin/ai/media/$MEDIA_ID/describe \
 ```
 
 ```json
-{
-  "text": "A red bicycle leaning against a brick wall.",
-  "provider": "local",
-  "model": "example-model",
-  "cost_estimate_usd": "0",
-  "transcript_id": "91a62514-184f-4fb2-942f-1b1011f92cc0"
-}
+{"text":"A red bicycle leaning against a brick wall.","provider":"local","model":"example-model","cost_estimate_usd":"0","transcript_id":"a99c1ca3-8df9-4412-93aa-4822ce5e84d9"}
 ```
 
-The text depends on the model. To keep it, send it as `alt_text` with
+`text` is the suggestion, and it depends on the model. `provider` is the name
+of the provider that answered. To keep the text, send it as `alt_text` with
 `PATCH /api/admin/media/$MEDIA_ID`, as [Media](media.md) shows. An optional
 `prompt` in the body changes what the model is asked.
 
@@ -383,29 +467,36 @@ The text depends on the model. To keep it, send it as `alt_text` with
 
 ## Use AI from the API
 
-These routes have no control in console v0.28.0. They need an admin.
-Most take an optional `provider_id`, `model`, `max_tokens` (up to 200,000)
-and `temperature` (0 to 2, where 0 leaves the provider's default).
+These routes have no control in console v0.33.1, and they need an admin. Most
+take four optional fields:
+
+- `provider_id`, the provider to use instead of the priority order.
+- `model`, the model to use instead of the provider's default.
+- `max_tokens`, up to 200,000.
+- `temperature`, from 0 to 2. `0` leaves the provider's default.
 
 | Route | Send | Get back |
 |---|---|---|
 | `POST /api/admin/ai/generate` | `prompt`, optional `system_prompt` | `content` with `title` and `body` |
 | `POST /api/admin/ai/summarize` | `content`, optional `style` (`concise`, `bullet`, `paragraph`, `tl;dr`) and `max_length` in words | `summary` |
 | `POST /api/admin/ai/suggestions` | `query`, optional `context` and `count` (1 to 20, and 5 for anything else) | `suggestions`, a list of strings |
-| `POST /api/admin/ai/translate` | `text` (up to 20,000 characters), `to`, optional `from`, `glossary` (up to 100 terms), `tone`, `format` (`html`, `rich_text`, `markdown` or `url`) | `text`, `from`, `to`, `machine: true`, `model`, tokens |
+| `POST /api/admin/ai/translate` | `text` (up to 20,000 characters), `to`, optional `from`, `glossary` (up to 100 terms), `tone`, `format` (`html`, `rich_text`, `markdown` or `url`) | `text`, `from`, `to`, `machine: true`, `model`, `tokens_in`, `tokens_out` |
 
 The answers also carry `model`, `tokens_in`, `tokens_out`, `cost_estimate` and
-`transcript_id`, except where the table says otherwise. `translate` takes
-none of the optional provider fields, and its answer carries no
-`transcript_id` or `cost_estimate`, although the call is still recorded in a
-transcript. `translate` saves nothing, so write the result into the entry's
-translation yourself. A glossary entry that maps a term to itself keeps a
-product name untranslated.
+`transcript_id`, except where the table says otherwise. When the model does not
+answer `generate` with a title and a body, `title` is `Generated` and `body`
+holds the model's whole answer.
 
-The content assistant is `POST /api/admin/content/ai-assist`. It is API only
-on console v0.28.0: no screen of the console calls it. It takes an `action`
-(`generate`, `rewrite`, `translate`, `summarize` or `tone-adjust`) and the
-entry's current text:
+`translate` takes none of the optional provider fields. A field it does not
+take answers `400`. Its answer carries no `transcript_id` or `cost_estimate`,
+although the call is still recorded in a transcript. `translate` saves
+nothing, so write the result into the entry's translation yourself. A glossary
+entry that maps a term to itself keeps a product name untranslated.
+
+The content assistant is `POST /api/admin/content/ai-assist`. It is API only on
+console v0.33.1, because no screen of the console calls it. It takes an
+`action` (`generate`, `rewrite`, `translate`, `summarize` or `tone-adjust`)
+and the entry's current text:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/content/ai-assist \
@@ -417,25 +508,29 @@ curl -X POST http://localhost:3001/api/admin/content/ai-assist \
 ```json
 {
   "title": "Release notes",
-  "body": "LyEve adds eighteen ready-made flows.",
-  "tokensUsed": 290,
+  "body": "This month we shipped eighteen starter flows for you to try.",
+  "tokensUsed": 274,
   "model": "example-model",
   "costEstimate": "0",
-  "conversationId": "7b3ea6d2-06e3-4c90-9e09-5e0ece0b665e"
+  "conversationId": "6d4b3892-9447-492a-9fc2-ef702dbe7bc5"
 }
 ```
 
 The text depends on the model, and nothing is saved on the entry.
-`GET /api/admin/content/ai-usage` returns the tenant's token totals. The flow
-editor's assistant is covered in
+`conversationId` is the transcript of the call. Send it back as
+`conversationId` to record the next call in the same transcript. Send the
+entry's id as `contentId` to have the transcript name the entry.
+`GET /api/admin/content/ai-usage` returns the tenant's token totals as
+`prompt`, `completion` and `total`. The flow editor's assistant is covered in
 [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md).
 
 ## Use AI in a flow
 
-Four node types appear in the flow editor's AI category. They run on the free
-tier of [flows](flows.md), run in the flow's tenant, and refuse with the reason
-when AI is switched off or the tenant has no enabled provider. Every node takes an
-optional `provider` (a provider's name or id) and `model`.
+Four node types appear under **Ai** in the flow editor's palette: **AI
+classify**, **AI completion**, **AI extract** and **AI image**. They run on the
+free tier of [flows](flows.md), and they run in the flow's tenant. They refuse
+with the reason when AI is switched off or the tenant has no enabled provider.
+Every node takes an optional `provider` (a provider's name or id) and `model`.
 
 | Node | What it does | Key settings | Adds to the output |
 |---|---|---|---|
@@ -447,71 +542,94 @@ optional `provider` (a provider's name or id) and `model`.
 The text nodes also output `text`, `provider`, `model`, `tokens_in`,
 `tokens_out`, `cost_estimate` and `transcript_id`.
 
-A test run checks the switch and calls no provider: `ai.complete` answers
-`example answer`, `ai.classify` the first label, `ai.extract` an empty object
-and `ai.image` an example. A test with `live: true` calls the provider. The
+A test run checks the tenant switch and calls no provider. In a test,
+`ai.complete` answers `example answer`, `ai.classify` the first label,
+`ai.extract` an empty object and `ai.image` an example. A test with
+`live: true` calls the provider. The
 [flow definition format](../reference/flow-definition.md) covers expressions
 and the other nodes.
 
 ## Read and recap transcripts
 
-A transcript has a `kind`: `assistant` (the content assistant),
-`flow_assistant`, `engine_assistant` (the [assistant](ai-assistant.md) in the
-console's header), `plugin_assistant` (the builder's **Assistant** tab),
-`node`, `route` or `support`. It records the provider, model,
-prompt use case and version, who started it and when, and each message's role,
-text, tokens, latency and cost. A content assistant transcript names its entry,
-and a node transcript its node.
+Each transcript has a `kind`, which says what started it:
 
-List them with `GET /api/admin/ai/transcripts`, filtered by `kind`,
-`subject_kind` and `subject_id`. `.../{id}/export?format=json` or
-`format=markdown` downloads one, and `POST .../{id}/recap` asks the same
-provider for a short recap and stores it on the transcript. The **Transcripts**
-tab of **Operations > AI** lists them, and a transcript's page has the same
-downloads and the recap.
+| Kind | Started by |
+|---|---|
+| `assistant` | The content assistant |
+| `flow_assistant` | The flow editor's assistant |
+| `engine_assistant` | The [assistant](ai-assistant.md) in the console's header |
+| `plugin_assistant` | The builder's **Assistant** tab |
+| `node` | A flow node |
+| `route` | One of the API routes on this page |
+| `support` | A [support desk](#support-desk) conversation |
+
+A transcript records the provider, the model, the prompt's use case and
+version, who started it and when. Each message records its role, text, tokens,
+latency and cost. A content assistant transcript names its entry, and a node
+transcript names its node.
+
+The **Transcripts** tab lists them, with filters for **Kind**, **Subject kind**
+and **Subject id**. A transcript's page has the downloads and **Recap**. Over
+the API:
+
+- `GET /api/admin/ai/transcripts` lists them, filtered by `kind`,
+  `subject_kind` and `subject_id`.
+- `.../{id}/export?format=json` or `format=markdown` downloads one.
+- `POST .../{id}/recap` asks the same provider for a short recap and stores it
+  on the transcript.
 
 Transcripts are kept for 30 days after they start, and older ones are removed
 every hour. With `ai-pro`, `AI_TRANSCRIPT_RETENTION` sets the window, 30 days
-by default. `GET /api/admin/ai/settings` answers the window in force as
-`transcript_retention`: its `value`, its `source` (`free_tier` or `config`) and
-whether it is `editable`. When the instance setting
-`AI_TRANSCRIPTS_ENABLED` or the tenant's switch is off, no text is stored and
-answers carry no `transcript_id`. Cost and latency are still recorded.
+by default. A super admin can also set it in **Retention** on the **Settings**
+tab. The window applies to every tenant on the instance.
+
+`GET /api/admin/ai/settings` answers the window in force as
+`transcript_retention`. It carries its `value`, its `source` (`free_tier` or
+`config`) and whether it is `editable`. When the instance setting
+`AI_TRANSCRIPTS_ENABLED` or the tenant's **Store transcripts** switch is off,
+no text is stored, and answers carry no `transcript_id`. Cost and latency are
+still recorded.
 
 ## Track and cap spend
 
-Each call's `cost_estimate` is a USD amount computed from the price table at
-`GET /api/admin/ai/prices`: one row per kind and model, priced per 1,000 input
-tokens, per 1,000 output tokens and per generated image, with a `*` row per kind
-for models the table does not name. Vendors change their prices, so a super
-admin keeps the rows current with `PUT /api/admin/ai/prices/{kind}/{model}`
-(`input_per_1k`, `output_per_1k`, `image_per_call`) and removes them with
-`DELETE`. In the console, the **Prices** tab has **New price**, with **Kind**,
-**Model**, **Input per 1K**, **Output per 1K** and **Image per call**, and
-**Edit** and **Delete** on each row. The estimate is what the table says, not
-what the vendor bills.
+Each call's `cost_estimate` is a US dollar amount computed from the price table
+at `GET /api/admin/ai/prices`. The table has one row per kind and model. A row
+prices 1,000 input tokens, 1,000 output tokens and one generated image. A row
+whose model is `*` covers every model of its kind that the table does not name.
+
+Vendors change their prices, so a super admin keeps the rows current:
+
+- In the console, the **Prices** tab has **New price**. Its form asks for
+  **Kind**, **Model**, **Input per 1K**, **Output per 1K** and **Image per
+  call**. Each row has an edit and a delete button.
+- Over the API, `PUT /api/admin/ai/prices/{kind}/{model}` sets
+  `input_per_1k`, `output_per_1k` and `image_per_call`, and `DELETE` on the
+  same path removes the row.
+
+The estimate is what the table says, not what the vendor bills.
 
 :::caution
-The `*` row for `openai_compatible` is `0`, so calls to OpenRouter, Groq,
-DeepSeek or a local server cost nothing in the estimate, and a budget on such
-a provider never runs out. Add a row for each model you use.
+The `*` row for `openai_compatible` is `0`. Calls to OpenRouter, Groq,
+DeepSeek or a local server therefore cost nothing in the estimate, and a
+budget on such a provider never runs out. Add a row for each model you use.
 :::
 
-When a provider has `max_budget_usd` and the tenant's estimated spend on it in
-the current calendar month (UTC) reaches the cap, calls to it answer `402` with
+A provider's `max_budget_usd` (**Monthly budget**) caps the tenant's estimated
+spend on it in the current calendar month, in UTC. Once the spend reaches the
+cap, calls to that provider answer `402` with
 `ai budget exhausted for this billing period` before anything is sent. The call
 does not move on to another provider.
 
 `GET /api/admin/ai/dashboard` shows calls, cost and latency per provider and
-model since the start, and `GET /api/admin/ai/cost-log` lists the newest 50
-calls, filtered by `provider_id`, `model`, and `from` and `to` as RFC 3339
-times.
+model since the start. `GET /api/admin/ai/cost-log` lists the newest 50 calls
+under `entries`. Filter it by `provider_id`, `model`, and `from` and `to` as
+RFC 3339 times.
 
 ## Support desk
 
 The support desk answers questions from a knowledge base you write, with the
 same providers, prompts and transcripts. It is for admins: there is no public
-chat route. The support desk has no page in console v0.28.0, so it is used
+chat route. The support desk has no page in console v0.33.1, so it is used
 through the API. Each conversation is a transcript of kind `support`, under the
 tenant's `support` prompt.
 
@@ -522,20 +640,21 @@ curl -X POST http://localhost:3001/api/admin/support/chat \
   -d '{"message": "How do I reset my password?"}'
 ```
 
-The answer carries `reply`, `confidence`, `sources`, `escalated`,
-`tokens_used` and `conversation_id`. Send the `conversation_id` back to
-continue.
+The answer carries `conversation_id`, `reply`, `confidence`, `sources`,
+`escalated` and `tokens_used`. Send the `conversation_id` back to continue.
 
 - When the whole knowledge base fits the limits below, it goes to the model in
   one block, which lets a provider cache it, and `confidence` is `0.9`.
-  Otherwise the question is embedded, the `top_k` nearest articles go instead,
-  and `confidence` reflects how close they were.
+  Otherwise the question is embedded and the `top_k` nearest articles go
+  instead. Then `confidence` reflects how close they were.
+- With no articles in the knowledge base, `confidence` is `0` and every turn
+  escalates.
 - A turn below `min_confidence` escalates the conversation. Escalating only
   sets its status: it reaches no person by itself.
 - An escalated or resolved conversation takes no more turns.
 - Chat answers `409` while the tenant does not store transcripts.
 
-Every desk route needs the `support` capability and answers `402` naming
+Every desk route needs the `support` capability, and answers `402` naming
 `support` without it.
 
 <details>
@@ -583,14 +702,16 @@ Every desk route needs the `support` capability and answers `402` naming
 | `AI_TRANSCRIPTS_ENABLED` | Instance switch for storing transcripts. `false`, `0`, `off` or `no` turns it off | `true` |
 | `AI_PROVIDER_TIMEOUT` | Longest one provider call may take, held between `5s` and `300s` | `60s` |
 
-Set them in the environment, in the configuration file, or as a super admin in
-**Settings > Configuration**. The **Settings** link on the **AI content** page
-under **Plugins** opens that page filtered to `ai`, with **Save** beside each
-setting. A change applies without a restart, an environment variable wins,
-and the configuration file wins over a saved value. Providers live in the
-database, not in the environment.
-If you set `LYEVE_PLUGINS` to choose which features start, include `ai` in it.
-See [licensing and tiers](../concepts/licensing-and-tiers.md).
+Set them in the environment or in the configuration file. A super admin can
+also set them in **Settings > Configuration**. The **Settings** button on the
+**AI content** page under **Operations > Plugins** opens that page filtered to
+`ai`, with **Save** beside each setting.
+
+A saved change applies without a restart. An environment variable wins over
+everything, and the configuration file wins over a saved value. Providers live
+in the database, not in the environment. If you set `LYEVE_PLUGINS` to choose
+which features start, include `ai` in it. See
+[licensing and tiers](../concepts/licensing-and-tiers.md).
 
 ## Routes
 
@@ -656,6 +777,7 @@ The ones you are most likely to meet:
 | `402` | `payment_required` | A desk route without `support`. |
 | `409` | `conversation is closed` | A desk turn on an escalated or resolved conversation. |
 | `422` | `validation error: the source and the target are the same locale` | Translate with `from` equal to `to`. |
+| `429` | `the AI provider's limit of calls a minute is reached, try again in 12 seconds` | The provider's `rate_limit_rpm` is used up. The `Retry-After` header carries the seconds. |
 | `503` | the operation's message, such as `ai summarization failed` | The provider failed. The reason is in the server log, never in the response. |
 
 </details>
@@ -663,29 +785,35 @@ The ones you are most likely to meet:
 ## What never leaves your instance
 
 On a self-hosted install, the only bytes that leave are the request to the
-endpoint you configured, when a call is made and not before. That request
-carries the instructions, the conversation so far, and for an image operation
-the picture or the prompt for one. For the flow assistant it carries the node
-catalog, the definition on the canvas and your prompt. For the support desk it
-carries the knowledge base articles it chose. It goes to the vendor behind that
-endpoint and to nobody else.
+endpoint you configured. It is sent when a call is made, and not before. That
+request carries the instructions and the conversation so far. For an image
+operation it carries the picture or the prompt for one. For the flow assistant
+it carries the node catalog, the definition on the canvas and your prompt. For
+the support desk it carries the knowledge base articles it chose. It goes to
+the vendor behind that endpoint and to nobody else.
 
-Never sent anywhere: content other than what a call puts in the request,
-provider keys (except to their own endpoint), other tenants' data,
-transcripts, and any signal that the feature is in use. The product ships no
-default provider, no hosted proxy and no telemetry of prompts. The cost log
-keeps tokens, latency and cost, never text. A signed license token contacts
-nothing. An opaque license key is exchanged with the license server once, and
-again to renew, and that request carries the key and an instance id, never
-anything this feature handles. LyEve Labs never sees your prompts, answers,
-keys, transcripts, which vendor you use, or whether you use the feature at all.
+Never sent anywhere:
+
+- Content other than what a call puts in the request.
+- Provider keys, except to their own endpoint.
+- Other tenants' data.
+- Transcripts.
+- Any signal that the feature is in use.
+
+The product ships no default provider, no hosted proxy and no telemetry of
+prompts. The cost log keeps tokens, latency and cost, never text. A signed
+license token contacts nothing. An opaque license key is exchanged with the
+license server once, and again to renew. That request carries the key and an
+instance id, never anything this feature handles. LyEve Labs never sees your
+prompts, answers, keys, transcripts, which vendor you use, or whether you use
+the feature at all.
 
 A model server on your own network, such as Ollama or vLLM with
 `allow_private`, sends nothing to a third party.
 
 When a provider call fails, the server log records the vendor's error answer,
-up to 2 KiB, and some vendors repeat part of the request in it. Treat the
-server log with the same care as transcripts.
+up to 2 KiB. Some vendors repeat part of the request in it. Treat the server
+log with the same care as transcripts.
 
 ## Data protection
 
@@ -695,9 +823,10 @@ Under the GDPR and similar laws, the roles on a self-hosted install are these.
 produces. You decide whether the feature is on, which endpoint answers, what
 the prompts say, and whether and for how long transcripts are stored.
 
-**The vendor behind your endpoint is your processor.** OpenAI, Anthropic,
-Google, OpenRouter or whichever endpoint you configured processes what you send
-under the data processing agreement you hold with that vendor. That agreement,
+**The vendor behind your endpoint is your processor.** That is OpenAI,
+Anthropic, Google, OpenRouter or whichever endpoint you configured. It
+processes what you send under the data processing agreement you hold with
+that vendor. That agreement,
 and the vendor's terms on whether your prompts may be used for training, are
 yours to read and sign. This page does not summarize them. A model server on
 your own network has no third-party processor.
@@ -712,20 +841,24 @@ What the product gives you to build on:
   30 days by default. Deleting a tenant removes its transcripts, providers,
   prompts, settings, cost history and support desk data.
 - **Access and erasure.** A privacy export returns the transcripts a person
-  started and every message whose text contains the identifier you name,
+  started, and every message whose text contains the identifier you name,
   matched without regard to case. Erasure replaces those messages, and any
-  recap that contains the identifier, with `{"redacted":true}`, and keeps the
-  tokens and cost so usage totals stay whole. A transcript is matched to the
-  person who started it by the identifier it was recorded under, which is
+  recap that contains the identifier, with `{"redacted":true}`. It keeps the
+  tokens and cost, so usage totals stay whole. A transcript is matched to the
+  person who started it by the identifier it was recorded under. That is
   usually the user id, so name the user id in the request.
+- **The support desk.** Export and erasure also reach the support desk's
+  conversation list (the opening line of each question and a short summary)
+  and its feedback comments. A person's own conversations are exported and
+  redacted whole. In another person's conversation, only an opening line or
+  summary that names them is.
 - **Off switches.** A tenant admin can switch the feature and transcript
   storage off.
 
 :::caution
-Privacy export and erasure do not reach the support desk's conversation list
-(the opening line of each question and a short summary), feedback comments or
-knowledge base articles, and retention does not expire them. Delete those
-yourself when a request covers them.
+Privacy export and erasure do not reach knowledge base articles. Retention
+does not expire the support desk's conversation list, feedback comments or
+knowledge base articles. Delete those yourself when a request covers them.
 :::
 
 What to write in your records of processing:
@@ -736,8 +869,9 @@ What to write in your records of processing:
 - That the data sent is the prompt, the conversation and any picture, at the
   moment of a call.
 - That transcripts are kept for the window you set.
-- That privacy export and erasure reach transcripts, matched by the account
-  that started one and by the identifier appearing in its text.
+- That privacy export and erasure reach transcripts and the support desk's
+  conversations and feedback. They match by the account that started a
+  conversation and by the identifier appearing in its text.
 
 Nothing on this page makes the product compliant on its own. Compliance is a
 property of your deployment and your agreements, and this section lists what

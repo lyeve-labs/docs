@@ -6,13 +6,23 @@ sidebar:
 ---
 
 This guide is for whoever deploys LyEve and keeps it running, from a trial on a laptop to a
-production install with paying tenants. LyEve ships as two container images, the engine
-(`ghcr.io/lyeve-labs/lyeve-core`) and LyEve Console (`ghcr.io/lyeve-labs/lyeve-console`),
-on PostgreSQL 15 to 18, MySQL 8.0 or 8.4, or SQL Server. The pages below hold the detail.
+production install with paying tenants. A tenant is one customer or project with its own
+content and accounts, and one install can serve many.
 
-In the console, **Settings** groups every settings screen by what you came to change:
+LyEve ships as two container images:
 
-![The Settings page: your account, workspace, sign-in and access, and APIs and delivery, each with its settings screens.](../../how-to/images/settings.png)
+- The engine, `ghcr.io/lyeve-labs/lyeve-core`, stores your content and serves the APIs.
+- LyEve Console, `ghcr.io/lyeve-labs/lyeve-console`, is the browser app your team signs in to.
+
+The engine runs on one database: PostgreSQL 15 to 18, MySQL 8.0.14 or later, MySQL 8.4,
+SQL Server or Azure SQL. The pages below hold the detail.
+
+Every settings screen in the console is under **Settings** in the sidebar. The page groups
+them by what you came to change: **Your account**, **Tenant**, **Sign-in and access**,
+**APIs and delivery**, **Data and compliance** and **Engine**. You see only the screens your
+role and your license open.
+
+![The Settings page: the Your account, Tenant, Sign-in and access, and APIs and delivery groups, each with its settings screens.](../../how-to/images/settings.png)
 
 ## Your first hour
 
@@ -38,7 +48,7 @@ In the console, **Settings** groups every settings screen by what you came to ch
 | Pick a host for the engine, the console and the database | [Deployment](../../deploy/index.md) |
 | Run on free hosting | [Free-tier overview](../../deploy/free-tier-overview.md) |
 | Run on Kubernetes | [Kubernetes](../../deploy/kubernetes.md) |
-| Apply a license, or see what it grants | [Licensing and tiers](../../concepts/licensing-and-tiers.md) |
+| Apply a license, or see what it grants | [Licensing and tiers](../../concepts/licensing-and-tiers.md#apply-a-license) |
 | Choose which features start | [Licensing and tiers](../../concepts/licensing-and-tiers.md#choose-which-features-start) |
 | Run more than one replica | [Scaling](../../scaling/index.md) |
 | Back up and restore one tenant | [Back up and restore tenants](../../how-to/backup-and-restore.md) |
@@ -52,20 +62,23 @@ In the console, **Settings** groups every settings screen by what you came to ch
 
 ## Watch a running instance
 
-Each tool answers one question best.
+Each tool answers one question best. The **Needs** column says what runs free on every
+install, and which license feature lifts each limit. A feature name such as `alerts-pro` is
+what a license lists, and [Licensing and tiers](../../concepts/licensing-and-tiers.md) shows
+how to read yours.
 
 | Question | Use | Needs |
 |---|---|---|
-| What happened, and what did this one request do? | [Logs](../../features/logs.md): search, live tail, levels you change without a restart, shipping to Loki or Elasticsearch | Free |
+| What happened, and what did this one request do? | [Logs](../../features/logs.md): search, live tail, levels you change without a restart, shipping to Loki or Elasticsearch | Free, with volume alerts by email. Chat, PagerDuty and webhook alerts need `alerts-pro` |
 | How do the numbers move over time? | [Metrics export](../../features/metrics-export.md): Prometheus scraping, or pushes to an OTLP collector, Datadog or New Relic | Free |
-| Which errors are new, and is one spiking? | [Error tracking](../../features/error-tracking.md): errors grouped and triaged, with trends and an alert on a spike | Free, with email alerts and 30 days of events. Chat, PagerDuty and webhook alerts and older events need `alerts-pro` |
-| What exactly did that call send and get back? | [Request capture](../../features/request-capture.md): recent requests, a diff of two, and a replay | Free |
+| Which errors are new, and is one spiking? | [Error tracking](../../features/error-tracking.md): errors grouped and triaged, with trends and an alert on a spike | Free, with spike alerts by email and 30 days of events. Chat, PagerDuty and webhook alerts, your own spike threshold and older events need `alerts-pro` |
+| What exactly did that call send and get back? | [Request capture](../../features/request-capture.md): recent requests, a diff of two, and a replay | Free. Capture rules, longer retention and saved replay sets need `request-capture-pro` |
 | Which endpoints are slow, and where does the time go? | [Request profiling](../../features/request-profiling.md): the slowest endpoints, CPU and heap profiles, a flame graph | Free |
 | Which database queries are slow, and what index would help? | [Slow query analysis](../../features/slow-query-analysis.md): query plans and index suggestions | `query-monitor` |
-| Is the endpoint up, seen from outside? | [Synthetic monitoring](../../features/synthetic-monitoring.md): scheduled checks with an alert after repeated failures | Free up to three probes per tenant. More, or more often, needs `synthetic-monitoring-pro` |
+| Is the endpoint up, seen from outside? | [Synthetic monitoring](../../features/synthetic-monitoring.md): scheduled checks with an alert after repeated failures | Free up to three probes per tenant, each run at most every 5 minutes. More probes or shorter intervals need `synthetic-monitoring-pro` |
 | Who calls what, how often, and how fast? | [API analytics](../../features/api-analytics.md): volume, error rate and latency by endpoint, tenant and client | `apianalytics` |
-| Did a scheduled job stop working? | [Alerts](../../features/alerts.md): an email, a chat message, a PagerDuty incident or a signed webhook after repeated failures | Free by email. The other channels need `alerts-pro` |
-| Is one tenant using more than its share? | [Tenant quotas](../../features/tenant-quotas.md): request, storage and bandwidth limits per tenant, with warnings and blocking | `usage-pro` |
+| Did a scheduled job stop working? | [Alerts](../../features/alerts.md): an email, a chat message, a PagerDuty incident or a signed webhook after a job fails a set number of runs in a row | Free by email. The other channels need `alerts-pro` |
+| Is one tenant using more than its share? | [Tenant quotas](../../features/tenant-quotas.md): request, storage and bandwidth limits per tenant, with warnings and blocking | Usage figures are free. Setting a limit needs `usage-pro` |
 
 ## Related
 

@@ -33,18 +33,26 @@ payload before anything goes live.
 
 ## In the console
 
-Open **Flows**. The list shows each flow's **Slug**, **Status**, **Trigger**,
-**Version** and **Last run**, with **New flow**, **Import**, **Datasources** and
-**Variables** above it. Choose a flow to open its editor: the **Palette** of
-node types on the left, the canvas in the middle and the **Inspector** for the
-selected node on the right. **Save** keeps the draft and **Publish** makes it a
-new version. Below the canvas, the **Test** tab runs the draft on a trigger
-payload you edit, and **Runs** lists every run with its status, kind and
-duration. With the [AI](ai.md) feature, the console's
-[assistant](ai-assistant.md#on-a-flow) works on the open flow from its panel
-on the right, for anyone who may edit the flow.
+Open **Flows** in the sidebar. The list shows each flow's **Name**, **Slug**,
+**Status**, **Trigger**, **Version** and **Last run**. Above it are
+**Datasources**, **Variables**, **Import** and **New flow**.
 
-![The editor for the Hello flow, published as version 1, with an API request trigger joined to a response node named greet, the Inspector showing the trigger, and two succeeded runs under Runs, one live and one test.](images/flows.png)
+Choose a flow's name to open its editor:
+
+- The **Palette** on the left lists the node types you can add.
+- The canvas in the middle shows the flow as connected boxes.
+- The **Inspector** on the right shows the settings of the selected box.
+- **Save** keeps your changes as the draft. **Publish** makes the draft a new
+  live version.
+- **Test** runs the draft once. **Run** starts the published version.
+
+Three tabs sit below the canvas. **Test** runs the draft on a trigger input you
+edit. **Runs** lists every run with its status, trigger, kind, duration and
+start time. **Guide** explains the editor. With the [AI](ai.md) feature, the
+console's [assistant](ai-assistant.md#on-a-flow) can also work on the open
+flow, for anyone who may edit it.
+
+![The editor for the Hello flow, published as version 1. An API request trigger is joined to a response node named greet. The Inspector shows the trigger, and Runs lists one succeeded test run.](images/flows.png)
 
 [Build a custom API with flows](../how-to/build-a-custom-api-with-flows.md) builds
 one on the canvas step by step.
@@ -68,26 +76,33 @@ returned.
 ## Try it
 
 This builds a small endpoint that greets whoever calls it. It uses only free
-nodes, so it runs on any install. For the console steps, you are signed in to
-the console. For the API steps, you need an admin token in `TOKEN`. The
-[quickstart](../getting-started/quickstart.md#3-sign-in) shows how to get one.
+nodes, so it runs on any install.
 
-**1. Create the flow as a draft.**
+- For the console steps, sign in to the console as an administrator.
+- For the API steps, keep an admin token in the shell variable `TOKEN`.
+  [Sign in](../getting-started/quickstart.md#3-sign-in) in the quickstart
+  shows how to get one.
+
+**1. Create the flow as a draft.** A draft is a flow you can edit and test.
+Nothing can call it yet.
 
 <div class="paths">
 <div data-path="console">
 
 1. Open **Flows** and choose **New flow**.
-2. Enter `Hello` in **Name**. **Slug** fills in as `hello`.
+2. Enter `Hello` in **Name**. **Slug** fills in as `hello`. The slug is the
+   flow's name in its URL.
 3. Choose **Create**.
 
-The editor opens on the new draft, which already holds an **API request**
-trigger that answers `GET` calls from a signed-in user or an API key.
+The editor opens on the new draft, and the badge beside the slug reads
+**Draft**. The canvas already holds an **API request** trigger. It answers
+`GET` calls from a signed-in user or an API key.
 
 </div>
 <div data-path="api">
 
-The definition has an HTTP trigger and one `response` node:
+Send the flow's name, slug and definition. The definition holds an HTTP
+trigger and one `response` node named `greet`:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/flows \
@@ -110,29 +125,56 @@ curl -X POST http://localhost:3001/api/admin/flows \
       }'
 ```
 
-The answer is `201` with the new flow. Copy its `id` into `FLOW_ID`.
+The answer is `201` with the new flow:
+
+```json
+{
+  "id": "89072419-d17c-4694-9339-f770fb46fcd9",
+  "slug": "hello",
+  "name": "Hello",
+  "status": "draft",
+  "version": 0,
+  "actions": ["read", "update", "delete", "activate"]
+}
+```
+
+It also carries the `draft` definition, the creator and the times. `version`
+is `0` because nothing is published yet. Keep the `id` in a shell variable,
+with the id from your own answer in place of this one:
+
+```bash
+FLOW_ID=89072419-d17c-4694-9339-f770fb46fcd9
+```
 
 </div>
 </div>
 
-**2. Test the draft with a payload of your own.** Nothing is published yet.
+**2. Test the draft with an input of your own.** A test runs the draft once and
+shows what every step did. Nothing is published yet.
 
 <div class="paths">
 <div data-path="console">
 
-1. In the **Palette**, under **Output**, choose **Response**. The node joins
-   the trigger on the canvas.
-2. In the **Inspector**, set **Body** to
-   `{"message": "Hello {{ trigger.query.name ?? 'world' }}"}`, then choose
-   **Save**.
-3. On the **Test** tab below the canvas, add `"query": {"name": "Ada"}` to the
-   JSON in **Trigger** and choose **Run test**.
+1. In the **Palette**, under **Output**, choose **Response**. The node appears
+   on the canvas, already joined to the trigger, and the **Inspector** shows
+   its settings.
+2. In the **Inspector**, replace the text in **Body** with
+   `{"message": "Hello {{ trigger.query.name ?? 'world' }}"}`. The part in
+   double braces reads the `name` query parameter, or `world` when there is
+   none.
+3. Choose **Save**. The badge beside **Draft** reads **Saved**.
+4. On the **Test** tab below the canvas, find `"query": {}` in **Trigger** and
+   change it to `"query": {"name": "Ada"}`. **Trigger** is the input the test
+   sends, as if a caller had requested `?name=Ada`.
+5. Choose **Run test**.
 
-The run reads `succeeded`. Choose the response step to see its output, the
-message `Hello Ada`.
+The run reads **Succeeded**, and it lists one row per step. Choose the
+**Response** row. Its **OUTPUT** shows `message: "Hello Ada"`.
 
 </div>
 <div data-path="api">
+
+Send the input under `trigger`. Here it is a query parameter `name`:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/test \
@@ -141,18 +183,34 @@ curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/test \
   -d '{"trigger": {"query": {"name": "Ada"}}}'
 ```
 
-The answer's `output` is `{"message": "Hello Ada"}`, and `steps` lists
-every node with its input, output and timing.
+The answer is the test run:
+
+```json
+{
+  "id": "c8161caa-0276-448c-a0f9-644ed8ae18c8",
+  "flow_id": "89072419-d17c-4694-9339-f770fb46fcd9",
+  "status": "succeeded",
+  "is_test": true,
+  "output": {"message": "Hello Ada"},
+  "duration_ms": 2
+}
+```
+
+`output` is what the flow answers. The run also carries `steps`, one entry for
+the trigger and one for each node, each with its input, output, status and
+timing.
 
 </div>
 </div>
 
-**3. Publish it.**
+**3. Publish it.** Publishing stores the draft as version 1 and starts the
+trigger, so callers can reach the flow.
 
 <div class="paths">
 <div data-path="console">
 
-Choose **Publish**. The badge beside the slug reads **Published v1**.
+Choose **Publish**. The badge beside the slug changes from **Draft** to
+**Published v1**.
 
 </div>
 <div data-path="api">
@@ -162,13 +220,15 @@ curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/publish \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+The answer is the flow, now with `"status": "active"` and `"version": 1`.
+
 </div>
 </div>
 
 **4. Call your new endpoint on the Content API.** This step is an HTTP call on
-both paths. From the console path, get a token for your console account as
-[Sign in](../getting-started/quickstart.md#3-sign-in) shows, and keep it in
-`TOKEN`:
+both paths. If you followed the console path, get a token for your console
+account as [Sign in](../getting-started/quickstart.md#3-sign-in) shows, and
+keep it in `TOKEN`. The URL ends in the flow's slug:
 
 ```bash
 curl "http://localhost:3002/api/v1/flows/hello?name=Ada" \
@@ -176,14 +236,14 @@ curl "http://localhost:3002/api/v1/flows/hello?name=Ada" \
 ```
 
 ```json
-{ "message": "Hello Ada" }
+{"message":"Hello Ada"}
 ```
 
 ## Four ways to build one
 
 | Start from | Best when | Guide |
 |---|---|---|
-| A template | One of the eighteen starter flows is close to what you need. | [Flow templates](../how-to/flow-templates.md) |
+| A template | One of the 24 starter flows is close to what you need. | [Flow templates](../how-to/flow-templates.md) |
 | The canvas | You want to see the steps as you build them. | [Build a custom API with flows](../how-to/build-a-custom-api-with-flows.md) |
 | The assistant | You would rather describe the flow in plain words, then put the draft on the canvas and edit it. Needs the [AI](ai.md) feature. | [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md) |
 | A file in your repository | Flows should be reviewed and promoted like code. | [Schema and flows as code](../how-to/schema-and-flows-as-code.md) |
@@ -197,21 +257,24 @@ node and setting.
 A flow has one draft and any number of published versions. Saving changes the
 draft only, so you can edit freely while the published version keeps serving.
 Publishing checks the draft, stores it as a new version and starts the
-trigger. A draft with no nodes cannot be published. Every version is kept, and
-rolling back republishes an earlier one.
+trigger. A draft with no nodes cannot be published: the API answers `422` with
+`add at least one node before publishing`. Every version is kept, and rolling
+back republishes an earlier one.
 
 A test run executes the draft against a payload you give it and returns every
 step with its input, output, timing and error.
 
-- Steps that change something only report what they would do: content, cache
-  and database writes, `http.request` calls other than `GET` and `HEAD`, every
-  `api.call` and `flow.call`, sheet appends, events, chat messages and email.
-  Add `"live": true` to the test to run them for real.
+- Steps that change something only report what they would do. That covers
+  content, cache and database writes, sheet appends, events, chat messages and
+  email.
+- An `http.request` step still sends `GET` and `HEAD` calls. Every other method,
+  and every `api.call` and `flow.call`, only reports what it would send.
+- Add `"live": true` to the test to run every step for real.
 - Add `"until_node": "<id>"` to stop after one node while you work on the
   steps before it.
 
-On the editor's **Test** tab, **Allow side effects** and **Stop after node** do the
-same.
+On the editor's **Test** tab, the **Allow side effects** switch and the **Stop
+after node** list do the same.
 
 A flow's status tells you whether it runs:
 
@@ -237,8 +300,9 @@ A flow with a `trigger.webhook` trigger answers only on
 `POST /api/v1/flows/hooks/{flow_id}`, for a sender that signs the body. It
 needs `flow-pro`.
 
-An API key needs a scope on `flows` for the method it calls, such as
-`flows:read` for `GET` and `flows:write` for `POST`. A flow that is not
+An API key needs a scope on `flows` for the method it calls: `flows:read` for
+`GET`, and `flows:create` or `flows:write` for `POST`. A scope such as
+`flows.hello:read` reaches the one flow with that slug. A flow that is not
 published, is disabled or has a different trigger answers `404`, so a caller
 learns nothing about what exists. The public and webhook URLs also allow at
 most 10 requests per second per client address, with a burst of 20.
@@ -248,7 +312,7 @@ most 10 requests per second per client address, with a burst of 20.
 
 | Status | When |
 |---|---|
-| `401` | A webhook signature is missing or wrong. The signature is the hex HMAC-SHA256 of the raw body, sent as `X-Flow-Signature`. |
+| `401` | A webhook signature is missing or wrong. The signature is the hex HMAC-SHA256 of the raw body, sent as `X-Flow-Signature`. A sender that also sends `X-Flow-Timestamp` signs the timestamp, a period and the body, and must be within five minutes of the server's clock. |
 | `402` | The flow uses a paid element and the license no longer grants `flow-pro`. |
 | `404` | The flow is not published, is disabled, or has another trigger type. |
 | `405` | The trigger does not accept this method. The `Allow` header lists the one it does. |
@@ -344,11 +408,20 @@ names each one, so you can find it on the canvas.
 
 A refusal that no node causes, such as a datasource route, carries the first
 four fields alone. The 21st flow is refused with the body every ceiling
-answers with, where `current` is the number of flows the tenant holds:
+answers with. `current` is the number of flows the tenant holds, and
+`upgrade_url` is the pricing page that sells `flow-pro`:
 
 ```json
-{"error": "cap_exceeded", "cap": "flow.flows", "limit": 20, "current": 20, "upgrade_url": ""}
+{
+  "error": "cap_exceeded",
+  "cap": "flow.flows",
+  "limit": 20,
+  "current": 20,
+  "upgrade_url": "https://app.lyeve.com/pricing?skus=plugin-flow-pro&utm_campaign=flow.flows&utm_medium=product&utm_source=admin"
+}
 ```
+
+The same address is in the `X-Upgrade-URL` header.
 
 `GET /api/admin/flows/catalog` marks every node and trigger with `tier`
 (`free` or `pro`) and `enabled`, and says whether this instance has
@@ -378,15 +451,17 @@ page. A rule names either `flows`, which covers every flow in the tenant, or
 - The wildcard `*` covers content types, not flows.
 - A refusal answers `403` and names the action and the resource.
 
-Content nodes read and write as the account that published the flow, and a test
-run as the account that runs it, so that account's access rules apply to every
-content type the flow touches. The first administrator, the one setup creates,
-belongs to no tenant. A flow it publishes or tests acts as that super admin in
-the tenant the flow runs in, for as long as the account is an active super
-admin. Any other publisher that is not an active account in the run's tenant
-stops the flow at its first content node with
-`the flow's publisher is not an active account in this tenant`. No access rule
-limits a super admin, so to hold a flow to the rules, publish it as an admin of
+Content nodes read and write as the account that published the flow. A test
+runs as the account that starts it. That account's access rules apply to every
+content type the flow touches.
+
+The first administrator, the one setup creates, belongs to no tenant. A flow it
+publishes or tests acts as that super admin in the tenant the flow runs in, for
+as long as the account is an active super admin. Any other publisher that is
+not an active account in the run's tenant stops the flow at its first content
+node. The step's error includes
+`the flow's publisher is not an active account in this tenant, so publish the flow again as one`.
+No access rule limits a super admin, so to hold a flow to the rules, publish it as an admin of
 the tenant who may read the content types involved. [Build a custom API with flows](../how-to/build-a-custom-api-with-flows.md#3-create-the-account-that-publishes-the-flow)
 sets one up.
 
@@ -427,9 +502,14 @@ Variables are free. To set one:
 <div class="paths">
 <div data-path="console">
 
-Open **Flows**, choose **Variables**, then **New variable**. Enter the **Key**
-and the **Value**, tick **Secret** to make it write-only, and choose
-**Create**. The list shows it as `vars.<key>`.
+1. Open **Flows** and choose **Variables**.
+2. Choose **New variable**.
+3. Enter the **Key**, such as `site_url`, and the **Value**.
+4. To make the value write-only, turn on **Secret**.
+5. Choose **Create**.
+
+The list shows the variable as `vars.site_url`. A secret shows `********` in
+place of its value.
 
 </div>
 <div data-path="api">
@@ -439,6 +519,12 @@ curl -X PUT http://localhost:3001/api/admin/flows/variables \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"key": "site_url", "value": "https://example.com", "is_secret": false}'
+```
+
+The answer is the variable:
+
+```json
+{"key":"site_url","value":"https://example.com","is_secret":false,"updated_at":"2026-12-17T15:59:35.734274Z"}
 ```
 
 `GET /api/admin/flows/variables` lists them, and a secret shows no value.
@@ -456,8 +542,8 @@ name, and the import lists the names the target tenant does not have in
 <div class="paths">
 <div data-path="console">
 
-1. Open the flow, choose **More actions** (the `...` button beside **Flows**)
-   and then **Export**.
+1. Open the flow, choose **More actions** (the `...` button left of the flow's
+   name) and then **Export**.
 2. Choose **JSON** or **YAML**, then **Download JSON** or **Download YAML**.
    The file holds the saved draft, secrets stripped.
 3. To bring a file in, open **Flows** and choose **Import**. Upload it under
@@ -581,9 +667,13 @@ runs that name the person.
 
 Every flow route takes a signed-in caller and checks the permission in the last
 column. An admin token with the `flows:read` or `flows:write` grant can call
-them too, except invoke and the datasource and variable routes. Bodies are limited to 2 MiB, imports to 4 MiB. Lists answer
-`{"data": [...], "total_count": n, "limit": l, "offset": o}` and errors answer
-`{"error": "message"}`.
+them too, except invoke and the datasource and variable routes. Bodies are
+limited to 2 MiB, and imports to 4 MiB.
+
+Lists answer `{"data": [...], "total_count": n, "limit": l, "offset": o}`. The
+flow list also carries `can_create`, which says whether the caller may create a
+flow. Errors answer with an `error` message, and most also carry a `code`, such
+as `{"code": "not_found", "error": "flow not found"}`.
 
 <details>
 <summary>Flows, versions and runs</summary>
@@ -635,7 +725,7 @@ them too, except invoke and the datasource and variable routes. Bodies are limit
 
 ## Related
 
-- [Flow templates](../how-to/flow-templates.md): eighteen starter flows.
+- [Flow templates](../how-to/flow-templates.md): 24 starter flows.
 - [Build a custom API with flows](../how-to/build-a-custom-api-with-flows.md):
   join three content types into one cached, rate-limited endpoint.
 - [Flow definition format](../reference/flow-definition.md): every trigger,

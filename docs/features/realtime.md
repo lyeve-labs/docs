@@ -36,19 +36,24 @@ events. A client that reconnects picks up the events it missed.
 
 ## In the console
 
-Open **Insight > Realtime** to see who is connected right now.
-**Server-sent events** counts the streams **Open now** and those accepted
-recently, the **Events pushed** and the **Rejected** ones.
-**WebSocket** counts the sockets **Open now**, the **Broadcasts** and the
-**Reconnections**, and **Sockets by state** splits the open ones. **Connections
-by tenant** lists each tenant holding a stream open, with its share. **Refresh**
+Open **Insight > Realtime** to see who is connected right now. **Refresh**
 reads the counts again.
+
+- **Server-sent events** shows the streams **Open now** in your tenant and
+  those accepted since the counters started (**Accepted in** a time span).
+  **Events pushed, whole engine** and **Rejected, whole engine** count every
+  tenant.
+- **WebSocket** shows the sockets **Open now** in your tenant.
+  **Broadcasts, whole engine** and **Reconnections, whole engine** count every
+  tenant. **Sockets by state** splits the open sockets.
+- **Connections by tenant** appears for a super admin only. It lists each
+  tenant that holds a stream open, with its share.
 
 ![The Realtime page with two server-sent event streams and two WebSocket connections open, all held by the default tenant, and the events pushed and broadcasts sent so far.](images/realtime.png)
 
-**Delivery > API labs** opens a socket and shows what arrives, as [Try it](#try-it)
-shows. Console v0.25.0 has no screen to broadcast or to list who is online, so
-those sections use the engine API.
+**Delivery > API labs** opens a stream and shows what arrives, as
+[Try it](#try-it) shows. Console v0.33.1 has no screen to broadcast or to list
+who is online, so those sections use the engine API.
 
 ## How it works
 
@@ -71,73 +76,88 @@ A content event carries a notice, not the entry. Read the fields through the
 Content API when you need them:
 
 ```json
-{ "action": "update", "record_id": "8f14e45f-ea2c-4b1d-9f3a-2c1b0e7d6a55", "schema": "article" }
+{"action":"create","record_id":"19725b2f-a794-45c5-9786-c78de3590dd2","schema":"post"}
 ```
 
-`action` is `create`, `update` or `delete`.
+`action` is `create`, `update` or `delete`. A `schema:changed` event carries
+`{"action":"create","schema":"<name>"}`, and its `action` reads `create` for a
+change too.
 
-When a token or API key carries scopes, an SSE stream checks each topic against
-them. Every `content:<schema>` topic needs `content:read`, `schema:changed`
-needs `schema:read`, another topic needs `read` on the part before its colon,
-and `*` needs `*:read`. A topic the scopes do not cover is dropped, and a
-stream left with none answers `403`. An API key with scopes also needs
-`realtime:read` to open a stream and `ws:read` to open a WebSocket.
+On a content type with drafts, only published entries send events. Creating
+or editing a draft sends nothing. Publishing an entry sends `update`, and so
+does unpublishing it.
 
-:::caution[WebSocket topics are not checked against scopes]
-A WebSocket subscribes to every topic it names, whatever the caller's scopes.
-An API key that holds `ws:read` receives every content notice of its tenant on
-`*`. Give a WebSocket only credentials that may see every content type.
-:::
+A notice reaches only a caller who may read that content type, by the same
+rules as reading its entries.
 
-Every connection must come from an allowed origin: its `Origin` header must be
-in `CORS_ORIGINS` or match the instance's own host. Browsers send it on every
-WebSocket and on a stream opened from another origin. An SSE stream opened
-from a page on the instance's own origin carries none. Engine v0.58.0 serves a
-stream with no `Origin` unless the browser's `Sec-Fetch-Site` header says it
-came from another site, so the instance's own pages and a server-side client
-need not set one. A stream from another site with no `Origin` is refused with
-`403 origin not allowed`.
+When a token or API key carries scopes, each topic is checked against them,
+on both transports:
+
+- A `content:<schema>` topic needs `content:read`, or `content.<schema>:read`
+  for that one type.
+- `schema:changed` needs `schema:read`.
+- Another topic needs `read` on the part before its colon, such as
+  `orders:read` for `orders:paid`.
+- `*` needs `*:read`.
+
+A topic the scopes do not cover is dropped. A connection left with no topic
+answers `403`. An API key whose access names a list of content types cannot
+subscribe to `*` or `schema:changed`, because both carry other types. An API
+key with scopes also needs `realtime:read` to open a stream and `ws:read` to
+open a WebSocket.
+
+A browser connection must come from an allowed origin. The `Origin` header
+must name the instance's own host or appear in `CORS_ORIGINS`.
+
+- A WebSocket always needs an allowed `Origin`. Browsers send one on every
+  socket.
+- An SSE stream checks `Origin` when the request carries one. A stream with no
+  `Origin` is served, unless the browser marks it as sent from another origin.
+  So a page on the instance's own address, and a client outside a browser,
+  need not set one.
 
 ## Try it
 
-You need a content type named `post`, such as the one in
+You need a content type named `post` with drafts on, such as the one in
 [Create your first content type](../getting-started/first-content-type.md).
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Delivery > API labs** and choose **Streams**. Choose **WebSocket**,
-   enter `content:post` in **Topics** and choose **Connect**. The state reads
-   **open**, and an `ack` line arrives. Choose WebSocket, because the
-   **Server-sent events** choice answers *The stream was refused* on these
-   releases.
+1. Open **Delivery > API labs** and choose the **Streams** tab.
+2. Leave **Transport** on **Server-sent events**. Enter `content:post` in
+   **Topics** and choose **Connect**. The badge beside the button reads
+   **open**.
+3. In a second browser tab, open **Content > Post** and choose **New entry**.
+4. Enter `Realtime check` in **Title**, and a slug no other post uses in
+   **Slug**. Choose **Create**.
 
-2. In a second tab, open **Content**, pick **post** and choose **New entry**.
-   Enter `Realtime check` in **Title** and `realtime-check` in **Slug**, and
-   choose **Create**.
+   The entry is saved as a draft, so nothing arrives in the first tab yet.
 
-   The API labs tab lists the event under **What arrives**, with the topic
-   `content:post` and the payload
-   `{"action":"create","record_id":"...","schema":"post"}`.
+5. Open the entry from the list and choose **Publish**.
+
+   The first tab lists the event under **What arrives**. Its topic is
+   `content:post`, and its payload is
+   `{"action":"update","record_id":"7a79525f-0570-4094-8af5-dc6b4e79a883","schema":"post"}`.
+   The `record_id` is the entry's id, shown under its title.
 
 </div>
 <div data-path="api">
 
-You need a token in `TOKEN`. The [quickstart](../getting-started/quickstart.md)
-shows how to get one.
+You need a session token in `TOKEN`. The
+[quickstart](../getting-started/quickstart.md) shows how to get one.
 
-1. Open a stream on the topic of `post`. The `Origin` header names the
-   instance's own host:
+1. Open a stream on the topic of `post`:
 
    ```bash
    curl -N "http://localhost:3002/api/v1/realtime/events?topic=content:post" \
-     -H "Origin: http://localhost:3002" \
      -H "Authorization: Bearer $TOKEN"
    ```
 
    The stream opens with a `:ok` comment line and stays open.
 
-2. In a second terminal, sign in again and set `TOKEN`, then create an entry:
+2. In a second terminal, set `TOKEN` to the same token. Create an entry with
+   a slug no other post uses:
 
    ```bash
    curl -X POST http://localhost:3002/api/v1/content/post \
@@ -146,13 +166,16 @@ shows how to get one.
      -d '{"data": {"title": "Realtime check", "slug": "realtime-check"}}'
    ```
 
-   The first terminal prints:
+   An entry created through the API with no `_status` is published, so the
+   first terminal prints its event:
 
    ```text
-   id: 4
+   id: 16
    event: content:post
-   data: {"action":"create","record_id":"2e8580e8-7ec8-4209-9971-48971f12d9e3","schema":"post"}
+   data: {"action":"create","record_id":"19725b2f-a794-45c5-9786-c78de3590dd2","schema":"post"}
    ```
+
+   `record_id` is the `id` in the create answer.
 
 3. While the stream is open, list who is online:
 
@@ -161,30 +184,36 @@ shows how to get one.
      -H "Authorization: Bearer $TOKEN"
    ```
 
-   You are on the list, with `connection_count: 1`. The list counts SSE
-   streams, and LyEve Console has no screen for it.
+   You are on the list, with `"connection_count":1`. The list counts SSE
+   streams only.
 
 </div>
 </div>
 
 ## Server-Sent Events
 
-`GET /api/v1/realtime/events`, with `topic` repeated for each topic. The
-`event` field of each message is the topic, and its `id` is what a reconnect
-sends back as `Last-Event-ID`. A comment line keeps the stream open every 10
-seconds, which is inside the usual idle timeout of a proxy in front of the
-instance.
+`GET /api/v1/realtime/events`, with `topic` repeated for each topic. Each
+message has three fields:
 
-On engine v0.58.0 a page served from the instance's own origin can hold such a
-stream with its session. From another origin the Content API does not allow
-credentials, so a page there uses a WebSocket. A server, or a client that sets
-its own headers, can use SSE from anywhere.
+- `id` is what a reconnect sends back as `Last-Event-ID`. A browser's
+  `EventSource` sends it on its own.
+- `event` is the topic.
+- `data` is the notice as JSON.
+
+A comment line keeps the stream open every 10 seconds. That is inside the
+usual idle timeout of a proxy in front of the instance.
+
+A page served from the instance's own address can open a stream with its
+signed-in session. A page on another origin cannot send that session, because
+the API does not accept credentials from another origin. Such a page uses a
+WebSocket. A server, or any client that sets its own headers, can use SSE from
+anywhere.
 
 ## WebSocket
 
 Connect to `/api/v1/ws/connect`, with `topic` in the query as for SSE. A
-browser cannot set an `Authorization` header on a WebSocket, so it sends the
-credential as a subprotocol:
+WebSocket takes every topic it names. A browser cannot set an `Authorization`
+header on a WebSocket, so it sends the credential as a subprotocol:
 
 ```javascript
 const ws = new WebSocket(
@@ -200,18 +229,30 @@ ws.onmessage = (e) => {
 The server answers with the `lyeve.v1` subprotocol. The subprotocol carries a
 session token, not an API key. A client that can set headers sends
 `Authorization: Bearer <token>` or `X-API-Key: <key>`, with an `Origin`,
-instead. A `?token=` parameter is ignored, because
-query strings end up in proxy logs and browser history.
+instead. A `?token=` parameter is ignored, because query strings end up in
+proxy logs and browser history.
 
-Every message is JSON of the shape `{"type", "topic", "id", "data", "ts"}`,
-and `topic` is left out of messages that are not events. The first has the
-type `ack`, and its `data` names the connection (`conn_id`) and its
-`topics`. Events have the type `event`. Send `Last-Event-ID` on reconnect to
-replay what you missed.
+Every message is JSON with `type`, `id`, `data` and `ts`, plus `topic` on an
+event. The first message has the type `ack`. Its `data` names the connection
+(`conn_id`) and the topics it holds:
 
-The server pings every 30 seconds and closes the socket when no pong arrives
-within 10 seconds, or when nothing is read for 120 seconds. A client message is
-at most 64 KB.
+```json
+{"type":"ack","id":0,"data":{"conn_id":"Ar5coJsylML7Xxt6I2Pi4g","topics":["content:post","maintenance"]},"ts":"2026-12-18T08:29:39.411186855Z"}
+```
+
+An event has the type `event`:
+
+```json
+{"type":"event","topic":"content:post","id":567,"data":{"action":"create","record_id":"26ca412d-7a01-47a8-ad1f-0ad3e3a75ac5","schema":"post"},"ts":"2026-12-18T08:29:42.36151307Z"}
+```
+
+A broadcast to the whole tenant has the type `broadcast` and no topic. A
+client that can set headers sends `Last-Event-ID` on the handshake to replay
+what it missed. A browser cannot.
+
+The server pings every 30 seconds, and browsers answer on their own. A socket
+that sends nothing for 120 seconds, not even a pong, is closed. A client
+message is at most 64 KB, and a larger one closes the socket.
 
 ### Run a flow over the socket
 
@@ -227,14 +268,20 @@ socket:
 ```
 
 `ref` comes back, cut at 128 characters, so you can match answers to
-requests. `input` must be an object or absent. The flow's HTTP trigger must
-list `realtime` in its protocols, and its `auth` setting decides whether this
-caller may run it: `public` and `auth` flows answer, `admin` flows do not. The
-flow's rate limit and cache apply. Starting a flow this way needs the
-`flow-pro` capability.
+requests. `data` also carries the flow's `headers` when it sets any. `input`
+must be an object or absent.
+
+The flow's HTTP trigger must list `realtime` in its protocols. Its `auth`
+setting decides whether this caller may run it: `public` and `auth` flows
+answer, `admin` flows do not. The flow's rate limit and cache apply. Starting
+a flow this way needs the `flow-pro` capability.
 
 Runs on one socket are served one at a time, in order. A refusal comes back as
 an `error` message whose data carries the `ref`, a `code` and a `message`:
+
+```json
+{"type":"error","id":0,"data":{"ref":"r1","code":"NOT_FOUND","message":"flow not found"},"ts":"2026-12-18T08:34:31.004676299Z"}
+```
 
 | Code | Meaning |
 |---|---|
@@ -257,16 +304,24 @@ curl -X POST http://localhost:3002/api/v1/ws/broadcast \
   -d '{"topic": "maintenance", "payload": {"message": "Publishing pauses at 18:00 UTC"}}'
 ```
 
+With one socket open on `content:post` and `maintenance`, the answer is:
+
 ```json
-{ "connections_reached": 12, "total_connections": 40 }
+{"connections_reached":2,"total_connections":1}
 ```
 
-With a `topic`, sockets subscribed to it receive the message. Without one,
-every socket of the tenant does. `connections_reached` counts the tenant's
-topic subscriptions, whatever topic you named, so a socket on two topics counts
-twice. `total_connections` is the number of sockets open on this instance, in
-every tenant. The body is at most 64 KB. Broadcast needs the
-`admin` role and reaches WebSocket clients only.
+With a `topic`, sockets subscribed to it receive the message as an `event` on
+that topic. Without one, every socket of the tenant receives it as a
+`broadcast`, once for each topic it holds.
+
+- `connections_reached` counts the tenant's topic subscriptions, whatever
+  topic you named. The socket above holds two topics, so it counts twice.
+- `total_connections` is the number of sockets open on this instance, in
+  every tenant.
+
+Both counts cover this instance only. With `REALTIME_BACKEND` set, the message
+also reaches sockets on the other instances. The body is at most 64 KB.
+Broadcast needs the `admin` role and reaches WebSocket clients only.
 
 ## Show who is online
 
@@ -280,28 +335,29 @@ curl -X POST http://localhost:3002/api/v1/realtime/presence/heartbeat \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The heartbeat answers `{"status": "ok"}`. `GET /api/v1/realtime/presence`
-lists the users, paginated:
+The heartbeat answers `{"status":"ok"}`. `GET /api/v1/realtime/presence`
+lists the users, paginated with `limit` and `offset`:
 
 ```json
 {
   "data": [
     {
-      "user_id": "5f0c7b1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f",
-      "email": "ada@example.com",
-      "connected_at": "2026-10-01T09:00:00Z",
-      "last_heartbeat_at": "2026-10-01T09:14:30Z",
-      "connection_count": 2
+      "connected_at": "2026-12-18T08:28:57.964553968Z",
+      "connection_count": 1,
+      "email": "[redacted-email]",
+      "last_heartbeat_at": "2026-12-18T08:28:57.964553968Z",
+      "user_id": "59086821-48e8-48e8-bc9b-ed367570f029"
     }
   ],
-  "total_count": 1,
   "limit": 20,
-  "offset": 0
+  "offset": 0,
+  "total_count": 1
 }
 ```
 
-The list is a Content API answer, so with [PII masking](pii-masking.md) on,
-each `email` reads `[redacted-email]`.
+`connection_count` is the number of streams the user holds open. `email` is
+the user's address. This sample ran with [PII masking](pii-masking.md) on, so
+it reads `[redacted-email]`.
 
 ## Publish from a flow
 
@@ -314,15 +370,16 @@ characters, no line breaks) and `payload` (an object of at most 64 KB as JSON):
 {"type": "realtime.publish", "config": {"topic": "orders:paid", "payload": {"order_id": "{{ input.id }}"}}}
 ```
 
-The event is not stored, and webhooks and other flows do not see it. It reaches
-clients on the instance that ran the flow only, even with `REALTIME_BACKEND`
-set. A test run publishes nothing. See [Flows](flows.md).
+The node's output is what it published: `topic`, `tenant_id`, `payload` and
+`published_at`. The event is not stored, and webhooks and other flows do not
+see it. With `REALTIME_BACKEND` set, it reaches clients on every instance. A
+test run publishes nothing. See [Flows](flows.md).
 
 ## Settings
 
 | Variable | What it does | Default |
 |---|---|---|
-| `CORS_ORIGINS` | Origins a browser may connect from, comma-separated | none |
+| `CORS_ORIGINS` | Origins a browser may connect from, comma-separated | `http://localhost:5173` |
 | `REALTIME_BACKEND` | Set `redis` so an event reaches clients on every instance behind a load balancer. Read from the environment only. | unset, so events stay on one instance |
 | `REALTIME_REDIS_URL` | The Redis for realtime | `REDIS_URL` |
 | `REDIS_URL` | The Redis the instances already share | `redis://localhost:6379/0` |
@@ -346,11 +403,17 @@ choose which features start, include `realtime`. See
 | `GET` | `/api/admin/ws/metrics` | `admin` | WebSocket connection counts for the tenant |
 | `GET` | `/api/admin/realtime/metrics/platform` | `super_admin` | SSE connection counts for every tenant |
 
-The metrics routes return the connections accepted since the counters started,
-the active connections, connections by tenant, events dispatched,
-reconnections, rejected connections and when the counters started. The SSE
-metrics add heartbeats sent. The WebSocket metrics add idle connections, broadcasts, pings
-and pongs.
+The metrics routes answer with these fields:
+
+- `total_connections`: connections accepted since the counters started
+- `active_connections`: connections open now
+- `connections_by_tenant`: open connections per tenant
+- `events_dispatched`, `reconnections` and `connections_rejected`
+- `since`: when the counters started
+
+The SSE metrics add `heartbeats_sent`. The WebSocket metrics add
+`idle_connections`, `connections_by_state`, `broadcasts_sent`, `pings_sent`,
+`pongs_received` and `uptime_secs`.
 
 ## Limits and errors
 
@@ -359,16 +422,18 @@ and pongs.
 | SSE streams per tenant | 1000 |
 | SSE streams per client address | 100 |
 | WebSockets per tenant | 1000 |
-| Topics per connection | 32 |
+| Topics per SSE stream | 32 |
 | Replayed events per topic | 256 |
 | WebSocket message and broadcast body | 64 KB |
 
 | Status | Message | Cause |
 |---|---|---|
-| `403` | `origin not allowed` | The `Origin` header is not in `CORS_ORIGINS` and not the instance's host. It is missing on a WebSocket, or on an SSE stream the browser marks as coming from another site |
-| `403` | `insufficient scope for requested topics` | The token's scopes cover none of the requested SSE topics |
+| `402` | `payment_required` | The license does not carry `realtime` |
+| `403` | `origin not allowed` | An SSE stream's `Origin` is not the instance's host and not in `CORS_ORIGINS`, or it has no `Origin` and the browser marks it as sent from another origin |
+| `403` | `Forbidden` | A WebSocket's `Origin` is missing, or is not the instance's host and not in `CORS_ORIGINS` |
+| `403` | `insufficient scope for requested topics` | The caller's scopes cover none of the requested topics |
 | `403` | `insufficient scope` | An API key with scopes lacks `realtime:read` or `ws:read` |
-| `400` | `invalid topic parameter: ...` | A topic is empty, too long or holds a line break |
+| `400` | `invalid topic parameter: empty topic` | An SSE topic is empty, too long or holds a line break. The text after the colon names which. |
 | `429` | `max connections (1000) reached for tenant "acme"` | The tenant is at its connection limit |
 | `413` | `broadcast payload exceeds maximum size` | A broadcast body is over 64 KB |
 | `400` | `payload is required` | A broadcast had no payload |
