@@ -27,8 +27,35 @@ databases on the same server stay out of reach, and so do the server's users and
 
 The engine runs in production mode unless `APP_ENV` is set to `development`. In production
 mode it refuses to start as `postgres` on PostgreSQL, `root` on MySQL or `sa` on SQL Server.
-It checks the name only. An administrator under another name, such as a host's own admin
-user, starts without a word. A user created with this page is the fix in both cases.
+
+### The warning at start
+
+The engine also asks the database what its user may do. When the user holds rights beyond
+its own database, the engine logs one warning at each start, and starts anyway. Its fields
+read like this:
+
+```json
+{
+  "level": "WARN",
+  "msg": "the database user holds rights beyond its own database, so connect as a dedicated user that holds rights on its own database only",
+  "rights": "CREATEROLE",
+  "docs": "https://lyeve.com/docs/deploy/database-user/"
+}
+```
+
+`rights` names what the engine found:
+
+- PostgreSQL: `SUPERUSER`, `CREATEROLE` or `CREATEDB`.
+- MySQL: any privilege granted on `*.*`, such as `SUPER` or `CREATE USER`.
+- SQL Server: membership in `sysadmin`, or the CONTROL SERVER permission.
+
+It names the first five and counts the rest. The check reads rights, not names, so a host's
+own admin user such as `doadmin` or `avnadmin` sets it off. Connect as a user made with this
+page, and the warning stops.
+
+A start with no warning does not prove a narrow user. The engine reads the rights its user
+holds directly, not those of a role the user can switch to. Run the checks in
+[Check what the user holds](#check-what-the-user-holds) to be sure.
 
 ## The rights the engine needs
 
@@ -94,54 +121,6 @@ DATABASE_URL=postgres://lyeve:<a-strong-password>@<host>:5432/lyeve?sslmode=requ
 ```
 
 ### MySQL
-
-#### Check two server settings first
-
-Two MySQL settings decide whether some features can start. Check them as the administrator
-before the engine's first start, and change them then:
-
-```sql
-SELECT @@log_bin, @@log_bin_trust_function_creators, @@sql_require_primary_key;
-```
-
-- **`log_bin_trust_function_creators`.** The [search feature](../features/search.md) creates
-  triggers. While binary logging is on, which is the default on MySQL 8 and reads `1` in
-  `@@log_bin`, MySQL refuses a trigger from a user without the SUPER privilege. The search
-  feature then fails to start with MySQL error 1419. The engine's user should not hold SUPER,
-  so if you use search, set this server setting instead, or set it in your host's parameter
-  settings:
-
-  ```sql
-  SET PERSIST log_bin_trust_function_creators = 1;
-  ```
-
-  Without the search feature, leave it as it is.
-- **`sql_require_primary_key`.** Some managed MySQL hosts turn it on, which refuses a table
-  without a primary key. The current release creates some tables without one. With the
-  setting on, the [analytics feature](../features/analytics.md), the
-  [GraphQL API](../features/graphql-api.md) and the
-  [web application firewall](../features/web-application-firewall.md) fail to start with
-  MySQL error 3750, and so does a copy into such a server with the
-  [database migrator](../features/tenants.md). The engine itself starts, and the `plugins`
-  check of `/readyz` fails. A host that requires the setting is not supported yet, unless
-  the host lets you turn it off. `0` means the engine can run there.
-
-#### After a start with the wrong setting
-
-MySQL commits each change to a table's structure as soon as it runs. A feature whose setup
-failed therefore leaves its migration recorded as started. Correcting the setting is not
-enough on its own: the next start refuses that feature, and the engine logs an error that
-names the table, the version and two repairs:
-
-```text
-plugin migrate: <table> records <version> as started and never completed. The script failed partway on a database that commits DDL as it goes, so the schema holds part of it. Finish or undo the script by hand, then either mark it applied with <command> or remove the claim with DELETE FROM <table> WHERE version = '<version>' to run it again
-```
-
-Each setup these two settings stop runs again from its start without harm, so take the
-second repair. Connected as the engine's user, run the `DELETE` statement exactly as the
-error prints it. Then start the engine again, and the feature finishes its setup.
-
-#### Create the user
 
 Connected as the administrator:
 
@@ -279,6 +258,7 @@ database keeps them differently:
 ## Next
 
 - [Database on Supabase](database-supabase.md), [Neon](database-neon.md),
-  [Aiven](database-aiven.md) and [Azure SQL](database-azure-sql.md): the steps on each host.
+  [Aiven](database-aiven.md), [DigitalOcean](database-digitalocean.md) and
+  [Azure SQL](database-azure-sql.md): the steps on each host.
 - [Production checklist](production-checklist.md): every setting to confirm before go-live.
 - [Configuration](../reference/configuration.md): `DATABASE_URL` and every other setting.
