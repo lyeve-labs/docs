@@ -228,6 +228,8 @@ list, **Environment variables** and **Or in lyeve.yaml** hold the lines to paste
 **Restart the engine** gives the restart command for Docker Compose, Kubernetes, systemd and
 `docker run`.
 
+![The setup page lists DATABASE_URL, JWT_SECRET and ENCRYPTION_KEY under Set these, then restart the engine, with the environment lines, a lyeve.yaml snippet and the restart commands to copy.](images/setup-mode-missing-settings.png)
+
 </div>
 <div data-path="api">
 

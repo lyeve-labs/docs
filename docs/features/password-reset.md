@@ -65,6 +65,8 @@ password policy, so a `PASSWORD_MIN_LENGTH` above 12 asks for more.
 
 ![The Reset your password page with an email address entered and the Email me a reset link button.](images/password-reset.png)
 
+![The Choose a new password page with the New password and Confirm new password fields, the checked Remove my passkeys box and the Save button.](images/password-reset-new-password.png)
+
 ## How it works
 
 | Step | What happens |

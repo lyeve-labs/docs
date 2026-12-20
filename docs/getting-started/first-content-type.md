@@ -109,6 +109,8 @@ The new Post keeps the Quickstart's two fields, `title` and `body`, and adds two
 The panel now says what saving creates: a column `author_id` on the Post table, a foreign key
 to Author and an index.
 
+![The schema builder with the Post content type open: the slug field with Idx ticked, and the author relation field with Belongs to one chosen and Author as the target content type, with the lines below them that say what saving creates.](images/first-content-type-relation.png)
+
 </div>
 <div data-path="api">
 

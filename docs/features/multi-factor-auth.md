@@ -215,6 +215,8 @@ code that turned TOTP on is spent.
 3. Enter a code from the app, or a backup code, in **Authenticator code**.
    Choose **Verify**. The dashboard opens.
 
+   ![The Two-factor verification page, with the Authenticator code field, the Verify button and Back to sign in.](images/multi-factor-auth-sign-in.png)
+
 </div>
 <div data-path="api">
 

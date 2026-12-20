@@ -45,6 +45,8 @@ already has an `author` or a `post`, try the blog on a tenant without them.
    **Relation**, and set **Target content type** to Author.
 10. Choose **Save**. A **Saved Post** notice appears, and Post joins the list.
 
+    ![The schema builder with the Post content type saved. The author field is a relation, Belongs to one is selected under Relation, and Target content type is set to Author.](images/data-model-post-relation.png)
+
 The schema builder has no switch for **unique** on the current release. Send the author's
 definition with the Engine API to make `email` unique.
 

@@ -47,6 +47,8 @@ replaced by `[REDACTED]`.
 
 ![The Sign in with an email link page with an email address entered and the Email me a link button.](images/magic-link-sign-in.png)
 
+![The Sign in with your link page with the Continue button and the Request a new link link.](images/magic-link-verify.png)
+
 The page in step 2 also shows **Organization (optional)** when the console
 runs with `SIGN_IN_ORGANIZATION=true`. Fill it in only when your organization's identity provider created your
 account and the console's address does not already name your organization.

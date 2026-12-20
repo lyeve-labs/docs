@@ -102,6 +102,8 @@ it. Its address field reads **Console URL**.
 3. Choose **Copy URL** to copy the path. For an image you can also choose **Copy as Markdown**
    or **Copy as HTML**. Both snippets use the alt text, or the file name when there is none.
 
+   ![The Preview panel for harbor.png, with the Published badge, the Unpublish button, and the Public path, Markdown and HTML fields, each with a copy button.](images/media-library-preview.png)
+
 To take the address back, choose **Unpublish**. Anyone who loads it afterward gets
 `404 not found`.
 

@@ -266,6 +266,8 @@ APIs use, and it becomes part of the content's address: `/api/v1/content/post`.
 A **Saved** badge appears beside the name, and the list on the left shows **Post**. The type
 also has an `id` field the engine adds to every content type.
 
+![The schema builder with Post open after saving: the Saved badge in the toolbar, the id field the engine adds, title of type text with Req ticked, and body of type rich_text.](images/quickstart-post-type.png)
+
 </div>
 <div data-path="api">
 
@@ -372,6 +374,8 @@ The `id` is the entry's generated id, which you use to read or change it later. 
 **Content > Post** lists each entry by its title, with **Body** and **Created** columns.
 Choose an entry to open it in the editor. A site or an app reads the same entries over the
 Content API, as the other tab shows.
+
+![The Post entry list with one entry, Hello, LyEve, and its Body and Created columns.](images/quickstart-post-entries.png)
 
 </div>
 <div data-path="api">

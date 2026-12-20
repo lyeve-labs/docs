@@ -101,6 +101,8 @@ Open **Insight > Logs**. Under **Entries**, type `debug-run-42` in the search bo
 narrows as you type, and keeps the lines that request wrote. Each row shows the **Time**,
 **Level**, **Plugin** and **Message** of one line.
 
+![The Logs screen with debug-run-42 in the search box under Entries, listing the request's log line with its time, level, plugin and message.](images/troubleshooting-logs-search.png)
+
 </div>
 <div data-path="api">
 

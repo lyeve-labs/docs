@@ -114,6 +114,8 @@ The import runs in two steps:
 **Import** replaces **Check** only when the file changes something. When every content type
 already matches, the drawer says so and keeps **Check**.
 
+![The Import content types drawer after Check, listing author and post with their badges and statement counts above the Import button.](images/content-type-import-check.png)
+
 </div>
 <div data-path="api">
 

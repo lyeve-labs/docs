@@ -102,6 +102,8 @@ To read the revisions:
    The **Revision history** panel opens beside the entry. It lists the revisions newest
    first. Each row shows when the revision was saved and the names of the fields it held.
 
+   ![An entry page with the Revision history panel open beside the form. The History button shows the count, and each row shows a date and the fields it held.](images/entry-history.png)
+
 A revision never changes once written. Retention may remove older revisions after the time or
 the count your administrator set, and it always keeps the newest.
 

@@ -74,6 +74,8 @@ For the console steps, you are signed in to LyEve Console as a super admin.
 to read the SQL the import runs. **Renamed to fit the naming rules** shows
 `case-study to case_study`.
 
+![The Import content types drawer with Strapi content types chosen. What importing does lists case_study with the Creates badge and 2 statements, and Renamed to fit the naming rules shows case-study to case_study.](images/migrate-schema-import-plan.png)
+
 </div>
 <div data-path="api">
 

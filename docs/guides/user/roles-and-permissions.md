@@ -82,6 +82,8 @@ To create an editor:
    your access rules name appear after the four built-in ones.
 6. Choose **Create**.
 
+   ![The New user drawer with Email, Password and the Roles list, Editor ticked.](images/new-user-drawer.png)
+
 A message confirms the account and names the address the person signs in
 at, such as `http://localhost:8080/login`. For a tenant other than `default`,
 the address ends in `?tenant=<slug>`, which fills in the tenant on the sign-in

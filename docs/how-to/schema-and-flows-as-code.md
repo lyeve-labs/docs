@@ -168,6 +168,8 @@ a dry run, so nothing is written yet.
 **1 statement**. Open it to read the statements it would run, such as
 `ALTER TABLE "_article" ADD COLUMN IF NOT EXISTS "summary" TEXT`.
 
+![The Import content types panel after Check: one content type marked Unchanged, one marked Changes with its ALTER TABLE statement shown, and the Import button.](images/schema-import-plan.png)
+
 </div>
 <div data-path="api">
 
