@@ -25,13 +25,19 @@ The engine serves two APIs, each on its own port:
   [Google Cloud Run](engine-cloud-run.md). Each publishes one of the two APIs.
   [Railway](engine-railway.md) and [Fly.io](engine-fly.md) publish both, but they bill by
   usage after a trial.
-- An account on [Supabase](database-supabase.md) or [Neon](database-neon.md) for the database.
+- An account on [Supabase](database-supabase.md), [Neon](database-neon.md) or
+  [Aiven](database-aiven.md) for a Postgres database. For SQL Server, use
+  [Azure SQL](database-azure-sql.md).
 - `openssl` and `curl` on your machine.
 
 ## Steps
 
-1. **Create the database.** Make a free Postgres project and copy the connection string its
-   page recommends. On [Supabase](database-supabase.md) that is the session pooler string. On
+1. **Create the database and its user.** Make a free database, then create a user for the
+   engine that holds rights on that database only. The host gives you an administrator, and
+   the engine should not run as it. Each host's page has the SQL, and
+   [Create a database user](database-user.md) explains it. Then copy the connection string
+   the host's page recommends, with the new user in it. On
+   [Supabase](database-supabase.md) that is the session pooler string. On
    [Neon](database-neon.md) it is the direct string, whose host has no `-pooler`.
 
 2. **Generate the secrets.** Run this command three times:

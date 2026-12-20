@@ -16,8 +16,31 @@ connection string and uses no Supabase feature beyond the database.
 ## Before you start
 
 - A Supabase account with a project.
-- The project's database password, which you set when you created the project. Supabase can
-  reset it in the project's database settings.
+- Access to the project's SQL editor in the Supabase dashboard.
+
+## Create the app user
+
+The project comes with the user `postgres`, which Supabase gives admin rights. Give the
+engine a role of its own. Open the project's **SQL Editor** in the Supabase dashboard and
+run:
+
+```sql
+create role lyeve with login nosuperuser nocreatedb nocreaterole password '<a-strong-password>';
+grant create on database postgres to lyeve;
+grant usage, create on schema public to lyeve;
+```
+
+The engine creates its tables in the `public` schema, and one schema for each tenant you
+add. [Create a database user](database-user.md) explains these rights and how to check
+them.
+
+Through the session pooler, a role you created signs in as its name, a dot and the project
+ref, such as `lyeve.<project-ref>`. On a direct connection, it signs in as `lyeve` alone.
+
+The engine runs in production mode unless `APP_ENV` says otherwise. In production mode it
+refuses to start when the database user is `postgres`, and the error says the URL "uses
+default/dev credentials". It accepts the pooler's `postgres.<project-ref>`, which still signs
+in with admin rights, so use the role above in its place.
 
 ## Get the connection string
 
@@ -25,8 +48,8 @@ The Supabase dashboard offers three connection strings for each project:
 
 | String | Host and port | Use it |
 |---|---|---|
-| Session pooler | `aws-0-<region>.pooler.supabase.com:5432`, user `postgres.<project-ref>` | Yes, from any engine host. |
-| Direct connection | `db.<project-ref>.supabase.co:5432` | Only when your host can reach IPv6, and with a role you created. |
+| Session pooler | `aws-0-<region>.pooler.supabase.com:5432`, user `<role>.<project-ref>` | Yes, from any engine host. |
+| Direct connection | `db.<project-ref>.supabase.co:5432` | Only when your host can reach IPv6. |
 | Transaction pooler | port `6543` | No. It is built for short-lived serverless clients. |
 
 A pooler is a Supabase server that sits between the engine and the database and shares
@@ -35,14 +58,14 @@ connections out. `<project-ref>` is your project's id, the part of its dashboard
 
 1. Open your project in the Supabase dashboard and click **Connect** at the top.
 2. Copy the **Session pooler** string.
-3. Replace the password placeholder with your database password. URL-encode any character
-   such as `@`, `:` or `/` in it.
+3. Replace the user with `lyeve.<project-ref>`, and the password placeholder with the
+   role's password. URL-encode any character such as `@`, `:` or `/` in it.
 4. Add `?sslmode=require` to the end.
 
 The result looks like this, with the host Supabase showed you:
 
 ```text
-postgres://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+postgres://lyeve.<project-ref>:<a-strong-password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
 ```
 
 ### Why the session pooler
@@ -51,29 +74,6 @@ The engine keeps its own pool of long-lived connections. While it applies its mi
 startup, it holds a session lock. The transaction pooler hands each transaction to whichever
 server connection is free, so it loses that lock. The session pooler gives each engine
 connection a server connection of its own, so the lock holds.
-
-### The database user
-
-The engine runs in production mode unless `APP_ENV` says otherwise. In production mode it
-refuses to start when the database user is `postgres`, and the error says the URL "uses
-default/dev credentials".
-
-The session pooler's user, `postgres.<project-ref>`, is accepted.
-
-For a direct connection, create a role for the engine in the dashboard's SQL editor. The engine
-creates its tables in the `public` schema, and one schema for each tenant you add:
-
-```sql
-create role lyeve with login password '<a-strong-password>';
-grant create on database postgres to lyeve;
-grant usage, create on schema public to lyeve;
-```
-
-Then put that role and its password in the direct connection string:
-
-```text
-postgres://lyeve:<a-strong-password>@db.<project-ref>.supabase.co:5432/postgres?sslmode=require
-```
 
 ## Secrets
 
