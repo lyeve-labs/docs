@@ -38,7 +38,9 @@ user, starts without a word. A user created with this page is the fix in both ca
 | MySQL | ALL on its own database, which includes CREATE ROUTINE, ALTER ROUTINE and TRIGGER. With tenants, also ALL on the databases named `tenant_` and the slug. | The engine creates its tables and a stored procedure when it starts. A request for a tenant opens that tenant's database. |
 | SQL Server | `db_owner` of its own database | The engine creates its tables when it starts, and the search feature creates a full-text catalog. |
 
-None of them needs a superuser, a server role or a global privilege.
+To work in its own database, none of them needs a superuser, a server role or a global
+privilege. The one exception is cloning and importing tenants on SQL Server, described under
+[If you use multiple tenants](#if-you-use-multiple-tenants).
 
 Two grants are optional, and they feed diagnostics only. Without them the engine cannot
 count the connections other users hold on the server, and everything else works:
@@ -93,6 +95,54 @@ DATABASE_URL=postgres://lyeve:<a-strong-password>@<host>:5432/lyeve?sslmode=requ
 
 ### MySQL
 
+#### Check two server settings first
+
+Two MySQL settings decide whether some features can start. Check them as the administrator
+before the engine's first start, and change them then:
+
+```sql
+SELECT @@log_bin, @@log_bin_trust_function_creators, @@sql_require_primary_key;
+```
+
+- **`log_bin_trust_function_creators`.** The [search feature](../features/search.md) creates
+  triggers. While binary logging is on, which is the default on MySQL 8 and reads `1` in
+  `@@log_bin`, MySQL refuses a trigger from a user without the SUPER privilege. The search
+  feature then fails to start with MySQL error 1419. The engine's user should not hold SUPER,
+  so if you use search, set this server setting instead, or set it in your host's parameter
+  settings:
+
+  ```sql
+  SET PERSIST log_bin_trust_function_creators = 1;
+  ```
+
+  Without the search feature, leave it as it is.
+- **`sql_require_primary_key`.** Some managed MySQL hosts turn it on, which refuses a table
+  without a primary key. The current release creates some tables without one. With the
+  setting on, the [analytics feature](../features/analytics.md), the
+  [GraphQL API](../features/graphql-api.md) and the
+  [web application firewall](../features/web-application-firewall.md) fail to start with
+  MySQL error 3750, and so does a copy into such a server with the
+  [database migrator](../features/tenants.md). The engine itself starts, and the `plugins`
+  check of `/readyz` fails. A host that requires the setting is not supported yet, unless
+  the host lets you turn it off. `0` means the engine can run there.
+
+#### After a start with the wrong setting
+
+MySQL commits each change to a table's structure as soon as it runs. A feature whose setup
+failed therefore leaves its migration recorded as started. Correcting the setting is not
+enough on its own: the next start refuses that feature, and the engine logs an error that
+names the table, the version and two repairs:
+
+```text
+plugin migrate: <table> records <version> as started and never completed. The script failed partway on a database that commits DDL as it goes, so the schema holds part of it. Finish or undo the script by hand, then either mark it applied with <command> or remove the claim with DELETE FROM <table> WHERE version = '<version>' to run it again
+```
+
+Each setup these two settings stop runs again from its start without harm, so take the
+second repair. Connected as the engine's user, run the `DELETE` statement exactly as the
+error prints it. Then start the engine again, and the feature finishes its setup.
+
+#### Create the user
+
 Connected as the administrator:
 
 ```sql
@@ -103,9 +153,11 @@ GRANT ALL PRIVILEGES ON `tenant\_%`.* TO 'lyeve'@'%';
 ```
 
 The last line covers the databases of the tenants you add. Keep the backslash: it makes the
-underscore a plain character, where MySQL would otherwise read it as a wildcard. `'%'` lets
-the user connect from any address. Name the engine's address or network in its place when
-you know it.
+underscore a plain character, where MySQL would otherwise read it as a wildcard. MySQL marks
+wildcards in database grants as deprecated. With `partial_revokes` on, it reads `%` as a
+plain character too, so this grant covers no tenant database, and you grant ALL on each
+tenant's database by name instead. `'%'` lets the user connect from any address. Name the
+engine's address or network in its place when you know it.
 
 Then connect the engine as that user:
 
@@ -114,36 +166,6 @@ DATABASE_URL=mysql://lyeve:<a-strong-password>@tcp(<host>:3306)/lyeve
 ```
 
 The engine gives the empty database the `utf8mb4_unicode_ci` collation on its first start.
-
-#### The search feature and binary logging
-
-The [search feature](../features/search.md) creates triggers on MySQL when it starts. MySQL
-refuses a trigger from a user without the SUPER privilege while binary logging is on, which
-is the default on MySQL 8. The search feature then fails to start, and the engine logs
-MySQL error 1419.
-
-The engine's user should not hold SUPER. Set this server setting instead, once, as the
-administrator or in your host's parameter settings:
-
-```sql
-SET PERSIST log_bin_trust_function_creators = 1;
-```
-
-Without the search feature, the engine needs no change to this setting.
-
-#### Hosts that require a primary key on every table
-
-Some managed MySQL hosts turn on `sql_require_primary_key`, which refuses a table without a
-primary key. The current release of the engine creates some tables without one. On such a
-server the engine starts, but the analytics feature fails to start with MySQL error 3750,
-and the `plugins` check of `/readyz` fails. A host that requires the setting is not
-supported yet, unless the host lets you turn it off. Check the setting as the administrator:
-
-```sql
-SELECT @@sql_require_primary_key;
-```
-
-`0` means the engine can run there.
 
 ### SQL Server
 

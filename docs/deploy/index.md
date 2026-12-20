@@ -101,13 +101,19 @@ Each is a `DATABASE_URL` value and nothing more. For an engine with no database 
 
 These hosts speak the PostgreSQL protocol, but each lacks something the engine relies on:
 
-- **CockroachDB:** `pg_try_advisory_lock` reports success without taking a lock. The engine
-  takes that lock so that two engines never update the tables at once.
-- **Nile:** it supports no triggers and no user-defined functions, and the engine creates
-  both when it starts.
+- **CockroachDB:** `pg_try_advisory_lock` reports success without taking a lock, as its
+  [PostgreSQL compatibility page](https://docs.cockroachlabs.com/docs/stable/postgresql-compatibility)
+  says. The engine takes that lock so that two engines never update the tables at once.
+- **Nile:** it supports no triggers and no user-defined functions, as its
+  [compatibility page](https://www.thenile.dev/docs/postgres/postgres-compatibility) says.
+  The engine creates both when it starts.
+
+A poor fit for production:
+
 - **Prisma Postgres:** every credential has full access to its database, and none can be
-  narrowed. That is no hard block, but the engine cannot get a user of its own there, so it
-  is a poor fit for production.
+  narrowed, as its
+  [direct connections page](https://www.prisma.io/docs/postgres/database/direct-connections)
+  says. The engine cannot get a user of its own there.
 
 ## The console needs a server, not Vercel or Cloudflare Pages
 
