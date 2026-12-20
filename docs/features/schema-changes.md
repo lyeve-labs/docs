@@ -46,6 +46,8 @@ A queued change waits until a super admin applies it, and the data stays until t
 |---|---|
 | Add a field | Applied at once. Existing entries have no value for it. |
 | Turn `required`, `unique` or `indexed` on or off | Applied at once. |
+| Change `options`, `source`, `read_only`, `fields` or `repeatable` | Applied at once. No database statement runs, and the next write is checked against the new definition. |
+| Add or remove an index in `indexes` | Applied at once. A removed index is dropped once no tenant's content type of that name declares it. |
 | Change a field's type | Applied at once when every stored value converts exactly. Otherwise refused, as described below. |
 | Make a field `rich_text` | Applied at once. Values the field already holds are cleaned in the background. |
 | Remove a field, or turn off `with_soft_delete` or `with_draft_publish` | Queued. |
@@ -285,8 +287,41 @@ Two routes answer the statements a definition would run, and change nothing:
 
 Each statement has a `description`, its `sql`, and a `down_sql` that undoes it where that is
 possible. The name in the path wins over a name in the body. A name that has no content type
-yet answers the statements that would create its table. Send the definition alone: a
-body that carries the `version` a read answered is refused with `400`.
+yet answers the statements that would create its table. The body may be what a read
+answered, with its `version` and `deprecations`, which the preview ignores.
+
+## Check a definition before you save it
+
+`GET /api/admin/schemas/json-schema` answers the JSON Schema (draft 2020-12) of the body a save
+takes, and needs the `admin` role. It lists every key of a content type and of a field, with
+the field types, relation types, rich text formats and rule names a save accepts. Each object
+in it refuses a key it does not declare, as a save does. Point an editor or a script at it to
+check a definition before you send it.
+
+A body with a key a definition does not take answers `400` with the code
+`VALIDATION_UNKNOWN_FIELD`. The message names where the key sits, such as
+`request body carries a key that is not recognized: "fields[2].requird"`. A save, an update,
+a preview and both renames answer it the same way.
+
+A save, an update or a preview that refuses a field, an index or a cross-field rule answers
+`422` with the code `SCHEMA_DEFINITION_INVALID`. Its `params` say where, so a client can point
+at the control without reading the message:
+
+| Param | Holds |
+|---|---|
+| `field` | The field's path, such as `size`, or `lines.sku` for a field inside a `json` field. Absent for an index or a cross-field rule. |
+| `key` | The definition key refused, such as `options`, `source`, `read_only`, `fields`, `repeatable`, `default`, `field_type`, `validation`, `indexes` or `cross_field_validation`. |
+| `index` | The position in `indexes`, when `key` is `indexes`. |
+
+```json
+{
+  "error": "invalid content type: field \"size\": validation error: option \"s\" is listed twice",
+  "code": "SCHEMA_DEFINITION_INVALID",
+  "params": { "field": "size", "key": "options" }
+}
+```
+
+The answer also carries a `request_id`.
 
 ## Save a change
 
@@ -567,6 +602,7 @@ route takes a signed-in session.
 | `POST` | `/api/admin/migrate/apply` | `super_admin`, signed-in session | Apply every queue. Writes an audit entry naming the caller. |
 | `POST` | `/api/admin/schemas/migrate` | `super_admin`, signed-in session | Apply every queue and report the count. Writes an audit entry naming the caller. |
 | `GET`, `PUT` | `/api/admin/schemas/canvas-layout` | `admin` | Read or save the canvas layout. Saving needs `schema-pro`. |
+| `GET` | `/api/admin/schemas/json-schema` | `admin` | The JSON Schema of the body a save takes. See [Check a definition before you save it](#check-a-definition-before-you-save-it). |
 | `POST` | `/api/admin/config-sync/export`, `.../diff`, `.../apply` | `super_admin`, signed-in session | Export, compare or apply a configuration bundle. Needs `config-sync`. See [Promote configuration](promote-configuration.md). |
 | `GET` | `/api/v1/schemas`, `/api/v1/schemas/{name}` | signed in, or an API key | Read content types from the Content API. The list holds only the types the caller may read, and a read of any other answers `403`. |
 
@@ -585,9 +621,9 @@ The two you meet most:
 
 | Status | Message | Cause |
 |---|---|---|
-| `400` | `invalid JSON` | The body is not JSON, or a save or rename body carries a field it does not take. |
-| `400` | A message that starts `invalid JSON: decode JSON:` and names the field | A preview body with a field a definition does not have, such as `version`. |
-| `400` | `request body carries a field that is not recognized` | `PUT` with a field a definition does not have. |
+| `400` | `invalid JSON` | The body is not JSON. |
+| `400` | `request body carries a key that is not recognized: "<path>"`, code `VALIDATION_UNKNOWN_FIELD` | A save, an update, a preview or a rename with a key it does not take, such as `fields[2].requird`. |
+| `400` | `format_version 2 is not supported, and the supported version is 1` | A save, an update or a preview whose `format_version` is not `1`. |
 | `400` | The reason the definition was refused | `PUT` with an invalid field or option. |
 | `402` | `payment_required` | Saving the canvas layout needs `schema-pro`, or a configuration bundle route needs `config-sync`. |
 | `404` | `content type not found` or `field not found in content type` | Unknown name. |
@@ -603,7 +639,7 @@ The two you meet most:
 | `412` | `the content type changed since the version this write was sent with: read it again and make the change on what it holds now`, code `SCHEMA_VERSION_MISMATCH` | `POST` or a field rename with `If-Match` names a version the content type is no longer at. |
 | `413` | `layout too large` | The canvas layout is over 256 KiB. |
 | `422` | `content type name is required` | `POST` with no `name`. |
-| `422` | `invalid content type: ...` | `POST` with an invalid name, field or option, two fields of one name in any case, or a relation field with no `relation_to`. |
+| `422` | `invalid content type: ...` | `POST` with an invalid name, field or option, two fields of one name in any case, or a relation field with no `relation_to`. A refusal of a field, an index or a cross-field rule carries the code `SCHEMA_DEFINITION_INVALID` and `params`. See [Check a definition before you save it](#check-a-definition-before-you-save-it). |
 | `422` | A message that starts `field "<name>" cannot change from` | A type change no conversion can make. |
 | `422` | `This name is reserved for content types LyEve manages. Choose another name.`, code `schema_name_reserved` | A create or rename onto a reserved name, among them `presets`, `export`, `import` and `migrate`. A tenant that already holds one of these four keeps it. |
 | `422` | A message that says `its table can hold at most` and names the limit | A save that would take the table past the database's column, index or row size limit. Nothing changes. |

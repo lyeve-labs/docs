@@ -363,6 +363,7 @@ Each group below is folded. Open the one you need.
 | `GET` | `/api/admin/schemas` | Signed in | List content types |
 | `GET` | `/api/admin/schemas/{name}` | Signed in | One content type |
 | `GET` | `/api/admin/schemas/{name}/stats` | Signed in | How many entries your tenant holds, and when one last changed |
+| `GET` | `/api/admin/schemas/json-schema` | `admin` | The JSON Schema of a content type definition. See [Check a definition before you save it](../features/schema-changes.md#check-a-definition-before-you-save-it) |
 | `POST` | `/api/admin/schemas` | `admin` | Create or save a content type |
 | `PUT` | `/api/admin/schemas/{name}` | `super_admin` | Save a content type |
 | `DELETE` | `/api/admin/schemas/{name}` | `admin` | Delete a content type |
