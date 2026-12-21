@@ -22,32 +22,34 @@ covers:
     - "GET /api/v1/content/{schema}/{id}/revisions"
     - "PUT /api/v1/content/{schema}/{id}/revisions/{rev_id}/restore"
 verified:
-  engine: v0.62.0
-  console: v0.28.0
+  engine: v0.68.0
+  console: v0.34.0
 ---
 
 In this lesson you write the first trip of the travel guide and its stops, publish it, and
 bring back an earlier version. You need the `trip` and `trip_stop` content types from
-[lesson 3](model-content.md), with drafts turned on for `trip`, and a token in `TOKEN` for the
-API steps.
+[lesson 3](model-content.md), with drafts turned on for `trip`. The API steps need the session
+token from lesson 1's sign-in in `TOKEN`.
 
 ## Keep earlier versions
 
 > **Included free** on every install. Reading versions older than 30 days needs a license with
 > the `content-pro` feature.
 
-Turn history on before you write, so every save of a trip keeps the version it replaced.
+Turn history on before you write, so every change to a trip keeps a version.
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Settings > Content history**.
-2. Under **History**, set **Keep versions for** to **Selected types**, and pick **Trip** and
-   **Trip stop** in **Content types that keep history**.
-3. Keep **Keep each version for** at **Forever**, or choose **A number of days** and enter the
-   **Days**. Set **Keep at most, per entry** the same way.
-4. Under **Activity**, keep **Record who changed which entry** at **On**. Lesson 8 reads it.
-5. Choose **Save**.
+1. Open **Settings** > **Content history** in the sidebar.
+2. Under **History**, set **Keep versions for** to **Selected types**.
+3. In **Content types that keep history**, tick **Trip** and **Trip stop**.
+4. Keep **Keep each version for** at **Forever** and **Keep at most, per entry** at
+   **Unlimited**. To set a limit, choose **A number of days** or **A number of versions** and
+   enter the number.
+5. Under **Activity**, keep **Record who changed which entry** at **On**. Lesson 8 reads it.
+6. Choose **Save**. The console says **Content history settings saved.**, and **Last changed**
+   appears beside **Save**.
 
 </div>
 <div data-path="api">
@@ -56,20 +58,23 @@ Turn history on before you write, so every save of a trip keeps the version it r
 curl -X PUT http://localhost:3001/api/admin/content/history/settings \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"history_mode": "selected", "schemas": ["trip", "trip_stop"], "keep_days": 90, "keep_versions": 20}'
+  -d '{"history_mode": "selected", "schemas": ["trip", "trip_stop"], "keep_days": 0, "keep_versions": 0}'
 ```
 
+The answer is `200` with the settings. A `keep_days` or `keep_versions` of `0` sets no limit.
 `GET` on the same route reads the settings back.
 
 </div>
 </div>
 
-![Content history settings with Selected types, Trip and Trip stop picked, the retention left at its defaults and Activity on.](./media/write-and-publish-history-settings.png)
+![Content history with Selected types chosen, Trip and Trip stop ticked, the retention left at Forever and Unlimited, and Activity on.](./images/write-and-publish-history-settings.png)
 
-**Storage** at the bottom says how much the stored versions take, which
+**Storage** below the settings says how much the stored versions take, which
 `GET /api/admin/content/history/usage` also answers. **Prune now** runs the daily retention at
-once (`POST /api/admin/content/history/prune`), and **Delete history** removes every stored
-version of one content type. [Content history](../features/content-history.md) explains what
+once (`POST /api/admin/content/history/prune`). The route answers `200` with `"done": true`
+when it finished, or `202` with the counts so far while it goes on in the background.
+**Delete history** removes every stored version of the type you pick in **Content type**, and
+leaves its entries as they are. [Content history](../features/content-history.md) explains what
 retention keeps.
 
 ## Find a content type
@@ -77,14 +82,17 @@ retention keeps.
 > **Included free** on every install.
 
 Open **Content** in the sidebar. It lists every content type with its **Rows**, **Fields**,
-**Relations** and **Last change**, and you sort by any of them. **Filter content types**
-narrows the list by name, and a type with no entries yet can be hidden with **Hide them**. The
-links at the top lead to **Releases**, **Activity** and **Schema builder**.
+**Relations**, **Last change** and **Options**. Choose the **Content type**, **Rows**,
+**Fields** or **Last change** heading to sort by it, and choose it again to reverse the order. **Find a content type** narrows the list by name. The
+chips beside it keep **All**, **With rows**, **Empty**, **Draft and publish**, **Localized** or
+**Soft delete** types. When some types have no entries, **Hide them** hides those. The buttons
+at the top lead to **Releases**, **Activity** and **Schema builder**.
 
-![The Content screen listing Trip and Trip stop with their row, field and relation counts.](./media/write-and-publish-content-list.png)
+![The Content screen filtered to trip, listing Trip and Trip stop with their row, field and relation counts.](./images/write-and-publish-content-list.png)
 
-Choose **Trip** to see its entries. The **Status** filter shows **All**, **Draft**,
-**Published** or **Archived** entries, and **Filter entries** searches the page.
+Choose **Trip** to see its entries. **Search entries** searches them. The status control shows
+**All**, **Draft**, **Published** or **Archived** entries, and it appears only on a type with
+drafts. **Add filter** narrows the list by a field, and **Columns** picks the fields shown.
 
 ## Write a trip
 
@@ -93,11 +101,13 @@ Choose **Trip** to see its entries. The **Status** filter shows **All**, **Draft
 <div class="paths">
 <div data-path="console">
 
-1. In **Content > Trip**, choose **New entry**.
-2. Enter `Portugal by train` in **Title**, `portugal-by-train` in **Slug**, a few sentences in
-   **Summary**, `2027-05-01` in **Starts on** and `Portugal` in **Country**. Leave **Cover**
-   empty until lesson 5.
-3. Choose **Create**. The trip appears in the list with the status `draft`.
+1. In **Content** > **Trip**, choose **New entry**.
+2. Enter `Portugal by train` in **Title**, `portugal-by-train` in **Slug** and a sentence in
+   **Summary**.
+3. In **Starts on**, choose **Choose a date**, move to May 2027 with **Next month**, and pick
+   the 1st.
+4. Enter `Portugal` in **Country**. Leave **Cover** empty until lesson 5.
+5. Choose **Create**. The list opens, and the trip shows the status `draft`.
 
 </div>
 <div data-path="api">
@@ -118,8 +128,9 @@ curl -X POST http://localhost:3002/api/v1/content/trip \
       }'
 ```
 
-The answer is `201` with the entry. An entry written through the Content API is published
-unless its `data` names a `_status`. Keep its id for the next steps:
+The answer is `201` with the entry, and its `data` holds `"_status":"draft"`. An entry written
+through the Content API is published unless its `data` names a `_status`. Keep its id for the
+next steps:
 
 ```bash
 export TRIP_ID="<the id from the answer>"
@@ -130,8 +141,9 @@ export TRIP_ID="<the id from the answer>"
 
 ![A new trip is written: the title, slug, summary, start date and country are filled in, and after Create the trip is listed as a draft.](./media/write-and-publish-new-trip.mp4)
 
-Where locales are set up, **New entry** also asks for the **Locale** of the entry. Lesson 8 adds
-a second one.
+The form says that a new entry starts as a draft, which you publish from its page. Where
+locales are set up, **New entry** also asks for the **Locale** of the entry. Lesson 8 adds a
+second one.
 
 ## Add the stops
 
@@ -146,15 +158,16 @@ a second one.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Content > Trip stop** and choose **New entry**.
-2. Enter `Lisbon` in **Name**, `1` in **Day** and a note in **Notes**.
-3. In **Trip**, type part of the title and pick **Portugal by train**.
-4. Choose **Create**. Add `Sintra` and `Porto` the same way.
+1. Open **Content** > **Trip stop** and choose **New entry**.
+2. Enter `Lisbon` in **Name**, `1` in **Day** and the note in **Notes**.
+3. In **Trip**, type `Portugal` and pick **Portugal by train** from the suggestions.
+4. Choose **Create**. The list shows the stop with its trip. Add `Sintra` and `Porto` the same
+   way.
 
 </div>
 <div data-path="api">
 
-A `belongs_to` field takes the other entry's id:
+A relation field takes the other entry's id:
 
 ```bash
 for stop in "Lisbon 1" "Sintra 2" "Porto 4"; do
@@ -177,13 +190,13 @@ Each answer is `201` and carries the link as `trip_id` under `data`.
 
 > **Included free** on every install.
 
-A draft is invisible to readers of the Content API. Publishing it makes it readable.
+A plain list from the Content API leaves drafts out. Publishing a trip puts it in the list.
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Portugal by train** from **Content > Trip**. Its status reads `draft`.
-2. Choose **Publish**. The status reads `published`.
+1. Open **Portugal by train** from **Content** > **Trip**. Its status reads `draft`.
+2. Choose **Publish**. The status reads `published`, and the button turns into **Unpublish**.
 3. To take it back, choose **Unpublish**. Publish it again before you go on.
 
 </div>
@@ -201,15 +214,18 @@ curl http://localhost:3002/api/v1/content/trip \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-`PUT /api/v1/content/trip/$TRIP_ID/unpublish` takes it back to draft.
+`PUT /api/v1/content/trip/$TRIP_ID/unpublish` takes it back to draft, and the same list
+answers `[]` again. Publish it again before you go on. To list drafts, add
+`?filters[_status]=draft` to the list, and pass `-g` to `curl` so it keeps the brackets.
 
 </div>
 </div>
 
 ![Publish is chosen on a draft trip, the status changes to published, and the trip shows as published in the list.](./media/write-and-publish-publish.mp4)
 
-[Content lifecycle](../features/content-lifecycle.md) covers archiving, scheduled publishing
-and publishing many entries at once.
+In the console only an admin or a super admin can publish. Over the Content API an editor can
+publish too. **Publish** sends what is saved, so save your changes first. [Content lifecycle](../features/content-lifecycle.md) covers archiving,
+scheduled publishing and publishing many entries at once.
 
 ## Restore an earlier version
 
@@ -219,12 +235,14 @@ and publishing many entries at once.
 <div class="paths">
 <div data-path="console">
 
-1. Open the trip, change the **Title** to `Portugal by rail` and choose **Save**.
-2. Open it again and choose **History**. The count beside it says how many versions are kept.
-3. Under **Revision history**, pick the version from before the change. It shows when it was
-   saved and what changed.
-4. Choose **Restore**. The title reads `Portugal by train` again, and the restore is itself a
-   new version.
+1. Open the trip, change the **Title** to `Portugal by rail` and choose **Save**. The list
+   opens with the new title.
+2. Open the trip again and choose **History**. The count beside it says how many versions are
+   kept. Creating, publishing, unpublishing and saving each keep one.
+3. **Revision history** lists the versions, newest first. Each row shows when it was kept and
+   the fields it holds. The top row is your save, so choose the row below it.
+4. Choose **Restore**. The console says **Revision 4 restored.**, and the title reads
+   `Portugal by train` again. The restore is itself a new version.
 
 </div>
 <div data-path="api">
@@ -238,27 +256,36 @@ curl -X PUT http://localhost:3002/api/v1/content/trip/$TRIP_ID \
   -d '{"data": {"title": "Portugal by rail"}}'
 ```
 
-List the versions kept from before the change:
+List the versions. Each one holds an entry as it was before a change:
 
 ```bash
 curl http://localhost:3002/api/v1/content/trip/$TRIP_ID/revisions \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-Pick the `id` of the revision whose `title` is `Portugal by train`, then restore it:
+Pick the `id` of the revision whose `title` under `data` is `Portugal by train`, then restore
+it:
 
 ```bash
 curl -X PUT http://localhost:3002/api/v1/content/trip/$TRIP_ID/revisions/<rev_id>/restore \
   -H "Authorization: Bearer $TOKEN"
 ```
 
+The answer is `200` with the entry, titled `Portugal by train` again. The list now also holds
+the `Portugal by rail` version the restore replaced.
+
 </div>
 </div>
+
+![The trip after the restore: the title reads Portugal by train again, History counts six versions, and Revision history lists them newest first.](./images/write-and-publish-entry-history.png)
 
 ![The trip's history panel opens, an earlier revision is picked, and Restore brings back the old title.](./media/write-and-publish-restore.mp4)
 
-A content type with history off says **History is off for this type.** in place of the panel,
-with a link to turn it on.
+In the console a restore also brings back the status the version held, so restoring revision
+4 leaves the trip published. Over the Content API a restore keeps the trip's status. If the form
+holds changes you have not saved, the console asks before it restores. A content type with
+history off says **History is off for this type.** at the top of the entry, with **Turn it on
+in settings**.
 
 ## Discuss an entry
 
@@ -268,19 +295,22 @@ Comment threads sit beside the entry, so a question about a trip stays with the 
 a console task here, and [Editorial comments](../features/editorial-comments.md) shows the
 routes behind it.
 
-1. Open the trip. In the comments card, write under **New thread** and choose **Comment**.
-2. Pick people in **Mention** to email them about the thread.
-3. Answer under **Reply**. Resolve the thread once it is settled.
+1. Open the trip. In the **Comments** card, write your question under **New thread**.
+2. In **Mention**, pick the people to email about the thread. The list offers the accounts of
+   the trip's tenant.
+3. Choose **Comment**. The thread appears with your address, the time and the people
+   mentioned, and the card heading counts it as open.
+4. Choose **Reply** under the thread, write the answer and choose **Reply** again.
+5. Choose **Resolve** once the question is settled. The thread leaves the **Open** view, and
+   **Resolved** above the threads lists it. **Reopen** brings it back.
 
-On a free install, the entry has no comments card. With the license, the card sits beside the
-fields.
-
-![A trip on a free install: the fields, status, history and translations, with no comments card.](./media/write-and-publish-comments-free.png)
+Without the license the card still lists the threads, and resolving and reopening still work.
+Starting a thread or a reply is refused with a notice and a **View the license** button.
 
 ![A trip with the license: a new thread is written, a colleague is mentioned, and a reply follows.](./media/write-and-publish-comments-licensed.mp4)
 
 The same editor holds three more cards that later lessons use: **Translations** in lesson 8,
-the review bar in lesson 6, and **Add to release** in lesson 6.
+and **Review** and **Release** in lesson 6.
 
 ## Next
 

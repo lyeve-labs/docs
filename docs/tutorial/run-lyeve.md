@@ -14,8 +14,8 @@ covers:
     - "POST /api/admin/setup"
     - "POST /api/admin/auth/login"
 verified:
-  engine: v0.62.0
-  console: v0.28.0
+  engine: v0.68.0
+  console: v0.34.0
 ---
 
 > **Included free** on every install.
@@ -48,10 +48,11 @@ curl http://localhost:3001/api/admin/setup
 ```
 
 ```json
-{"token_source":"env","setup_required":true}
+{"setup_required":true,"token_source":"env"}
 ```
 
-`setup_required` stays `true` until the first account exists.
+`setup_required` stays `true` until the first account exists. `token_source` is `env` because
+the Compose file sets the setup token in `LYEVE_SETUP_TOKEN`.
 
 ## Tell the engine what it is missing
 
@@ -59,16 +60,21 @@ An engine started with `LYEVE_SETUP_MODE=true` and no database or secrets waits 
 instead of stopping. The Compose file sets everything, so your engine skips this. Read it when
 you start an engine on a server before its settings are decided.
 
+In setup mode the engine answers `{"mode":"setup","setup_required":true,"token_source":"env"}`
+to the same request. Other API routes answer `503` with the code `SETUP_REQUIRED`.
+
 <div class="paths">
 <div data-path="console">
 
-1. Open `http://localhost:8080`. The setup page says **The engine is missing settings**.
+1. Open `http://localhost:8080`. The **Set up LyEve** page says **The engine is missing
+   settings**.
 2. Paste the setup token into **Setup token** and choose **Show what to set**.
 3. Under **Set these, then restart the engine**, copy the **Environment variables** or the
-   **Or in lyeve.yaml** block into the engine's settings. A secret the engine generated is
-   shown once, so copy it now.
-4. Restart the engine with the command shown under **Restart the engine**. The page waits and
-   moves on to creating the first super admin once the engine is configured.
+   **Or in lyeve.yaml** block into the engine's settings. Each block has a copy button. A
+   secret the engine generated is shown once, so copy it now.
+4. Restart the engine with the command shown under **Restart the engine**. The page says
+   **Waiting for the engine to restart with its settings.** and checks again every few
+   seconds. Once the engine is configured, it moves on to creating the first super admin.
 
 </div>
 <div data-path="api">
@@ -79,16 +85,22 @@ curl http://localhost:3001/api/admin/setup/status \
 ```
 
 The answer lists each missing setting under `missing`, and carries the lines to paste under
-`env` and `yaml`. Set them and restart the engine.
+`env` and `yaml`. Set them and restart the engine. A wrong token answers `401` with the code
+`AUTH_SETUP_TOKEN_INVALID`.
 
 </div>
 </div>
 
-![The setup page in setup mode, after the token is entered: the missing settings with a generated secret, the environment lines, the same settings for lyeve.yaml and the restart commands.](./media/run-lyeve-setup-mode.png)
+![The setup page in setup mode, after the token is entered: the missing settings, the environment lines with two generated secrets, the same settings for lyeve.yaml and the restart commands. The secrets are shortened here.](./images/run-lyeve-setup-mode.png)
+
+Only the first read carries the generated secrets, from the console or the API. Every later
+read shows `<shown once; restart the engine for new values>` in their place. Restart the
+engine to get new ones, or set values of your own.
 
 While the console cannot reach the engine, the same page says **Waiting for the engine** and
-checks again every few seconds. [Installation](../getting-started/installation.md#setup-mode)
-lists what setup mode answers on every route.
+**Checking again every few seconds.**
+[Installation](../getting-started/installation.md#setup-mode) lists what setup mode answers on
+every route.
 
 ## Create the first super admin
 
@@ -100,12 +112,14 @@ grep SETUP_TOKEN .env
 ```
 
 The password needs at least 12 characters, with an upper-case letter, a lower-case letter and a
-digit, and must not be a common password.
+digit. It must not be a common password. A password that breaks a rule is refused with the rule
+it broke, such as **Password must be at least 12 characters.**
 
 <div class="paths">
 <div data-path="console">
 
-1. Open `http://localhost:8080`. A new install opens **Set up LyEve**.
+1. Open `http://localhost:8080`. A new install opens **Set up LyEve**, at the step **Create the
+   first super admin**. It says **The engine is configured and its database is reachable.**
 2. Paste the token into **Setup token**.
 3. Enter your address in **Email**, and the password in **Password** and again in **Confirm
    password**.
@@ -124,25 +138,32 @@ curl -X POST http://localhost:3001/api/admin/setup \
       }'
 ```
 
-The answer is `201` with the new `user` and a `token`. The engine then retires the setup token,
-so a second call answers `401`.
+The answer is `201` with the new `user` and a `token`. A password that breaks the policy
+answers `422`, and the `error` names the rule. The engine retires the setup token once the
+account exists, so a second call answers `401`.
 
 </div>
 </div>
 
 ![The setup form is filled in with the token, an email address and the password twice, then submitted, and the console opens the dashboard.](./media/run-lyeve-first-admin.mp4)
 
-The account holds the `super_admin` role, which may do everything, in every tenant.
+The account holds the `super_admin` role, which may do everything, in every tenant. From now on,
+`curl http://localhost:3001/api/admin/setup` answers `{"setup_required":false}`.
 
 ## Sign in
 
 <div class="paths">
 <div data-path="console">
 
-1. Open `http://localhost:8080`. Without a session the console opens **Sign in**.
-2. Enter your **Email** and **Password** and choose **Sign in**.
+1. Open `http://localhost:8080`. Without a session the console opens **Sign in to your
+   account**.
+2. Enter your **Email** and **Password** and choose **Sign in**. The console opens the
+   **Dashboard**.
 3. If your account has a second factor, the form asks for an **Authenticator code**. Enter the
    code from your app and choose **Verify**. Lesson 2 adds one.
+
+A wrong address or password shows **Incorrect email or password. After several failed attempts,
+sign-in pauses for a while.**
 
 </div>
 <div data-path="api">
@@ -157,15 +178,17 @@ curl -X POST http://localhost:3001/api/admin/auth/login \
 export TOKEN="<the token from the answer>"
 ```
 
-The token works on both APIs and lasts 15 minutes by default. When a call answers `401`, sign
-in again. An account with a second factor answers `{"mfa_required": true, "challenge_token":
-"..."}` instead, which [API endpoints](../reference/api-endpoints.md#authenticate) shows how to
-finish.
+The answer carries `token`, `refresh_token`, `csrf_token` and your `user`. The token works on
+both APIs and lasts 15 minutes by default. When a call answers `401`, sign in again. A wrong
+address or password answers `401` with the code `AUTH_INVALID_CREDENTIALS`.
+
+An account with a second factor answers `{"mfa_required": true, "challenge_token": "..."}`
+instead, which [API endpoints](../reference/api-endpoints.md#authenticate) shows how to finish.
 
 </div>
 </div>
 
-![The sign-in form with email, password, a forgotten password link, a sign-in link by email and the sign-in button.](./media/run-lyeve-sign-in.png)
+![The sign-in form on a new install: email, password, the forgotten password link, the sign-in button and the link to sign in by email.](./images/run-lyeve-sign-in.png)
 
 **Forgot password?** and **Email me a sign-in link** need a way to send email, which lesson 12
 sets up. Lesson 2 walks both. A **Sign in with** button appears for each identity provider the
