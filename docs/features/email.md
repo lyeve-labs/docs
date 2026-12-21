@@ -51,21 +51,36 @@ Every send checks the tenant's suppression list. A suppressed address is
 dropped. A send with nobody left is refused. If the list cannot be read, the
 send is refused too.
 
+## Who can use each part
+
+| Part | Who | License |
+|---|---|---|
+| Providers, templates and triggers | An admin or a super admin, for their own tenant | A second provider, the **Provider API** transport, a sixth template and creating or changing a trigger need `email-pro` |
+| **Fallback transport**, the relay | A super admin only | None |
+| The **Email** entry in the sidebar | Shown to a super admin only | None |
+
+An admin may use every screen but the relay, yet the sidebar does not list
+**Email** for an admin. An admin types the address after the console's host
+instead. For the stack from the quickstart, that is
+`http://localhost:8080/admin/settings/email`. The page then shows the
+provider pool without the **Fallback transport** section.
+
 ## In the console
 
-Open **Settings > Email**. The page has these parts:
+Open **Settings** > **Email** as a super admin, or the address above as an
+admin. The page has these parts:
 
-- **Provider pool** lists the tenant's providers. With none, it says
-  **No providers yet**.
+- **Provider pool** lists the tenant's providers with their **Transport**,
+  **Endpoint**, **From**, **Delivery webhook**, **Priority** and **Status**.
+  With none, it says **No providers yet**.
 - **New provider**, at the top right, opens the provider form. You pick
   **SMTP** or **Provider API** as the **Transport**, fill in the **From
   address** and the server or API details, then set **Priority**, **Max per
   hour** and **Status**. A provider you create joins the pool at once.
-- **Fallback transport**, below the pool, shows the relay's `SMTP_*`
-  settings. The relay is used when the pool is empty or every provider fails.
-  A change saved there takes effect at the next engine restart. A setting
-  marked **environment** comes from an environment variable and cannot be
-  changed here.
+- **Fallback transport**, below the pool, holds the relay's `SMTP_*`
+  settings, each with its own **Save**. Only a super admin sees it. The relay
+  is used when the pool is empty or every provider fails.
+  [Save the relay in the console](#save-the-relay-in-the-console) walks it.
 
 The **Implicit TLS** switch on an SMTP provider starts off. Turn it on for a
 server that expects TLS from the first byte, usually on port 465. Leave it off
@@ -84,6 +99,12 @@ tenant's templates. A free install shows the count and the ceiling, such as
 `3 of 5 templates`. With `email-pro` it shows `3 templates, no limit`.
 **New template** adds a template. Each row has buttons to preview, edit and
 delete it. The two templates marked **Required** have no delete button.
+
+In the template form, **Status** offers **Active**, **Draft** and
+**Archived**. Only an active template is sent. A required template shows no
+**Status**, because it stays active. The eye button opens a preview, such as
+**Preview of welcome**, which renders the mail with sample values. It loads no image from
+another site.
 
 **Triggers**, beside **Templates**, opens **Email triggers**, where you manage
 the [content triggers](#mail-when-content-changes).
@@ -182,7 +203,7 @@ Use that template, or delete it first.
 </div>
 
 **3. Add a French translation.** Only the API holds translations, because the
-template form in console v0.33.1 has no language field. If you followed the
+template form in console 0.34.0 has no language field. If you followed the
 console path, get a token as
 [Sign in](../getting-started/quickstart.md#3-sign-in) shows. Then read the
 template's id into `TEMPLATE_ID`:
@@ -344,6 +365,68 @@ Line breaks are stripped from `From`, `To` and `Subject`, so a value cannot
 add headers. LyEve does not DKIM-sign mail. Your relay or provider does, so
 publish the SPF, DKIM and DMARC records it gives you.
 
+### Save the relay in the console
+
+A super admin can save the six relay settings, `SMTP_HOST` to `SMTP_TLS`,
+without touching the engine's environment. An admin cannot read or save
+them. `SMTP_ALLOWED_PRIVATE_NETWORKS` is never saved here, because only the
+operator sets it, in the environment or the configuration file.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Settings** > **Email** and scroll to **Fallback transport**.
+2. In the `SMTP_HOST` row, enter your relay's name, such as
+   `smtp.mailprovider.com`, and choose **Save** in that row.
+3. Enter `587` in the `SMTP_PORT` row and choose its **Save**. Do the same
+   for `SMTP_FROM`, such as `noreply@example.com`.
+4. Enter the relay's user name in `SMTP_USER` and its password in
+   `SMTP_PASS`, each with its own **Save**. Both are write-only, so the
+   console never shows a stored value, and a new one replaces it.
+
+Each row confirms **Saved. It applies at the next engine restart.** A row
+that shows **environment** and a lock is set by an environment variable,
+which always wins, so it cannot be changed here.
+
+</div>
+<div data-path="api">
+
+You need a super admin's token in `TOKEN`.
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/config \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"values": {"SMTP_HOST": "smtp.mailprovider.com", "SMTP_PORT": "587", "SMTP_PASS": "use-a-secret-manager"}}'
+```
+
+The answer is `200` and names where each key now comes from:
+
+```json
+{"saved":[{"key":"SMTP_HOST","source":"admin","value":"smtp.mailprovider.com","editable":true},{"key":"SMTP_PASS","source":"admin","editable":true,"secret":true},{"key":"SMTP_PORT","source":"admin","value":"587","editable":true}]}
+```
+
+A password's value is never returned. A key only the operator may set is not
+saved and is named under `refused`. When the request saved no key at all, the
+answer is `409`:
+
+```json
+{"refused":[{"key":"SMTP_ALLOWED_PRIVATE_NETWORKS","reason":"set only by the operator, through an environment variable or the configuration file"}]}
+```
+
+To remove a saved value, send `null` for it, or an empty string for
+`SMTP_USER` and `SMTP_PASS`. The key's `source` then reads `default` again.
+
+</div>
+</div>
+
+The console says a change applies at the next engine restart. The mail itself
+reads the relay at every send, so triggers, flows and the sign-in mails use
+a saved relay from the next message on. To check it, create an entry that a
+[trigger](#mail-when-content-changes) watches. If the relay cannot be
+reached, the engine log names it, such as
+`mailer: dial smtp.mailprovider.com:587: SMTP host does not resolve`.
+
 ## Send through a pool of providers
 
 A provider is a mail server or mail API that belongs to one tenant. A pool of
@@ -370,7 +453,7 @@ The first SMTP provider is free. To add one:
 7. Choose **Create**.
 
 The provider shows in **Provider pool** with **SMTP** under **Transport**.
-The SMTP form in console v0.33.1 has no field for `webhook_secret`, which the
+The SMTP form in console 0.34.0 has no field for `webhook_secret`, which the
 [delivery webhook](#record-deliveries-and-bounces) checks. Set that one over
 the API.
 
@@ -445,7 +528,8 @@ or switching a provider to `api`, needs `email-pro`.
    **API key**.
 4. Enter the service's address in **API base URL**, such as
    `https://api.mail.example.com`, and its send path in **Path**, such as
-   `/v1/send`. Keep **Method** at **POST**.
+   `/v1/send`. Keep **Method** at **POST**. The example address does not
+   resolve, so **Create** refuses it. Use your service's real address.
 5. Choose **Add header**. Enter `Authorization` in **Header** and
    `Bearer {{api_key}}` in **Value**. LyEve puts the key in place of
    `{{api_key}}` at send time.
@@ -453,12 +537,25 @@ or switching a provider to `api`, needs `email-pro`.
    `{"from": "{{from}}", "to": {{to}}, "subject": "{{subject}}", "html": "{{html}}", "text": "{{text}}"}`.
 7. In **Message id path (optional)**, enter where the service's answer holds
    its message id, such as `id`. Leave it empty to keep LyEve's own id.
-8. Choose **Create**.
+8. Under **Delivery webhook**, enter a long random value in **Webhook
+   secret**. Your service sends it back with each event.
+9. Enter where each field sits in the events your service posts: `event` in
+   **Event path**, `recipient` in **Recipient path**, `message_id` in
+   **Message id path** and `reason` in **Reason path (optional)**.
+10. Under **Event map**, choose **Add mapping** once for each event name your
+    service sends. Enter its name in **Provider value** and pick what it means
+    in **Means**: `delivered` means `delivered`, `bounce` means
+    `bounced_hard` and `complaint` means `complained`. **Remove mapping**, the
+    bin beside a row, drops it.
+11. Choose **Create**.
+
+![The New provider drawer on the Provider API transport, filled in with the base URL https://api.mail.example.com, the path /v1/send, an Authorization header, the body template, the delivery webhook paths and three event mappings.](images/features-email-provider-api.png)
 
 The list shows the provider with **API** under **Transport** and its base URL
 under **Endpoint**. **Delivery webhook** shows the path on this engine to give
-the provider. Each message then goes out as a `POST` to the base URL and path,
-with the key in the `Authorization` header.
+your service, such as `/api/v1/email/webhook/api/4b3fb43c-...` (shortened).
+Each message then goes out as a `POST` to the base URL and path, with the key
+in the `Authorization` header.
 
 </div>
 <div data-path="api">
@@ -476,6 +573,12 @@ curl -X POST http://localhost:3001/api/admin/email/providers \
         "api_headers": {"Authorization": "Bearer {{api_key}}"},
         "api_body": "{\"from\": \"{{from}}\", \"to\": {{to}}, \"subject\": \"{{subject}}\", \"html\": \"{{html}}\", \"text\": \"{{text}}\"}",
         "api_message_id_path": "id",
+        "webhook_secret": "replace-with-a-long-random-secret",
+        "api_webhook_event_path": "event",
+        "api_webhook_recipient_path": "recipient",
+        "api_webhook_message_id_path": "message_id",
+        "api_webhook_reason_path": "reason",
+        "api_webhook_event_map": {"delivered": "delivered", "bounce": "bounced_hard", "complaint": "complained"},
         "from_addr": "no-reply@example.com",
         "priority": 1
       }'
@@ -485,8 +588,10 @@ As in the SMTP example, put your service's real address in `api_base_url`.
 The example one does not resolve and answers `400` with
 `Invalid api_base_url: the name does not resolve`. With a real address the
 answer is `201` with the provider: its `id`, `transport` `api`,
-`api_base_url`, `api_path`, `api_headers`, `api_body`, `api_message_id_path`
-and the common fields. The key is not in the answer.
+`api_base_url`, `api_path`, `api_headers`, `api_body`, `api_message_id_path`,
+the five `api_webhook_*` fields and the common fields. The key and the webhook
+secret are not in the answer. Your service posts its events to
+`/api/v1/email/webhook/api/{id}`, with this `id`.
 
 </div>
 </div>
@@ -515,6 +620,24 @@ A `2xx` answer is a sent message. Any other status fails the send with
 `the provider answered <status>`, and the engine log holds the first 512 bytes
 of the answer. Create and update refuse an `api` provider whose fields cannot
 produce a valid request.
+
+### Manage a provider
+
+Each row of **Provider pool** has three buttons. Only the console has
+**Duplicate**. The API changes a provider with
+`PUT /api/admin/email/providers/{id}` and removes it with `DELETE` on the
+same path.
+
+| Button | What it does |
+|---|---|
+| **Edit** (pencil) | Opens the provider's fields, titled with its name, such as **Edit mail-api**. The password or API key shows **Stored and never shown. Leave blank to keep it.** Leave it blank to keep it, or type a new one to replace it. Choose **Save**. |
+| **Duplicate** (two sheets) | Opens **New provider** filled in from the row, named with ` (copy)` added, such as `mail-api (copy)`, and set to **Paused**. The password or key is not copied, so type it. Choose **Create**. A second provider needs `email-pro`. |
+| **Delete** (bin) | Asks, for example, **Delete provider mail-api?** and says that mail which would go through it goes to the next provider instead. Choose **Delete**. |
+
+To pause a provider, choose **Edit**, pick **Paused** under **Status** and
+choose **Save**. The row then shows `paused`, and the pool skips it until you
+set it back to **Active**. When every provider of a tenant is paused, its mail
+goes through the relay, and with no relay it is not sent.
 
 ## Record deliveries and bounces
 
@@ -568,25 +691,122 @@ On an install that masks personal data, the recipient shows as
 
 The engine also serves an open pixel at
 `/api/v1/email/o/{message_id}/{recipient}` and a signed click redirect at
-`/api/v1/email/c/{message_id}/{recipient}`. In v0.67.0 the mail LyEve sends
+`/api/v1/email/c/{message_id}/{recipient}`. In v0.68.0 the mail LyEve sends
 carries neither, so the dashboard counts no opens or clicks.
 
-With `email-pro`, `GET /api/admin/email/dashboard` returns totals and a daily
-breakdown. Pass `start` and `end` as `YYYY-MM-DD`, at most 367 days apart. The
-default is the last 30 days.
+### Read what happened to a message
 
-The answer holds a `summary` of totals and a `breakdown` list with one
-entry per day:
+Only the API reads delivery results, because console 0.34.0 has no screen
+for them. Reading them needs `email-pro`, and the suppression check is free.
+These steps follow the `mail-api` provider from
+[Use any HTTP mail API](#use-any-http-mail-api), with its event map.
 
-```json
-{"tenant_id": "default", "summary": {"total_sent": 0, "total_delivered": 1, "total_opened": 0, "unique_opened": 0, "total_clicked": 0, "unique_clicked": 0, "total_bounced": 0, "hard_bounces": 0, "soft_bounces": 0, "total_complaints": 0}}
+**1. A message goes out.** A trigger, a flow or a sign-in mail sends through
+the pool. LyEve records each message the pool sends, one row per recipient,
+under its own message id and the id your service answered with. Mail that
+goes out through the relay is not recorded, so the dashboard does not count
+it.
+
+**2. Your service reports what happened.** It posts each event to the
+provider's delivery webhook. A delivery, as your service would send it:
+
+```bash
+curl -X POST http://localhost:3002/api/v1/email/webhook/api/$PROVIDER_ID \
+  -H "X-Webhook-Token: replace-with-a-long-random-secret" \
+  -H "Content-Type: application/json" \
+  -d '{"event": "delivered", "message_id": "msg-0001", "recipient": "ada@example.com"}'
 ```
 
-Each `breakdown` entry carries its `date` and the day's `sent`, `delivered`,
-`opened`, `clicked`, `bounced` and `complaints`.
+`PROVIDER_ID` holds the provider's `id`. The answer is `200` with how many
+events were recorded:
 
-`GET /api/admin/email/message/{message_id}` shows one message's webhook
-events.
+```json
+{"recorded":1}
+```
+
+A bounce is recorded the same way, and its `reason` sorts it into a category:
+
+```bash
+curl -X POST "http://localhost:3002/api/v1/email/webhook/api/$PROVIDER_ID?token=replace-with-a-long-random-secret" \
+  -H "Content-Type: application/json" \
+  -d '{"event": "bounce", "message_id": "msg-0002", "recipient": "gone@example.com", "reason": "550 5.1.1 User unknown"}'
+```
+
+It answers `{"recorded":1}` too. `bounce` maps to `bounced_hard`, so
+`gone@example.com` joins the suppression list with the reason
+`invalid_mailbox`. An event name the map does not hold answers
+`{"recorded":0}` and stores nothing.
+
+When your service names a message id that LyEve's own send holds, the event
+is filed under LyEve's message id. Otherwise it keeps your service's id.
+
+**3. List what arrived.**
+
+```bash
+curl http://localhost:3001/api/admin/email/webhooks \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer lists the newest event first, 50 to a page. The bounce from step 2:
+
+```json
+{"bounce_type": "permanent", "created_at": "2026-12-21T12:02:46.900384Z", "event_type": "bounce", "id": "186a4445-...", "message_id": "msg-0002", "provider": "mail-api", "raw_payload": "{...}", "recipient": "[redacted-email]", "tenant_id": "default"}
+```
+
+The `id` is shortened here. `event_type` is `delivery`, `bounce`,
+`complaint`, `block` or `deferred`. Take a `message_id` from this list for
+step 5.
+
+**4. Read the totals.**
+
+```bash
+curl http://localhost:3001/api/admin/email/dashboard \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Pass `start` and `end` as `YYYY-MM-DD`, at most 367 days apart. The default
+is the last 30 days. The answer holds a `summary` of totals and a
+`breakdown` list with one entry per day. After step 2, the summary reads:
+
+```json
+{"total_sent": 0, "total_delivered": 1, "total_opened": 0, "unique_opened": 0, "total_clicked": 0, "unique_clicked": 0, "total_bounced": 1, "hard_bounces": 1, "soft_bounces": 0, "total_complaints": 0}
+```
+
+`total_sent` counts the recipients the pool sent to, and stays `0` here
+because these events name no message LyEve sent. Each `breakdown` entry
+carries its `date` and the day's `sent`, `delivered`, `opened`, `clicked`,
+`bounced` and `complaints`.
+
+**5. Read one message.**
+
+```bash
+curl http://localhost:3001/api/admin/email/message/msg-0001 \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"message_id": "msg-0001", "recipient_count": 0, "status": "", "tenant_id": "default", "webhook_events": [{"event_type": "delivery", "message_id": "msg-0001", "provider": "mail-api", "recipient": "[redacted-email]", "created_at": "2026-12-21T12:02:46.89182Z"}]}
+```
+
+The event is cut to its main fields. For a message the pool sent, `status`
+reads `sent`, `sent_at` gives the time and `recipient_count` counts its
+recipients. A message id with no send and no event answers `404` with
+`message not found`.
+
+**6. Check the bounce and the address.**
+
+```bash
+curl http://localhost:3001/api/admin/email/bounces/stats \
+  -H "Authorization: Bearer $TOKEN"
+
+curl "http://localhost:3001/api/admin/email/suppressions/check?email=gone@example.com" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The first answers `{"hard":1,"soft":0}` and the second
+`{"suppressed":true}`. Every later send to `gone@example.com` drops it.
+[Bounces and suppressions](#bounces-and-suppressions) shows how to remove an
+address from the list.
 
 ## Write templates
 
@@ -659,35 +879,113 @@ already hold under one of these keys stays as it is.
 ## Mail when content changes
 
 A trigger sends a template when content changes, without a flow. Manage
-triggers on **Settings > Email > Triggers** or through
-`/api/admin/email/triggers`. Creating and updating one needs `email-pro`.
-Listing and deleting are free.
+triggers on **Settings** > **Email** > **Triggers** or through
+`/api/admin/email/triggers`. Creating and changing one needs `email-pro`.
+Listing and deleting are free. Without the license, the page says
+**Triggers cannot be created or changed**, and **New trigger** and **Edit**
+are turned off.
 
-| Field | Meaning |
-|-------|---------|
-| `name` | A label. |
-| `event` | `after_create`, `after_update` or `after_delete` on an entry, or `review.transitioned` and `review.sla.breached` from [editorial review](editorial-review.md). |
-| `schema` | The content type to watch, or `*` for all. Empty means `*`. |
-| `template_key` | The template to send. Only an active template is sent. |
-| `to_static` | Fixed addresses, at most 50. |
-| `to_field` | A field of the entry that holds one more address. |
-| `locale` | Which translation to send. Empty sends `en`. |
-| `enabled` | On or off. |
+The steps below mail `welcome`, the template from [Try it](#try-it), to each
+new subscriber and to your team. They watch a `newsletter_signup` content
+type with a text field `name` and an email field `email`. Create it first,
+over the API:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/schemas \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "newsletter_signup", "display_name": "Newsletter signup", "fields": [{"name": "name", "field_type": "text", "required": true}, {"name": "email", "field_type": "email", "required": true}]}'
+```
+
+The answer is `200` with the content type. You can build the same type in
+**Schema builder** instead, as [the data model](../concepts/data-model.md)
+describes.
+
+**Create the trigger.**
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Settings** > **Email** and choose **Triggers**.
+2. Choose **New trigger**.
+3. Enter `Welcome new subscribers` in **Name**.
+4. Keep **A record is created** in **When**.
+5. Pick `newsletter_signup` in **In**.
+6. Pick `welcome` in **Template**. Each entry shows a template's name and
+   subject, and the list offers only active templates.
+7. Enter `team@example.com` in **Send to**.
+8. Keep `email` in **Recipient field**. It names the entry's field that holds
+   the subscriber's address.
+9. Leave **Locale** empty to send `en`, and keep **Enabled** on.
+10. Choose **Create**.
+
+The trigger joins the list. **When** reads
+**A record is created in newsletter_signup**, **Template** reads `welcome`
+and **To** reads **team@example.com, the record's email**.
+
+![Email triggers with the Welcome new subscribers trigger saved: a record is created in newsletter_signup, the welcome template, sent to team@example.com and the record's email.](images/features-email-trigger.png)
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X POST http://localhost:3001/api/admin/email/triggers \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Welcome new subscribers", "event": "after_create", "schema": "newsletter_signup", "template_key": "welcome", "to_static": ["team@example.com"], "to_field": "email"}'
+```
+
+The answer is `201` with the trigger:
+
+```json
+{"id": "c4777cc9-...", "tenant_id": "default", "name": "Welcome new subscribers", "event": "after_create", "schema": "newsletter_signup", "template_key": "welcome", "to_static": ["team@example.com"], "to_field": "email", "locale": "", "enabled": true, "created_at": "2026-12-21T11:59:13.358422Z", "updated_at": "2026-12-21T11:59:13.358422Z"}
+```
+
+The `id` is shortened here. A trigger with no recipient answers `422` with
+`give at least one recipient, fixed or from a record field`.
+
+</div>
+</div>
+
+**See that it worked.** Create a `newsletter_signup` entry with your own
+address in `email`. The mail goes out after the write has answered, through
+the pool or the relay. A send that fails is logged and does not fail the
+write. With no provider and no relay, the engine log reads
+`email trigger send failed` with `email: no mail transport configured`.
+With an `api` provider, [read the delivery](#read-what-happened-to-a-message)
+once your service reports it.
+
+On each row, the pencil opens **Edit** with the same fields, and **Save**
+keeps a change. The bin asks **Delete trigger Welcome new subscribers?** and
+says that mail stops going out for this event. Choose **Delete**. To stop a
+trigger and keep it, turn **Enabled** off. Its row then shows `off`.
+
+| Field | In the console | Meaning |
+|-------|----------------|---------|
+| `name` | **Name** | A label. |
+| `event` | **When** | `after_create`, `after_update` or `after_delete` on an entry, or `review.transitioned` and `review.sla.breached` from [editorial review](editorial-review.md). The console names them **A record is created**, **A record is updated**, **A record is deleted**, **A review moves to another stage** and **A review misses its deadline**. |
+| `schema` | **In** | The content type to watch, or `*` for all (**Every content type**). Empty means `*`. For a review event, the content type of the entry under review. |
+| `template_key` | **Template** | The template to send. Only an active template is sent. |
+| `to_static` | **Send to** | Fixed addresses, at most 50. The console separates them with commas. |
+| `to_field` | **Recipient field** | A field of the entry that holds one more address. |
+| `locale` | **Locale** | Which translation to send. Empty sends `en`. |
+| `enabled` | **Enabled** | On or off. A trigger that is off keeps its settings and sends nothing. |
 
 `to_static` or `to_field` is required, and one mail reaches at most 50
 addresses. The entry's fields become the template's `{{.Vars}}`, with `event`,
-`schema` and `record_id` added. The mail goes out after the write has
-answered. A failed send is logged and does not fail the write.
+`schema` and `record_id` added. So `welcome` greets the subscriber with
+`{{.Vars.name}}`.
 
-The console's **New trigger** form offers only active templates. The API
-accepts any template key, even a draft, and a trigger on a template that
-is not active sends nothing.
+The console's **New trigger** form offers only active templates. When the
+tenant has none, the page says **No active template** and offers no
+**New trigger**. The API accepts any template key, even a draft, and a
+trigger on a template that is not active sends nothing.
 
 ## Bounces and suppressions
 
 A bounce is a message the receiving server refused. Bounce classification,
 the bounce list and its stats need `email-pro`. The suppression list is free.
-Only the API manages them, because console v0.33.1 has no page for the
+Only the API manages them, because console 0.34.0 has no page for the
 suppression list or for bounces.
 
 A bounce is classified as `hard` (permanent) or `soft` (temporary). It also
@@ -755,8 +1053,9 @@ Both run in the flow's tenant and refuse a `tenant_id` variable. Both need
 ## Settings
 
 Each setting is read from its environment variable or the configuration file.
-The six relay settings, `SMTP_HOST` to `SMTP_TLS`, can also be saved in the
-**Fallback transport** form in the console. The environment variable wins.
+A super admin can also save the six relay settings, `SMTP_HOST` to
+`SMTP_TLS`, in **Fallback transport** on the console's **Email** page. The
+environment variable wins.
 
 | Variable | What it does | Default |
 |----------|---------|---------|

@@ -46,6 +46,31 @@ it counts in a reader's feed:
 | `share` | 3 |
 | `bookmark` | 5 |
 
+## Find the screen
+
+The console screen is **Settings** > **Recommendations**. The sidebar lists it to a super admin
+only, and so does the **Settings** page, under **Tenant**.
+
+An admin does not see the entry but can open the screen at its address,
+`/admin/settings/recommendations`. An admin sees less than a super admin:
+
+- **Recompute** is not shown.
+- **What one reader would see** holds a notice instead of the form. It says that only a super
+  admin can generate a feed for a named reader, because it shows what that person has done.
+- **Trending now**, **The split** and **Wire it into your application** show as they do for a
+  super admin.
+
+The screen has three empty states:
+
+| Shown | What it means |
+|---|---|
+| No trending entries yet | No recompute has ranked an entry. Record actions, then recompute. |
+| No recommendations for this reader | The feed you generated is empty. The reader acted on nothing, or nothing is close enough to rank. |
+| No readers assigned yet | No reader has asked for their group. See [Show recommendations to half your readers](#show-recommendations-to-half-your-readers). |
+
+The [console reference](../console/locales-and-recommendations.md) lists every control on the
+screen.
+
 ## Try it
 
 You need a token in `TOKEN` for a `super_admin`. The first account on an install is one, and
@@ -100,7 +125,7 @@ Each call answers `201` with the recorded action. The first one reads:
 <div class="paths">
 <div data-path="console">
 
-1. Open **Settings > Recommendations**.
+1. Open **Settings** > **Recommendations**.
 2. Choose **Recompute** at the top right. It runs at once, with no confirmation.
 
 A green message reports the result, such as "Recomputed in 11 ms: 21 similarity pairs, 7
@@ -147,7 +172,7 @@ first.
 <div class="paths">
 <div data-path="console">
 
-On **Settings > Recommendations**, the **Trending now** table lists both entries. Each row
+On **Settings** > **Recommendations**, the **Trending now** table lists both entries. Each row
 shows the entry's title and slug, with its **Score** and **Views**. A like scores 1 and adds no
 views. An entry that is not published shows only its id.
 
@@ -174,6 +199,25 @@ The answer lists the entries highest score first. The two from step 2 read:
 </div>
 
 ![The Recommendations settings page. Trending now lists five entries with their score and views. The first, with a score of 12.0 and 6 views, shows only its id, and the other four show a title and slug. Recompute sits at the top right.](images/recommendations.png)
+
+## Wire it into your application
+
+The **Wire it into your application** card on **Settings** > **Recommendations** lists the
+calls your front end makes, in the order it needs them:
+
+1. `POST /api/v1/recommendations/behavior` with a body such as
+   `{"content_id": "<entry id>", "action": "view"}`, to record what a reader did.
+2. `GET /api/v1/recommendations/similar?content_id=<entry id>&limit=10`, for a "more like
+   this" block.
+3. `GET /api/v1/recommendations/trending?limit=20`, for what is read most this week.
+4. `GET /api/v1/recommendations/feed?limit=20`, for the reader's own feed.
+
+Choose **Copy the calls** to put all four on your clipboard, with a comment line above each.
+The card names no address and no token, so add your engine's address and a token to each call.
+
+The card says to send the reader's token or an API key, and that the tenant comes from that
+token or key. A recorded action and a feed belong to whoever calls. So send `behavior` and
+`feed` with the reader's own token, as the sections below do. An admin sees the card too.
 
 ## Record what readers do
 
@@ -226,7 +270,7 @@ call.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Settings > Recommendations** and go to **What one reader would see**.
+1. Open **Settings** > **Recommendations** and go to **What one reader would see**.
 2. Type the reader's email in **Find a reader** and pick them, or paste their id in **User id**.
 3. Choose **Generate**.
 
@@ -249,7 +293,7 @@ nothing to recommend gets `{"entries": [], "total": 0}`.
 
 ## Recompute scores
 
-Recompute after a batch of activity with **Recompute** on **Settings > Recommendations**. You
+Recompute after a batch of activity with **Recompute** on **Settings** > **Recommendations**. You
 can also call `POST /api/admin/recommendations/refresh` on a timetable from your own tooling,
 signed in as a super admin. Only one recompute runs at a time, and a second answers `409`.
 
@@ -285,9 +329,18 @@ To see how readers divide:
 <div class="paths">
 <div data-path="console">
 
-On **Settings > Recommendations**, **The split** shows **Readers assigned**, **Getting
-recommendations** and **Control arm, random**. Until a reader is in a group, it shows "No
-readers assigned yet".
+On **Settings** > **Recommendations**, **The split** shows **Readers assigned**, **Getting
+recommendations** and **Control arm, random**. An admin and a super admin both see it.
+
+Until a reader is in a group, it shows "No readers assigned yet". A reader joins a group the
+first time a call with their own token asks `ab-test`. Generating a feed with **Generate**
+assigns no one.
+
+When one group holds less than 10 percent of the readers, a warning reads "The two arms are far
+apart." Either the control arm is too small to measure against, or many readers get random
+content. With one reader assigned, the split reads 0.0% and 100.0%, and the warning shows.
+Each new reader lands in either group with even odds, so the warning usually clears once more
+readers are assigned.
 
 </div>
 <div data-path="api">

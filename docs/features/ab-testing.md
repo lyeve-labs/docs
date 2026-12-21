@@ -39,8 +39,9 @@ the control. An experiment can also stop on its own once a winner is clear.
 | Conversion | A user who did the metric's event after their exposure. |
 
 Assignment is keyed on the user id in the caller's token, never on anything in the request
-body. Each share of traffic is above 0 and at most 100, and the shares together cannot exceed
-100. A total below 100 does not hold anyone out: the remainder goes to the variant created last.
+body. Each share of traffic is above 0 and at most 100, and the shares together cannot
+exceed 100. A total below 100 does not hold anyone out. The remainder goes to the variant
+created last, as [the shares warning](#what-the-shares-warning-means) explains.
 
 ## Try it
 
@@ -74,11 +75,11 @@ curl -X POST http://localhost:3001/api/admin/ab/experiments \
 The answer is `201` with the experiment:
 
 ```json
-{"id":"0c815ce4-8778-48c6-b703-1d2b8153ba92","tenant_id":"default","name":"signup-button","status":"draft","traffic_split":null,"auto_stop_enabled":true,"significance_threshold":0.95,"min_sample_size":500,"created_at":"2026-12-19T06:20:17.018931964Z","updated_at":"2026-12-19T06:20:17.018931964Z"}
+{"id":"353b91ea","tenant_id":"default","name":"signup-button","status":"draft","traffic_split":null,"auto_stop_enabled":true,"significance_threshold":0.95,"min_sample_size":500,"created_at":"2026-12-21T10:35:23.619786521Z","updated_at":"2026-12-21T10:35:23.619786521Z"}
 ```
 
-Save its `id` in `EXP`, for example `EXP=0c815ce4-8778-48c6-b703-1d2b8153ba92`. The
-later steps use it.
+The ids in these answers are shortened to their first eight characters. Save the full `id`
+in `EXP`, for example `EXP=353b91ea-f505-4fbb-ad59-ca323f54cf48`. The later steps use it.
 
 </div>
 </div>
@@ -94,8 +95,11 @@ together.
 
 On the experiment's page, choose **New variant**. Enter `control` in **Name**, `50` in **Share
 of traffic, as a percentage** and `{"color":"blue"}` in **Config the application reads**.
-Turn on **This is the control**, and choose **Create**. Add a second variant named `green`
-the same way, with `{"color":"green"}` and **This is the control** left off.
+**This is the control** is already on for the first variant, so leave it on and choose
+**Create**. Add a second variant named `green` the same way, with `{"color":"green"}`. The
+drawer fills in `50`, the share still free, and leaves **This is the control** off.
+**What is different about it** is an optional note that the variants table shows under the
+name.
 
 </div>
 <div data-path="api">
@@ -115,7 +119,7 @@ curl -X POST http://localhost:3001/api/admin/ab/experiments/$EXP/variants \
 Each answers `201` with the variant. `config` is a string, so your app parses it itself:
 
 ```json
-{"id":"b0f718a3-24d2-45e1-b381-70dd12f93649","experiment_id":"0c815ce4-8778-48c6-b703-1d2b8153ba92","name":"control","config":"{\"color\":\"blue\"}","traffic_percentage":50,"is_control":true,"created_at":"2026-12-19T06:20:17.058921314Z"}
+{"id":"b94bdac7","experiment_id":"353b91ea","name":"control","config":"{\"color\":\"blue\"}","traffic_percentage":50,"is_control":true,"created_at":"2026-12-21T10:35:31.574741239Z"}
 ```
 
 </div>
@@ -127,7 +131,8 @@ Each answers `201` with the variant. `config` is a string, so your app parses it
 <div data-path="console">
 
 Choose **New metric**. Enter `Signed up` in **Name** and `signup` in **Event name**. Keep
-**conversion** as the **Type**, and choose **Create**. Then go back to **Experiments** and
+**conversion** as the **Type**, and choose **Create**. **What it means** is an optional note
+the metrics table shows under the name. Then go back to **Experiments** and
 choose **Start** on the experiment's row. Its status changes to **Running**.
 
 </div>
@@ -162,15 +167,17 @@ curl -X POST http://localhost:3002/api/v1/ab/expose \
 The answer is `200`:
 
 ```json
-{"exposure_id":"2096c2ea-f9f0-4375-9cdc-bfc699ef525d","is_control":true,"variant":"control","variant_id":"b0f718a3-24d2-45e1-b381-70dd12f93649"}
+{"exposure_id":"7e040877","is_control":false,"variant":"green","variant_id":"776a4fe7"}
 ```
 
 `variant` is the name of the variant to show. Read its `config` from step 2 to render it.
-Which variant a user gets depends on the user id and the experiment, so yours may be `green`.
+Which variant a user gets depends on the user id and the experiment, so yours may be
+`control`.
 Asking again for the same user returns the same exposure and the same variant.
 
 **5. When the user signs up, report it.** `event_name` is the metric's **Event name** from
-step 3. `value` is optional, a number such as the revenue of an order:
+step 3, spelled exactly. An event no metric of the experiment tracks answers `400` and counts
+nothing. `value` is optional, a number such as the revenue of an order:
 
 ```bash
 curl -X POST http://localhost:3002/api/v1/ab/convert \
@@ -182,7 +189,7 @@ curl -X POST http://localhost:3002/api/v1/ab/convert \
 The answer is `201` with the conversion:
 
 ```json
-{"id":"69666753-22f3-4637-9475-870435a00744","experiment_id":"0c815ce4-8778-48c6-b703-1d2b8153ba92","variant_id":"b0f718a3-24d2-45e1-b381-70dd12f93649","user_id":"59086821-48e8-48e8-bc9b-ed367570f029","metric_id":"3868dd07-5f8f-42e9-b5a2-88fac175f2f4","value":0,"tenant_id":"default","converted_at":"2026-12-19T06:20:17.150065187Z"}
+{"id":"6847819c","experiment_id":"353b91ea","variant_id":"776a4fe7","user_id":"447c1aec","metric_id":"40909c9e","value":0,"tenant_id":"default","converted_at":"2026-12-21T10:35:31.621117325Z"}
 ```
 
 Reporting it again for the same user records nothing new. It answers `201` with the same
@@ -194,10 +201,15 @@ conversion.
 <div data-path="console">
 
 Open the experiment. **Results** opens with one sentence on what the numbers support so far,
-such as **Not conclusive yet. The difference so far could be chance.** Its table lists each
-variant with how many users were **Exposed** and **Converted** and its **Rate**.
-**Confidence** shows the variant's p-value, such as `p = 1.000`, or **Not calculated** before
-the variant has exposures.
+such as **Not conclusive yet. The difference so far could be chance.** Below the
+**Minimum exposures** you set, a second notice says how many exposures the experiment has
+and that no result counts as significant until it reaches that number. **Exposures**,
+**Variants** and **Metrics** count what the experiment holds.
+
+The table lists each variant with how many users were **Exposed** and **Converted** and its
+**Rate**. **Confidence** shows the variant's p-value against the control, such as
+`p = 1.000`. It shows **Not calculated** until both the variant and the control have
+exposures. Once a result is significant, the leading variant carries an **Ahead** badge.
 
 </div>
 <div data-path="api">
@@ -213,42 +225,52 @@ and explains each field.
 </div>
 </div>
 
-![The Experiments page with signup-button running and pricing-headline still a draft, each with the question it tests and the exposures it needs.](images/ab-testing.png)
+![The signup-button experiment's page after one exposure and one conversion: the Not conclusive yet notice, the notice that it has 1 of the 500 exposures it needs, and a results table with Exposed, Converted, Rate and Confidence for control and green.](images/features-ab-testing-results.png)
+
+You see it worked when the variant your user was given shows `1` under **Exposed** and `1`
+under **Converted**.
 
 ## Read the results
 
-This is the answer after steps 1 to 5, where the one user was given `control` and converted:
+This is the answer after steps 1 to 5, where the one user was given `green` and converted.
+The ids are shortened:
 
 ```json
 {
-  "experiment_id": "0c815ce4-8778-48c6-b703-1d2b8153ba92",
+  "experiment_id": "353b91ea",
   "status": "running",
   "variants": [
-    {"variant_id": "b0f718a3-24d2-45e1-b381-70dd12f93649", "variant_name": "control", "is_control": true,
-     "sample_size": 1, "conversions": 1, "conversion_rate": 1, "p_value": 1},
-    {"variant_id": "dd8ccbcf-13c9-444e-a623-8adac90f31d8", "variant_name": "green", "is_control": false,
-     "sample_size": 0, "conversions": 0, "conversion_rate": 0}
+    {"variant_id": "b94bdac7", "variant_name": "control", "is_control": true,
+     "sample_size": 0, "conversions": 0, "conversion_rate": 0},
+    {"variant_id": "776a4fe7", "variant_name": "green", "is_control": false,
+     "sample_size": 1, "conversions": 1, "conversion_rate": 1}
   ],
   "significant": false,
-  "sample_sizes": {"b0f718a3-24d2-45e1-b381-70dd12f93649": 1, "dd8ccbcf-13c9-444e-a623-8adac90f31d8": 0}
+  "sample_sizes": {"776a4fe7": 1, "b94bdac7": 0}
 }
 ```
 
 - `sample_size` counts the users exposed to the variant, and `conversions` those who converted.
   `conversion_rate` is the second divided by the first.
-- `p_value` is two-tailed against the control. The control's own is `1`. A variant with no
-  exposures yet has none, as `green` shows here.
+- `p_value` is two-tailed against the control. The control's own is `1`. A variant has none
+  until both it and the control have exposures, so neither variant has one here.
 - A result is `significant` once the exposures across all variants reach `min_sample_size` and
   every challenger's p-value clears the threshold.
 - `winner` names the variant with the highest conversion rate, which can be the control. It
   appears only once the result is significant, so it is absent above.
 - `sample_sizes` repeats each variant's exposures, keyed by variant id.
-- Until the experiment has a metric, `variants` is empty.
+- Results count the experiment's first metric, the oldest one. Until the experiment has a
+  metric, `variants` is empty.
 
 ## Run an experiment
 
-A new experiment starts as `draft`. In the console, each row on **Delivery > Experiments**
-offers the moves its status allows:
+A new experiment starts as `draft`. **Delivery > Experiments** lists every experiment with
+its status and the exposures it needs. Type in **Name or description** to keep the
+experiments whose name or description contains the text.
+
+![The Experiments page with signup-button running and pricing-headline still a draft, each with the question it tests and the exposures it needs.](images/ab-testing.png)
+
+In the console, each row offers the moves its status allows:
 
 - A draft has **Start**.
 - A running experiment has **Pause** and **Stop**.
@@ -282,6 +304,68 @@ These settings go on create or update:
 | `auto_stop_enabled` | Complete the experiment once its results are significant. | `false` |
 
 Metric types are `conversion`, `count`, `revenue` and `custom`.
+
+## Change or copy an experiment
+
+Each row on **Delivery > Experiments** has three icon buttons. **Edit** and **Duplicate**
+show only while the experiment is not stopped or completed.
+
+- **Edit signup-button** opens the same fields as **New experiment**. Change them and choose
+  **Save**. The status, the variants and the results stay as they are.
+- **Duplicate signup-button** opens **New experiment** filled from that experiment. The name
+  ends in `(copy)`, such as `signup-button (copy)`, and **Stop automatically once
+  significant** starts off. Choose **Create** to save the copy as a new draft. Its variants, metrics and results are not
+  copied, so add them on the copy's page.
+- **Delete signup-button** asks to confirm. It deletes the experiment with its variants,
+  metrics, exposures and conversions.
+
+Duplicate is a console action only. Over the API, edit an experiment with a `PUT` that
+carries only the fields to change. A field left out keeps its value:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/ab/experiments/$EXP \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"description": "Does a green sign-up button get more sign-ups than the blue one?"}'
+```
+
+The answer is `200` with the experiment. It is still `"status": "running"`, with the new
+`description` and the same `min_sample_size` of `500`. The API accepts an edit in any
+status, a stopped or completed experiment included.
+
+## Remove a variant or a metric
+
+On the experiment's page, each row of **Variants** and **Metrics** has a remove button, such
+as **Remove green**. It asks to confirm and then deletes the row. Over the API, send `DELETE`
+to the variant's or the metric's route.
+
+Removing a variant also deletes the exposures and conversions recorded for it, although the
+confirmation says they are kept. The variant drops out of **Results**, and **Exposures**
+falls by the users it held. A user who was in it is given one of the remaining variants the
+next time your app asks. To end a test without losing its numbers, stop the experiment
+instead.
+
+Removing a metric deletes the conversions recorded for it. Results always count the oldest
+metric left. So removing the first metric moves **Results** to the next one, and removing
+the last one empties the results table.
+
+That is how PostgreSQL and MySQL behave. On SQL Server, removing a variant that has
+exposures is refused, so the variant and its numbers stay. Removing a metric there keeps its
+conversions stored, but **Results** no longer counts them.
+
+## What the shares warning means
+
+The engine refuses a variant that would take the shares above 100. A total below 100 is
+allowed, and then **Variants** shows a warning such as **The shares add up to 50%, not 100%.
+Traffic is still split, but not in the proportions written here.** It appears after removing
+a variant, or when the shares were entered short.
+
+Traffic still reaches every user. The users past the written shares all go to the variant
+created last. With `control` at 50 and `green` at 30, `green` receives half the traffic,
+not 30 percent. To clear the warning, add a variant or change the shares so they come
+to 100. The console has no edit for a variant. Over the API, a `PUT` on the variant
+replaces it, so send its `name`, `description`, `traffic_percentage`, `config` and
+`is_control` together.
 
 ## Settings
 

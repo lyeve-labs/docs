@@ -31,7 +31,7 @@ its section.
 :::tip[Best for]
 - **Drafting and rewriting from your own code.** The content assistant route
   writes a first draft, changes the tone, shortens or translates an entry. On
-  console v0.33.1 it is API only.
+  console 0.34.0 it is API only.
 - **Translating a field.** Send one field and a target locale, keep product
   names with a glossary, and get text marked as machine translation.
 - **Alt text for the media library.** **Suggest alt text** describes an image
@@ -102,12 +102,14 @@ In the sidebar, open **Operations > AI**. The section has five tabs:
 **Providers**, **Prompts**, **Transcripts**, **Prices** and **Settings**.
 
 **Providers** opens first. At the top it counts the enabled providers, the
-calls, their average latency and their cost. The table below lists each
+calls, their average latency and their cost, as
+[Track and cap spend](#track-and-cap-spend) explains. The table below lists each
 provider with its kind, priority and modalities (what it may serve: `text`,
 `embed` for embeddings, or `image`). **Key** says whether a key is stored, and
 **Status** says whether the provider is enabled. A disabled provider keeps its
 settings and takes no calls. **New provider** adds one, and **Manage** on a row
-opens it.
+opens it. An admin who is not a super admin sees **View** in place of
+**Manage**, and no **New provider**.
 
 ![The AI providers page with one OpenAI-compatible provider named Example gateway at https://example.com/v1, priority 10, serving text, embeddings and images, with its key stored and the provider disabled.](images/ai.png)
 
@@ -234,8 +236,9 @@ A key the provider refuses answers `503` with `ai summarization failed`.
 <div data-path="console">
 
 1. Choose the **Transcripts** tab. The newest transcript is first.
-2. Choose **Open** on its row. The page shows each message with its tokens and
-   estimated cost.
+2. Choose **Open** on its row. The page shows each message with its role,
+   number and time. An assistant message also shows its tokens in and out,
+   its latency and its estimated cost.
 3. To download the transcript, choose **JSON** or **Markdown**. To ask the
    provider for a short summary of it, choose **Recap**.
 
@@ -342,6 +345,107 @@ keep the address, read the rule id in the violation log and
 that path.
 :::
 
+### Connect a local server
+
+These steps connect Ollama on its default port. vLLM and LM Studio work the
+same way with their own preset. You need a super admin sign-in, or a super
+admin token in `TOKEN`.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Operations > AI**, and on the **Providers** tab choose **New
+   provider**.
+2. In **Name**, enter `ollama-local`.
+3. Under **Kind**, choose **OpenAI-compatible**. **Preset**, **Base URL**,
+   **Key header** and **Query string** appear.
+4. In **Preset**, choose **Ollama**. **Base URL** now reads
+   `http://localhost:11434/v1`. A preset fills only fields you left empty.
+5. Leave **API key** empty. A local server usually needs none.
+6. In **Default model**, enter the model you pulled, such as `llama3.2`.
+7. Turn on **Allow a private address**. A warning appears below it: requests
+   to this provider skip the private-address check.
+8. Choose **Create**. The provider's own page opens.
+
+![The New provider drawer with OpenAI-compatible chosen, Ollama in Preset, http://localhost:11434/v1 in Base URL, llama3.2 in Default model, and Allow a private address on with its warning.](images/features-ai-local-provider.png)
+
+To check that the engine reaches the server, choose **List models** on the
+provider's page. The list shows the server's models, such as `llama3.2`.
+Under **Capabilities**, enter `llama3.2` in **Model** and choose **Check**.
+The badges say what the model can do, such as **text** and **no image**.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X POST http://localhost:3001/api/admin/ai/providers \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "ollama-local", "kind": "openai_compatible", "preset": "ollama", "allow_private": true, "default_model": "llama3.2", "enabled": true}'
+```
+
+The answer is `201` with the provider. These are the fields this step is
+about:
+
+```json
+{"name":"ollama-local","kind":"openai_compatible","has_key":false,"base_url":"http://localhost:11434/v1","allow_private":true,"default_model":"llama3.2","enabled":true}
+```
+
+The preset filled `base_url`. Without `allow_private`, the answer is `400`
+with `base_url does not resolve to a public address; allow_private is
+required for a private one`. To check that the engine reaches the server,
+call `GET /api/admin/ai/providers/{id}/models`.
+
+</div>
+</div>
+
+`localhost` is the machine the engine runs on. When the engine runs in a
+container, `localhost` is the container itself, and **List models** answers
+**Could not load the models from this provider.** Enter the server's host
+name on your container network in **Base URL** instead, such as
+`http://ollama:11434/v1`.
+
+### Change or remove a provider
+
+<div class="paths">
+<div data-path="console">
+
+1. On the **Providers** tab, choose **Manage** on the provider's row.
+2. Under **Configuration**, change what you need. To keep the stored key,
+   leave **API key** empty.
+3. To stop sending calls to the provider and keep its settings, turn off
+   **Enabled**.
+4. Choose **Save**. The page says **Saved.**, and a provider you turned off
+   reads **Disabled** on the list.
+5. To remove the provider, choose **Delete**. The console asks **Delete
+   provider ollama-local?** Choose **Delete**, and the list opens without it.
+
+</div>
+<div data-path="api">
+
+`PUT /api/admin/ai/providers/{id}` takes the whole provider, as a create
+does. Send every field you want to keep. A field you leave out goes back to
+its default, so `enabled` becomes `false`. Leave out `api_key` to keep the
+stored key.
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/ai/providers/$PROVIDER_ID \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "ollama-local", "kind": "openai_compatible", "base_url": "http://localhost:11434/v1", "allow_private": true, "default_model": "llama3.2", "enabled": false}'
+```
+
+The answer is `200` with the provider. A body without `name` answers `400`
+with `name is required`. To remove the provider, send `DELETE` to the same
+path. The answer is `204`.
+
+</div>
+</div>
+
+Calls that named a deleted provider go to the next one by priority. Deleting
+a provider also deletes its stored key and its calls in the cost log, so the
+spend figures stop counting them.
+
 ## Turn AI off for a tenant
 
 A tenant admin turns AI off on the **Settings** tab:
@@ -370,6 +474,21 @@ Off means off everywhere. Every AI and support desk route except the settings
 pair answers `404` with `AI is switched off for this tenant`. The flow nodes
 refuse to run, and the content, flow and console assistants refuse.
 
+### When a tab says AI is off or no provider is available
+
+While AI is off for the tenant, the **Providers**, **Prompts**,
+**Transcripts** and **Prices** tabs show **AI is switched off for this
+tenant** in place of their content. The panel holds the **AI for this
+tenant** switch and a **Turn AI on** button. Either one turns AI back on for
+the tenant and keeps you on the tab you had open, which then shows its
+content again. The **Settings** tab keeps its switches, because it is the way
+back.
+
+A tab that shows **No AI provider is available** found no enabled provider
+to answer through. Choose **Open providers**, then add a provider or turn
+**Enabled** on for one. Over the API, the same cause answers `503` with `no
+enabled AI provider configured`.
+
 ## Set the prompts
 
 Every call runs under the prompt for its use case:
@@ -394,12 +513,14 @@ To change one in the console:
 1. Choose the **Prompts** tab. Each row shows a use case and its current
    version.
 2. Choose **Manage** on the use case's row.
-3. Edit **System prompt**, and choose **Save as version 2**. The button names
-   the next version.
+3. Edit **System prompt**, and choose **Save as version 1**. The button
+   names the next version, so it reads **Save as version 1** on a use case
+   with no saved version, and it stays off until the text changes.
 
-To go back to the shipped text, choose the history icon on the **v0** row. Its
-label is **Make the shipped default current**. It saves the shipped text as a
-new version, because no version is ever deleted.
+To bring back an earlier version, choose the history icon on its row. Its
+label is **Make version 1 current** for version 1. On the **v0** row the
+label is **Make the shipped default current**. Either one saves that text as
+a new version, because no version is ever deleted.
 
 Over the API:
 
@@ -467,7 +588,7 @@ of the provider that answered. To keep the text, send it as `alt_text` with
 
 ## Use AI from the API
 
-These routes have no control in console v0.33.1, and they need an admin. Most
+These routes have no control in console 0.34.0, and they need an admin. Most
 take four optional fields:
 
 - `provider_id`, the provider to use instead of the priority order.
@@ -494,7 +615,7 @@ nothing, so write the result into the entry's translation yourself. A glossary
 entry that maps a term to itself keeps a product name untranslated.
 
 The content assistant is `POST /api/admin/content/ai-assist`. It is API only on
-console v0.33.1, because no screen of the console calls it. It takes an
+console 0.34.0, because no screen of the console calls it. It takes an
 `action` (`generate`, `rewrite`, `translate`, `summarize` or `tone-adjust`)
 and the entry's current text:
 
@@ -545,9 +666,75 @@ The text nodes also output `text`, `provider`, `model`, `tokens_in`,
 A test run checks the tenant switch and calls no provider. In a test,
 `ai.complete` answers `example answer`, `ai.classify` the first label,
 `ai.extract` an empty object and `ai.image` an example. A test with
-`live: true` calls the provider. The
-[flow definition format](../reference/flow-definition.md) covers expressions
-and the other nodes.
+**Allow side effects** on, or `live: true` over the API, calls the provider.
+The [flow definition format](../reference/flow-definition.md) covers
+expressions and the other nodes.
+
+### Sort messages with AI classify
+
+This walk builds a flow that labels a support message as `billing`,
+`support` or `sales`. It needs an enabled provider and permission to edit
+flows. The flow's name, `Ticket triage`, belongs to this page.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Flows**, choose **New flow**, enter `Ticket triage` in **Name**
+   and choose **Create**. The slug fills in as `ticket-triage`.
+2. In the **Inspector**, open **Trigger type** and choose **Manual**.
+3. In the **Palette**, under **Ai**, choose **AI classify**. The node joins
+   the trigger. Its **Input** reads `{{ input.body }}`, and **Labels** holds
+   `billing`, `support` and `sales`.
+4. To use one provider rather than the priority order, enter its name in
+   **Provider**, such as `ollama-local`. Leave it empty otherwise.
+5. Choose **Save**. The badge beside **Draft** reads **Saved**.
+6. On the **Test** tab below the canvas, replace `{}` in **Trigger** with
+   `{"body": "The export page shows an error since this morning."}`.
+7. Choose **Run test**. The run reads **Succeeded**, and the **AI classify**
+   row reads **Dry run**. Choose that row. Its **OUTPUT** shows
+   `label: "billing"`, the first label, with `dry_run: true` and the
+   provider `example`. No provider was called.
+8. Turn on **Allow side effects**, and choose **Run test** again. Choose the
+   **AI classify** row.
+
+</div>
+<div data-path="api">
+
+Create the flow with the node in its definition:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/flows \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Ticket triage", "slug": "ticket-triage", "definition": {"version": 1, "name": "Ticket triage", "slug": "ticket-triage", "trigger": {"type": "trigger.manual", "config": {}}, "nodes": [{"id": "ai_classify", "name": "AI classify", "type": "ai.classify", "config": {"input": "{{ input.body }}", "labels": ["billing", "support", "sales"]}}], "edges": [{"from": "trigger", "to": "ai_classify"}]}}'
+```
+
+Keep the `id` of the answer in `FLOW_ID`. Then test the draft with
+`live: true`, so the node calls the provider:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/test \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"trigger": {"body": "The export page shows an error since this morning."}, "live": true}'
+```
+
+</div>
+</div>
+
+The live run's **OUTPUT** for the node holds the model's choice:
+
+```json
+{"label":"support","labels":["support"],"provider":"ollama-local","model":"llama3.2","tokens_in":243,"tokens_out":5,"cost_estimate":"0.000129","transcript_id":"8268fd1f-..."}
+```
+
+The id is shortened here. `label` is the label the model picked, and it
+depends on your model. The output also carries `text`, the model's raw
+answer, and `json`, that answer read as JSON. To read what the node sent,
+open the **Transcripts** tab. The newest transcript has the kind `node`,
+and its subject is the node's id, `ai_classify`. A node after it reads the
+label as `{{ input.label }}`. A **Log** node with the message
+`Label {{ input.label }}` logs `Label support`.
 
 ## Read and recap transcripts
 
@@ -590,6 +777,50 @@ tab. The window applies to every tenant on the instance.
 no text is stored, and answers carry no `transcript_id`. Cost and latency are
 still recorded.
 
+### Keep transcripts longer
+
+A super admin on an instance whose license carries `ai-pro` sets the window.
+It applies to every tenant, so one change covers the whole instance.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Operations > AI** and choose the **Settings** tab.
+2. Under **Retention**, read the window in force, such as **Retention 720h
+   (default)**. The word in brackets says where the value comes from.
+3. In the **Retention** field, enter the new window in hours, such as
+   `2160h` for 90 days. The minimum is `1h`.
+4. Choose **Save**. The page says **Retention saved. It applies from the
+   next hourly cleanup.**, and the window reads **2160h (admin)**.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/config \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"values": {"AI_TRANSCRIPT_RETENTION": "2160h"}}'
+```
+
+```json
+{"saved":[{"key":"AI_TRANSCRIPT_RETENTION","source":"admin","value":"2160h","editable":true}]}
+```
+
+`GET /api/admin/ai/settings` then answers `"value": "2160h"` under
+`transcript_retention`. To go back to the default, send
+`"AI_TRANSCRIPT_RETENTION": null`.
+
+</div>
+</div>
+
+Without `ai-pro`, the **Retention** field is grayed out and reads **30
+days**, with the reason **Transcripts are kept for 30 days. The AI license
+lets you choose how long.** An admin who is not a super admin reads **Only a
+super admin can see and change the retention window.** When the environment
+or the configuration file sets `AI_TRANSCRIPT_RETENTION`, the page says the
+setting comes from the engine's configuration and offers no **Save**.
+
 ## Track and cap spend
 
 Each call's `cost_estimate` is a US dollar amount computed from the price table
@@ -597,16 +828,8 @@ at `GET /api/admin/ai/prices`. The table has one row per kind and model. A row
 prices 1,000 input tokens, 1,000 output tokens and one generated image. A row
 whose model is `*` covers every model of its kind that the table does not name.
 
-Vendors change their prices, so a super admin keeps the rows current:
-
-- In the console, the **Prices** tab has **New price**. Its form asks for
-  **Kind**, **Model**, **Input per 1K**, **Output per 1K** and **Image per
-  call**. Each row has an edit and a delete button.
-- Over the API, `PUT /api/admin/ai/prices/{kind}/{model}` sets
-  `input_per_1k`, `output_per_1k` and `image_per_call`, and `DELETE` on the
-  same path removes the row.
-
-The estimate is what the table says, not what the vendor bills.
+The estimate is what the table says, not what the vendor bills. The table
+applies to every tenant on the instance.
 
 :::caution
 The `*` row for `openai_compatible` is `0`. Calls to OpenRouter, Groq,
@@ -614,30 +837,138 @@ DeepSeek or a local server therefore cost nothing in the estimate, and a
 budget on such a provider never runs out. Add a row for each model you use.
 :::
 
-A provider's `max_budget_usd` (**Monthly budget**) caps the tenant's estimated
-spend on it in the current calendar month, in UTC. Once the spend reaches the
-cap, calls to that provider answer `402` with
-`ai budget exhausted for this billing period` before anything is sent. The call
-does not move on to another provider.
+### Price a model
 
-`GET /api/admin/ai/dashboard` shows calls, cost and latency per provider and
-model over one period. By default the period is the last 30 days. Set its
-ends with `from` and `to` as RFC 3339 times. Without `from`, the period starts
-30 days before `to`. A period runs at most 366 days, and a longer one answers
-`422` with `the period must not be longer than 366 days`. A `from` after `to`
-answers `422`, and a time that is not RFC 3339 answers `400`. The answer
-carries `from` and `to`, the period it covers, both ends included.
+Vendors change their prices, so a super admin keeps the rows current. These
+steps price `llama3.2` on an OpenAI-compatible server.
 
-`GET /api/admin/ai/cost-log` lists the newest 50 calls under `entries`.
-Filter it by `provider_id`, `model`, and `from` and `to` as RFC 3339 times.
+<div class="paths">
+<div data-path="console">
+
+1. Open **Operations > AI** and choose the **Prices** tab.
+2. Choose **New price**.
+3. Under **Kind**, choose **OpenAI-compatible**.
+4. In **Model**, enter `llama3.2`. Enter `*` instead to price every model of
+   the kind that has no row of its own.
+5. In **Input per 1K**, enter `0.0005`. In **Output per 1K**, enter `0.0015`.
+   Leave **Image per call** at `0`. Each is in US dollars.
+6. Choose **Create**. The drawer closes, the page says **Saved.**, and the
+   table lists the row as `$0.0005`, `$0.0015` and `$0.00`.
+
+![The New price drawer with OpenAI-compatible chosen under Kind, llama3.2 in Model, 0.0005 in Input per 1K, 0.0015 in Output per 1K, 0 in Image per call, and the Create button.](images/features-ai-new-price.png)
+
+To change a price, choose the pencil on its row. The drawer reads **Edit
+llama3.2**, keeps **Kind** and **Model** fixed, and saves with **Save**. To
+remove a row, choose the bin on it. The console asks **Delete the price for
+llama3.2?** and says costs for the model are then estimated as zero. Choose
+**Delete**.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/ai/prices/openai_compatible/llama3.2 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"input_per_1k": 0.0005, "output_per_1k": 0.0015, "image_per_call": 0}'
+```
+
+```json
+{"kind":"openai_compatible","model":"llama3.2","input_per_1k":0.0005,"output_per_1k":0.0015,"image_per_call":0,"updated_at":"2026-12-21T08:31:30.700185621Z"}
+```
+
+The same call changes a row that exists. `DELETE` on the same path removes
+the row.
+
+</div>
+</div>
+
+The next call to that model carries the price. A summary with 125 tokens in
+and 8 out answered `"cost_estimate": "0.000074"`.
+
+### Cap a provider's monthly spend
+
+A provider's **Monthly budget** caps the tenant's estimated spend on it in
+the current calendar month, in UTC. `0` means no cap.
+
+<div class="paths">
+<div data-path="console">
+
+1. On the **Providers** tab, choose **Manage** on the provider's row.
+2. In **Monthly budget**, enter the most it may spend in a month, in US
+   dollars, such as `5`.
+3. Choose **Save**. The page says **Saved.**
+
+</div>
+<div data-path="api">
+
+Send the whole provider with `max_budget_usd`, as
+[Change or remove a provider](#change-or-remove-a-provider) shows:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/ai/providers/$PROVIDER_ID \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "ollama-local", "kind": "openai_compatible", "base_url": "http://localhost:11434/v1", "allow_private": true, "default_model": "llama3.2", "enabled": true, "max_budget_usd": 5}'
+```
+
+The answer carries `"max_budget_usd": 5`.
+
+</div>
+</div>
+
+Before each call, the engine adds the call's estimated cost to the month's
+spend. When that would pass the cap, the call answers `402` with
+`ai budget exhausted for this billing period`, and nothing is sent. The
+call does not move on to another provider, and the refused call costs
+nothing.
+
+### Read the spend
+
+In the console, the row at the top of the **Providers** tab reads **All
+time**. It shows four figures for the tenant:
+
+- **Providers**, the enabled providers out of all of them, such as **1/1**.
+- **Calls**, every call since the first one.
+- **Average latency**, in milliseconds.
+- **Cost**, the sum of the estimates, such as **$0.000332**.
+
+Spend per provider, per model and per call is API only on these releases:
+
+- `GET /api/admin/ai/dashboard` answers the same totals, with
+  `cost_by_provider` and `latency_by_model` beside them.
+- `GET /api/admin/ai/cost-log` lists the newest 50 calls under `entries`,
+  each with its provider, model, tokens, latency and `cost_estimate`. Filter
+  it by `provider_id`, `model`, and `from` and `to` as RFC 3339 times.
+
+A transcript's page also shows its own **Cost**, estimated from the price
+table.
 
 ## Support desk
 
 The support desk answers questions from a knowledge base you write, with the
 same providers, prompts and transcripts. It is for admins: there is no public
-chat route. The support desk has no page in console v0.33.1, so it is used
-through the API. Each conversation is a transcript of kind `support`, under the
-tenant's `support` prompt.
+chat route. The support desk has no screen in console 0.34.0, so every step
+below is an API call. Each conversation is a transcript of kind `support`,
+under the tenant's `support` prompt.
+
+You need an enabled provider and a super admin token in `TOKEN`. Asking and
+reading need an admin, and writing articles needs a super admin.
+
+**1. Write a first article.**
+
+```bash
+curl -X POST http://localhost:3001/api/admin/support/knowledge \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Reset a password", "content": "On the sign-in page, choose Forgot password and enter your email address. LyEve sends a link that works for one hour."}'
+```
+
+The answer is `201` with the article, its `id` and its times. Add
+`"embed": true` to store a vector for the article as well. A small knowledge
+base needs none, as the list after step 4 explains.
+
+**2. Ask a question.**
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/support/chat \
@@ -646,8 +977,44 @@ curl -X POST http://localhost:3001/api/admin/support/chat \
   -d '{"message": "How do I reset my password?"}'
 ```
 
-The answer carries `conversation_id`, `reply`, `confidence`, `sources`,
-`escalated` and `tokens_used`. Send the `conversation_id` back to continue.
+```json
+{"conversation_id":"353d4a66-...","reply":"On the sign-in page, choose Forgot password and enter your email address. The link in the email works for one hour.","confidence":0.9,"sources":["Reset a password"],"escalated":false,"tokens_used":209}
+```
+
+The id is shortened here. `reply` is the model's answer, so its words depend
+on your model. `sources` names the articles it was given. To ask a follow-up
+in the same conversation, send `conversation_id` back with the next
+`message`.
+
+**3. Close the conversation as answered.**
+
+```bash
+curl -X POST http://localhost:3001/api/admin/support/conversations/$CONVERSATION_ID/resolve \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `{"status":"resolved"}`. A turn sent to it after that answers
+`409` with `conversation is closed`. To hand a conversation to a person
+instead, send `escalate` in place of `resolve`.
+
+**4. Read the analytics.**
+
+```bash
+curl http://localhost:3001/api/admin/support/analytics \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"total_conversations":1,"deflection_rate":100,"avg_confidence":0.9,"daily_breakdown":[{"date":"2026-12-21T00:00:00Z","total":1,"deflected":1,"escalated":0}],"kb_entry_count":1}
+```
+
+Only the fields this step is about are shown. `deflection_rate` is the share
+of closed conversations that were resolved rather than escalated, as a
+percentage. It stays `0` until a conversation is resolved or escalated.
+`daily_breakdown` counts turns per day, for the 30 most recent days that had
+any, and `kb_entry_count` counts the articles.
+
+How a turn is answered:
 
 - When the whole knowledge base fits the limits below, it goes to the model in
   one block, which lets a provider cache it, and `confidence` is `0.9`.
@@ -782,9 +1149,7 @@ The ones you are most likely to meet:
 | `400` | `base_url does not resolve to a public address; allow_private is required for a private one` | A local server without `allow_private`. |
 | `402` | `payment_required` | A desk route without `support`. |
 | `409` | `conversation is closed` | A desk turn on an escalated or resolved conversation. |
-| `400` | `invalid 'from' timestamp, use RFC3339`, `invalid 'to' timestamp, use RFC3339` | A dashboard period end that is not an RFC 3339 time. |
 | `422` | `validation error: the source and the target are the same locale` | Translate with `from` equal to `to`. |
-| `422` | `'from' must not be after 'to'`, `the period must not be longer than 366 days` | A dashboard period that runs backward or past 366 days. |
 | `429` | `the AI provider's limit of calls a minute is reached, try again in 12 seconds` | The provider's `rate_limit_rpm` is used up. The `Retry-After` header carries the seconds. |
 | `503` | the operation's message, such as `ai summarization failed` | The provider failed. The reason is in the server log, never in the response. |
 

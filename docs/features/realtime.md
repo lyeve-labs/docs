@@ -36,7 +36,7 @@ events. A client that reconnects picks up the events it missed.
 
 ## In the console
 
-Open **Insight > Realtime** to see who is connected right now. **Refresh**
+Open **Insight** > **Realtime** to see who is connected right now. **Refresh**
 reads the counts again.
 
 - **Server-sent events** shows the streams **Open now** in your tenant and
@@ -51,9 +51,11 @@ reads the counts again.
 
 ![The Realtime page with two server-sent event streams and two WebSocket connections open, all held by the default tenant, and the events pushed and broadcasts sent so far.](images/realtime.png)
 
-**Delivery > API labs** opens a stream and shows what arrives, as
-[Try it](#try-it) shows. Console v0.33.1 has no screen to broadcast or to list
-who is online, so those sections use the engine API.
+**Delivery** > **API labs**, on its **Streams** tab, opens a stream and shows
+what arrives, as [Try it](#try-it) shows. The menu offers it to an `admin` or
+`super_admin`.
+Console v0.34.0 has no screen to broadcast or to list who is online, so those
+sections use the engine API.
 
 ## How it works
 
@@ -124,11 +126,16 @@ You need a content type named `post` with drafts on, such as the one in
 <div class="paths">
 <div data-path="console">
 
-1. Open **Delivery > API labs** and choose the **Streams** tab.
-2. Leave **Transport** on **Server-sent events**. Enter `content:post` in
-   **Topics** and choose **Connect**. The badge beside the button reads
-   **open**.
-3. In a second browser tab, open **Content > Post** and choose **New entry**.
+1. Open **Delivery** > **API labs** and choose the **Streams** tab.
+2. Leave **Transport** on **Server-sent events**. Replace the `*` in
+   **Topics** with `content:post` and choose **Connect**. The badge beside
+   the button reads **open**.
+
+   **Topics** takes up to 20 names, separated by commas. Leave it empty to
+   receive every topic. **Stream URL** shows the address the page opens, and
+   **Copy the stream URL** copies it for a client of your own. With
+   **WebSocket** chosen, the address starts with `ws://` or `wss://`.
+3. In a second browser tab, open **Content** > **Post** and choose **New entry**.
 4. Enter `Realtime check` in **Title**, and a slug no other post uses in
    **Slug**. Choose **Create**.
 
@@ -138,8 +145,19 @@ You need a content type named `post` with drafts on, such as the one in
 
    The first tab lists the event under **What arrives**. Its topic is
    `content:post`, and its payload is
-   `{"action":"update","record_id":"7a79525f-0570-4094-8af5-dc6b4e79a883","schema":"post"}`.
+   `{"action":"update","record_id":"188c45f6-b717-4811-9943-5ac39929bbc2","schema":"post"}`.
    The `record_id` is the entry's id, shown under its title.
+
+   ![The Streams tab of API labs with Transport on Server-sent events, content:post in Topics, the badge reading open, and one content:post event under What arrives.](images/features-realtime-streams-lab.png)
+
+6. Choose **Clear** to empty the table. The button shows only while the
+   table holds an event. **Disconnect** closes the stream, and the badge
+   reads **closed**.
+
+The table keeps the newest 200 events, newest first. A stream the engine
+refuses turns the badge to **failed**. The page then names the two usual
+causes: the realtime feature is not running, or the page's origin is not
+allowed.
 
 </div>
 <div data-path="api">

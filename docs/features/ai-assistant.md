@@ -60,21 +60,29 @@ monthly budget on the AI provider. Ask an administrator to set one."
 
 You need an enabled provider and an account in LyEve Console.
 
+Every signed-in role sees **Assistant** in the header. It shows even while AI
+or the assistant is off for the tenant. The panel then says why it cannot
+answer, as [turn the assistant off](#turn-the-assistant-off) describes.
+
 1. Choose **Assistant** in the console's header. On a phone the header shows
    its sparkle icon alone.
 
    The panel opens beside the page on a screen 1024 pixels wide or more. On
-   a narrower screen it covers the page. It shows **Ask the assistant** and a
-   **Message** box.
-2. Type a question in **Message**, such as
-   `Which content types does this tenant have?`.
+   a narrower screen it covers the page. Its header reads **Assistant**, with
+   a **Beta** badge when the panel sits beside the page. Below are **Ask the
+   assistant** and a **Message** box.
+2. Type a question in **Message**, such as `Which posts are published?`.
 3. Press Enter or choose **Send**. Shift+Enter starts a new line instead.
 
    While it works, the panel names the current step and counts the steps
-   done, such as "Working, 1 of 2 steps done: List content types". A task of
+   done, such as "Working, 1 of 2 steps done: List records". A task of
    several steps shows its plan under **To do**.
 4. Read the answer. Under it, the panel shows the model, the tokens used and
-   the estimated cost, such as `example-model, 8857 tokens, $0`.
+   the estimated cost, such as `example-model, 4645 tokens, $0.00`.
+
+![The Content page with the assistant panel docked on the right. The question "Which posts are published?" is answered with three post titles, and the line example-model, 4645 tokens, $0.00 sits under the answer, above Message and Send.](images/features-ai-assistant-answer.png)
+
+The words of an answer come from your model, so yours will differ.
 
 **Stop** ends an answer while it runs. Anything the assistant had not
 finished is not done. The conversation stays while you move between pages,
@@ -92,8 +100,14 @@ and the **New conversation** button in the panel's header starts another.
 A request to review shows the method, the path, the query and the body it
 would send. A badge names its effect: **Changes nothing**, **Saves a
 draft**, **Changes data**, **Deletes data** or **Sends data out of the
-engine**. **Run** sends it with your own session, and **Reject** sends
-nothing.
+engine**. **Run** sends it with your own session. **Reject** sends nothing,
+and the card then says "Rejected. Nothing was sent."
+
+![A draft post open in the editor, with the assistant panel showing a Request to review for "Publish this post.": the Changes data badge, PUT and the publish path for the entry, then Run and Reject.](images/features-ai-assistant-review.png)
+
+Asked to publish the draft open on the page, the assistant prepares
+`PUT /api/v1/content/post/<id>/publish`, marked **Changes data**. The post
+stays a draft until you choose **Run**.
 
 One question may make at most 12 calls to the model and 24 steps. Past
 either, the assistant stops and says so. Ask again to continue.
@@ -104,10 +118,18 @@ either, the assistant stops and says so. Ask again to continue.
 2. Ask the assistant to fill it.
 
    The panel lists the values under **Suggested values for** followed by the
-   form's name. Each value goes into its field in the form.
-3. In the form, accept or reject each value. **Accept all** and
-   **Reject all** settle every value at once.
+   form's name, such as **Suggested values for New Post entry**. Each value
+   shows its field's name and the assistant's reason. The **In the form**
+   badge says the values went into the form.
+
+   The form shows a bar such as "3 suggested values. Accept, reject or
+   change each one." Each suggested field carries a check mark to accept and
+   a cross to reject.
+3. In the form, accept, reject or change each value. **Accept all** and
+   **Reject all** in the bar settle every value at once.
 4. Save the form. The assistant never saves it for you.
+
+![A new Post entry with the assistant panel open. The panel lists suggested values for title, summary and slug under the In the form badge. The form shows 3 suggested values with Reject all and Accept all, and each filled field has a check mark and a cross.](images/features-ai-assistant-form.png)
 
 A field's help text guides the value the assistant suggests. In the schema
 builder, choose the arrow at the end of a field's row, titled **Add help
@@ -126,10 +148,12 @@ without it."
 - **Draft a flow.** Describe the flow, or the change you want. The draft
   arrives as a card such as "Flow draft, 5 nodes", with its problems listed.
   Choose a problem that names a node to select that node.
-  **Put on canvas** replaces the flow on the canvas as one change, which
-  Ctrl+Z takes back. Nothing is saved until you choose **Save**.
-  **Put on canvas** stays disabled while a problem remains. **Show YAML**
-  shows the draft as YAML, and **Discard** drops it.
+  **Put on canvas** replaces the flow on the canvas as one change. The card
+  then says "On the canvas. Save the flow to keep it.", and the editor shows
+  **Unsaved changes**. To take the change back, choose the canvas and press
+  Ctrl+Z, because focus has moved to **Message**. Nothing is saved until you
+  choose **Save**. **Put on canvas** stays disabled while a problem remains.
+  **Show YAML** shows the draft as YAML, and **Discard** drops it.
 - **Explain a node.** Select a node, then choose the wand button **Ask the
   assistant about this node** in the inspector.
 - **Explain a problem.** Open the problem list in the toolbar, then choose
@@ -137,6 +161,8 @@ without it."
 
 The panel then opens with the question in **Message**, after anything you had
 typed, for you to send or change.
+
+![The Newest posts feed flow open in the editor, with the assistant panel showing a card titled Flow draft, 3 nodes, a No problems badge, Show YAML, Put on canvas and Discard.](images/features-ai-assistant-flow.png)
 
 The drafts follow the tenant's prompt for the flow assistant, edited or not, as
 [set the prompts](ai.md#set-the-prompts) describes. [Build a flow with the assistant](../how-to/build-a-flow-with-the-assistant.md)
@@ -205,6 +231,10 @@ A field you leave out keeps its value. Send `true` to turn it back on.
 While it is off, the panel says "The assistant is off for this tenant." It
 tells an administrator to turn it on in AI settings and offers **Open AI
 settings**. It tells anyone else to ask an administrator.
+
+While **AI for this tenant** is off, an administrator reads "AI is off for
+this tenant. Turn it on in AI settings." with **Open AI settings**. Anyone
+else reads "AI is off for this tenant."
 
 ## In the builder
 

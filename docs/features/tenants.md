@@ -65,7 +65,7 @@ Choose a tenant's name to open its page. It shows **Archive** at the top, then
 
 The console has no tenant switcher. A super admin's own session stays in its
 home tenant, so steps 3 to 5 of [Try it](#try-it) use the API on console
-v0.33.1.
+0.34.0.
 
 To create an account in another tenant:
 
@@ -274,6 +274,44 @@ A slug follows these rules:
 leave out keeps its value. A disabled tenant is refused as an `X-Tenant-ID`
 target. On a public request it no longer counts as a tenant to serve.
 
+**Edit or disable a tenant.** The slug never changes after the create. You
+can change the display name and the plan, and turn the tenant off and on.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Operations > Tenants**.
+2. Choose the pencil on the tenant's row (**Edit Acme Inc.**). The drawer
+   **Edit Acme Inc.** shows **Slug** grayed out, then **Display name** and
+   **Plan**.
+3. Change **Display name** or **Plan**, and choose **Save**. The page confirms
+   **Acme Inc. saved.**
+4. To turn the tenant off, choose the power button on its row
+   (**Disable Acme Inc.**). It asks no confirmation. The page confirms
+   **Acme Inc. disabled.**, and **Status** reads **Disabled**.
+5. To turn it back on, choose the same button, now **Enable Acme Inc.**
+   **Status** reads **Enabled** again.
+
+Use **Status** above the list to show only **Enabled** or **Disabled**
+tenants.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/tenants/$TENANT_ID \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled": false}'
+```
+
+The answer is `200` with the tenant, now with `"enabled": false`. Name the
+tenant with `X-Tenant-ID` now, and the answer is `404` with
+`{"error":"tenant not found"}`. Send `{"enabled": true}` to turn it back on.
+
+</div>
+</div>
+
 The license sets how many tenants you may hold. Past that, a create answers
 `402` with `tenant quota reached (<n>); upgrade your plan to add more tenants`.
 If a license lapses, every tenant you already have stays readable, editable,
@@ -336,7 +374,9 @@ time.
 <div data-path="console">
 
 1. Open **Operations > Tenants**.
-2. Choose **Delete** on the tenant's row. The dialog asks **Delete Acme Inc.?**
+2. Choose the trash can on the tenant's row (**Delete Acme Inc.**). The dialog
+   asks **Delete Acme Inc.?** It says that all of the tenant's data and users
+   are deleted, and that its stored files stay in your storage backend.
 3. Choose **Delete** in the dialog. The page confirms **Acme Inc. deleted.**
 
 </div>
@@ -373,7 +413,7 @@ content on an install with several tenants.
 
 A mapping resolves only once it is verified. Send `"verified": true` when you
 have already proved control of the domain, or set it later with `PUT`. These
-routes need a super admin. The console v0.33.1 has no screen for them, so use
+routes need a super admin. Console 0.34.0 has no screen for them, so use
 the API.
 
 ```bash
@@ -438,6 +478,65 @@ The answer is `200`:
 
 </div>
 </div>
+
+**Change or remove a member.** The **Members** list shows each account's
+**Roles here** and its **Access**: **Membership** for a granted tenant, or
+**Home tenant** for the tenant it was created in.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Operations > Tenants** and choose **Acme Inc.**
+2. Under **Members**, choose the pencil on the account's row
+   (**Edit roles for editor@example.com**). The drawer
+   **Roles for editor@example.com** opens.
+3. Tick the roles the account needs under **Roles in this tenant**, and
+   untick the rest.
+4. Choose **Save**. The row's **Roles here** shows the new roles.
+5. To take the tenant away, choose the trash can on the row
+   (**Remove editor@example.com**). The dialog asks
+   **Remove editor@example.com from Acme Inc.?** and says the account keeps
+   its home tenant and every other membership.
+6. Choose **Delete** in the dialog. The account leaves the **Members** list.
+   Its open sessions in the tenant end at their next refresh.
+
+![The Harbor Press tenant page with the Roles for lena.ortiz@example.com drawer open, editor ticked under Roles in this tenant.](images/features-tenants-member-roles.png)
+
+</div>
+<div data-path="api">
+
+Send the full list of roles. It replaces the roles the account held in that
+tenant:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/users/$USER_ID/memberships \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"tenant_id": "acme", "roles": ["editor", "admin"]}'
+```
+
+The answer is `200` with `{"tenant_id":"acme","roles":["editor","admin"],"home":false}`.
+To remove the membership:
+
+```bash
+curl -X DELETE http://localhost:3001/api/admin/users/$USER_ID/memberships/acme \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `204` with no body.
+
+</div>
+</div>
+
+A home tenant follows other rules, and the console says so on the row:
+
+- A home row has no remove button. Over the API, a remove answers `409` with
+  `the home tenant has no membership to revoke`.
+- On a home row, the drawer's hint reads **These roles replace the account's
+  own roles in its home tenant.** A save there changes what the account may
+  do when it signs in.
+- A super admin's home row cannot be edited here. The row reads
+  **A super admin's home roles are managed on the Users page.**
 
 The account then signs in to that tenant by naming it. On the console's sign-in
 page, the account types the slug in **Organization (optional)**. The console
@@ -633,6 +732,73 @@ in the budget's window so far:
 </div>
 </div>
 
+**Delete a budget.** Its threshold history goes with it.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Operations > Tenant costs** and the **Budgets** tab.
+2. Choose the trash can on the budget's row (**Delete Monthly cap**). The
+   dialog asks **Delete budget Monthly cap?**
+3. Choose **Delete**. The page confirms **Budget Monthly cap deleted.**, and
+   the row is gone.
+
+</div>
+<div data-path="api">
+
+Copy the budget's `id` from the create answer, or from
+`GET /api/admin/cost-monitor/budgets`, into `BUDGET_ID`:
+
+```bash
+curl -X DELETE http://localhost:3001/api/admin/cost-monitor/budgets/$BUDGET_ID \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `204` with no body. A `GET` of the same id then answers `404`.
+
+</div>
+</div>
+
+**Set a tenant's own price.** Each resource has a price for a block of units.
+A tenant that sets none pays the default from the table above.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Operations > Tenant costs** and the **Prices** tab. It shows one
+   card per resource: **Database**, **Storage**, **Bandwidth**, **Compute**
+   and **AI**. Each card's badge reads **Default** until the tenant sets its
+   own price.
+2. On the **Compute** card, enter `2.50` in **Price**. Keep `1000000` in
+   **Per units**, whose hint names the unit (here, requests), and `USD` in
+   **Currency**.
+3. Choose **Save** on that card. The page confirms **Price saved.** The badge
+   reads **Set by this tenant**, with the time it was set.
+4. To go back to the default, choose **Use default** on the card. The badge
+   reads **Default** again.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/cost-monitor/prices/compute \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"unit_price": "2.50", "per_units": 1000000, "currency": "USD"}'
+```
+
+The answer is `200`. `source` tells the tenant's own price from the default:
+
+```json
+{"resource_type":"compute","unit_price":"2.50","per_units":1000000,"currency":"USD","source":"tenant","updated_at":"2026-12-21T11:38:22.762709238Z"}
+```
+
+`DELETE /api/admin/cost-monitor/prices/compute` goes back to the default. It
+answers `204`, and the compute price then reads `"source": "default"`.
+
+</div>
+</div>
+
 ## Brand the console per tenant
 
 > **Requires** a license with the `multitenant-customization` feature. See [pricing](https://lyeve.com/pricing/).
@@ -642,8 +808,9 @@ A tenant's admin can make the console their own, under
 also gives each tenant its own [captcha provider](captcha.md#give-a-tenant-its-own-captcha)
 and its own [metrics destination](metrics-export.md#send-a-tenant-its-own-metrics).
 
-- **Brand.** A display name of up to 60 characters, shown in the header and the
-  tab title. An accent color written `#RRGGBB`. A welcome line of up to 280
+- **Brand.** A name of up to 60 characters. It replaces the product name in the
+  sidebar, on the sign-in pages and in every tab title. An accent color
+  written `#RRGGBB`. A welcome line of up to 280
   characters. A logo and a tab icon, each a PNG, JPEG or WebP of up to 500 KB
   stored in the media library.
 - **Menu.** Hide entries the team never uses, pin the daily ones at the top, and
@@ -663,10 +830,14 @@ For the API steps, put that admin's token in `TOKEN`.
 
 1. Open **Settings > Customization**.
 2. Under **Brand**, enter `Acme Studio` in **Name** and `#0F766E` in
-   **Accent color**. Type a line in **Welcome line**.
+   **Accent color**. The hint under the color says when it is darkened or
+   lightened to stay readable on a theme. Type a line in **Welcome line**.
 3. Choose **Save** under those fields. The page confirms **Brand saved. Every
-   page of this tenant's console now uses it.** The sidebar and the tab title
-   read **Acme Studio**.
+   page of this tenant's console now uses it.** The sidebar reads
+   **Acme Studio**, and every tab title ends in **Acme Studio**. The welcome
+   line shows at the top of the dashboard.
+
+![The Brand card of Customization, with Acme Studio in Name, #0F766E in Accent color and a welcome line filled in.](images/features-tenants-brand.png)
 
 **Logo** and **Tab icon** below each take an uploaded file, a library image or
 an address, with a **Save** of their own.
@@ -674,8 +845,8 @@ an address, with a **Save** of their own.
 </div>
 <div data-path="api">
 
-`PUT` replaces the whole of brand and menu, so a field you leave out is
-cleared. Read the current settings with `GET /api/admin/customization` first.
+`PUT` replaces the whole of brand, menu and `home_page`, so a field you leave
+out is cleared. Read the current settings with `GET /api/admin/customization` first.
 Change them and send them back:
 
 ```bash
@@ -701,6 +872,168 @@ The answer is `200` with the saved settings:
 Without the license, reads answer `200` with `"entitled": false` and the stock
 admin. Page reads answer `404`, and writes answer `402`. Saved settings are
 kept and apply again when the license returns.
+
+### Shape the menu
+
+Hide the entries a team never opens, pin the ones it opens daily, and add
+links to its own tools.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Settings > Customization** and the **Menu** tab.
+2. In **Hidden**, pick the entries to hide, such as **Delivery: Experiments**.
+   Each choice names its menu group first.
+3. In **Pinned**, pick the entries to pin, such as **Media library**.
+4. Choose **Save**. The page confirms **Menu saved.** The menu no longer shows
+   **Experiments**, and a **Pinned** group at the top holds **Media library**.
+5. Under **Links**, choose **New link**. Enter a **Label** and an **Address**.
+   The address is an `https://` URL or a console path such as `/admin/media`.
+6. Under **Seen by**, tick the roles that see the link, or leave it empty for
+   everyone. Choose **Create**. The link shows in a **Links** group of the
+   menu.
+7. To remove a link, choose its trash can (**Delete Style guide**), then
+   **Delete** in the dialog.
+
+</div>
+<div data-path="api">
+
+`hidden` and `pinned` take menu entry ids, such as `experiments` and
+`media`. Read the ids a saved menu uses with `GET /api/admin/customization`.
+Send the brand and `home_page` with the menu, because `PUT` replaces all
+three:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/customization \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"brand": {"name": "Acme Studio", "accent": "#0F766E", "welcome": "Publish before noon on Fridays."}, "menu": {"hidden": ["experiments"], "pinned": ["media"], "links": [{"label": "Style guide", "url": "https://wiki.example.com/style", "roles": ["editor"]}]}}'
+```
+
+The answer is `200` with the saved settings. A link address that is neither
+`https://` nor `/admin/` answers `422`, for example
+`the link "Bad" needs an https URL or a path starting /admin/`.
+
+</div>
+</div>
+
+Hiding an entry takes it out of the menu only. A person who may open the
+page still reaches it by its address.
+
+### Build the dashboard per role
+
+A custom dashboard replaces the stock one for everyone in the tenant. Each
+widget can be limited to roles, so an editor and an admin see different
+dashboards.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Settings > Customization** and the **Dashboard** tab. The line at
+   the top says whether the tenant uses the stock dashboard or its own.
+2. Choose **Start from the stock layout** to begin from a layout close to the
+   stock dashboard. Or add widgets one at a time from **Add a widget**,
+   such as **Add text** or **Add entry counts**.
+3. Set each widget's **Heading**, its **Width** (**A third**, **Half** or
+   **Full width**) and **Seen by**. Leave **Seen by** empty for everyone. A
+   widget whose data only an admin may read starts with **admin** ticked.
+4. Fill in the widget's own fields, such as **Content types** for entry
+   counts or **Text** for a note. Reorder with **Move widget 2 up** and
+   **Move widget 2 down**, or drop one with **Remove widget 2**.
+5. Under **Preview**, pick **viewer**, **editor** or **admin** and choose
+   **Preview**. The unsaved layout draws as that role would see it, with the
+   numbers your own access reads.
+6. Choose **Save**. The page confirms **Dashboard saved. Everyone in this
+   tenant now sees the widgets their role allows.**
+7. Open **Dashboard**. It shows the new widgets, with an **Edit dashboard**
+   button that leads back here.
+
+![The Dashboard tab with three widgets: Entry counts, Status breakdown seen by admin only, and a text note. Below them, Add a widget, then a preview as an editor that shows the counts and the note.](images/features-tenants-dashboard.png)
+
+In that preview, an editor sees the entry counts and the note. The status
+breakdown is missing, because only **admin** is ticked under its **Seen by**.
+
+To go back, choose **Reset to the stock dashboard** and **Reset** in the
+dialog. The page confirms **Dashboard reset. Everyone sees the stock dashboard
+again.**
+
+</div>
+<div data-path="api">
+
+`PUT` replaces the whole layout. Give each widget an `id` of your own, a
+`type` and a `width` (`third`, `half` or `full`):
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/customization/dashboard \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"widgets": [{"id": "counts", "type": "entry_counts", "width": "full", "schemas": ["author"]}, {"id": "activity", "type": "recent_activity", "width": "half", "limit": 5, "roles": ["admin"]}, {"id": "note", "type": "text", "width": "half", "body": "Publish before **noon** on Fridays.", "tone": "brand"}]}'
+```
+
+The answer is `200` with the layout and `"custom": true`.
+`DELETE /api/admin/customization/dashboard` goes back to the stock dashboard.
+It answers `204`, and a read then shows `"custom": false`. The preview is a
+console feature with no route of its own.
+
+</div>
+</div>
+
+### Add a page and open it above the dashboard
+
+A page of your own gets an entry in a **Pages** group of the menu. One page
+can also show at the top of the dashboard, above its widgets.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Settings > Customization** and the **Pages** tab, then choose
+   **New page**.
+2. Enter `Desk handbook` in **Title**. **Address** fills in as
+   `desk-handbook`, and the page opens at `/admin/pages/desk-handbook`. Tick
+   roles under **Seen by**, or leave it empty for everyone in the tenant.
+3. Choose **Create**. The page editor opens, with **Title**, **Seen by** and
+   **Description** at the top.
+4. Add blocks with **Add text**, **Add callout**, **Add content list**,
+   **Add counts** and **Add links**. Fill in each block's fields, such as
+   **Text** and **Tone** for a callout or **Content types to count** for
+   counts.
+5. Choose **Save**. The page confirms **Page saved.** Choose **View page** to
+   see it as your team will.
+6. Open the **Dashboard** tab. In **Page above the dashboard**, pick
+   **Desk handbook** and choose **Save** beside it. The page confirms
+   **Dashboard page saved.**, and **Dashboard** now opens with the handbook
+   on top.
+
+A counts block with no content type picked is refused on save. The page
+names the block, for example
+`block 3: a stats block counts from 1 to 12 content types`.
+
+To delete the page, choose **Delete page** in its editor, then **Delete** in
+the dialog **Delete Desk handbook?** Its menu entry goes too, and the
+dashboard stops showing it.
+
+</div>
+<div data-path="api">
+
+`PUT` creates the page or replaces it. The slug in the path is its address:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/customization/pages/desk-handbook \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Desk handbook", "roles": [], "blocks": [{"type": "callout", "title": "Friday cutoff", "body": "Copy closes at noon on Fridays.", "tone": "warn"}, {"type": "content", "schema": "author", "limit": 5}]}'
+```
+
+The answer is `200` with the stored page. To show it above the dashboard,
+send `"home_page": "desk-handbook"` in `PUT /api/admin/customization`,
+together with the brand and menu. A slug that names no page answers `422`
+with `the home page names a page that does not exist`.
+
+`DELETE /api/admin/customization/pages/desk-handbook` answers `204`. If the
+page was the one above the dashboard, `home_page` goes back to empty.
+
+</div>
+</div>
 
 <details>
 <summary>Page blocks and dashboard widgets</summary>
@@ -805,6 +1138,7 @@ Every route above except the last needs the `super_admin` role.
 
 | Method | Path | Role | Purpose |
 |---|---|---|---|
+| `GET` | `/api/admin/auth/brand` | none | The name, logo, accent and tab icon the sign-in pages draw. |
 | `GET` | `/api/admin/customization` | signed in | Brand, menu and pages, filtered to the caller's roles. |
 | `PUT` | `/api/admin/customization` | `admin` | Save brand, menu and dashboard page. Up to 256 KB. |
 | `GET` | `/api/admin/customization/pages/{slug}` | signed in | One page. |
