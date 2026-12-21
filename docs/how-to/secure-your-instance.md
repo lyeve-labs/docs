@@ -408,7 +408,7 @@ the running engine, and what turns on the rest. Only a super admin sees it.
 | [Captcha](../features/captcha.md) | Free | A challenge after repeated failed sign-ins. |
 | [Multi-factor authentication](../features/multi-factor-auth.md) | Free. Enrolling a passkey needs `mfa-pro`. | A second step at sign-in, and passkeys. |
 | [Web application firewall](../features/web-application-firewall.md) | `waf` | Blocks SQL injection, XSS, path traversal, command injection and SSRF on both APIs. A blocked request answers `403` with `X-WAF-Block: true`. |
-| [Trusted devices](../features/trusted-devices.md) | `device-fingerprint` | Scores each sign-in for risk, and asks for the second factor when it looks risky. Blocks brute force on password, OAuth and SAML sign-in and on SCIM provisioning. |
+| [Trusted devices](../features/trusted-devices.md) | `device-fingerprint` | Scores each sign-in for risk and records it in a login history. The score never asks for a second factor. Blocks brute force on password, OAuth and SAML sign-in and on SCIM provisioning. |
 
 Register firewall exceptions for false positives instead of turning rules off.
 See [licensing and tiers](../concepts/licensing-and-tiers.md) for how a
