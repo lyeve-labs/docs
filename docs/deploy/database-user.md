@@ -57,6 +57,57 @@ A start with no warning does not prove a narrow user. The engine reads the right
 holds directly, not those of a role the user can switch to. Run the checks in
 [Check what the user holds](#check-what-the-user-holds) to be sure.
 
+### The tenant database grant on MySQL
+
+On MySQL, with `MULTI_TENANT=true`, the engine also checks that its user can open tenant
+databases. It logs one of two lines, at most once per start.
+
+The first line means the user holds no grant whose pattern covers names that start with
+`tenant_`, and no global privilege that opens databases:
+
+```json
+{
+  "level": "WARN",
+  "msg": "the database user holds no grant on tenant databases, so requests for a tenant other than the default may fail until the grant is added, with one backslash before the underscore, as the docs page shows",
+  "grant": "GRANT ALL ON `tenant\\_%`.* TO 'lyeve'@'%'",
+  "docs": "https://lyeve.com/docs/deploy/database-user/"
+}
+```
+
+The fix is the last line of the [MySQL block](#mysql), run as the administrator. JSON
+doubles every backslash, so the log line shows two before the underscore. Type one:
+
+```sql
+GRANT ALL PRIVILEGES ON `tenant\_%`.* TO 'lyeve'@'%';
+```
+
+A grant pasted with both backslashes covers no tenant database.
+
+The second line means `partial_revokes` is on, so MySQL reads the wildcard in that grant as
+plain characters, and no pattern grant can cover the tenants:
+
+```json
+{
+  "level": "WARN",
+  "msg": "the database user holds no global grant that opens databases, and partial_revokes reads a wildcard grant literally, so requests for a tenant other than the default may fail unless each tenant database is granted by name",
+  "grant": "GRANT ALL ON `tenant_<slug>`.* TO 'lyeve'@'%'",
+  "docs": "https://lyeve.com/docs/deploy/database-user/"
+}
+```
+
+There, grant each tenant's database by name when you add the tenant. Its name is `tenant_`
+and the slug, and the underscore needs no backslash, because MySQL reads it literally:
+
+```sql
+GRANT ALL PRIVILEGES ON `tenant_acme`.* TO 'lyeve'@'%';
+```
+
+When a request for a tenant meets that refusal anyway, the engine logs an error that names
+the tenant and the grant it needs, with MySQL's access denied error 1044. It logs that
+error once for each tenant, and again at most every 15 minutes while the refusal lasts. The
+request fails until the grant is in place. With `partial_revokes` on, the error names that
+tenant's own database in place of the pattern.
+
 ## The rights the engine needs
 
 | Database | The engine's user needs | Why |
