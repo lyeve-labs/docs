@@ -1,6 +1,6 @@
 ---
 title: Create a database user for LyEve
-description: "Give the engine a database user that owns its own database and nothing else. The rights it needs on PostgreSQL, MySQL and SQL Server, the SQL that creates it, and how to check it."
+description: "Give the engine a database user that owns its own database and nothing else: the rights it needs, the SQL that creates it and how to check it."
 sidebar:
   order: 3
 ---
