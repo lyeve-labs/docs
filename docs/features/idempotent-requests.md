@@ -42,7 +42,6 @@ with no signed-in caller, pass through unchanged.
 | Same key, first request finished | The stored status, headers and body, with `Idempotency-Replayed: true`. Nothing runs. |
 | Same key, first request finished, its answer no longer held | `409` with `"error": "conflict"` and the message `the request completed, and its response is no longer held`. Nothing runs again. Only keys held in memory reach this. See [Share keys across instances](#share-keys-across-instances). |
 | Same key, first request still running | `409` with `"error": "conflict"` and the message `a request with this idempotency key is already in progress`. Retry shortly. |
-| Same key, first request finished, its answer no longer held | `409` with `"error": "conflict"` and the message `the request completed, and its response is no longer held`. Nothing runs. This happens only with keys in memory, as [Share keys across instances](#share-keys-across-instances) explains. |
 | Same key, another body | `422` `idempotency key reused with different request parameters`. A body over 64 KiB is not compared, so a different large body gets the stored answer. |
 | Same key, another method or path | `422` `idempotency key already used for a different endpoint`, with `original_method` and `original_path`. |
 | A `GET`, `HEAD` or `OPTIONS` with a key used for a write | `422`, naming the original endpoint. |
@@ -190,12 +189,7 @@ used least recently. A running request's key is never dropped. The keys share
 256 MiB, counting each key's record and its stored answer. Past that, the
 finished key used least recently keeps its record and drops its answer, and
 an answer larger than 256 MiB is never held. A retry of such a key answers `409` rather than running the write again.
-
-Stored answers in memory share a budget of 256 MiB. Past it, the finished key
-used least recently drops its answer and keeps its record, and so does an
-answer larger than the whole budget. A retry of that key answers `409`, and the
-write does not run again. Use Redis when clients send many keyed writes with
-large answers.
+Use Redis when clients send many keyed writes with large answers.
 
 To see which store holds the keys, read the counters:
 

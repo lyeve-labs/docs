@@ -939,9 +939,10 @@ Spend per provider, per model and per call is API only on these releases:
 - `GET /api/admin/ai/dashboard` answers the same totals, with
   `cost_by_provider` and `latency_by_model` beside them. It sums one period,
   named by `from` and `to` as RFC 3339 times. With neither, it covers the
-  last 30 days. A period longer than 366 days, or a `from` after its `to`,
-  answers `422`. The answer carries the period it covered in `from` and
-  `to`.
+  last 30 days. Without `from`, the period starts 30 days before `to`. A
+  period longer than 366 days, or a `from` after its `to`, answers `422`,
+  and a time that is not RFC 3339 answers `400`. The answer carries the
+  period it covered in `from` and `to`, both ends included.
 - `GET /api/admin/ai/cost-log` lists the newest 50 calls under `entries`,
   each with its provider, model, tokens, latency and `cost_estimate`. Filter
   it by `provider_id`, `model`, and `from` and `to` as RFC 3339 times.
@@ -1152,9 +1153,11 @@ The ones you are most likely to meet:
 | `400` | `body must be a JSON object with text and to` | A translate body that is not JSON or has a field translate does not take. |
 | `400` | `api_key is required for this kind` | A new `openai` or `anthropic` provider without a key. |
 | `400` | `base_url does not resolve to a public address; allow_private is required for a private one` | A local server without `allow_private`. |
+| `400` | `invalid 'from' timestamp, use RFC3339`, `invalid 'to' timestamp, use RFC3339` | A dashboard period end that is not an RFC 3339 time. |
 | `402` | `payment_required` | A desk route without `support`. |
 | `409` | `conversation is closed` | A desk turn on an escalated or resolved conversation. |
 | `422` | `validation error: the source and the target are the same locale` | Translate with `from` equal to `to`. |
+| `422` | `'from' must not be after 'to'`, `the period must not be longer than 366 days` | A dashboard period that runs backward or past 366 days. |
 | `429` | `the AI provider's limit of calls a minute is reached, try again in 12 seconds` | The provider's `rate_limit_rpm` is used up. The `Retry-After` header carries the seconds. |
 | `503` | the operation's message, such as `ai summarization failed` | The provider failed. The reason is in the server log, never in the response. |
 
