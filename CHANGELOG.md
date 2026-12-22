@@ -4,6 +4,25 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.23.0] - 2026-12-22
+
+### Added
+
+- A LyEve Console section with a reference page for each area of the console. Each page names every screen, button and field, says who may use it and which license it needs, and shows the screen.
+- Builder guides for connecting a site, putting it online, giving it a server key and using every builder screen.
+- A tutorial of thirty lessons that follows one travel guide from the first start to production, with screenshots of its steps.
+- A guide to users, roles and permissions, from creating an account to granting one content type.
+- Pages for signing in from a command-line tool, answering privacy requests and reading content from a frontend.
+- Upgrade notes for engine 0.68.0 and console 0.34.0 on the Compose, Docker and Kubernetes pages: the order, the audit key format production now refuses, the header limits, the optional retention settings and the migrations that take time on MySQL and SQL Server.
+- The schema routes list the route that reads the entry counts of many content types in one call.
+
+### Changed
+
+- The feature pages cover every control of their screens, and show what an install without a license sees.
+- The feature pages describe what engine 0.68.0 does: the AI dashboard's period, masked names in presence, the hourly recommendations recompute, the GraphQL socket limits, the idempotency memory budget, skipped job runs and the firewall's 30-day summary.
+- The schema changes page gives the console steps to preview, save and rename a field of a content type that is already saved, and the first content type guide no longer sends readers to the API for the preview.
+- A task with no screen in the console names console 0.34.0 as the release that lacks it.
+
 ## [0.22.1] - 2026-12-22
 
 ### Fixed
