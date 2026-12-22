@@ -321,7 +321,7 @@ first.
 
 **History** lists each publish and unpublish of the site, newest first, 50 to a page.
 
-![History with three publishes, Kit list, Repair log, and the home page with Projects, 2 sections and the theme, each marked Complete, and the Download site button](images/builder-the-builder-screens-history.png)
+![History with three publishes marked Complete, the Download site button, and Who reading [redacted-email] where PII masking hides addresses](images/builder-the-builder-screens-history.png)
 
 | Control | What it does | Who can use it |
 |---|---|---|

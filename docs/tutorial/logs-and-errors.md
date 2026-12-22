@@ -267,10 +267,10 @@ the tenant's own. Send `null` for both to go back to the default.
 </div>
 
 On a free install the Slack, Discord, HTTPS webhook and PagerDuty fields are turned off, under a
-badge that reads **Not enabled on this engine**. A channel set before keeps sending. **Threshold**
+badge that reads **Not included in your license**. A channel set before keeps sending. **Threshold**
 gives way to a line that says **This tenant uses the default threshold.**
 
-![Spike alerts on a free install, with an email address and the other channels not enabled.](./images/logs-and-errors-spike-alerts-free.png)
+![Spike alerts on a free install, with an email address, the other channels turned off under Not included in your license, and the default threshold line.](./images/logs-and-errors-spike-alerts-free.png)
 
 ![Spike alerts on an install licensed for alerts-pro, with an email address and a custom threshold of 20 errors and a z-score of 3.5.](./images/logs-and-errors-spike-alerts-licensed.png)
 

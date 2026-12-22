@@ -184,7 +184,7 @@ address comes back as `[redacted-ip]`.
 Right after the dozen calls, the trip route shows `0 of 10` left, and it resets within
 seconds.
 
-![Right now, with a signed-out caller at the trip rule's limit.](./images/rate-limits-right-now.png)
+![Right now, with a signed-out caller at the trip rule's limit, and two rows for the sign-in route from the addresses that signed in to the console.](./images/rate-limits-right-now.png)
 
 The counters are a snapshot from one engine process. With more than one node, each node counts
 on its own unless the distributed store is configured.

@@ -125,7 +125,7 @@ endpoints and the schema.
 
 ![The GraphQL page on a free install, with the locked card.](./images/graphql-and-streams-graphql-free.png)
 
-![The GraphQL page on a licensed install, with the endpoints and the schema built from trip.](./images/graphql-and-streams-graphql-licensed.png)
+![The GraphQL page on a licensed install, with the endpoints and the schema built from the install's content types, trip and trip_stop among them.](./images/graphql-and-streams-graphql-licensed.png)
 
 ## Register a persisted query
 

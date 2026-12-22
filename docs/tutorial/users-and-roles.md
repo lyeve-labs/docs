@@ -198,7 +198,7 @@ On a free install, `editor` and `viewer` already hold rules from lessons 10 and 
 `trip-reader` is the third role, and the page now says **3 of 3 roles** and offers no
 **New role**. Your existing roles keep working. With `rbac-pro` there is no ceiling.
 
-![Permissions on a free install, with the role count at its ceiling.](./images/users-and-roles-permissions-free.png)
+![Permissions on a free install that holds one more custom role than this lesson makes: the notice reads 4 of 3 roles, says the ceiling is 3, and no New role is offered.](./images/users-and-roles-permissions-free.png)
 
 ![Permissions with a license, filtered to trip: New role is offered, trip-reader reads trip and nothing else, and viewer reads trip and trip_stop.](./images/users-and-roles-permissions-licensed.png)
 

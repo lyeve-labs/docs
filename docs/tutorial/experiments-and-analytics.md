@@ -71,10 +71,10 @@ Save its `id` as `EXP`.
 below 0.05. **Minimum exposures** counts readers across all variants. Below it, no result
 counts as significant.
 
-On an install without the feature, **Experiments** shows a card titled **A/B testing** that
+On an install without the feature, **Experiments** shows a card titled **Experiments** that
 says it is not included in your license.
 
-![The Experiments page on a free install, with the card that says A/B testing is not included in your license.](./images/experiments-and-analytics-experiments-free.png)
+![The Experiments page on a free install, with the Experiments card that says Not included in your license.](./images/experiments-and-analytics-experiments-free.png)
 
 ## Add the layouts and what counts as a win
 

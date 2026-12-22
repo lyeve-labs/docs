@@ -207,10 +207,10 @@ answers 204.
 </div>
 
 On an install without the feature, the account menu has no **Trusted devices** entry. The page
-itself says **Trusted devices are not included in this build.** With the license, it shows the
-form and the list.
+itself shows a card that says **Not included in your license.**, with **How to enable it**. With
+the license, it shows the form and the list.
 
-![Trusted devices on a free install: a notice that trusted devices are not included in this build.](./images/find-your-way-devices-free.png)
+![Trusted devices on a free install: a card that says Not included in your license, with How to enable it.](./images/find-your-way-devices-free.png)
 
 ![Trusted devices with a license: this browser is named Work laptop and trusted, and it appears in the list.](./media/find-your-way-devices-licensed.mp4)
 

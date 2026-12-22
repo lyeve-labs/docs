@@ -122,7 +122,7 @@ cooldown](../features/logs.md#set-the-cooldown).
 **New rule** opens an empty drawer. A row's pencil opens the same drawer,
 titled **Edit rule**, with the rule's values.
 
-![The New rule drawer with Level ERROR, Ceiling 100, Window 5m, empty Tenant and Plugin, On turned on, and the Email, Slack, Discord and HTTPS webhook fields under Channels.](images/console-logs-and-alerts-new-rule.png)
+![The New rule drawer with Level ERROR, Ceiling 100, Window 5m, empty Tenant and Plugin, On turned on, and the Email, Slack, Discord, HTTPS webhook and PagerDuty routing key fields under Channels.](images/console-logs-and-alerts-new-rule.png)
 
 | Control | What it does | Who can use it |
 |---|---|---|

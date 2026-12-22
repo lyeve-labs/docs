@@ -263,7 +263,7 @@ The answer holds the reads in `data` and the number that match in `total_count`.
 On an install without the feature, **PII masking** shows a card that says it is not included
 in your license, and you cannot add rules.
 
-![The PII masking page on a free install, with the not enabled card.](./images/privacy-and-audit-pii-free.png)
+![The PII masking page on a free install, with the card that says Not included in your license.](./images/privacy-and-audit-pii-free.png)
 
 ![The PII masking page on a licensed install, with BOOKING_REF on and the presets below it.](./images/privacy-and-audit-pii-licensed.png)
 
@@ -347,7 +347,7 @@ An export or erasure entry names the person by a keyed hash that starts `hmac-sh
 by the address. Search matches whole values only, so try the exact name of an action.
 `trip` finds nothing, because it is not a resource type.
 
-![The audit log on a free install, with the not enabled card.](./images/privacy-and-audit-audit-free.png)
+![The audit log on a free install, with the card that says Not included in your license.](./images/privacy-and-audit-audit-free.png)
 
 ![The audit log on a licensed install, searched for gdpr_dsar, with the lesson's exports and erasures.](./images/privacy-and-audit-audit-licensed.png)
 
