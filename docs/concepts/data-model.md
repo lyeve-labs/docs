@@ -76,7 +76,7 @@ You need an admin token in `TOKEN`. Step 3 of the
    `version` changes on every save:
 
    ```json
-   {"name":"author","display_name":"Author","fields":[{"name":"id","field_type":"uid","required":true,"unique":true,"indexed":true,"system":true},{"name":"name","field_type":"text","required":true,"unique":false,"indexed":false},{"name":"email","field_type":"email","required":false,"unique":true,"indexed":false}],"version":"03bbc56a358b94f4e91e1a9b0f1659a0"}
+   {"name":"author","display_name":"Author","fields":[{"name":"id","field_type":"uid","required":true,"unique":true,"indexed":true,"system":true},{"name":"name","field_type":"text","required":true,"unique":false,"indexed":false},{"name":"email","field_type":"email","required":false,"unique":true,"indexed":false}],"version":"03bbc56a358b94f4e91e1a9b0f1659a0","format_version":1}
    ```
 
 2. Send the post's definition:
@@ -130,6 +130,12 @@ These keys make up a definition:
 | `with_draft_publish` | Each entry carries a status. See [Statuses](#statuses). |
 | `with_soft_delete` | A delete hides the entry instead of removing it. See [Soft delete](#soft-delete). |
 | `with_created_at`, `with_updated_at` | Lists that timestamp among the fields. The console shows an entry's **Updated** time only when `with_updated_at` is set. |
+| `indexes` | Indexes over several fields. See [Indexes over several fields](#indexes-over-several-fields). |
+| `format_version` | The version of the definition format the body is written in. Leave it out or send `1`. Any other value answers `400` naming `1`, and nothing changes. Every read answers `1`. |
+
+To check a definition before you send it, read its JSON Schema from
+`GET /api/admin/schemas/json-schema`. See
+[Check a definition before you save it](../features/schema-changes.md#check-a-definition-before-you-save-it).
 
 Every entry gets an `id`, a `created_at` and an `updated_at` whether or not you list them.
 Leave out `with_localization`. A content type that sets it reads back with a `deprecations`
@@ -153,10 +159,14 @@ Each field in `fields` is an object with these keys:
 | `required` | A write without a value answers `422`. |
 | `unique` | A value another entry of the same content type already holds in your tenant answers `409`. |
 | `indexed` | Filtering and sorting on the field is fast. It changes nothing about what you write. |
-| `default` | Filled in when a write leaves the field out. |
+| `default` | Filled in when a create leaves the field out. A default no create could store answers `422` at save, such as a `uid` not written in its 36 character form, a `date` or `datetime` in no form a write takes, or a `url` default the field's `url` rule refuses. |
 | `validation` | Rules checked on every write, described below. |
 | `help_text` | A hint shown with the field in the console's editor, at most 500 characters. |
 | `no_ai` | Keeps the field from the [assistant](../features/ai-assistant.md#keep-a-field-from-the-assistant). |
+| `options` | On a `text` field, the values it may hold. See [Choices](#choices). |
+| `source` | On a `slug` field, the field a new entry's slug is built from. See [Slugs](#slugs). |
+| `read_only` | The value is set when the entry is created and never changes after. See [Read-only fields](#read-only-fields). |
+| `fields`, `repeatable` | On a `json` field, the fields its value holds, and whether it holds a list of them. See [Structured json fields](#structured-json-fields). |
 
 The engine owns some fields: `id`, `created_at`, `updated_at` and a relation's `<field>_id`
 column. Those take neither `help_text` nor `no_ai`, and a save that sets one answers `422`.
@@ -168,13 +178,14 @@ To keep a relation's column from the assistant, mark the relation itself.
 | `rich_text` | Formatted text | A string of HTML, cleaned on every write. A field with `"format": "document"` also takes a rich text document. See [Rich text](#rich-text). |
 | `email` | An email address | A string. One that is not an address answers `422`. |
 | `url` | A link | A string. Add the `url` rule below to refuse one that is not a URL. |
+| `slug` | A URL segment, such as `hello-world` | A string of lowercase words joined by single hyphens, at most 255 characters. See [Slugs](#slugs). |
 | `number` | A number | A JSON number |
 | `integer` | A whole number up to 64 bits, from -9223372036854775808 to 9223372036854775807 | A JSON number. Answers return a JSON number. |
 | `decimal` | An exact number with a declared precision and scale | A string, such as `"19.9"`, or a JSON number. Answers return a string with exactly `scale` digits after the point, such as `"19.90"`. |
 | `boolean` | Yes or no | `true` or `false`. Anything else answers `422`. |
 | `date` | A calendar date | `"2026-10-01"` |
 | `datetime` | A moment in time | An RFC 3339 timestamp, such as `"2026-10-01T09:00:00Z"` |
-| `json` | Structured data | Any JSON value |
+| `json` | Structured data | Any JSON value, or the object or list its `fields` declare. A string is read as JSON text, and one that is not JSON answers `422` naming the field. |
 | `media` | A file | A string that locates the file. The console stores the file's public link from the [media library](../features/media.md). |
 | `relation` | A link to another entry | See [Relations](#relations). |
 | `uid` | A unique identifier | A UUID string |
@@ -209,11 +220,34 @@ A content type can also carry `cross_field_validation` rules, each naming two fi
 `targets`:
 
 - `required_with` refuses a write that fills the second field and leaves the first empty.
+- `required_if` refuses a write that leaves the first field empty while the second holds one
+  of the values in `params.values`.
 - `lt_field`, `gt_field`, `lte_field` and `gte_field` compare two number fields. For example,
   a `max_age` must be at least the `min_age`.
 
 A write that breaks any rule answers `422` with an `errors` list naming each field, and
 nothing is stored.
+
+A post that needs a `cover_note` once its `category` is `release` carries this rule:
+
+```json
+{ "rule": "required_if", "targets": ["cover_note", "category"], "params": { "values": ["release"] } }
+```
+
+A write that leaves `cover_note` empty while `category` is `release` answers `422` with the code
+`SCHEMA_VALIDATION_REQUIRED_IF`, naming `cover_note`. The values match the way the second
+field stores them:
+
+- A number matches by its value, so `2` matches `"2"` and `2.0`.
+- A date matches by its calendar date, and a datetime by its instant.
+- A uid matches without regard to case.
+- Any other value matches by its text.
+
+An update is read laid over the stored entry, and is checked only when it names either field.
+A save answers `422` for a rule that names a field twice, a relation, or a `json` field as the
+one it reads. It does the same for an empty list of values, and for a value of a type the second
+field cannot hold, such as a word for a `number` field. A value outside the second field's
+`options` saves, and the rule then never applies, so list only the options you mean.
 
 ### Rich text
 
@@ -269,6 +303,233 @@ the media library. A read answers the field as an object holding both, here for 
 
 The delivery routes, the change stream, GraphQL (as its `JSON` type) and gRPC serve a
 `document` field the same way. Search indexes it by its HTML.
+
+### Choices
+
+`options` lists the values a `text` field may hold. A write of any other value answers `422`
+with the code `SCHEMA_VALIDATION_ENUM`, naming the field. The console's entry form offers the
+field as a choice of its options.
+
+<div class="paths">
+<div data-path="console">
+
+1. In **Schema builder**, choose **Post** in the **Content types** list.
+2. Choose **Add field**, name it `category` and keep the type `text`.
+3. Open **Help text and options** with the arrow on the field's row, and enter `news`,
+   `guide` and `release` in **Options**, one a line.
+4. Choose **Save**.
+
+</div>
+<div data-path="api">
+
+Add the field to the `post` definition and send the whole definition again to
+`POST /api/admin/schemas`:
+
+```json
+{ "name": "category", "field_type": "text", "options": ["news", "guide", "release"], "default": "news" }
+```
+
+</div>
+</div>
+
+A save answers `422` for options on any type but `text`, an empty list, an empty or repeated
+value, and a `default` that is not one of them.
+
+### Slugs
+
+A `slug` field holds a URL segment: words of letters and digits joined by single hyphens,
+lowercase where the script has case, at most 255 characters. Letters of every script count, so
+`straße-42` and `καλημέρα-κόσμε` are slugs. Any other value answers `422` with the code
+`SCHEMA_VALIDATION_SLUG`.
+
+`source` names the field a slug is built from: a `text`, `email` or `url` field of the same
+content type. A create that leaves the slug empty gets one built from that field, after the
+defaults are filled in. The value is lowercased, every run of other characters becomes one
+hyphen, and the result is trimmed and cut to 255 characters, so the title `Hello, World!`
+builds `hello-world`. A source with no letter or digit builds nothing, and a required slug is
+then refused as missing. An update never rebuilds a slug, so an address you published stays
+where it is. Add `unique` to refuse a second entry with the same slug.
+
+<div class="paths">
+<div data-path="console">
+
+1. In **Schema builder**, choose **Post** in the **Content types** list.
+2. Choose **Add field**, name it `permalink` and set its type to `slug`.
+3. Pick `title` in **Built from**.
+4. Choose **Save**.
+
+</div>
+<div data-path="api">
+
+Add the field to the `post` definition and send the whole definition again to
+`POST /api/admin/schemas`:
+
+```json
+{ "name": "permalink", "field_type": "slug", "source": "title", "unique": true }
+```
+
+</div>
+</div>
+
+A save answers `422` for a `source` on a field that is not a slug. It does the same for a
+`source` that names no field, the slug itself, or a field that is not `text`, `email` or
+`url`. Renaming the source field moves the `source` with it. A `slug` field belongs to your
+content type. It is separate from the slug the
+[Admin API's content routes](../features/content-lifecycle.md) give every entry.
+
+### Read-only fields
+
+`read_only` fixes a field's value once the entry exists. A create sets it or takes its
+default. An update that changes a stored value answers `422` with the code
+`SCHEMA_VALIDATION_READ_ONLY`, naming the field. An update may still fill a value that was
+empty.
+
+Both sides are read the way the database stores them. So `"3"` for `3`, a uid in capitals, a
+datetime in another zone and an object with its keys in another order are no change. A stored
+value sent back unchanged is not checked again, so a rule tightened since it was stored does
+not refuse the update. Restoring a revision keeps the current value of each read-only field
+and restores the rest.
+
+<div class="paths">
+<div data-path="console">
+
+1. In **Schema builder**, choose **Post** in the **Content types** list.
+2. Choose **Add field**, name it `legacy_id`, keep the type `text` and tick **Read-only** on
+   its row.
+3. Choose **Save**.
+
+Once an entry holds a value in the field, the entry form shows it disabled.
+
+</div>
+<div data-path="api">
+
+Add the field to the `post` definition and send the whole definition again to
+`POST /api/admin/schemas`:
+
+```json
+{ "name": "legacy_id", "field_type": "text", "read_only": true }
+```
+
+</div>
+</div>
+
+A save answers `422` for `read_only` on a field the engine owns and on a relation. Writes
+through the Content API, GraphQL, the Admin API's content routes, flows and bulk import hold
+read-only fields and build slugs. gRPC and incoming webhooks write without them on the
+current release.
+
+### Structured json fields
+
+`fields` on a `json` field lists the fields its value holds, and `repeatable` makes the value a
+list of such objects. A post's reading list holds a title, a link and a kind for each item:
+
+```json
+{
+  "name": "reading_list",
+  "field_type": "json",
+  "repeatable": true,
+  "fields": [
+    { "name": "title", "field_type": "text", "required": true },
+    { "name": "link", "field_type": "url" },
+    { "name": "kind", "field_type": "text", "options": ["article", "video"] }
+  ]
+}
+```
+
+A write then sends a list:
+
+```json
+{ "reading_list": [{ "title": "Getting started", "link": "https://example.com/start", "kind": "article" }] }
+```
+
+Without `repeatable`, the value is one object whose keys are those fields. A key none of them
+declares answers `422` with the code `VALIDATION_UNKNOWN_FIELD`. A refusal names the path of the
+value, such as `reading_list[2].title`. An object where a list belongs, or a list where an
+object belongs, answers `422` with the code `VALIDATION_FIELD_TYPE`. `null` clears the field,
+and a repeatable field also takes an empty list. An update replaces the whole value.
+
+A field inside takes every type but `relation`, `media` and `rich_text`. It takes `required`,
+`help_text` and `validation`, `options` on a `text` field, `precision` and `scale` on a
+`decimal` field, and `fields` and `repeatable` on a `json` field. Fields nest three levels deep
+at most, counted from the field of the content type.
+
+A value inside keeps its JSON kind, because nothing inside a json value converts it:
+
+- A string for `text`, `slug`, `email`, `url`, `uid`, `date` and `datetime`.
+- A JSON number for `number`, `integer` and `decimal`.
+- `true` or `false` for `boolean`.
+
+So `"42"` for an `integer` inside answers `422`, where a field of the content type takes it.
+
+<div class="paths">
+<div data-path="console">
+
+1. In **Schema builder**, choose **Post** in the **Content types** list.
+2. Choose **Add field**, name it `reading_list` and set its type to `json`.
+3. Choose **Add field to reading_list** for each field inside, and name and type it.
+4. Tick **Repeatable**.
+5. Choose **Save**.
+
+The entry form shows a form of those fields. With **Repeatable** ticked, it shows a list of
+them that you add to, remove from and put in order.
+
+</div>
+<div data-path="api">
+
+Add the field above to the `post` definition and send the whole definition again to
+`POST /api/admin/schemas`.
+
+</div>
+</div>
+
+Adding or changing `fields` changes no column, so it runs no database statement. A save
+answers `422` for `fields` or `repeatable` on a field that is not `json`, `repeatable` without
+`fields`, a fourth level and a name repeated inside. A field inside refuses `unique`, `indexed`,
+`private`, `no_ai`, `localized`, `read_only`, `default`, `system`, `source` and `format`, and a
+save that sets one answers `422`.
+
+### Indexes over several fields
+
+`indexes` on the content type declares indexes over 2 to 15 of its fields, listed in the order
+the index keys them. An index serves lookups within your tenant. A unique one refuses a second
+entry of your tenant that holds the same values in all of its fields. An entry that leaves one
+of them empty is never a duplicate.
+
+<div class="paths">
+<div data-path="console">
+
+1. In **Schema builder**, choose **Post** in the **Content types** list.
+2. Under **Indexes**, choose **Add index**.
+3. Pick `author`, then `published_on`, in **Add a field**. Drag a field to change the order.
+4. Tick **Unique** for a unique index.
+5. Choose **Save**.
+
+</div>
+<div data-path="api">
+
+Add the key to the `post` definition and send the whole definition again to
+`POST /api/admin/schemas`:
+
+```json
+{ "indexes": [{ "fields": ["author", "published_on"], "unique": false }] }
+```
+
+</div>
+</div>
+
+Name each field once, spelled as the content type spells it. Name a `belongs_to` relation by
+its field, such as `author`, and the index keys its key column. Its column name, such as
+`author_id`, is not a field of the type and answers `422`. A save answers `422` for a field the
+engine owns, a `has_one`, `has_many` or `many_to_many` relation, a `json` or `rich_text` field,
+and a second index over the same fields in the same order. It also answers `422`, naming the size, for an index whose entry could pass
+the database's key limit: 3,072 bytes on MySQL, 1,700 on SQL Server and 2,704 on PostgreSQL,
+with a text field counted at 255 characters.
+
+A `text`, `slug`, `email`, `url` or `media` field in an index holds at most 255 characters on
+every database, and a longer value answers `422`. A save that would bound a field already
+holding a longer value answers `409` with the code `SCHEMA_RETYPE_BLOCKED`, saying how many of
+your entries hold one. A field rename and a content type rename carry the indexes with them.
+Removing an index drops it once no tenant's content type of that name declares it.
 
 ## Relations
 
