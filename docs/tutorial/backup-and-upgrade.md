@@ -54,6 +54,10 @@ read a few trips. They match the trips on your running engine. Stop the second e
 the copy with `docker compose exec db dropdb -U lyeve lyeve_restore`. The
 [production checklist](../deploy/production-checklist.md#database) holds this item.
 
+While it runs, the second engine runs the scheduled jobs and the webhook retries stored in the
+copy, with your settings. A webhook receiver or a job's alert address can then get the same call
+or mail twice, so stop the second engine as soon as the check is done.
+
 ## 2. Export one tenant
 
 > **Requires** a license with the `tenant-backup` feature. See [pricing](https://lyeve.com/pricing/).
@@ -68,6 +72,18 @@ curl -X POST http://localhost:3001/api/admin/tenant-backup/export \
   -H "Content-Type: application/json" \
   -d '{"include_data": true, "target_dialect": "postgres"}' \
   -o tenant-backup.sql
+```
+
+On the [Docker Compose](../deploy/docker-compose.md) stack the engine maps no host port, so send
+the same call from the proxy container, which has `wget`:
+
+```bash
+docker compose exec -T proxy wget -qO- \
+  --header 'X-Forwarded-Proto: https' \
+  --header "Authorization: Bearer $TOKEN" \
+  --header 'Content-Type: application/json' \
+  --post-data '{"include_data": true, "target_dialect": "postgres"}' \
+  http://engine:3001/api/admin/tenant-backup/export > tenant-backup.sql
 ```
 
 As in lesson 27, the `X-Forwarded-Proto` header stands in for your TLS proxy. The file opens
@@ -105,6 +121,12 @@ file, load it, run scheduled encrypted backups to a bucket, test restores and cl
 
    ```bash
    curl -s http://localhost:3001/readyz
+   ```
+
+   On the Docker Compose stack, ask from the proxy container:
+
+   ```bash
+   docker compose exec proxy wget -qO- http://engine:3001/readyz
    ```
 
    The probe answers `503` while the engine is still starting. Once it is ready, it answers
@@ -151,6 +173,15 @@ Open **Insight** > **Observability**. On the **Overview** tab, **Connection pool
 curl http://localhost:3001/api/admin/pool/health \
   -H 'X-Forwarded-Proto: https' \
   -H "Authorization: Bearer $TOKEN"
+```
+
+On the Docker Compose stack, ask from the proxy container:
+
+```bash
+docker compose exec proxy wget -qO- \
+  --header 'X-Forwarded-Proto: https' \
+  --header "Authorization: Bearer $TOKEN" \
+  http://engine:3001/api/admin/pool/health
 ```
 
 The answer describes this engine's connection pool. Shortened, it reads:

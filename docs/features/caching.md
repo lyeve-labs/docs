@@ -220,8 +220,10 @@ content change clears it. A `HEAD` request carries no `X-Cache` header, so
 1. Open the **Stored** tab. It lists the entry the last step cached.
    The response cache names its keys and tags itself, so they start with
    `rc:`. Each tag also gets a button labeled **Flush** and the tag, such
-   as **Flush rc:all:tenant:default**. It clears every entry with that tag
-   in every tenant.
+   as **Flush rc:all:tenant:default**. It takes that tag off each entry
+   and removes only an entry left with no tag. An answer a rule cached
+   keeps its other tags, so it stays cached. To remove answers by tag, use
+   [Purge tag](#purge-cached-answers) instead.
 2. Choose **Flush the cache**.
 3. In the **Flush the cache?** dialog, choose **Flush**.
 

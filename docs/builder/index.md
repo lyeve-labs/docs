@@ -76,7 +76,7 @@ Every tenant may keep, at no charge:
 | Pages in one site | 10 |
 | Pages in the tenant, across its sites | 20 |
 
-A site or page counts from the moment it is created until it is deleted. Drafts, archived pages
+A site or page counts from the moment it is created until it is deleted through the API. Drafts, archived pages
 and translations count too. Sections and the theme do not count. An outside agent that builds
 with its own sign-in or API key stops one short of each ceiling, so the last free site and page
 stay a person's.
@@ -97,7 +97,7 @@ tenant that already holds 2 sites:
 
 `upgrade_url` opens the pricing page on `builder-pro`, and the `X-Upgrade-URL` response header
 repeats it. A license with the `builder-pro` feature lifts all three ceilings. Without it, every
-site and page you already hold can still be edited, published, archived and deleted.
+site and page you already hold can still be edited and published, and deleted through the API.
 
 ## Related
 

@@ -22,7 +22,7 @@ verified:
 ---
 
 A flow is an endpoint or an automation you draw on a canvas. In this lesson you build
-`latest_trips`, an endpoint that answers with the newest trips. You test it, publish it and
+`latest_trips`, an endpoint that answers with the newest published trips. You test it, publish it and
 call it. You need the `trip` content type from [lesson 3](model-content.md) and the trips from
 [lesson 4](write-and-publish.md). The API steps need the session token from
 [lesson 1](run-lyeve.md)'s sign-in in `TOKEN`. That token lasts 15 minutes, so sign in again
@@ -66,7 +66,8 @@ curl -X POST http://localhost:3001/api/admin/flows \
           "trigger": { "type": "trigger.http", "config": { "method": "GET", "auth": "auth" } },
           "nodes": [
             { "id": "trips", "type": "content.query",
-              "config": { "schema": "trip", "limit": 5, "sort": "-created_at" } },
+              "config": { "schema": "trip", "filters": { "_status": "published" },
+                          "limit": 5, "sort": "-created_at" } },
             { "id": "respond", "type": "response",
               "config": { "status": 200, "body": "{{ input }}" } }
           ],
@@ -93,14 +94,18 @@ This is a console task. Over the API, the definition you sent above holds the sa
 1. In the **Palette**, choose **Query content** under **Data**. It lands on the canvas, and a
    dashed line from the trigger shows that it starts there.
 2. In the **Inspector**, pick **Trip (trip)** in **Content type**.
-3. The node comes with sample settings. Remove the `status` row under **Filters** and
-   `customer` under **Populate**, then set **Limit** to `5`. **Sort** already reads
-   **created_at descending**.
+3. The node comes with sample settings. In the `status` row under **Filters**, change
+   **Key** to `_status` and **Value** to `published`. Remove `customer` under **Populate**,
+   then set **Limit** to `5`. **Sort** already reads **created_at descending**.
 4. Choose **Response** under **Output**. Its **Body** is `{{ input }}`, which answers with what
    the node before it returned.
 5. Drag from the dot on the right of **Query content** to the dot on the left of **Response**.
    A solid arrow now joins them.
 6. Choose **Save**. The badge beside the slug reads **Saved**.
+
+The filter in step 3 keeps drafts out. **Query content** reads as the account that publishes
+the flow, and an account that can read drafts gets them too unless a filter on `_status` says
+otherwise.
 
 Join the nodes in step 5. A node with nothing joined to its input starts from the trigger,
 so without the arrow **Response** answers with the request instead of the trips. **Response** also
@@ -187,14 +192,14 @@ curl http://localhost:3002/api/v1/flows/latest_trips \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `200` with the trips, newest first:
+The answer is `200` with the published trips, newest first:
 
 ```json
-[{"title": "Scottish islands", "slug": "scottish-islands", "country": "United Kingdom", "_status": "draft", ...}, ...]
+[{"title": "Portugal by train", "slug": "portugal-by-train", "country": "Portugal", "_status": "published", ...}, ...]
 ```
 
-Each trip is shortened here. The list holds draft trips too, because the flow reads content
-as the account that published it. A call with no token answers `401` with
+Each trip is shortened here, and each reads `"_status": "published"`. Without the filter from
+step 3, the list holds draft trips too. A call with no token answers `401` with
 `authentication required`.
 
 Each call is listed in the editor under **Runs** as **Live**, and each test as **Test**.

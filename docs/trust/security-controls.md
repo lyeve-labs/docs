@@ -180,12 +180,13 @@ show:
   first.
 - A prune (`POST /api/admin/audit-log/prune`, super admin) and a retention
   policy delete entries, and each leaves a seal for every entry it removes.
-- Tenant deletion deletes the tenant's entries. See the known defect below.
+- Tenant deletion deletes the tenant's entries. The note below says what the chain check then
+  reports.
 - A legal hold stops a prune and a retention policy from deleting what it
   covers. A tenant with an active hold cannot be deleted.
 
-:::caution[Known defect]
-On engine v0.67.0, deleting a tenant removes its audit entries without leaving
+:::caution[Tenant deletion and the chain check]
+On engine v0.68.0, deleting a tenant removes its audit entries without leaving
 seals. The verify route then reports every later position as broken, and
 `valid` stays `false`. A `POST /api/admin/audit-log/rehash` accepts the chain
 as it stands, as described in [Audit log](../features/audit-log.md#verify-the-chain).

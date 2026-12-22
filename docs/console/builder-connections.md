@@ -172,12 +172,14 @@ created.
 | Control | What it does | Who can use it |
 |---|---|---|
 | **Site** | The site to create a key for. | Admin, super admin |
-| **Create server key** | Asks, for example, **Create a new server key for Harbor Kite Club?**, then creates an API key named after the site with the read scopes a site's server needs. | Admin, super admin |
-| **Server key** | Shows the new key once, with **Copy key**. Set it as `LYEVE_API_KEY` on the site's server now, because it is not shown again. | Admin, super admin |
+| **Create server key** | Asks, for example, **Create a new server key for Harbor Kite Club?**, then creates an API key named after the site with the read scopes a site's server needs and no role, and binds it to the site. | Admin, super admin |
+| **Server key** | Shows the new key once, with **Copy key**. | Admin, super admin |
 
-A site's earlier key keeps working until you delete it on the **API keys**
-screen, so you can deploy the new key first. See
-[Give the site its server key](../builder/forms.md#give-the-site-its-server-key).
+The engine refuses a key with no role when a site's server reads its pages.
+So on console 0.34.0, create and bind the server key with the API, as
+[Give the site its server key](../builder/forms.md#give-the-site-its-server-key)
+shows. A site's earlier key keeps working until you delete it on the
+**API keys** screen, so you can deploy the new key first.
 
 ## Related
 

@@ -538,58 +538,12 @@ with less in it than an admin sees:
 
 ![The Assignments tab as Sam, who holds only the copy-desk role. There are no tabs. A line says entries, definitions and stages are shown by ID. Each row shows short ids, Sam's own address on the Spring catalog note row, and its Overdue badge.](images/features-editorial-review-reviewer.png)
 
-So a reviewer without the admin role acts through the API. Only the API can do it on these
-releases. The steps below create such a reviewer and act as them.
-
-1. As an admin, create the account with the `copy-desk` role alone:
-
-   ```bash
-   curl -X POST http://localhost:3001/api/admin/users \
-     -H "Authorization: Bearer $TOKEN" \
-     -H "Content-Type: application/json" \
-     -d '{"email": "sam.ruiz@example.com", "password": "Sam-Copy-Desk-2026x", "roles": ["copy-desk"]}'
-   ```
-
-   The answer is `201` with the new account. Start a review with it as the assignee, as in
-   step 5 of [Try it](#try-it). The stage it approves needs `copy-desk` as its required role,
-   or no required role.
-
-2. Sign in as the reviewer, and copy `token` from the answer into `REVIEWER_TOKEN`:
-
-   ```bash
-   curl -X POST http://localhost:3001/api/admin/auth/login \
-     -H "Content-Type: application/json" \
-     -d '{"email": "sam.ruiz@example.com", "password": "Sam-Copy-Desk-2026x"}'
-   ```
-
-3. Read your own id from `/api/admin/auth/me`, and copy `id` into `ME`:
-
-   ```bash
-   curl http://localhost:3001/api/admin/auth/me \
-     -H "Authorization: Bearer $REVIEWER_TOKEN"
-   ```
-
-   The answer carries `email`, `id` and `roles`, here `["copy-desk"]`.
-
-4. List the reviews given to you, and copy the `id` of the one to act on into `ASSIGNMENT`:
-
-   ```bash
-   curl "http://localhost:3001/api/admin/review/assignments?assignee_id=$ME" \
-     -H "Authorization: Bearer $REVIEWER_TOKEN"
-   ```
-
-5. Approve the stage, with a comment:
-
-   ```bash
-   curl -X POST http://localhost:3001/api/admin/review/assignments/$ASSIGNMENT/transition \
-     -H "Authorization: Bearer $REVIEWER_TOKEN" \
-     -H "Content-Type: application/json" \
-     -d '{"action": "approve", "comment": "Copy is clean."}'
-   ```
-
-   The answer is `200` with the assignment in its next stage and `"status": "in_review"`. The
-   reviewer acts only on a stage whose required role they hold. On a stage that requires
-   another role, such as `legal`, they get `403` `permission denied: stage requires role legal`.
+On console 0.34.0 this reviewer acts on a review only through the API, with their own session
+token. They read their id from `GET /api/admin/auth/me` and list their reviews with
+`GET /api/admin/review/assignments?assignee_id=<id>`. To approve a stage, they send
+`{"action": "approve", "comment": "Copy is clean."}` to
+`POST /api/admin/review/assignments/{id}/transition`. A stage whose required role they lack,
+such as `legal`, answers `403` with `permission denied: stage requires role legal`.
 
 ## Define a review
 

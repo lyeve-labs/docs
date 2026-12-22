@@ -150,4 +150,4 @@ LyEve token in a service of your own without sharing a secret, follow
 ## Next
 
 [30. Run it in production](production.md) is the last lesson. For depth, read
-[Call LyEve from code](../guides/developer/index.md) and the [TypeScript SDK](../sdk/index.md).
+[Developer guide](../guides/developer/index.md) and the [TypeScript SDK](../sdk/index.md).

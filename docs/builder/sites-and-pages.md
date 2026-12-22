@@ -102,12 +102,6 @@ To remove the samples:
 
 You can also edit or replace the entries in LyEve Console, like any other entries.
 
-### Delete a site
-
-A site can be deleted only once it holds no pages and no sections. Otherwise the builder answers
-"This site still has pages or sections. Archive it instead." Builder 0.10.0 has no button that
-archives or deletes a site.
-
 ## Get this site ready
 
 **Pages** opens with the **Get this site ready** card. It shows until the connection check passes,
@@ -313,13 +307,6 @@ The section editor offers these controls:
 
 A section that is still a draft goes live when you publish it, or when a page that uses it is
 published.
-
-### Delete a section
-
-A section that pages still place cannot be deleted. The builder answers "One page places this
-section. Remove it from that page, then delete the section." or, for more pages, "4 pages place
-this section. Remove it from them, then delete the section." Builder 0.10.0 has no button that
-archives or deletes a section.
 
 ## Set the theme
 

@@ -257,7 +257,7 @@ lists these steps, and **Open History** opens the screen they start on.
    the stylesheets, `robots.txt`, `sitemap.xml`, `llms.txt`, `_headers` and the build marker.
 6. Download the site again after each publish, and upload it again.
 
-![History right after Download site, with the Site downloaded notice and a warning about where images load from, above one publish.](images/builder-put-a-site-online-history.png)
+![History right after Download site, with the Site downloaded notice and a warning about where images load from, above one publish. Who reads [redacted-email] because PII masking hides addresses.](images/builder-put-a-site-online-history.png)
 
 The notice adds a warning when visitors could not load the site's images. Images load from the
 address the builder is connected to. A connection to `http://localhost:5690` gives "Images in

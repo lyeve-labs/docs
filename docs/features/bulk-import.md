@@ -262,12 +262,18 @@ from another LyEve engine. Private and internal addresses are refused, as [Limit
 explains.
 
 The examples here and in the next two sections use a content type `country`. It has two
-required text fields, `name` and `code`. This public list of 249 countries has the columns
-`Name` and `Code`:
+required text fields, `name` and `code`. Save these lines as `countries.csv`:
 
 ```text
-https://raw.githubusercontent.com/datasets/country-list/main/data.csv
+Name,Code
+Portugal,PT
+Norway,NO
+Japan,JP
+Kenya,KE
 ```
+
+Put the file on a web server your engine can reach, such as
+`https://files.example.com/countries.csv`. The steps below use that address.
 
 <div class="paths">
 <div data-path="console">
@@ -280,12 +286,12 @@ https://raw.githubusercontent.com/datasets/country-list/main/data.csv
 
 ![The Source step of a new import. From a web address is chosen, Address holds the country list's address, Content type is country and Format reads Read it from the file.](images/features-bulk-import-url.png)
 
-The **Map** step reads **249 rows of CSV from** and the address. The console maps `Name` to
+The **Map** step reads **4 rows of CSV from** and the address. The console maps `Name` to
 **Entry title** and to **name**, and `Code` to **code**. Choose **Dry run**, then
-**Import 249 rows**. The page confirms that the import of the address started.
+**Import 4 rows**. The page confirms that the import of the address started.
 
 In **History**, the line under the address reads **country · csv · web address**. Its outcome
-reads **Every row imported**, with 249 created.
+reads **Every row imported**, with 4 created.
 
 </div>
 <div data-path="api">
@@ -296,13 +302,13 @@ Send `source_url` in place of `file_data`. A preview reads the file and writes n
 curl -X POST http://localhost:3001/api/admin/imports/preview \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"source_url": "https://raw.githubusercontent.com/datasets/country-list/main/data.csv"}'
+  -d '{"source_url": "https://files.example.com/countries.csv"}'
 ```
 
 The answer, shortened to its first row:
 
 ```json
-{"source_format": "csv", "source_name": "https://raw.githubusercontent.com/datasets/country-list/main/data.csv", "columns": ["Name", "Code"], "rows": [{"Code": "AF", "Name": "Afghanistan"}], "total_rows": 249, "errors": [], "export": false, "schemas": {}}
+{"source_format": "csv", "source_name": "https://files.example.com/countries.csv", "columns": ["Name", "Code"], "rows": [{"Code": "PT", "Name": "Portugal"}], "total_rows": 4, "errors": [], "export": false, "schemas": {}}
 ```
 
 Start the import with the same address. `Name` fills both the entry title and `name`:
@@ -311,7 +317,7 @@ Start the import with the same address. `Name` fills both the entry title and `n
 curl -X POST http://localhost:3001/api/admin/imports \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"content_type": "country", "source_url": "https://raw.githubusercontent.com/datasets/country-list/main/data.csv", "mode": "create", "field_mappings": [{"source_field": "Name", "target_field": "entry.title"}, {"source_field": "Name", "target_field": "name"}, {"source_field": "Code", "target_field": "code"}]}'
+  -d '{"content_type": "country", "source_url": "https://files.example.com/countries.csv", "mode": "create", "field_mappings": [{"source_field": "Name", "target_field": "entry.title"}, {"source_field": "Name", "target_field": "name"}, {"source_field": "Code", "target_field": "code"}]}'
 ```
 
 The answer is `201` with the job, as in step 3 of [Try it](#try-it). Its `source_kind` reads

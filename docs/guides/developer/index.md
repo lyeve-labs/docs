@@ -1,5 +1,5 @@
 ---
-title: Call LyEve from code
+title: Developer guide
 description: "Pick a credential, write and read an entry with curl or the TypeScript client, serve content publicly, retry safely and find every route."
 sidebar:
   order: 1

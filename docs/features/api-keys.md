@@ -91,7 +91,7 @@ Each row in the list has up to three buttons on the right:
   only on an active key.
 - **Delete**, a red trash can, removes the key and its history.
 
-![Access > API keys listing four keys with their roles, scopes, status and requests this month, one of them revoked.](images/api-keys-list.png)
+![Access > API keys listing five keys with their roles, scopes, content types, status and requests this month, one of them revoked.](images/api-keys-list.png)
 
 ### Find a key
 
@@ -138,11 +138,11 @@ A row can carry these badges:
 | **Server key of** and a site's name | **Name** | The site builder made this key for that site's server. |
 | **Active** or **Revoked** | **Status** | Whether the key still works. |
 
-A server key is made under **Settings** > **Builder connections** >
-**Builder settings**, in **Server keys**. The site's server reads its pages
-and its refused form posts with it. If you revoke or delete that key, the
-site's server stops reading them. Make a new server key there instead, as
-[Builder connections](../console/builder-connections.md) shows. The badge
+A server key is the key a builder site's server reads its pages and its
+refused form posts with. If you revoke or delete that key, the site's server
+stops reading them. Make a new server key with the `editor` role instead, as
+[Give the site its server key](../builder/forms.md#give-the-site-its-server-key)
+shows. The badge
 reads **Server key** alone when the console cannot read the site names.
 
 ### Usage (this month)

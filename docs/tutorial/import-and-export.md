@@ -126,7 +126,9 @@ column. A row's **Entry status** stays **Not imported** unless you map a column 
 
 Import `trips.csv` a second time to see the key at work. Both rows are skipped, and the rows of
 that import give the reason: **an entry with this slug already exists, and a create-only import
-leaves it alone**. Keep the two trips, because the steps below use them. Over the API,
+leaves it alone**. History can read **Every row imported** while **Skipped** is above zero,
+because only rejected rows change that outcome, so check **Skipped** on every import. Keep the
+two trips, because the steps below use them. Over the API,
 `POST /api/admin/imports/{id}/rollback` answers `{"removed": 2, "status": "rolled_back"}` for an
 import that created two entries.
 

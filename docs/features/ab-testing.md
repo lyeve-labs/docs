@@ -268,7 +268,7 @@ A new experiment starts as `draft`. **Delivery > Experiments** lists every exper
 its status and the exposures it needs. Type in **Name or description** to keep the
 experiments whose name or description contains the text.
 
-![The Experiments page with signup-button running and pricing-headline still a draft, each with the question it tests and the exposures it needs.](images/ab-testing.png)
+![The Experiments page with five experiments: signup-button and two others running, one paused and one still a draft. Each row shows the question it tests, the exposures it needs and the moves its status allows.](images/ab-testing.png)
 
 In the console, each row offers the moves its status allows:
 

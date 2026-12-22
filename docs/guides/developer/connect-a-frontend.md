@@ -12,7 +12,9 @@ verified:
 
 This page connects a site you already have to LyEve. It shows where the site
 reads, which credential it uses and how it learns that content changed. The
-examples are written for Astro 7, Next.js 16 and SvelteKit 3.
+examples are written for Astro 7, Next.js 16 and SvelteKit 3. The Astro example
+is a static build that reads every entry while it builds. It does not cover
+Astro's on-demand rendering.
 
 ## Choose how the site reads
 
@@ -220,8 +222,8 @@ a variable without the `NEXT_PUBLIC_` prefix to server code only.
 
 1. Put `LYEVE_URL`, `LYEVE_API_KEY` and `LYEVE_WEBHOOK_SECRET` in
    `.env.local`. The secret is for step 4.
-2. Save the reader as `lib/lyeve.ts`. Each read is cached and tagged with the
-   type's name, so a webhook can expire it later.
+2. Save the reader as `lib/lyeve.ts`. The fetch asks Next.js to cache the read
+   and tags it with the type's name, which step 4 expires.
 
    ```ts
    export interface Article {
@@ -524,4 +526,4 @@ read key:
 - [Webhooks](../../features/webhooks.md): the body, the headers and retries.
 - [TypeScript SDK](../../sdk/index.md): every client package.
 - [Put a builder site online](../../builder/put-a-site-online.md): a site made
-  in the builder, from its Astro or Next.js starter.
+  in the builder, from its Astro starter.

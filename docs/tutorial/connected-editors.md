@@ -82,8 +82,8 @@ under **Enabled** says so, and **Settings** > **Permissions** lists the rules. W
 turns it on first, nothing is written, and the note says a `super_admin` has to turn it on.
 
 The tab also holds **Where forms can send**, which lets a form on a page save posts into a
-content type or start a flow. [Forms](../builder/forms.md) walks through it, and through
-**Previous form signing key** and **Server keys** below it.
+content type or start a flow. [Forms](../builder/forms.md) walks through it and through
+**Previous form signing key** below it, and says why a site's server key is made with the API.
 
 ## Approve your browser
 

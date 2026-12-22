@@ -561,12 +561,11 @@ The answer is `204` with no body. An `id` the engine does not hold answers
 
 ### Warnings on the Limits tab
 
-- **Enforced** turns to the warning color when a rule is not enforced, such
-  as a rule with **Enforce this rule** off.
-- Without `rate-limit-pro`, **Custom rules** shows a warning that your saved
-  rules are not enforced and apply again once your license includes them.
-  On these releases the engine keeps enforcing a stored rule after the
-  license lapses, as [How it works](#how-it-works) says. To stop a rule
+- **Enforced** turns to the warning color while a saved rule has **Enforce
+  this rule** off.
+- Without `rate-limit-pro`, **Custom rules** warns that your saved rules are
+  not enforced. The engine enforces every stored rule that is switched on
+  all the same, as [How it works](#how-it-works) says. To stop a rule
   without the license, delete it.
 - A red warning reads **1 rule blocks every request, not only the excess.**
   A rule that is on, with a rate or a burst of zero, refuses even the first

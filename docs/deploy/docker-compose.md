@@ -711,12 +711,11 @@ accept. Read these before you start:
   cleaned, because an escaped `&lt;` there cannot be told apart from text that means those
   characters. Restore such values from a backup taken before the upgrade, or edit them. A value
   written as HTML, which includes everything typed in LyEve Console, was not affected.
-- **Create each builder site's server key in the console.** Console 0.29.0 adds a **Server
-  keys** card under **Settings > Builder connections**, on the **Builder settings** tab.
-  **Create server key** makes a key that reads the site's pages and its refused form posts,
-  binds it to the site and shows it once. Set it as `LYEVE_API_KEY` on the site's server and
-  deploy, as [Give the site its server key](../builder/forms.md#give-the-site-its-server-key)
-  describes.
+- **Builder sites have a server keys card.** Console 0.29.0 adds a **Server keys** card under
+  **Settings > Builder connections**, on the **Builder settings** tab. On console 0.34.0 its
+  **Create server key** makes a key with no role, which the engine refuses when the site reads
+  its pages. Create and bind the key with the API instead, as
+  [Give the site its server key](../builder/forms.md#give-the-site-its-server-key) describes.
 - **Turn on MCP in the console.** Console 0.29.0 adds **Settings > MCP server**. It turns the
   tenant's MCP server on or off and lists its connected agents. In 0.28.0 only the API did
   that.
