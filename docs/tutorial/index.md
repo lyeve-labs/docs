@@ -17,8 +17,7 @@ answers it quotes come from those releases.
 
 A task you can do in both places shows two tabs. **Console** takes the steps in LyEve Console,
 and **Engine API** takes the same steps with `curl`. Pick the one you want, and the choice
-follows you from page to page. A task only one of them can do says which. Where a screen moves,
-a short clip shows it.
+follows you from page to page. A task only one of them can do says which.
 
 Most of LyEve is free. A section that needs a license says so at its top. Where a screen looks
 different without one, the lesson shows both. [Licensing and

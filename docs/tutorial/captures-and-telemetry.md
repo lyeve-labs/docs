@@ -189,8 +189,6 @@ compared.
 </div>
 </div>
 
-![Ticking three trip reads, saving them as a replay set, replaying it and reading Same on each call.](./media/captures-and-telemetry-replay-set.mp4)
-
 A set takes only captures from the tenant you are signed in to, up to 50 of them. A capture
 that expires before a replay is reported as not replayed, and the rest still run.
 
@@ -248,8 +246,6 @@ and `"region":"eu-west"`. The channels answer is `{"channels":{"email":["ops@exa
 
 </div>
 </div>
-
-![Creating a health check probe for the travel site, running it now and the last run updating.](./media/captures-and-telemetry-new-probe.mp4)
 
 A probe can also create and delete a record through the API, sign in, or deliver a webhook.
 [Set up a probe](../features/synthetic-monitoring.md#set-up-a-probe) describes each kind.

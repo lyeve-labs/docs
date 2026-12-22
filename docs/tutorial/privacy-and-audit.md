@@ -117,8 +117,6 @@ second run erases nothing more.
 </div>
 </div>
 
-![Typing the subject twice, the erase button turning available, and the result.](./media/privacy-and-audit-erase.mp4)
-
 The account stays in **Access** > **Users**, disabled, with no roles and an address of the form
 `erased-<id>@localhost`. Nobody can sign in with it.
 
@@ -231,8 +229,6 @@ RE2 cannot read answers `"valid": false` with the reason. The rule answers `201`
 
 </div>
 </div>
-
-![Writing a rule, testing it on a sample, and creating it with masking on.](./media/privacy-and-audit-pii-rule.mp4)
 
 **Priority** decides which rule wins when two patterns match the same text, and lower runs
 first. It opens at 100, which runs your rule after every preset. A rule named like a preset
@@ -437,8 +433,6 @@ address that does not resolve, or resolves to one the engine does not allow, ans
 
 Every entry is delivered at least once and in order. The destination type cannot be changed
 afterward, so create a new destination instead.
-
-![Creating an HTTPS destination, copying its signing secret, and sending a test.](./media/privacy-and-audit-streaming.mp4)
 
 ## Next
 

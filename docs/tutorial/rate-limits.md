@@ -135,8 +135,6 @@ The answer is `201` with the rule, `"key_by": "ip"` and `"enforced": true`.
 </div>
 </div>
 
-![Opening New rule, choosing the trip route, setting the role, rate and burst, and creating it.](./media/rate-limits-new-rule.mp4)
-
 To see the rule work, call the trip list a dozen times without a token:
 
 ```bash
@@ -262,8 +260,6 @@ with `cidr must be an address or a CIDR range`.
 The deny list never refuses a super admin, so you can always sign in and remove an entry. A
 tenant admin cannot add a deny entry that covers the address they are signed in from, unless
 the allow list covers it. A tenant admin adds their own address to the allow list first.
-
-![Adding a range to the deny list with a note.](./media/rate-limits-deny-address.mp4)
 
 On a free install the page says your license does not include setting a tenant limit or adding
 an address. Saved entries still apply, and you can always clear the limit or remove an entry.

@@ -35,8 +35,6 @@ the API steps.
 a super admin sees it. Without the license, each part of these tabs says **Not included in your
 license**, and the public search route answers `402`.
 
-![Search with a license: a query for Lisbon lists the trip and the stop with their rank.](./media/search-licensed.mp4)
-
 ## Search the content
 
 Entries are indexed when they are saved, so the trips and stops are already searchable.
@@ -139,8 +137,6 @@ groups, and `DELETE /api/admin/search/synonyms/{id}` removes one with `204`.
 
 ![A search for railway finds the trip Portugal by train and the stop Sintra.](./images/search-railway.png)
 
-![New synonym opens a panel, railway is entered with train and rail as matches, and Create adds the group to the list.](./media/search-synonym.mp4)
-
 ## Let visitors search trips
 
 The **Settings** tab decides what anyone may search on your site, with no credential. It also
@@ -198,8 +194,6 @@ how many entries it indexed.
 </div>
 
 ![The Settings tab with trip picked for public search, its example request shown, and Title set to 2 under Ranking weights.](./images/search-settings.png)
-
-![Trip is made searchable by anyone and saved, the example request is copied, and the title weight is raised above the body weight.](./media/search-settings.mp4)
 
 Now try it as a visitor. The request takes no credential:
 

@@ -146,8 +146,6 @@ code answers 422 with `invalid TOTP code`.
 </div>
 </div>
 
-![Two-factor authentication is turned on: the password check, the QR code, the code typed from the app, and the backup codes with Copy all codes.](./media/find-your-way-mfa-on.mp4)
-
 From the next sign-in, the console asks for an **Authenticator code** after your password. The
 API sign-in answers `"mfa_required": true` with a `challenge_token` and no session. Send the
 token and a code to `POST /api/admin/auth/mfa-verify` as `{"challenge_token": "...", "code": "..."}`
@@ -212,8 +210,6 @@ the license, it shows the form and the list.
 
 ![Trusted devices on a free install: a card that says Not included in your license, with How to enable it.](./images/find-your-way-devices-free.png)
 
-![Trusted devices with a license: this browser is named Work laptop and trusted, and it appears in the list.](./media/find-your-way-devices-licensed.mp4)
-
 [Trusted devices](../features/trusted-devices.md) explains the risk scoring, brute-force blocks
 and login history.
 
@@ -276,8 +272,6 @@ seconds.
 </div>
 </div>
 
-![A device sign-in is approved: the code under Sign-in request matches the terminal, the password is entered and Approve is chosen.](./media/find-your-way-device-approve.mp4)
-
 The engine builds the link from `LYEVE_CONSOLE_URL`, which the Compose file sets.
 
 ## Sign in with an email link
@@ -322,8 +316,6 @@ A used or expired token answers 400 with `invalid or expired magic link`.
 </div>
 </div>
 
-![A sign-in link is requested, then opened from the email, and Continue signs in.](./media/find-your-way-magic-link.mp4)
-
 [Magic link sign-in](../features/magic-link-sign-in.md) covers sign-up by link and the rate
 limits.
 
@@ -362,8 +354,6 @@ A password under 12 characters answers 422 with `AUTH_PASSWORD_TOO_SHORT`. Add
 
 </div>
 </div>
-
-![A password reset is requested, the link from the email opens Choose a new password, the new password is saved, and the page offers Sign in.](./media/find-your-way-reset-password.mp4)
 
 Every session the account held ends when the password changes. A request with an old token then
 answers 401 with `session invalidated`. [Password reset](../features/password-reset.md) has the

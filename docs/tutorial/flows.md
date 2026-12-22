@@ -112,8 +112,6 @@ so without the arrow **Response** answers with the request instead of the trips.
 comes with a `Cache-Control` header of `private, max-age=30`, which lets a caller keep the
 answer for 30 seconds. **More actions** > **Auto layout** sets the three nodes in a row.
 
-![Choosing Query content and Response in the palette, picking trip in the Inspector, and joining the two nodes.](./media/flows-draw.mp4)
-
 The editor has these parts:
 
 | Part | What it does |
@@ -160,8 +158,6 @@ The answer is `200` with the run. Its `status` is `succeeded` and `is_test` is `
 
 </div>
 </div>
-
-![Running the test and reading the trips in the Response step.](./media/flows-test.mp4)
 
 ## Publish it and call it
 

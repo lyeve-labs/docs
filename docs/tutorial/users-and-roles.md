@@ -78,8 +78,6 @@ accounts that hold that role.
 </div>
 </div>
 
-![Opening New user, entering the email and password, ticking Editor and creating the account.](./media/users-and-roles-new-user.mp4)
-
 Each role under **Roles** carries a line that says what it allows:
 
 - **Viewer** reads entries through the API, only where a permission rule allows it.
@@ -187,8 +185,6 @@ action belongs to flows.
 
 </div>
 </div>
-
-![Creating the trip-reader role, adding a rule on trip and ticking Read.](./media/users-and-roles-rule.mp4)
 
 A rule with no action and no field mask changes nothing, and the form warns "This rule would
 do nothing", because it still counts toward the role ceiling. **Show resources with no rule**

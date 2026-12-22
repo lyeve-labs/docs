@@ -132,8 +132,6 @@ The answer is `201` with the provider, `"has_key": true` and no key. Copy its `i
 </div>
 </div>
 
-![Opening New provider, keeping OpenAI, pasting a key, entering the default model and creating the provider.](./media/ai-new-provider.mp4)
-
 The form shows the fields each kind needs:
 
 | Field | What it does |
@@ -225,8 +223,6 @@ and **Show** opens one. **Make version 1 current**, the button on an older row, 
 again as a new version. On the shipped row it reads **Make the shipped default current**. No
 version is ever deleted. **Guardrail, always appended** shows the text added to every prompt,
 which you cannot remove.
-
-![Opening the summarize prompt, editing the system prompt, saving it as version 1 and seeing it in the versions list.](./media/ai-prompt-version.mp4)
 
 ![The Summarize prompt with the trip text in System prompt, using version 2 after a second save, and Versions listing v2, v1 and the shipped v0.](./images/ai-prompt.png)
 
@@ -324,8 +320,6 @@ The recap answers `200` with the `recap`, its token counts and its `cost_estimat
 The recap's request and answer join the transcript as two more messages, so it reads 4
 messages and its totals include the recap. The button then reads **Recap again**. **JSON** and
 **Markdown** download the transcript.
-
-![Opening the newest transcript, reading its messages and totals, and choosing Recap.](./media/ai-transcript-recap.mp4)
 
 ![The transcript of the trip summary, with 4 messages, the tokens in and out, the estimated cost, the summarize prompt version and the first message.](./images/ai-transcript.png)
 

@@ -70,8 +70,6 @@ export MEDIA_ID="<the id from the answer>"
 
 ![The media library in the grid view, with lisbon.jpg first among the files.](./images/media-library.png)
 
-![Upload files is chosen, a photo is picked, and it appears in the media library grid.](./media/media-upload.mp4)
-
 ## Describe and publish it
 
 > **Included free** on every install.
@@ -113,8 +111,6 @@ path such as `/api/v1/media/<id>/lisbon.jpg`. Anyone can load it from the Conten
 
 ![The photo's panel after Publish: the Published badge, the Unpublish button, the public path with its Markdown and HTML copies, and the focal point on the tram.](./images/media-published.png)
 
-![A photo is opened, its alt text, tags and folder are saved, and Publish turns the badge from Private to Published.](./media/media-describe-publish.mp4)
-
 **Suggest alt text**, marked **Beta**, asks a model to describe an image. It works once the
 `ai` feature is licensed and a model provider is connected, which lesson 21 does. Without a
 provider it says **No AI provider is enabled. A super admin can enable one under AI
@@ -155,8 +151,6 @@ The field also takes the address of a file hosted elsewhere. The engine stores w
 and does not check it, so link a published file. A private one answers `404` to your readers.
 
 ![The trip's Cover field holding the photo's public path, with Choose from library below it.](./images/media-cover.png)
-
-![The trip's Cover field opens Choose a file, the Lisbon photo is picked, and the trip is saved.](./media/media-cover.mp4)
 
 ## Import a file from a URL
 
@@ -267,8 +261,6 @@ Open the signed URL in a browser. It answers a WebP copy 800 pixels wide.
 
 ![The Transform URL form with a width of 800, WebP, Never and the focal crop on, and the signed URL it built, which never expires.](./images/media-transform.png)
 
-![A focal point is clicked on the tram and saved, then a WebP transform 800 pixels wide is built and its signed URL appears.](./media/media-focal-transform.mp4)
-
 [Image transforms](../features/image-transforms.md) lists every parameter, how long a URL lasts
 and what happens at the free ceiling.
 
@@ -347,8 +339,6 @@ The engine refuses an **Endpoint** on a private or internal address, so the stor
 reachable on a public one.
 
 ![The New provider form for Amazon S3 scrolled to its end: the region and keys filled in, and Enabled turned off above Create.](./images/media-storage-provider.png)
-
-![A new S3 provider is filled in and saved disabled, the test from its row passes, and it is enabled to receive uploads.](./media/media-storage-provider.mp4)
 
 [Storage](../features/object-storage.md) covers every store, uploads straight from the client
 and the settings behind it.

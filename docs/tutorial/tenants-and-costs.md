@@ -109,8 +109,6 @@ into `TENANT_ID`. A slug that exists already is refused with `409` and
 </div>
 </div>
 
-![Opening New tenant, entering the slug partner_agency and the display name, and creating it.](./media/tenants-and-costs-new-tenant.mp4)
-
 ![The Tenants page on a licensed install, with the New tenant button and the partner_agency tenant on the free plan, enabled.](./images/tenants-and-costs-tenants-licensed.png)
 
 The new tenant starts empty and does not see the `default` tenant's `trip` content type.
@@ -184,8 +182,6 @@ The answer is `{"tenant_id":"partner_agency","roles":["editor"],"home":false}`.
 
 </div>
 </div>
-
-![Opening New member on the tenant's page, entering an account, choosing editor and creating the membership.](./media/tenants-and-costs-new-member.mp4)
 
 ![The Partner agency page, with ai left out of the features available to the tenant and sam@example.com listed as an editor through a membership.](./images/tenants-and-costs-tenant.png)
 
@@ -360,8 +356,6 @@ The answer is `201` with the budget and its `current_spend`.
 
 </div>
 </div>
-
-![Opening New budget, entering a name, an amount and the month's window, and creating it.](./media/tenants-and-costs-new-budget.mp4)
 
 ## Set your own prices
 

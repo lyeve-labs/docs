@@ -73,8 +73,6 @@ The answer is `201` with the job, and `"enabled": true`. Copy its `id` into `JOB
 </div>
 </div>
 
-![Opening New job, entering the schedule and the endpoint, setting an email alert and creating the job.](./media/jobs-and-features-new-job.mp4)
-
 A name is unique in your tenant, so a second job named `rebuild-trip-pages` answers `409`. A
 schedule that is not a cron expression answers `422`, such as
 `invalid cron expression: expected exactly 5 fields`.

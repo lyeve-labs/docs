@@ -131,8 +131,6 @@ authenticator app sends `mfa_code` in place of `password`. With neither, the eng
 </div>
 </div>
 
-![Entering the code from the builder, checking the key, confirming and approving.](./media/connected-editors-approve.mp4)
-
 Approve only a code you started yourself. If someone sends you a code, they are asking for
 access to your pages. A connection can do no more than you can.
 
