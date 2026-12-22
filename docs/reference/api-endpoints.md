@@ -92,7 +92,7 @@ travel under `data`.
 | `PUT` | `/api/v1/content/{schema}/{id}/publish` | `editor`, `admin`, `super_admin` | Publish an entry |
 | `PUT` | `/api/v1/content/{schema}/{id}/unpublish` | `editor`, `admin`, `super_admin` | Take an entry back to draft |
 | `GET` | `/api/v1/content/{schema}/{id}/relations/{field}` | Any credential | The entries linked through a relation field, as `{"data": [...], "total": n}` |
-| `PUT` | `/api/v1/content/{schema}/{id}/relations/{field}` | `editor`, `admin`, `super_admin` | Replace the linked entries |
+| `PUT` | `/api/v1/content/{schema}/{id}/relations/{field}` | `editor`, `admin`, `super_admin` | Replace the linked entries with `{"ids": [...]}`, at most 1,000 ids. More answers `422` |
 | `GET` | `/api/v1/content/{schema}/{id}/revisions` | Any credential | An entry's revisions, kept when [content history](../features/content-history.md) is on for the type. Empty when none are stored |
 | `PUT` | `/api/v1/content/{schema}/{id}/revisions/{rev_id}/restore` | `editor`, `admin`, `super_admin` | Restore a revision as a new one |
 
@@ -136,7 +136,7 @@ The answer is `201` with the new entry. `id` is the entry's id, which the routes
 | Parameter | On | Does |
 |---|---|---|
 | `limit`, `offset` | The list | Page by offset. `limit` runs from 1 to 200 and defaults to 25 |
-| `limit`, `cursor` | The cursor list | Page by cursor. `limit` runs from 1 to 1000 and defaults to 20. A value over 1000 gives 20 |
+| `limit`, `cursor` | The cursor list | Page by cursor. `limit` defaults to 20 and is held between 1 and 200, so a value over 200 gives 200 and a value under 1 gives 1. A value that is not a number answers `400` |
 | `filters[<field>]=<value>` | The list | Keep entries whose field equals the value. `filters[<field>][<op>]=<value>` compares with another operator. See [Filter and sort a list](#filter-and-sort-a-list). On a content type with draft and publish, the list holds published entries unless you name `filters[_status]`. A status other than `published` answers `403` unless the caller may read drafts |
 | `sort` | The list and the cursor list | Order by a field, `sort=field` or `sort=-field` for the reverse order. See [Filter and sort a list](#filter-and-sort-a-list) |
 | `populate`, `depth` | The list, the cursor list and single reads | Return related entries inline. `depth` runs from 0 to 10. One read serves at most 5,000 related entries and 32 MiB of them. See [the data model](../concepts/data-model.md#relations) |
