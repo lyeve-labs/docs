@@ -416,12 +416,110 @@ docker compose up -d
 ```
 
 `latest` follows every stable release. For a deliberate upgrade, pin both images to a version
-tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.67.0` and `ghcr.io/lyeve-labs/lyeve-console:0.33.1`.
+tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.68.0` and `ghcr.io/lyeve-labs/lyeve-console:0.34.0`.
 Then change the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves. A new console in front of an older engine shows errors on those
 pages. Each section below names the releases it covers and what to do before you start.
+
+### Upgrading to engine 0.68.0 and console 0.34.0
+
+Upgrade the engine first, then the console. Console 0.34.0 sets field keys that only engine
+0.68.0 knows. They are the options of a text field, the slug type, Read-only, the fields of a
+json field and indexes over several fields. Its AI usage period and its note on imports past their
+retention need the plugin releases engine 0.68.0 carries. The engine adds five optional
+settings and refuses an audit key that 0.67.0 accepted. Read these before you start:
+
+- **Check the audit key first.** In production the engine refuses to start when
+  `LYEVE_AUDIT_HMAC_KEY` is 64 characters that are not hexadecimal, such as a base64 key.
+  Engine 0.67.0 accepted such a key and signed the audit chain with a key of zeros. Set a key
+  from `openssl rand -hex 32`. Then have a super admin send the
+  [rehash](../features/audit-log.md#verify-the-chain) with `previous_key` set to 64 zeros, the
+  key the chain ran on, so the chain verifies under the new key.
+- **Oversized request headers are refused.** The engine answers `431` when a request line and
+  its headers pass 64 KiB, where it read up to 1 MB. No setting changes it. With the
+  [web application firewall](../features/web-application-firewall.md) on, a path and query
+  string past 16 KiB answers `414`, and headers past 32 KiB answer `431`, before any rule runs.
+  A custom firewall rule whose pattern is too costly is refused with `422`. A stored one is
+  skipped at start with a warning that names its tenant and id.
+- **Five plugins can delete old rows.** `BULK_IMPORT_ROW_RETENTION_DAYS`,
+  `RECOMMENDATIONS_BEHAVIOR_RETENTION_DAYS`, `SEARCH_ANALYTICS_RETENTION_DAYS`,
+  `WAF_VIOLATION_RETENTION_DAYS` and `WEBHOOK_DELIVERY_RETENTION_DAYS` delete rows older than
+  that many days, at start and then every hour. Unset, every row stays, as before.
+- **Content type saves refuse more.** These saves answer `422`, naming the field:
+  - a validation rule no write can pass, such as an unknown rule or a `regex` that does not
+    compile,
+  - an `enum` with no values, or a default the field's type refuses,
+  - a `custom:<name>` rule whose validator no plugin registered and whose body is not a
+    pattern,
+  - a `belongs_to` or `many_to_many` toward a type that has no table yet,
+  - a `many_to_many` to its own type,
+  - a preset document with a key a save does not take.
+
+  A key a save does not take answers `400` and names the key. A definition stored before is
+  left as it is, and the engine logs each such field once at start. Its next save is refused
+  until the field is fixed.
+- **Public search rules cannot name a private field.** Setting a public search rule whose
+  field list or condition names a field marked private answers `422`. A rule stored before
+  keeps working without that field. A condition on a field turned private admits no entry until
+  you change the rule. Public search also leaves out a title or slug the content type marks
+  private. See [Search](../features/search.md).
+- **A role that cannot update a type sees published entries only.** A console role that may
+  read a content type but not update it no longer sees its drafts or archived entries, in the
+  console lists, the counts or admin search. A draft it names by id or slug answers `404`.
+- **Templates lose `range`, `template` and `block`.** An email template that uses one is
+  refused on save. One stored before falls back to the next locale, then to the built-in body,
+  and logs a warning that names the tenant and the key. A `template` export that uses one answers
+  `400` when you start or schedule it.
+- **Long-lived connections have limits.** The GraphQL subscription socket takes at most 1,000
+  open sockets per tenant and 100 per client address, and answers `429` past either. A socket
+  that sends no `connection_init` within 10 seconds is closed. The gRPC listener caps a
+  connection at 250 concurrent streams and closes one with no stream after 5 minutes.
+- **The token route meets the captcha.** With the [captcha](../features/captcha.md) on,
+  `/api/v1/auth/token` counts toward the same threshold as the console's sign-in. Past it the
+  route answers `400` with `captcha_verification_failed` until the request carries a solved
+  `captcha_token`.
+- **Loki streams carry three labels.** The Loki sink labels a stream by tenant, level and plugin
+  only. Request, trace and span ids move into the log line, so a query that selected them as
+  labels reads them with a line filter or the json parser instead.
+- **Realtime events stay within one version during the rollout.** The realtime relay now names
+  the install, so installs that share one Redis no longer receive each other's events. While old
+  and new replicas run side by side, an event reaches only the replicas of its own version.
+- **Tenant database addresses are checked whole.** A tenant database's PostgreSQL connection
+  string can no longer replace its host. One with a second host, or with `host`, `hostaddr`,
+  `port`, `service` or `servicefile` as a URL query key, is refused. A stored string is checked the
+  same way. Name the host and port in the address itself.
+- **Some migrations take time.** On MySQL, the A/B testing plugin copies its experiments,
+  exposures and conversions tables to change two columns to `VARCHAR(255)`. A large exposures
+  table needs time and room for a copy. It stops the start before it changes anything
+  while a `tenant_id` or `user_id` there is longer than 255 characters. On SQL Server, the first
+  start rebuilds each unique field index in the background, beside the old one, so the index
+  needs room twice. Standard and Express build it offline and hold writes to the table until it
+  commits. Search on MySQL no longer uses triggers, so it migrates on managed hosts that refuse
+  them.
+- **Some routes move.** `POST /api/admin/schemas/{name}/preview` and
+  `POST /api/admin/schemas/migrate` still answer and are removed in the next minor release. Call
+  `POST /api/admin/schemas/{name}/preview-ddl` and `POST /api/admin/migrate/apply` instead.
+- **The console's sign-in limit is fixed.** Console 0.34.0 allows 10 sign-in, setup, password
+  reset and magic link attempts a minute from one address. It no longer reads
+  `RATE_LIMIT_AUTH_WINDOW_MS` or `RATE_LIMIT_AUTH_MAX_ATTEMPTS`, so remove them.
+- **The console screens change.** The schema builder sets the new field keys, and the entry
+  form follows them. The content list publishes, unpublishes or deletes many entries at once. A
+  **Search** button in the header, or Ctrl+K, finds any page. A warning or a failure stays until
+  you dismiss it. An editor no longer sees **Publish** on a draft. The AI providers usage row
+  covers the last 30 days, with a choice of 7, 30 or 90.
+- **The console key and the image name still apply.** Engine 0.68.0 and console 0.34.0 still
+  read `ADMIN_CONSOLE_KEY`, and console 0.34.0 is also published as
+  `ghcr.io/lyeve-labs/lyeve-admin`. Move to `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0
+  notes below say.
+
+```bash
+docker compose pull engine
+docker compose up -d engine
+docker compose pull admin
+docker compose up -d admin
+```
 
 ### Upgrading to engine 0.67.0 and console 0.33.1
 
@@ -914,7 +1012,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.33.1 so far, and
+names it keeps updating. The old name has received every release through 0.34.0 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 
