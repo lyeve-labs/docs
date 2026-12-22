@@ -4,6 +4,18 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.24.0] - 2026-12-22
+
+### Added
+
+- The database user guide shows the warnings engine 0.69.0 logs at start: one when the database user holds rights beyond its own database, and two on MySQL with tenancy on when the user cannot open tenant databases. Each names what it means and the grant that clears it.
+- A page for managed PostgreSQL and MySQL on DigitalOcean, connected as a user made for the engine.
+
+### Changed
+
+- The database user guide no longer asks for MySQL server settings before the first start, because no feature needs them from engine 0.69.0.
+- The pages that say which image to run name engine 0.69.0.
+
 ## [0.23.0] - 2026-12-22
 
 ### Added
