@@ -4,6 +4,23 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.22.0] - 2026-12-22
+
+### Added
+
+- A new deploy page, Create a database user, says why the engine should not connect as the administrator a host creates. It lists the rights the engine needs on PostgreSQL, MySQL and SQL Server, gives the SQL that creates such a user on each, and shows the query that checks what a user holds.
+- The page also lists the MySQL server settings to check before the first start, and the repair when a start ran with the wrong one.
+- New database pages for Aiven, a free managed Postgres that does not sleep, and for Azure SQL, a free SQL Server database.
+- The deploy overview lists the rights each database needs, and the hosts that cannot run LyEve with the reason: CockroachDB, Nile and Prisma Postgres.
+- The production checklist asks for a database user with rights on its own database only.
+
+### Changed
+
+- The Supabase and Neon pages create a user for the engine before they copy the connection string.
+- The Railway, Render and Fly pages tell you to connect as that user, and the Render page says how long its free Postgres lasts.
+- The console and API tabs name engine 0.68.0 and console 0.34.0.
+- The secret scan lists five sample values that the pages show as known, so the history scan passes.
+
 ## [0.21.0] - 2026-12-20
 
 ### Added

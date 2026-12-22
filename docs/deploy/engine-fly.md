@@ -142,6 +142,19 @@ Point `DATABASE_URL` at your database. The engine reads the type from the scheme
 [supported databases](index.md#supported-databases) shows. Use `sslmode=require` for a
 PostgreSQL database outside Fly's private network, or the engine logs a warning on every start.
 
+Connect the engine as a user of its own, not the one the provider created with the
+database. [Create a database user](database-user.md) has the SQL for each database.
+
+Fly Managed Postgres has no free plan. Its users each hold one of three roles: Schema Admin,
+Writer or Reader. The engine creates and changes tables when it starts, and a Writer cannot
+change a table's structure, so the engine needs Schema Admin. The cluster's first user,
+`fly-user`, holds that role too. A user of the engine's own still keeps its password apart
+from the one you sign in with:
+
+1. Open the cluster's **Users** tab in the Fly dashboard.
+2. Create a user for the engine, and give it the Schema Admin role.
+3. Use that user and its password in `DATABASE_URL`.
+
 ## Health checks
 
 The checks in `fly.toml` use `/readyz`. Both listeners serve `/healthz`, `/readyz` and

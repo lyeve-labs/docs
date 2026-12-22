@@ -10,3 +10,11 @@
 # counter. The client picks it to deduplicate a retried write, and it grants
 # nothing. The rule takes the Idempotency-Key header for a key name.
 1b930372fc99473cbf0dc79e5ea76bea46376ad2:docs/tutorial/performance.md:generic-api-key:291
+
+# Sample output from a throwaway instance: two request log ids, a generated
+# webhook secret and a sign-in token shown twice.
+de365ddf7ada43fcd836b00ea7134450d368f1e5:docs/how-to/admin-tokens.md:generic-api-key:204
+de365ddf7ada43fcd836b00ea7134450d368f1e5:docs/how-to/admin-tokens.md:generic-api-key:205
+bc5f6c725a429110a2ab346c9d5e9df93f5eb0df:docs/features/webhooks.md:generic-api-key:720
+a59c052153988f1b323fd407724c8462f4448edb:docs/getting-started/quickstart.md:jwt:168
+a59c052153988f1b323fd407724c8462f4448edb:docs/getting-started/quickstart.md:jwt:221
