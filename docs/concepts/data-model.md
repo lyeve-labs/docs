@@ -603,8 +603,10 @@ written in the same transaction as the entry, and an update that names the field
 links.
 
 `GET /api/v1/content/{type}/{id}/relations/{field}` reads the links. A `PUT` on the same path
-with `{"ids": ["<id>", "<id>"]}` replaces them and answers `204`. A `many_to_many` from a
-content type to itself keeps no links, and a value sent for one answers `422` naming the field.
+with `{"ids": ["<id>", "<id>"]}` replaces them and answers `204`. One write sets at most
+1,000 ids on a `many_to_many` field, counting an id sent twice as two. A list over that
+answers `422` naming the field, and nothing is written. A `many_to_many` from a content type
+to itself keeps no links, and a value sent for one answers `422` naming the field.
 
 Relations behave the same on PostgreSQL, MySQL and SQL Server.
 

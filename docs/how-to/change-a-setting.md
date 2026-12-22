@@ -140,7 +140,7 @@ data lives in the database and the volumes, so nothing is lost.
    docker run -d --name lyeve-engine \
      -e JWT_EXPIRY_SECS=1800 \
      <every other -e, -v and -p option from your first run> \
-     ghcr.io/lyeve-labs/lyeve-core:0.68.0
+     ghcr.io/lyeve-labs/lyeve-core:0.69.0
    ```
 
 Pass the same secret values as before. A new `ENCRYPTION_KEY` makes stored credentials

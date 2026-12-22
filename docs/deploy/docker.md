@@ -32,7 +32,7 @@ Each release publishes three tags per image:
 | `0.68` | To the latest patch of that minor release |
 | `latest` | To every new release |
 
-Tags carry no `v` prefix: release `v0.68.0` is the image tag `0.68.0`. Pin an exact version in
+Tags carry no `v` prefix: release `v0.69.0` is the image tag `0.69.0`. Pin an exact version in
 production and upgrade on purpose.
 
 ### Release candidates
@@ -109,7 +109,7 @@ its tables on first start.
      -v lyeve-state:/var/lib/lyeve \
      -v lyeve-uploads:/app/uploads \
      -p 3001:3001 -p 3002:3002 \
-     ghcr.io/lyeve-labs/lyeve-core:0.68.0
+     ghcr.io/lyeve-labs/lyeve-core:0.69.0
    ```
 
    Docker prints the new container's id. After about 15 seconds, `docker ps` shows the

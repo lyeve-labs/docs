@@ -141,11 +141,12 @@ block has no component. Either one fails your build, not a visitor's page.
 
 The component gets each prop by name, and `lyeve` beside them. `lyeve.preview` is true only in
 the builder's canvas. Mark editable text with `data-lyeve-field` only then, so published pages
-carry no builder marks:
+carry no builder marks. Its value points at the prop, as `/props/` and the prop's name, and the
+builder ignores a mark that names the prop alone:
 
 ```jsx
 export function Hero({ heading, intro, lyeve }) {
-  const field = (name) => (lyeve.preview ? { 'data-lyeve-field': name } : {});
+  const field = (name) => (lyeve.preview ? { 'data-lyeve-field': `/props/${name}` } : {});
   return (
     <section className="hero">
       <h1 {...field('heading')}>{heading}</h1>
