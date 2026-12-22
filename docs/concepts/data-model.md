@@ -245,8 +245,9 @@ field stores them:
 
 An update is read laid over the stored entry, and is checked only when it names either field.
 A save answers `422` for a rule that names a field twice, a relation, or a `json` field as the
-one it reads. It does the same for an empty list of values, and for a value the second field
-could never hold.
+one it reads. It does the same for an empty list of values, and for a value of a type the second
+field cannot hold, such as a word for a `number` field. A value outside the second field's
+`options` saves, and the rule then never applies, so list only the options you mean.
 
 ### Rich text
 
@@ -516,10 +517,11 @@ Add the key to the `post` definition and send the whole definition again to
 </div>
 </div>
 
-Name each field once, spelled as the content type spells it. A `belongs_to` relation counts by
-its key. A save answers `422` for a field the engine owns, a `has_one`, `has_many` or
-`many_to_many` relation, a `json` or `rich_text` field, and a second index over the same fields
-in the same order. It also answers `422`, naming the size, for an index whose entry could pass
+Name each field once, spelled as the content type spells it. Name a `belongs_to` relation by
+its field, such as `author`, and the index keys its key column. Its column name, such as
+`author_id`, is not a field of the type and answers `422`. A save answers `422` for a field the
+engine owns, a `has_one`, `has_many` or `many_to_many` relation, a `json` or `rich_text` field,
+and a second index over the same fields in the same order. It also answers `422`, naming the size, for an index whose entry could pass
 the database's key limit: 3,072 bytes on MySQL, 1,700 on SQL Server and 2,704 on PostgreSQL,
 with a text field counted at 255 characters.
 

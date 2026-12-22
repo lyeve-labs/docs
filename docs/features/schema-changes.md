@@ -340,7 +340,7 @@ A refused save changes nothing. The console's Schema builder sends one of the tw
 
 `PUT /api/admin/schemas/{name}` replaces the definition of a content type that exists. It
 takes `admin` or `super_admin`. It honors `If-Match` as `POST` does, and a request without it
-is read as `If-Match: *`. A content type that does not exist answers `404`, or `412` when the
+replaces whatever version is stored. A content type that does not exist answers `404`, or `412` when the
 request carries `If-Match`. It refuses an invalid definition with `422`, as `POST` does, and
 a body that names another content type than the path answers `422` too. You can send back
 the answer of a `GET` on the same content type as the body: `version` and `deprecations` are
