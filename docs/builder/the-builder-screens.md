@@ -2,7 +2,7 @@
 title: The builder's screens
 description: "Look up every screen of LyEve Builder and what each button, field and prompt on it does, from connecting an engine to History."
 sidebar:
-  order: 10
+  order: 11
 ---
 
 > **Included free** on every install, up to 2 sites and 20 pages per tenant. More sites and pages need a license with the `builder-pro` feature. See [pricing](https://lyeve.com/pricing/).

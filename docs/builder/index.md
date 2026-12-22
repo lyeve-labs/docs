@@ -66,6 +66,9 @@ A page can also show content from your engine and send posts to it:
 sections, blocks and theme changes as drafts. It also shows how an outside agent builds a site
 the same way.
 
+[Add a block of your own](own-blocks.md) covers a block your site's developer draws and
+registers, which the builder then offers beside the kit's blocks.
+
 ## What is free
 
 Every tenant may keep, at no charge:
