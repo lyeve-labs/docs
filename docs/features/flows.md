@@ -258,8 +258,9 @@ A flow has one draft and any number of published versions. Saving changes the
 draft only, so you can edit freely while the published version keeps serving.
 Publishing checks the draft, stores it as a new version and starts the
 trigger. A draft with no nodes cannot be published: the API answers `422` with
-`add at least one node before publishing`. Every version is kept, and rolling
-back republishes an earlier one.
+`add at least one node before publishing`. Every version is kept. Rolling back
+publishes an earlier version again as a new version, and puts its definition
+in the draft.
 
 A test run executes the draft against a payload you give it and returns every
 step with its input, output, timing and error.
@@ -284,6 +285,267 @@ A flow's status tells you whether it runs:
 | `active` | Published. The trigger starts it. |
 | `disabled` | You stopped it. Its versions are kept. |
 | `blocked` | A node type it uses is not available, because the feature that adds it is not running. It runs again on its own when the type returns. |
+
+### Disable, roll back and read a run
+
+Disabling and rolling back need `activate` on the flow. Reading a run needs
+`read`.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open the flow. With no box selected, the **Inspector** lists **Versions**.
+   The live one reads **live**, and each other one has **Roll back**.
+2. To serve an earlier version, choose **Roll back** on its row. It runs at
+   once and asks nothing. The badge then reads **Published** with a new
+   version number, such as **Published v3** after rolling back to v1 from v2.
+3. To stop the flow, choose **Disable flow**, the circle with a line through
+   it in the toolbar. It asks nothing either. The badge reads **Disabled**,
+   and **Run** leaves the toolbar. To start the flow again, choose
+   **Publish** or **Roll back**.
+4. To read a run, open the **Runs** tab below the canvas. Each row shows the
+   run's **Status**, **Trigger**, **Kind** (**Live** or **Test**),
+   **Duration** and **Started** time.
+5. Choose **Open run** on a row, the play button. The run opens on the
+   **Test** tab with one row per step. Choose a step to see its **INPUT**
+   and **OUTPUT**, or its error.
+
+</div>
+<div data-path="api">
+
+Roll back to version 1:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/rollback \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"version": 1}'
+```
+
+The answer is the flow, with `"status": "active"` and a new `version`. Stop
+the flow:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/disable \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is the flow, with `"status": "disabled"`. Publishing again starts
+it as a new version. List the runs, newest first, and read one with its steps:
+
+```bash
+curl "http://localhost:3001/api/admin/flows/$FLOW_ID/runs?limit=5" \
+  -H "Authorization: Bearer $TOKEN"
+
+curl http://localhost:3001/api/admin/flows/runs/$RUN_ID \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Each run carries `status`, `trigger_type`, `is_test`, `version`, `input`,
+`output`, `error` and its times. The single run also carries `steps`.
+
+</div>
+</div>
+
+## Run a flow on a schedule
+
+A **Schedule** trigger starts the flow at set times. You write the times as a
+cron expression of five fields: minute, hour, day of month, month and day of
+week. A sixth field for seconds may lead them. `@hourly`, `@daily`, `@weekly`
+and `@every 15m` work too. The times are read in the time zone you name, or in
+UTC when you name none.
+
+This flow writes a line to its run record at 07:00 on weekdays, Amsterdam
+time. It uses free nodes only.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Flows**, choose **New flow**, enter `Morning digest` in **Name** and
+   choose **Create**. **Slug** fills in as `morning-digest`.
+2. In the **Inspector**, open **Trigger type** and choose **Schedule**.
+   **Schedule** starts as `0 2 * * *` and **Timezone** as `UTC`.
+3. Enter `0 7 * * 1-5` in **Schedule** and `Europe/Amsterdam` in
+   **Timezone**. Below the fields, the Inspector now reads **Runs at 07:00,
+   Monday to Friday.** It also names the next run, such as **Next run: Tue,
+   Dec 22, 2026, 07:00 GMT+1**.
+4. In the **Palette**, under **Output**, choose **Log**. The node appears on
+   the canvas, joined to the trigger.
+5. In **Message**, enter `Morning digest ran for {{ trigger.scheduled_at }}`.
+   Under **Fields**, choose **Remove customer** to drop the example field.
+6. Choose **Save**, then **Publish**. The badge reads **Published v1**.
+
+</div>
+<div data-path="api">
+
+Create the flow with a `trigger.cron` trigger and one `log` node:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/flows \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Morning digest",
+        "slug": "morning-digest",
+        "definition": {
+          "version": 1,
+          "name": "Morning digest",
+          "slug": "morning-digest",
+          "trigger": { "type": "trigger.cron",
+                       "config": { "schedule": "0 7 * * 1-5", "timezone": "Europe/Amsterdam" } },
+          "nodes": [
+            { "id": "log", "type": "log",
+              "config": { "message": "Morning digest ran for {{ trigger.scheduled_at }}" } }
+          ],
+          "edges": []
+        }
+      }'
+```
+
+The answer is `201` with the flow and its `id`. Keep the id in `FLOW_ID` and
+publish it:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/flows/$FLOW_ID/publish \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is the flow, with `"status": "active"`, `"version": 1` and
+`"trigger_type": "trigger.cron"`.
+
+</div>
+</div>
+
+![The editor for Morning digest. The Inspector shows Trigger type Schedule, the expression 0 7 * * 1-5, the time zone Europe/Amsterdam, and the line Runs at 07:00, Monday to Friday, with the next run.](images/features-flows-schedule-trigger.png)
+
+**Read the run.** At each time the schedule names, the flow runs once. Open
+the **Runs** tab below the canvas. A scheduled run reads **Schedule** under
+**Trigger** and **Live** under **Kind**. Choose **Open run** on its row. The
+trigger step's **INPUT** holds `scheduled_at`, the time the run was due, such
+as `"2026-12-21T07:33:00Z"`. The run itself starts a few seconds later. Over
+the API, the run from `GET /api/admin/flows/$FLOW_ID/runs` reads like this,
+shortened:
+
+```json
+{
+  "status": "succeeded",
+  "trigger_type": "trigger.cron",
+  "is_test": false,
+  "input": { "type": "cron", "scheduled_at": "2026-12-21T07:33:00Z" },
+  "duration_ms": 2
+}
+```
+
+:::tip[See a run without waiting]
+Set **Schedule** to `* * * * *` and publish. The flow runs at the start of the
+next minute. Read the run, then roll back to the version before it, as
+[disable, roll back and read a run](#disable-roll-back-and-read-a-run) shows.
+:::
+
+A flow has one run in flight at a time. A time that comes while the last run
+is still going is skipped. **Test** on the editor runs the draft at once,
+on a sample `scheduled_at` in **Trigger** on the **Test** tab.
+
+## Run a flow when an entry changes
+
+An **Event** trigger whose **Kind** is **Content** starts the flow after an
+entry of a content type is created, updated or deleted. The flow runs after
+the change is saved, so it never holds up the person who saved it.
+
+This flow logs the title of each new store notice. It needs a content type
+`store_notice` with a `title` and a `message` field, both text. Create it in
+the [schema builder](../console/schema-builder.md) first, or use a content type of your
+own.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Flows**, choose **New flow**, enter `Store notice log` in **Name**
+   and choose **Create**.
+2. In the **Inspector**, open **Trigger type** and choose **Event**.
+3. **Kind** offers **Content** and **System**. Leave it on **Content**.
+4. In **Content type**, choose **Store notice (store_notice)**. The list holds
+   every content type of the tenant. **Custom value or expression** takes `*`,
+   which means every content type.
+5. In **Event**, keep **after_create**. The other two are **after_update** and
+   **after_delete**.
+6. In the **Palette**, under **Output**, choose **Log**. In **Message**, enter
+   `New store notice: {{ trigger.data.title }}`. Under **Fields**, choose
+   **Remove customer**.
+7. Choose **Save**, then **Publish**. The badge reads **Published v1**.
+
+</div>
+<div data-path="api">
+
+Create the flow with a `trigger.event` trigger. `kind`, `schema` and `event`
+are the console's **Kind**, **Content type** and **Event**:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/flows \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Store notice log",
+        "slug": "store-notice-log",
+        "definition": {
+          "version": 1,
+          "name": "Store notice log",
+          "slug": "store-notice-log",
+          "trigger": { "type": "trigger.event",
+                       "config": { "kind": "content", "schema": "store_notice", "event": "after_create" } },
+          "nodes": [
+            { "id": "log", "type": "log",
+              "config": { "message": "New store notice: {{ trigger.data.title }}" } }
+          ],
+          "edges": []
+        }
+      }'
+```
+
+Keep the `id` from the answer in `FLOW_ID`, and publish the flow as in the
+schedule example above.
+
+</div>
+</div>
+
+![The editor for Store notice log. The Inspector shows Trigger type Event, Kind set to Content, the content type Store notice and the event after_create.](images/features-flows-event-trigger.png)
+
+**Save an entry and read the run.** Open **Content** > **Store notice**,
+choose **New entry**, enter `Holiday opening hours` in **Title** and
+`Open 10:00 to 16:00 on December 24.` in **Message**, and choose **Create**.
+The entry is saved as a draft. Back in the flow, the **Runs** tab lists a new
+run that reads **Event** under **Trigger**. Open it. The trigger step's
+**INPUT** holds the change, and the **Log** step's **OUTPUT** holds the line it
+wrote. Both are shortened here:
+
+```json
+{
+  "kind": "content",
+  "schema": "store_notice",
+  "event": "after_create",
+  "record_id": "4ce7ec5c-8e3a-4d7a-8de4-6120e23e0f22",
+  "data": { "title": "Holiday opening hours", "message": "Open 10:00 to 16:00 on December 24.", "_status": "draft" },
+  "old_data": {}
+}
+```
+
+```json
+{ "logs": [ { "level": "info", "message": "New store notice: Holiday opening hours" } ] }
+```
+
+An entry made over the API starts the flow the same way. `old_data` holds the
+entry before the change on `after_update` and `after_delete`.
+
+- The flow reads the entry as the account that published it. That account's
+  field rules apply to `data`, and a draft reaches the flow only when that
+  account may read drafts. When it may not read the content type at all, the
+  run fails and says why.
+- A change that a flow makes never starts another flow's event trigger, so
+  flows cannot set each other off. Use `flow.call` to chain flows.
+- A `filter` expression on the trigger, such as
+  `trigger.data.title != 'Test'`, decides before each run. When it is false, no
+  run starts and nothing is recorded. The console shows **Filter** for system
+  events. For content events, set it in the definition.
 
 ## Call a flow over HTTP
 
@@ -371,6 +633,80 @@ feature.
 Flows with `auth: public` or `auth: auth` answer on every protocol they list.
 Flows with `auth: admin` answer on none of them. The trigger payload's
 `protocol` field says which one started the run.
+
+## Take a signed webhook into a flow
+
+A **Webhook** trigger starts the flow when another system posts to the flow's
+hook URL. The sender signs each body with a secret you share, so a request
+that anyone else sends is refused before the flow runs. It needs `flow-pro`.
+
+This flow takes a stock update and answers with the SKU it received.
+
+1. Keep the shared secret in a secret variable. Make a long random value, for
+   example with `openssl rand -hex 32`. Open **Flows** > **Variables**, choose
+   **New variable**, enter `stock_hook_secret` in **Key** and the value in
+   **Value**, turn on **Secret** and choose **Create**. Give the sender the
+   same value.
+2. Open **Flows**, choose **New flow**, enter `Stock sync` in **Name** and
+   choose **Create**.
+3. In the **Inspector**, open **Trigger type** and choose **Webhook**. In
+   **Secret**, replace the example with `{{ vars.stock_hook_secret }}`. The
+   flow reads the secret from the variable, so an export never carries it.
+4. Turn on **Require timestamp**. A request must then carry the time it was
+   signed, and one older than five minutes is refused, so a captured request
+   cannot be sent again.
+5. In the **Palette**, under **Output**, choose **Response**. In **Body**,
+   enter `{"received": "{{ trigger.body.sku }}"}`. Under **Headers**, choose
+   **Remove Cache-Control**.
+6. Choose **Save**, then **Publish**.
+7. Select the trigger on the canvas. Under **Endpoints**, **Webhook URL** shows
+   the address, which ends in `/api/v1/flows/hooks/` and the flow's id. Copy
+   it with the button beside it.
+
+Over the API, the trigger is
+`{"type": "trigger.webhook", "config": {"secret": "{{ vars.stock_hook_secret }}", "require_timestamp": true}}`,
+and the hook URL is `/api/v1/flows/hooks/$FLOW_ID`.
+
+**Send a signed request.** The signature is the hex HMAC-SHA256 of the
+timestamp, a period and the raw body, under the shared secret. It goes in
+`X-Flow-Signature`, and the timestamp, in Unix seconds, goes in
+`X-Flow-Timestamp`:
+
+```bash
+SECRET='<the value of stock_hook_secret>'
+HOOK_URL='http://localhost:3002/api/v1/flows/hooks/<flow id>'
+BODY='{"sku":"TSHIRT-RED-M","stock":12}'
+TS=$(date +%s)
+SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$SECRET" | sed 's/^.* //')
+
+curl -X POST "$HOOK_URL" \
+  -H "Content-Type: application/json" \
+  -H "X-Flow-Timestamp: $TS" \
+  -H "X-Flow-Signature: sha256=$SIG" \
+  -d "$BODY"
+```
+
+The flow answers:
+
+```json
+{"received":"TSHIRT-RED-M"}
+```
+
+The **Runs** tab lists the run with **Webhook** under **Trigger**. Its trigger
+input holds the request's `headers` and `body`. The signature and any other
+header that carries a credential are left out.
+
+A request with a missing or wrong signature, with no timestamp, or with a
+timestamp more than five minutes old answers `401`, and no run is recorded:
+
+```json
+{"code":"unauthorized","error":"invalid signature"}
+```
+
+While the flow is disabled, the hook URL answers `404`.
+
+A sender that cannot sign a timestamp signs the raw body alone and sends no
+`X-Flow-Timestamp`. That works only while **Require timestamp** is off.
 
 ## Free and flow-pro
 
@@ -591,15 +927,58 @@ the flow.
 
 ## Get told when a flow fails
 
-When a run fails, the instance publishes a `flow.run_failed` event. Another
-flow can start on it with an event trigger of `kind: system` and that name. The
-`notify-on-failure` [template](../how-to/flow-templates.md) is such a flow: it
-emails the operator.
+When a live run fails, the instance publishes a `flow.run_failed` event.
+Another flow can start on it with an **Event** trigger whose **Kind** is
+**System**. The `notify-on-failure` [template](../how-to/flow-templates.md)
+is such a flow: it emails the operator the flow, the node that stopped it and
+the error. It needs `flow-pro` and an email sender, which
+[email](email.md) sets up.
 
 The event's `schema` is the failed flow's slug, so a subscriber can watch one
 flow or all of them. A run started by `flow.run_failed` never fires it again,
 so a failing alert flow cannot loop, and test runs and canceled runs fire
 nothing.
+
+**Set up the alert.** These steps use the console. The template's definition
+can also be saved over the API, as [flow templates](../how-to/flow-templates.md)
+shows.
+
+1. Open **Flows** > **Variables**, choose **New variable**, enter `ops_email`
+   in **Key** and your address in **Value**, and choose **Create**.
+2. Open **Flows**, choose **New flow**, enter `Flow failure email` in **Name**
+   and choose **Create**.
+3. On the empty canvas, choose **Use a template**. On the **Notify on
+   failure** card, choose **Use**. The card says it needs a variable named
+   `ops_email`. The canvas now holds a note and two nodes, **Compose the
+   message** and **Email the operator**. Nothing is saved yet.
+4. Select the trigger. **Trigger type** reads **Event**, **Kind** reads
+   **System** and **Name** reads `flow.run_failed`. To watch one flow only,
+   choose its slug in **Scope (content type or publisher key)**. **Filter**
+   takes an expression that must be true for the run to start, such as
+   `trigger.data.trigger_type == 'trigger.cron'`.
+5. Choose **Save**, then **Publish**.
+
+**Make a flow fail and read the alert.**
+
+1. Create a flow named `Price check`. Set **Trigger type** to **Manual**.
+2. In the **Palette**, under **Control**, choose **Fail**. In **Message**,
+   enter `The price list is empty`.
+3. Choose **Save**, then **Publish**, then **Run**. The console asks **Run the
+   published flow?** Choose **Run**.
+
+The run of **Price check** reads **Failed**, with **Run failed at Fail
+(control_fail).** A moment later, **Flow failure email** lists a run on its
+**Runs** tab with **Event** under **Trigger**. Open it:
+
+- The trigger step's **INPUT** holds `"name": "flow.run_failed"`,
+  `"schema": "price-check"`, and under `data` the failed flow's name, slug,
+  version, run id, node and error.
+- **Compose the message** holds the email, such as the subject
+  `Flow Price check failed at control_fail` and a text that names the node,
+  the error `The price list is empty`, the run id and the times.
+- **Email the operator** sends it to `ops_email`. On an instance with no email
+  sender, this step fails with `send email: email: no mail transport
+  configured`, and the alert's own failure starts no other alert.
 
 <details>
 <summary>Fields of the flow.run_failed event</summary>

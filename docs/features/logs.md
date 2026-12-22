@@ -63,7 +63,7 @@ Who reads which records:
 A super admin's own requests log under no tenant, because they can act on any
 tenant. No tenant admin sees them.
 
-In the console, logs are under **Insight > Logs**:
+In the console, logs are under **Insight** > **Logs**:
 
 - **Volume and levels** shows three figures: **Volume (24h)**, the
   **Default level** and the **Sinks**. A sink is a place records are sent.
@@ -76,10 +76,10 @@ In the console, logs are under **Insight > Logs**:
 
 ![The Logs page with Volume and levels at the top, and Entries searched for slow, listing three WARN entries that read slow request detected.](images/logs.png)
 
-The live log is under **Insight > Observability**, on the **Live log tail**
+The live log is under **Insight** > **Observability**, on the **Live log tail**
 tab. The console shows the levels and the sinks but cannot change them on
-v0.33.1. Changing levels, shipping records and setting retention go through
-the API.
+console 0.34.0. Changing levels, shipping records and setting retention go
+through the API.
 
 ## Try it
 
@@ -113,7 +113,7 @@ a second to be stored.
 <div class="paths">
 <div data-path="console">
 
-Open **Insight > Logs**. Under **Entries**, type `try-logs-1` in the search
+Open **Insight** > **Logs**. Under **Entries**, type `try-logs-1` in the search
 box. The list updates as you type, with no button to press. An **INFO**
 entry reads `request`. Each time you repeat step 1 adds one more entry.
 
@@ -169,7 +169,7 @@ The fields mean:
 </div>
 
 **3. Turn on debug output for your tenant.** The console cannot change a level
-on v0.33.1, so this step is an API call. `default` in the path is the tenant:
+on console 0.34.0, so this step is an API call. `default` in the path is the tenant:
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/logging/levels/tenant/default \
@@ -187,14 +187,31 @@ curl -X PUT http://localhost:3001/api/admin/logging/levels/tenant/default \
 <div class="paths">
 <div data-path="console">
 
-1. Open **Insight > Observability** and choose the **Live log tail** tab. The
-   badge beside the heading reads **Connected**.
-2. Choose **DEBUG** in the level picker. It sets the lowest level shown.
-3. To narrow the list, type a word in **Keyword** and press Enter.
+1. Open **Insight** > **Observability** and choose the **Live log tail** tab.
+   The badge beside the heading reads **Connected**.
+2. Choose **DEBUG** in the level picker. It sets the lowest level shown, so
+   **WARN** shows warnings and errors.
+3. To narrow the list, type a word in **Keyword** and press Enter. The word
+   also applies on its own once you stop typing.
 
-New lines appear at the top as they are written. **Pause** holds the list
-still. Choose it again to resume, and the lines that arrived meanwhile join
-the list. **Clear** empties the list.
+The tab shows only lines written while it is open, so it starts empty with
+**Waiting for log entries**. New lines appear at the top as they are written,
+and the count beside the badge reads **4 entries** after four lines. The list
+keeps the newest 200. A new level or keyword reconnects and empties the list.
+
+![The Live log tail tab, Connected, with WARN chosen in the level picker and four WARN entries that read waf: request blocked.](images/features-logs-live-tail.png)
+
+**Pause** holds the list still. Choose it again to resume, and the lines that
+arrived meanwhile join the list. **Clear** empties the list.
+
+The badge says where the connection stands:
+
+- **Connected**: the stream is open and lines arrive.
+- **Connecting**: the stream is opening, or it dropped and the browser is
+  opening it again on its own.
+- **Refused**: the engine answered the stream with an error instead of
+  opening it. A warning reads **Could not connect to the live log tail**. The
+  console does not retry on its own, so choose **Try again** to reconnect.
 
 </div>
 <div data-path="api">
@@ -443,6 +460,8 @@ its window. A super admin sets every rule at once with
 | Field | Meaning |
 |---|---|
 | `id` | Names the rule. A rule keeps it across writes, and one sent without it gets one. |
+| `source` | What the rule counts: `log` for log entries, the default, or `event` for an event's counts, as described below the table. |
+| `event`, `schema` | For an event rule, the event counted and, optionally, one content type. |
 | `level` | The level counted. Empty counts every level. |
 | `tenant_id`, `plugin` | Count only that tenant's or that feature's entries. A rule with no tenant counts every tenant. |
 | `max_count` | How many entries within `window` fire the rule. |
@@ -451,13 +470,32 @@ its window. A super admin sets every rule at once with
 | `channels` | Where the alert goes: email on every install, and Slack, Discord, PagerDuty or a signed webhook with `alerts-pro`. See [Alerts](alerts.md#alert-on-log-volume). |
 | `cooldown` | The shortest time between two alerts from one rule. |
 
+An event rule counts an event instead of log entries. The one event it can
+count is `content.validation_refused`, the number of content writes a
+validation rule refused, which arrives once a minute for each tenant and
+content type. Set `source` to `event`, `event` to
+`content.validation_refused`, and `schema` to watch one content type only:
+
+```json
+{ "id": "refused-writes", "source": "event", "event": "content.validation_refused", "schema": "post",
+  "max_count": 50, "window": "1h", "enabled": true, "channels": { "email": ["ops@example.com"] } }
+```
+
+An event rule names no `level` or `plugin`, and its `window` is at most `24h`.
+It fires for each tenant whose sum over the window passes `max_count`, with a
+cooldown for each tenant. One check alerts for at most 20 tenants of one rule,
+the highest sums first. One more alert says how many other tenants passed the
+limit. A write that sends no `source`, `event` or `schema` keeps what the
+stored rule with the same `id` counts. Send `"source": "log"` to turn an event
+rule back into a log rule.
+
 To add one rule that emails your team when more than 500 errors arrive in five
 minutes, as a super admin:
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Insight > Logs** and choose **Volume alerts**. A fresh install lists
+1. Open **Insight** > **Logs** and choose **Volume alerts**. A fresh install lists
    two rules: **ERROR entries** past `100 in 5m`, **On**, and **All entries**
    past `10,000 in 1h`, **Off**.
 2. Choose **New rule**. A drawer opens.
@@ -490,6 +528,108 @@ The answer is `201` with the rule:
 
 `id` is the new rule's id, which the routes below take. `licensed` says
 whether this install may add Slack, Discord, PagerDuty and webhook channels.
+
+</div>
+</div>
+
+![Volume alerts listing three rules: ERROR entries 100 in 5m On, All entries 10,000 in 1h Off, and ERROR entries 500 in 5m On with 1 email, above the Cooldown card set to 10m.](images/features-logs-volume-alerts.png)
+
+Each row shows what the rule watches, the ceiling and window under **Fires
+past**, its **Status** and its **Channels**. A super admin also sees a pencil
+and a trash button in each row. A tenant admin sees no buttons, and the page
+says only a super admin can change the rules.
+
+A rule with a new **HTTPS webhook URL** gets a signing secret when you save
+it. A **Webhook signing secret** dialog shows it once, with a copy button,
+so copy it to the receiver before you choose **Close**.
+
+### Change, pause or delete a rule
+
+A super admin changes one rule at a time, and the other rules stay as they
+are. To raise the ceiling of the rule above and pause it:
+
+<div class="paths">
+<div data-path="console">
+
+1. On **Volume alerts**, choose the pencil in the rule's row. The **Edit
+   rule** drawer opens with the rule's values.
+2. Enter `1000` in **Ceiling**.
+3. Turn off **On**. The rule stays, and it is no longer checked.
+4. Choose **Save**.
+
+The row now reads `1,000 in 5m` with **Off** under **Status**. To resume the
+rule, edit it again, turn on **On** and choose **Save**.
+
+To delete the rule, choose the trash button in its row. A dialog asks
+**Delete the rule on error entries?** and says the rule's channels are
+deleted with it. Choose **Delete**, and the row leaves the list. A delete
+cannot be undone.
+
+</div>
+<div data-path="api">
+
+Send the whole rule to its own route. `enabled` set to `false` pauses it:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/logging/alerts/$RULE_ID \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"level": "ERROR", "max_count": 1000, "window": "5m", "enabled": false, "channels": {"email": ["ops@example.com"]}}'
+```
+
+`RULE_ID` holds the `id` the create step returned. The answer is the saved
+rule:
+
+```json
+{"id":"ff71087a-35d8-...","level":"ERROR","max_count":1000,"window":"5m","enabled":false,"channels":{"email":["ops@example.com"]},"licensed":true}
+```
+
+The `id` is shortened here. To delete the rule, send
+`DELETE /api/admin/logging/alerts/$RULE_ID`. The answer is `204` with no
+body.
+
+</div>
+</div>
+
+### Set the cooldown
+
+The cooldown is the shortest time between two alerts from one rule. It
+holds for every rule, and it is `10m` on a fresh install. With no cooldown, a
+rule alerts on every check while it is over its ceiling.
+
+<div class="paths">
+<div data-path="console">
+
+1. On **Volume alerts**, find the **Cooldown** card below the rules. Only a
+   super admin sees it.
+2. Enter `15m` in **Quiet time after a rule fires**. Write a whole number
+   followed by `m`, `h` or `d`.
+3. Choose **Save**.
+
+Reload the page, and the field reads `15m`. A value such as `15x` is refused
+with **Enter the cooldown as a whole number followed by m, h or d, such as
+10m.**
+
+</div>
+<div data-path="api">
+
+`PUT /api/admin/logging/alerts` replaces every rule and the cooldown at once.
+So read the rules first, and send them back unchanged with the new
+cooldown:
+
+```bash
+curl -s http://localhost:3001/api/admin/logging/alerts \
+  -H "Authorization: Bearer $TOKEN" \
+  | jq '{thresholds, cooldown: "15m"}' > alerts.json
+
+curl -X PUT http://localhost:3001/api/admin/logging/alerts \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @alerts.json
+```
+
+The answer is the whole document, and it ends with
+`"cooldown":"15m","licensed":true`.
 
 </div>
 </div>

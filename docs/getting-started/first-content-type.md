@@ -150,10 +150,6 @@ A preview lists the SQL statements that applying the change would run, without r
 2. Read the statements. Under each one, **Down SQL** shows the SQL that undoes it.
 3. Choose **Close**.
 
-In this release, **Preview DDL** on a content type that is already saved, such as Post, shows
-`invalid JSON: decode JSON: json: unknown field "version"` instead of the statements. Saving
-still works. To read the statements, use the Engine API path of this step.
-
 </div>
 <div data-path="api">
 

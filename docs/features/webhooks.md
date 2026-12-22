@@ -288,7 +288,7 @@ Without a payload template, the body is a JSON envelope. This is the body an
 
 | Key | What it holds |
 |---|---|
-| `event` | `after_create`, `after_update` or `after_delete`, or `test` for a test delivery. |
+| `event` | `after_create`, `after_update` or `after_delete`, or `test` for a test delivery. A webhook that subscribes to a [content type event](#content-type-events) gets that event's name. |
 | `schema` | The content type's name. |
 | `data` | The entry as it is now. On `after_delete`, the entry as it was. |
 | `old_data` | Every value the entry had before the change. Sent on `after_update` only. |
@@ -349,6 +349,27 @@ afterward. At most 3 redirects are followed. A delivery can arrive more than
 once, so deduplicate on a stable key, such as `data.id` with `event` and
 `timestamp`.
 
+### Content type events
+
+A webhook can also subscribe to what happens to a content type's definition:
+
+| Event | Sent when |
+|---|---|
+| `schema.created` | A content type is created. |
+| `schema.updated` | A save changes a content type's definition. |
+| `schema.renamed` | A content type is renamed. |
+| `schema.deleted` | A content type is deleted. |
+| `schema.drop_queued` | A save removes fields, and dropping their values waits for a migration. |
+| `schema.drop_applied` | The migration drops those values. |
+| `schema.retype_refused` | A save that changes a field's type is refused. |
+| `content.validation_refused` | Content writes were refused by a validation rule. Sent once a minute for each content type, with the count. |
+
+These deliveries use the same envelope. `schema` is the content type's name,
+so `schemas` filters them like content events. `data` carries the type's
+`name` and other names, such as a version or the affected fields. It never
+carries a value. `content.validation_refused` sends `schema`, `count` and
+`window`, the length of the counted period in seconds.
+
 ## Webhook fields
 
 `POST /api/admin/webhooks` creates a webhook. `PUT /api/admin/webhooks/{id}`
@@ -362,7 +383,7 @@ with `400` and `invalid JSON`.
 |---|---|---|
 | `name` | A label. | required |
 | `url` | Starts with `http://` or `https://`. The host must resolve to a public address. This is checked on save and again before every send. | required |
-| `events` | Any of `after_create`, `after_update` and `after_delete`. Any other name is refused. A webhook with no events never fires. | none |
+| `events` | Any of `after_create`, `after_update` and `after_delete`, and the [content type events](#content-type-events). Any other name is refused. A webhook with no events never fires. | none |
 | `schemas` | Content types to fire for. Left empty, the webhook also fires when a content type itself changes. That delivery has `"schema": "sys_schemas"`, and `data` holds the type's `name` and an `action`. A deleted type sends `after_delete`, and every other change sends `after_create`. | every content type |
 | `secret` | Signing secret, at least 16 characters. Encrypted at rest and never returned. | none, so requests are unsigned |
 | `enabled` | Whether it fires. | `true` |
@@ -671,6 +692,14 @@ webhook whose deliveries all succeed stays healthy.
 
 </details>
 
+The history keeps every delivery until its webhook is deleted. To delete old
+deliveries on a schedule, set `WEBHOOK_DELIVERY_RETENTION_DAYS` to the number
+of days to keep. The instance then deletes older deliveries at start and every
+hour after, for every tenant. A failed delivery that still has retries to come
+is never deleted, whatever its age, because a retry sends its payload again.
+Unset, `0`, a negative value or a value that is not a number keeps every
+delivery.
+
 ## Get told when a delivery fails
 
 When a delivery moves to the dead-letter queue, the instance publishes a
@@ -845,6 +874,7 @@ because it sends a payload of your own outside the instance. See
 |---|---|---|
 | `WEBHOOK_ALLOWED_PRIVATE_NETWORKS` | Comma-separated CIDR ranges or addresses that webhooks may reach although they are private, such as an internal event sink. Checked on save and on every send. | none |
 | `ENCRYPTION_KEY` | Encrypts signing secrets at rest, with the other stored credentials. At least 32 characters, and different from `JWT_SECRET`. | required |
+| `WEBHOOK_DELIVERY_RETENTION_DAYS` | Days of delivery history to keep. Older deliveries are deleted at start and then every hour, except a failed one with retries still to come. Zero, a negative number or a value that is not a number keeps every delivery. See [Read the history](#read-the-history). | keep every delivery |
 
 If you set `LYEVE_PLUGINS` to choose which features start, include `webhook`.
 See [Licensing and tiers](../concepts/licensing-and-tiers.md).

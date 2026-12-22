@@ -288,11 +288,75 @@ In `csv`, the entry columns are `slug`, `title`, `status`, `published_at`, `crea
 column, such as `title`, replaces that column. Numbers and booleans are written as they are,
 and nested values as JSON. Text a spreadsheet would run as a formula gets a leading `'`.
 
-A template sees `.Schema`, `.Slug`, `.Title`, `.Body`, `.Meta`, `.Status`, `.PublishedAt`,
-`.CreatedAt` and `.UpdatedAt` for each entry.
+A `template` export is walked in [Write a custom template](#write-a-custom-template).
 
 [Bulk import](bulk-import.md) reads `json`, `ndjson`, `yaml` and `csv` exports back as they
 are, one content type at a time.
+
+## Write a custom template
+
+The **Custom template** format renders a Go `text/template` you write, once for each entry.
+The file holds one rendering per entry, each followed by a line break. This one writes a line
+per entry with its slug, title, status and last update.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Insight > Data export** and choose **New export**.
+2. Enter `posts-list` in **Name**, and pick `post` in **Content types**.
+3. Under **Format**, pick **Custom template**. A **Template** field opens below it, and its
+   hint lists the values a template can read.
+4. In **Template**, enter `{{.Slug}}: {{.Title}} ({{.Status}}, updated {{.UpdatedAt}})`.
+5. Choose **Start**.
+
+When the export finishes, download it from its row. The browser saves `posts-list.txt`.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X POST http://localhost:3001/api/admin/data-export/start \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "posts-list", "format": "template",
+       "template": "{{.Slug}}: {{.Title}} ({{.Status}}, updated {{.UpdatedAt}})",
+       "filter": {"schemas": ["post"]}}'
+```
+
+The answer is `202 Accepted` with the job, as in [Try it](#try-it). Once the job completes, its
+download answers `posts-list.txt` as `text/plain`.
+
+</div>
+</div>
+
+The file holds a line per entry, newest update first:
+
+```text
+our-style-guide-version-two: Our style guide, version two (draft, updated 2026-12-21T00:30:14Z)
+writing-for-skimmers: Writing for skimmers (published, updated 2026-12-21T00:30:14Z)
+```
+
+What a template can use:
+
+- **Values.** `.Schema`, `.Slug`, `.Title`, `.Status`, `.PublishedAt`, `.CreatedAt`,
+  `.UpdatedAt`, `.Body` and `.Meta`. Every value is text. Times are RFC 3339, and
+  `.PublishedAt` is empty for an entry that was never published.
+- **Fields.** `.Body` holds all of the entry's fields as one piece of JSON text, and `.Meta`
+  holds its meta the same way. A template prints them whole. It cannot pick one field out.
+- **Functions.** `upper`, `lower`, `title`, `trim`, `printf`, `print`, `println`, `html`,
+  `js`, `urlquery` and `toJSON`, beside the built-in `if`, `with`, `eq` and the other
+  comparisons. `{{upper .Title}} {{if .PublishedAt}}live{{end}}` writes
+  `WRITING FOR SKIMMERS live` for a published entry, and the title in capitals alone for a
+  draft.
+- **Refused.** `range`, `template` and `block` are refused when the export starts, with
+  `range is not supported in an export template` or
+  `template and block are not supported in an export template`. The console shows the same
+  sentence in the drawer.
+- **A wrong name.** A template that names a value the list above lacks, such as `.Author`,
+  starts and then fails. Its row shows `failed` and the error
+  `template execute: ... can't evaluate field Author`.
+- **Size.** One template export builds at most 128 MiB. A larger one fails with
+  `export too large: a template export may build at most 128 MiB`.
 
 ## Options
 
@@ -312,6 +376,7 @@ These fields go in the body of `POST /api/admin/data-export/start`, and in a sch
 | `filter.order_by` | `updated_at`, `created_at` or `title`. | `updated_at` |
 | `filter.order_asc` | `true` puts the oldest, or A to Z, first. | `false` |
 | `filter.limit` | Most entries in the file. `0` means 10,000. | `0` |
+| `template` | Required for the `template` format. The Go `text/template` to render, up to 65,535 characters. | none |
 | `include_schemas` | Add each content type's definition. For `json` and `yaml` it goes inside the document. Otherwise it is a `schemas.json` file beside the data, which makes the download a ZIP. | `false` |
 | `include_media` | Bundle the media files the entries reference. The download becomes a ZIP. One media file may be up to 5 GiB. | `false` |
 | `flatten_json` | Write a nested CSV value as `key=value; key=value` in its cell instead of JSON. | `false` |
@@ -329,6 +394,29 @@ opaque id instead.
 
 ## Follow, download and cancel an export
 
+An export runs in the background. Its row in **Exports** shows how far it got, and a search
+finds an older one again.
+
+![The Data export page while records-yaml runs. Its row shows the status running, the stage Reading entries, a progress bar and a cancel button in Actions. Below it, finished YAML exports show the 10,000 entry warning, and an earlier one reads Canceled while writing entries.](images/features-data-export-running.png)
+
+**Follow an export.**
+
+<div class="paths">
+<div data-path="console">
+
+While an export runs, its **Status** cell shows `running`, the step it is on and a progress
+bar. The steps read **Waiting to start**, **Reading entries**,
+**Writing 2,000 of 10,000 entries**, **Packing the files into a zip** and
+**Storing the file**. Above the table, **One export is running.** says the list updates until
+every export finishes. The page reads it again every two seconds.
+
+A finished export shows **Finished**. A failed or canceled one names the step it stopped at,
+such as **Canceled while writing entries**. A failed one also shows its error in red. The
+tiles above the table count **Exports**, **Running** and **Failed**.
+
+</div>
+<div data-path="api">
+
 `GET /api/admin/data-export/jobs/{id}` answers the job with its progress:
 
 - `status` is `pending`, `running`, `completed`, `failed` or `canceled`.
@@ -338,10 +426,45 @@ opaque id instead.
 - `rows_written` and `file_size` describe the finished file.
 - `error` says why a job failed.
 
-Once `status` is `completed`, `download_url` is the download route,
-`GET /api/admin/data-export/jobs/{id}/download`. It answers the file as an attachment named
-after the job. The content type matches the format, such as `text/csv`. Each download writes
-the audit entry `data_export.job.download`, which names the account and the job.
+</div>
+</div>
+
+**Find an old export.**
+
+<div class="paths">
+<div data-path="console">
+
+1. Type part of a name or a format in **Search exports**, the field that reads
+   **Name or format**. The list keeps the exports whose name or format holds the text, in any
+   case.
+2. Choose a status chip to narrow the list: **All**, **Pending**, **Running**,
+   **Completed**, **Failed** or **Canceled**. A chip keeps the search.
+
+The search and the status go into the page address, so a reload or a shared link keeps them.
+When nothing matches, the page says **No exports match these filters**, and
+**Clear filters** brings back the full list. The pager under the table moves through the
+exports 50 at a time, newest first.
+
+</div>
+<div data-path="api">
+
+```bash
+curl "http://localhost:3001/api/admin/data-export/jobs?q=posts&status=completed" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `{"jobs", "total", "count"}`, newest first. `q` keeps the jobs whose name or
+format holds the text, in any case. `status` takes one of the five statuses. Another value
+answers `400` with `status must be pending, running, completed, failed or canceled`.
+
+</div>
+</div>
+
+**Download a finished export.** Once `status` is `completed`, `download_url` is the download
+route, `GET /api/admin/data-export/jobs/{id}/download`. In the console it is the download
+button in the row. It answers the file as an attachment named after the job. The content type
+matches the format, such as `text/csv`. Each download writes the audit entry
+`data_export.job.download`, which names the account and the job.
 
 An export sent to S3 downloads the same way. The instance reads the object from the bucket
 with its own credentials and answers the file, so the browser or `curl` needs no S3 access.
@@ -352,7 +475,54 @@ downloads only while its object is still the one it wrote. Once a later export t
 key writes over it, the download answers `410`. An S3 export that finished before your
 instance ran this release answers `410` too. Run the export again to download it.
 
-`POST /api/admin/data-export/jobs/{id}/cancel` stops a job that is still running.
+**Cancel an export.** Most exports finish within seconds, so a small one is often done
+before you can cancel it. Cancel works on an export that is `pending` or `running`.
+
+<div class="paths">
+<div data-path="console">
+
+In the export's **Actions** column, choose the cancel button. Its label is
+**Cancel** and the export's name, such as **Cancel posts-csv**. The button shows only while
+the export is pending or running, and no dialog asks first.
+
+The page says **Export canceled. No file was created.** The row shows `canceled` and the
+step it stopped at, and it has no download button.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X POST http://localhost:3001/api/admin/data-export/jobs/$JOB/cancel \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `200` with `{"status": "canceled"}`. A cancel that reaches a job that already
+finished answers `409` with `job already in terminal state: <status>`. A download of a
+canceled job answers `409` with `export not yet completed (status: canceled)`.
+
+</div>
+</div>
+
+## Limits
+
+**An export holds at most 10,000 entries.** With no `filter.limit`, an export stops at
+10,000 entries. Entries are read newest update first, so the file keeps the 10,000 most
+recently updated ones. **Format** in the console says so in its hint:
+**An export includes at most 10,000 entries. To export more, split it by content type or status.**
+
+An export can stop at that limit when it names none. Its row then shows a warning under
+**Entries**: **This export reached the 10,000 entry limit, so entries past it are not in the file.** The
+count cannot say whether more entries matched. To export them all, run one export per content
+type or status in the console. With the Admin API, you can also set `filter.limit` above
+10,000, such as `"limit": 20000`, and the export holds up to that many.
+
+**At most three exports run at once.** `DATA_EXPORT_MAX_CONCURRENT` sets the number, and its default
+is `3` (see [Settings](#settings)). With several replicas, each one runs up to that many. A
+start while every slot is taken creates no job. The
+console keeps **New export** open and says
+**Too many exports are running. Wait for one to finish, then start this one.** The Admin API
+answers `503` with `too many concurrent exports running, try again later`. Choose **Start**
+again once a running export finishes.
 
 ## Schedules
 
@@ -448,6 +618,7 @@ while the instance runs makes them answer `402` `payment_required`.
 | `400` | `invalid JSON body` | The body is not JSON. |
 | `400` | `format must be json, ndjson, yaml, csv, markdown, hugo, or template` | The format is missing or unknown. |
 | `400` | `template is required for format=template` | The template format came without a template. |
+| `400` | `range is not supported in an export template`, `template and block are not supported in an export template` | The template uses an action exports refuse. |
 | `400` | `filter.schemas names a content type this tenant does not define: <name>` | A content type name is wrong. |
 | `400` | `S3 exports are not configured: ...` | `DATA_EXPORT_S3_ALLOWED_BUCKETS` is empty. |
 | `400` | `S3 bucket is not a valid bucket name` | The bucket name breaks S3's naming rules. |

@@ -345,28 +345,18 @@ the site that collected the post. Any other key gets the `404` an unknown ticket
 form comes back empty. That includes a key bound to another site or to no site. A site has one
 server key, and a key serves one site. An admin or a super admin binds it.
 
-<div class="paths">
-<div data-path="console">
+On console 0.34.0, **Create server key** on the **Server keys** card under **Settings** >
+**Builder connections** makes a key with no role. The engine refuses a key with no role when
+the server reads the site's pages, so create and bind the key with the API.
 
-1. Open **Settings**, choose **Builder connections**, then the **Builder settings** tab.
-2. On the **Server keys** card, choose the site under **Site**.
-3. Choose **Create server key**, then confirm with **Create server key**. The console makes an
-   API key that reads the site's pages and its refused posts, and binds it to the site.
-4. Copy the key from the **Server key** field with **Copy key**. The console shows it only once.
-5. Set it as `LYEVE_API_KEY` where the site's server runs and where it builds, then deploy.
-6. Delete the site's earlier server key on the **API keys** page. It keeps working until you
-   delete it, so delete it after the deploy.
-
-</div>
-<div data-path="api">
-
-Create an API key with the scopes a server that draws pages on request reads:
+Create an API key with the `editor` role and the scopes a server that draws pages on request
+reads:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "Server key: my site", "roles": [], "scopes": ["content.lyeve_builder_sites:read", "content.lyeve_builder_pages:read", "content.lyeve_builder_sections:read", "content.lyeve_builder_themes:read", "builder.form_refusals:read", "builder.sheet:read"]}'
+  -d '{"name": "Server key: my site", "roles": ["editor"], "scopes": ["content.lyeve_builder_sites:read", "content.lyeve_builder_pages:read", "content.lyeve_builder_sections:read", "content.lyeve_builder_themes:read", "builder.form_refusals:read", "builder.sheet:read"]}'
 ```
 
 The answer is `201`. These are the fields this step uses:
@@ -402,9 +392,6 @@ key](../features/api-keys.md#manage-keys).
 
 A key the site already sets as `LYEVE_API_KEY` can be bound instead of a new one, when it holds
 `builder.form_refusals:read`. The site then needs no new deploy.
-
-</div>
-</div>
 
 Unless the site's server sets `LYEVE_FORM_SIGNING_KEY`, the builder's Astro starter signs its
 forms with a key drawn from `LYEVE_API_KEY`. Deploying a new server key then also replaces the

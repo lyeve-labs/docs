@@ -46,6 +46,8 @@ A queued change waits until a super admin applies it, and the data stays until t
 |---|---|
 | Add a field | Applied at once. Existing entries have no value for it. |
 | Turn `required`, `unique` or `indexed` on or off | Applied at once. |
+| Change `options`, `source`, `read_only`, `fields` or `repeatable` | Applied at once. No database statement runs, and the next write is checked against the new definition. |
+| Add or remove an index in `indexes` | Applied at once. A removed index is dropped once no tenant's content type of that name declares it. |
 | Change a field's type | Applied at once when every stored value converts exactly. Otherwise refused, as described below. |
 | Make a field `rich_text` | Applied at once. Values the field already holds are cleaned in the background. |
 | Remove a field, or turn off `with_soft_delete` or `with_draft_publish` | Queued. |
@@ -147,10 +149,23 @@ of the definition, and it changes with every save.
 
 **2. Preview a change that adds `pinned` and drops `color`.** Nothing changes yet.
 
-On console 0.33.1, **Preview DDL** cannot preview a content type that is already saved. The
-dialog shows `invalid JSON: decode JSON: json: unknown field "version"` instead of the
-statements. A save that removes or renames a field stops at the same message. This step and
-the next one use the Engine API.
+<div class="paths">
+<div data-path="console">
+
+1. In **Schema builder**, choose **Note** in the content type list.
+2. Choose **Add field**, enter `pinned` as its name, and pick `boolean` as its type.
+3. Remove `color` with the remove button at the end of its row. The toolbar reads
+   **Unsaved changes**.
+4. Choose **Preview DDL** in the toolbar.
+
+The **Preview DDL** dialog lists two statements, each with its SQL. The first is
+**add column _note.pinned**, and **Down SQL** shows the statement that undoes it. The second
+is **drop column _note.color**, marked **Queued**. It says the statement drops data, so
+saving queues it and it runs only when a super admin applies it from **History**. The SQL is
+written for your database. Choose **Close**.
+
+</div>
+<div data-path="api">
 
 Send the definition you want, without the `name`:
 
@@ -183,7 +198,26 @@ Each statement has its `sql` and a `down_sql` that undoes it. `"destructive": tr
 statement the save queues instead of running. The SQL is written for your database,
 PostgreSQL here.
 
-**3. Save the change.** Send the same definition with its name:
+</div>
+</div>
+
+**3. Save the change.**
+
+<div class="paths">
+<div data-path="console">
+
+1. Choose **Save** in the toolbar. A dialog asks you to confirm, under the title
+   **This save changes columns that hold data**. It says how many rows `note` holds and
+   lists the same two statements. It also says the `color` column and its data stay in the
+   table until the queued change is applied from **History**.
+2. Choose **Save** in the dialog.
+
+The toolbar reads **Saved**, and the top bar shows **1 pending migration**.
+
+</div>
+<div data-path="api">
+
+Send the same definition with its name:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/schemas \
@@ -196,14 +230,16 @@ The answer is `200` with the stored definition. It lists `pinned` and no `color`
 carries a new `version`. The `pinned` column exists now. The `color` column and its values are still
 stored.
 
+</div>
+</div>
+
 **4. See what is queued.**
 
 <div class="paths">
 <div data-path="console">
 
-1. Reload **Schema builder**. The top bar now shows **1 pending migration**.
-2. Choose **Note** in the content type list.
-3. Choose the **History** tab above the definition. Only a super admin sees it.
+1. Keep **Note** open. The top bar shows **1 pending migration**.
+2. Choose the **History** tab above the definition. Only a super admin sees it.
 
 The tab lists the statements run on the table, newest first. Above them, **1 queued change**
 says the columns and their data stay until you apply them, beside an **Apply** button. The
@@ -285,8 +321,41 @@ Two routes answer the statements a definition would run, and change nothing:
 
 Each statement has a `description`, its `sql`, and a `down_sql` that undoes it where that is
 possible. The name in the path wins over a name in the body. A name that has no content type
-yet answers the statements that would create its table. Send the definition alone: a
-body that carries the `version` a read answered is refused with `400`.
+yet answers the statements that would create its table. The body may be what a read
+answered, with its `version` and `deprecations`, which the preview ignores.
+
+## Check a definition before you save it
+
+`GET /api/admin/schemas/json-schema` answers the JSON Schema (draft 2020-12) of the body a save
+takes, and needs the `admin` role. It lists every key of a content type and of a field, with
+the field types, relation types, rich text formats and rule names a save accepts. Each object
+in it refuses a key it does not declare, as a save does. Point an editor or a script at it to
+check a definition before you send it.
+
+A body with a key a definition does not take answers `400` with the code
+`VALIDATION_UNKNOWN_FIELD`. The message names where the key sits, such as
+`request body carries a key that is not recognized: "fields[2].requird"`. A save, an update,
+a preview and both renames answer it the same way.
+
+A save, an update or a preview that refuses a field, an index or a cross-field rule answers
+`422` with the code `SCHEMA_DEFINITION_INVALID`. Its `params` say where, so a client can point
+at the control without reading the message:
+
+| Param | Holds |
+|---|---|
+| `field` | The field's path, such as `size`, or `lines.sku` for a field inside a `json` field. Absent for an index or a cross-field rule. |
+| `key` | The definition key refused, such as `options`, `source`, `read_only`, `fields`, `repeatable`, `default`, `field_type`, `validation`, `indexes` or `cross_field_validation`. |
+| `index` | The position in `indexes`, when `key` is `indexes`. |
+
+```json
+{
+  "error": "invalid content type: field \"size\": validation error: option \"s\" is listed twice",
+  "code": "SCHEMA_DEFINITION_INVALID",
+  "params": { "field": "size", "key": "options" }
+}
+```
+
+The answer also carries a `request_id`.
 
 ## Save a change
 
@@ -304,18 +373,34 @@ Send one of two headers to make it refuse instead:
 A refused save changes nothing. The console's Schema builder sends one of the two on every save.
 
 `PUT /api/admin/schemas/{name}` replaces the definition of a content type that exists. It
-answers `404` for one that does not. It takes `super_admin` and ignores both headers. It
-refuses an invalid definition with `400` and the reason, where `POST` answers `422`. You can
-send back the answer of a `GET` on the same content type as the body: `version` and
-`deprecations` are read-only and ignored.
+takes `admin` or `super_admin`. It honors `If-Match` as `POST` does, and a request without it
+replaces whatever version is stored. A content type that does not exist answers `404`, or `412` when the
+request carries `If-Match`. It refuses an invalid definition with `422`, as `POST` does, and
+a body that names another content type than the path answers `422` too. You can send back
+the answer of a `GET` on the same content type as the body: `version` and `deprecations` are
+read-only and ignored.
 
 Both answer `200` with the stored definition, and every save is recorded in the
 [audit log](audit-log.md).
 
 ## Rename a content type or a field
 
-On console 0.33.1, a field rename is made with the Engine API. In the console, the save that
-renames a field stops at `invalid JSON: decode JSON: json: unknown field "version"`.
+To rename a field:
+
+<div class="paths">
+<div data-path="console">
+
+1. Open the content type in **Schema builder**.
+2. Type the new name over the old one in the field's row, such as `starred` over `pinned`.
+3. Choose **Preview DDL** to check the change. The dialog says
+   `Renames pinned to starred. The data moves with it.`
+4. Choose **Save**, then **Save** again in the dialog
+   **This save changes columns that hold data**.
+
+The toolbar reads **Saved**, and the field row shows the new name.
+
+</div>
+<div data-path="api">
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/schemas/note/fields/pinned/rename \
@@ -330,6 +415,9 @@ curl -X PUT http://localhost:3001/api/admin/schemas/note/fields/pinned/rename \
 
 The column keeps its data under the new name. `version` is the definition's new version, for
 your next `If-Match`.
+
+</div>
+</div>
 
 To rename the content type itself:
 
@@ -541,7 +629,8 @@ Schema changes have no settings of their own. They run on every install. If you 
 
 ## Routes
 
-`GET /api/admin/schemas`, `GET /api/admin/schemas/{name}` and its `stats` also accept an
+`GET /api/admin/schemas`, `GET /api/admin/schemas/{name}`, its `stats` and
+`GET /api/admin/schemas/batch-stats` also accept an
 [admin token](../how-to/admin-tokens.md) with the `schemas:read` grant. Every other admin
 route takes a signed-in session.
 
@@ -553,8 +642,9 @@ route takes a signed-in session.
 | `GET` | `/api/admin/schemas` | signed in | List content types. |
 | `GET` | `/api/admin/schemas/{name}` | signed in | One content type, with its `version` as the `ETag`. |
 | `GET` | `/api/admin/schemas/{name}/stats` | signed in | Your tenant's entry count as `rows`, the `table`, and `last_updated`. |
+| `GET` | `/api/admin/schemas/batch-stats` | signed in | The same figures for many content types in one call, as a list with each type's `name`, sorted by name. `names` takes up to 200 names, comma separated, and more answers `422`. Without `names`, it covers every content type of your tenant, and a tenant with more than 200 answers `422`. A name you cannot read or that does not exist is left out. |
 | `POST` | `/api/admin/schemas` | `admin` | Create or update a content type. |
-| `PUT` | `/api/admin/schemas/{name}` | `super_admin` | Replace a content type's definition. |
+| `PUT` | `/api/admin/schemas/{name}` | `admin` | Replace a content type's definition. |
 | `DELETE` | `/api/admin/schemas/{name}` | `admin` | Delete a content type and its entries. `?content=soft` keeps the entries. |
 | `PUT` | `/api/admin/schemas/{name}/rename` | `admin` | Rename a content type. Body: `new_name`. |
 | `DELETE` | `/api/admin/schemas/{name}/rename` | `admin` | Abandon a rename that stopped partway. `{name}` is either name. |
@@ -567,6 +657,7 @@ route takes a signed-in session.
 | `POST` | `/api/admin/migrate/apply` | `super_admin`, signed-in session | Apply every queue. Writes an audit entry naming the caller. |
 | `POST` | `/api/admin/schemas/migrate` | `super_admin`, signed-in session | Apply every queue and report the count. Writes an audit entry naming the caller. |
 | `GET`, `PUT` | `/api/admin/schemas/canvas-layout` | `admin` | Read or save the canvas layout. Saving needs `schema-pro`. |
+| `GET` | `/api/admin/schemas/json-schema` | `admin` | The JSON Schema of the body a save takes. See [Check a definition before you save it](#check-a-definition-before-you-save-it). |
 | `POST` | `/api/admin/config-sync/export`, `.../diff`, `.../apply` | `super_admin`, signed-in session | Export, compare or apply a configuration bundle. Needs `config-sync`. See [Promote configuration](promote-configuration.md). |
 | `GET` | `/api/v1/schemas`, `/api/v1/schemas/{name}` | signed in, or an API key | Read content types from the Content API. The list holds only the types the caller may read, and a read of any other answers `403`. |
 
@@ -585,10 +676,9 @@ The two you meet most:
 
 | Status | Message | Cause |
 |---|---|---|
-| `400` | `invalid JSON` | The body is not JSON, or a save or rename body carries a field it does not take. |
-| `400` | A message that starts `invalid JSON: decode JSON:` and names the field | A preview body with a field a definition does not have, such as `version`. |
-| `400` | `request body carries a field that is not recognized` | `PUT` with a field a definition does not have. |
-| `400` | The reason the definition was refused | `PUT` with an invalid field or option. |
+| `400` | `invalid JSON` | The body is not JSON. |
+| `400` | `request body carries a key that is not recognized: "<path>"`, code `VALIDATION_UNKNOWN_FIELD` | A save, an update, a preview or a rename with a key it does not take, such as `fields[2].requird`. |
+| `400` | `format_version 2 is not supported, and the supported version is 1` | A save, an update or a preview whose `format_version` is not `1`. |
 | `402` | `payment_required` | Saving the canvas layout needs `schema-pro`, or a configuration bundle route needs `config-sync`. |
 | `404` | `content type not found` or `field not found in content type` | Unknown name. |
 | `404` | `no unfinished rename of this content type` | An abandon names a content type no unfinished rename of your tenant holds. |
@@ -600,10 +690,11 @@ The two you meet most:
 | `409` | `the rename cannot be abandoned: a content type of another tenant holds its old name` | Another tenant created a content type under the old name. |
 | `409` | A message that starts `this content type conflicts with its table` | Another tenant's content type of the same name stores the field as another type, or with a name that differs only in case. |
 | `412` | `a content type of this name already exists, and this write was sent to create one only`, code `SCHEMA_EXISTS` | `POST` with `If-None-Match: *` names a content type that exists. |
-| `412` | `the content type changed since the version this write was sent with: read it again and make the change on what it holds now`, code `SCHEMA_VERSION_MISMATCH` | `POST` or a field rename with `If-Match` names a version the content type is no longer at. |
+| `412` | `the content type changed since the version this write was sent with: read it again and make the change on what it holds now`, code `SCHEMA_VERSION_MISMATCH` | `POST`, `PUT` or a field rename with `If-Match` names a version the content type is no longer at, or `PUT` with `If-Match` names a content type that does not exist. |
 | `413` | `layout too large` | The canvas layout is over 256 KiB. |
 | `422` | `content type name is required` | `POST` with no `name`. |
-| `422` | `invalid content type: ...` | `POST` with an invalid name, field or option, two fields of one name in any case, or a relation field with no `relation_to`. |
+| `422` | `the body names another content type than the URL` | `PUT` with a body whose `name` differs from the name in the path. |
+| `422` | `invalid content type: ...` | `POST` or `PUT` with an invalid name, field or option, two fields of one name in any case, or a relation field with no `relation_to`. A refusal of a field, an index or a cross-field rule carries the code `SCHEMA_DEFINITION_INVALID` and `params`. See [Check a definition before you save it](#check-a-definition-before-you-save-it). |
 | `422` | A message that starts `field "<name>" cannot change from` | A type change no conversion can make. |
 | `422` | `This name is reserved for content types LyEve manages. Choose another name.`, code `schema_name_reserved` | A create or rename onto a reserved name, among them `presets`, `export`, `import` and `migrate`. A tenant that already holds one of these four keeps it. |
 | `422` | A message that says `its table can hold at most` and names the limit | A save that would take the table past the database's column, index or row size limit. Nothing changes. |

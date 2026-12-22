@@ -154,7 +154,7 @@ and magic link stay open.
 | Option | Best for | Free or license | Page |
 |---|---|---|---|
 | Multi-factor auth and passkeys | A second step after the password, or a passkey with no password at all. | Free. Enrolling a passkey needs `mfa-pro` | [Multi-factor authentication](../features/multi-factor-auth.md) |
-| Trusted devices | Asking for the second factor only when a sign-in looks risky, and blocking brute force on password, OAuth, SAML and SCIM sign-in. | Requires `device-fingerprint` | [Trusted devices](../features/trusted-devices.md) |
+| Trusted devices | A risk score and history for every sign-in, and blocking brute force on password, OAuth, SAML and SCIM sign-in. The score never asks for a second factor. | Requires `device-fingerprint` | [Trusted devices](../features/trusted-devices.md) |
 | Captcha | A challenge after a few failed password sign-ins. | Free | [Captcha](../features/captcha.md) |
 
 Every install also limits password sign-in, with no setup:

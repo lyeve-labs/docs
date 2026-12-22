@@ -384,9 +384,20 @@ A cutoff later than now answers `400`.
 </div>
 </div>
 
-A prune skips every entry a legal hold covers. Each prune records itself as an
-`audit.prune` entry with the cutoff, the count and the first and last sequence
-it removed.
+A prune skips every entry a legal hold covers. Two prunes never run at once,
+and audit writes go on while a prune runs.
+
+Each prune records itself in two entries:
+
+- Before it deletes anything, an `audit.prune.started` entry with the cutoff,
+  the tenant and the legal holds it leaves out.
+- When it ends, an `audit.prune` entry with the cutoff, the count and the first
+  and last sequence it removed. `started_sequence` points back to the
+  `audit.prune.started` entry. A prune that stopped on a failure is marked
+  `"interrupted": true`.
+
+An `audit.prune.started` entry that no `audit.prune` entry points back to
+marks a prune that did not finish. The next prune finishes the range.
 
 ## Verify the chain
 

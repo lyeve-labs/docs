@@ -367,7 +367,7 @@ Legal is the last stage, so the answer is `200` with `"status": "published"`.
 
 The entry is published.
 
-**8. Read the log.** Only the API shows the log. The console in v0.33.1 shows the current stage
+**8. Read the log.** Only the API shows the log. Console 0.34.0 shows the current stage
 and status, not the transitions before them.
 
 ```bash
@@ -425,11 +425,125 @@ In the console, **SLA, hours** takes 0 to 240 hours, and 0 means no deadline. On
 passes and the assignment is still open, three things happen:
 
 - The assignment gets `overdue_at`, and its `overdue` flag turns `true`.
-- The console marks the due time **Overdue**.
+- The console marks the due time **Overdue**, in the queue and on the entry's **Review** card.
 - `review.sla.breached` is published once for that stage.
 
 A transition clears the mark. `GET /api/admin/review/assignments/{id}/sla` shows the time spent
 in each stage against its deadline.
+
+## Follow the review queue
+
+The **Assignments** tab of **Reviews** is the review queue. It lists every entry under review in
+the tenant, newest first, 50 to a page. Each row shows six things:
+
+- **Entry**: the entry's title, which opens the entry.
+- **Definition**: the review the entry is going through.
+- **Stage**: the stage the entry is in. A stage that needs several approvals adds a badge such
+  as **0 of 2 approvals**.
+- **Status**: where the assignment stands, such as **Pending review** or **Rejected**.
+- **Assignee**: the account the assignment is given to. When the stage has several assignees,
+  **and 1 more** follows it.
+- **Due**: the due time of the current stage, in UTC. It shows a dash when the stage has no
+  deadline, and once the review is approved, rejected or published.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Reviews**. The **Assignments** tab opens first.
+2. Choose **Pending review** in the status chips above the list. The list keeps only the
+   reviews with that status. The address now ends in `?status=pending_review`, so a bookmark
+   or a shared link opens the same list. **All** shows every status again.
+3. Read the **Due** column. A red **Overdue** badge marks a review whose due time has passed.
+
+   ![The Assignments tab of Reviews narrowed to Pending review, which is the chosen status chip. Two reviews are listed. Spring catalog note, in the Copy edit stage of News desk review, shows its due time with an Overdue badge.](images/features-editorial-review-queue.png)
+
+4. Choose the entry's title in **Entry**. The entry opens. Its **Review** card shows the same
+   stage, status, assignee and due time, with **Overdue** beside the due time.
+
+   ![The Review card of Spring catalog note: stage 1 of 2, Copy edit, status Pending review, two assignees, a due time in red with an Overdue badge, a Comment box and the Approve, Request changes and Reject buttons.](images/features-editorial-review-entry.png)
+
+A status that no review has, such as **Changes requested**, shows **No assignments match these
+filters**. Choose **Clear filters** to see every review again.
+
+</div>
+<div data-path="api">
+
+```bash
+curl "http://localhost:3001/api/admin/review/assignments?status=pending_review" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `200` with the reviews under `data`, newest first, and their number in
+`total_count`. An overdue one reads like this, with the ids shortened:
+
+```json
+{
+  "id": "6e8204f5-...",
+  "entry_id": "a1f9942a-...",
+  "status": "pending_review",
+  "due_at": "2026-12-21T05:52:43.303326Z",
+  "overdue_at": "2026-12-21T05:56:05.193717Z",
+  "overdue": true,
+  "required_approvals": 1
+}
+```
+
+The answer also carries the assignment's other ids and times. `overdue_at` is when the deadline
+check marked it.
+
+`status` takes the seven statuses listed under [How it works](#how-it-works). Any other value
+matches nothing, so the list comes back empty.
+
+To see the reviews given to one account, add `assignee_id` with the account's id. It matches
+the account in `assignee_id` only, not the other accounts in `assignee_ids`.
+
+```bash
+curl "http://localhost:3001/api/admin/review/assignments?assignee_id=$REVIEWER" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+</div>
+</div>
+
+The console marks a review **Overdue** as soon as its due time passes. The `overdue` field turns
+`true` at the next deadline check, up to five minutes later.
+
+### What a reviewer without the admin role sees
+
+A reviewer needs neither the `admin` nor the `super_admin` role. Give their role a rule on
+`reviews` that grants `read` to see the queue, and `activate` to act on it. The rule for a
+`copy-desk` role, sent with an admin's token:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/permissions \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"role": "copy-desk", "schema_name": "reviews", "actions": ["read", "activate"]}'
+```
+
+The answer is `200` with the rule. [Access rules](access-rules.md) shows the same rule on the
+**Permissions** page.
+
+Every role finds **Reviews** in the menu. A reviewer without the admin role sees the queue,
+with less in it than an admin sees:
+
+- There are no tabs. Opening the **Definitions** address shows **No access**.
+- Entries, definitions and stages appear as the first eight characters of their ids. A line
+  above the list says **Entries, definitions and stages are shown by ID, because only an
+  administrator can see their names.**
+- **Assignee** shows the reviewer's own email address, and every other account by its short id.
+- The entry is not a link. Its page says **Your role cannot open entries of**, followed by the
+  content type's name.
+- A role with no `read` rule on `reviews` sees **You cannot see reviews** instead of the list.
+
+![The Assignments tab as Sam, who holds only the copy-desk role. There are no tabs. A line says entries, definitions and stages are shown by ID. Each row shows short ids, Sam's own address on the Spring catalog note row, and its Overdue badge.](images/features-editorial-review-reviewer.png)
+
+On console 0.34.0 this reviewer acts on a review only through the API, with their own session
+token. They read their id from `GET /api/admin/auth/me` and list their reviews with
+`GET /api/admin/review/assignments?assignee_id=<id>`. To approve a stage, they send
+`{"action": "approve", "comment": "Copy is clean."}` to
+`POST /api/admin/review/assignments/{id}/transition`. A stage whose required role they lack,
+such as `legal`, answers `403` with `permission denied: stage requires role legal`.
 
 ## Define a review
 
@@ -440,6 +554,18 @@ A definition takes `name`, `slug`, `content_schema`, `publish_on_approve` and `s
 - `content_schema` is the content type's machine name. It is `default` when you leave it out.
 - `PUT` changes `name` or `publish_on_approve`, or replaces the stages. The slug never changes.
   The console creates and deletes definitions, and only the API changes one.
+
+The **Definitions** tab of **Reviews** lists each definition with its slug, its content type, its
+stages and what the last approval does. **Publishes** means the last approval publishes the
+entry, and **No change** means it does not. Each stage shows its number, its name, its required
+role and its deadline in hours. A violet note names a `review-pro` setting: the approvals it
+needs, who it escalates to, or the condition that decides whether it runs.
+
+![The Definitions tab of Reviews with three definitions. News desk review has Copy edit for copy-desk in 1h, then Legal for legal in 48h with the notes 2 approvals and escalates to legal-lead. Product note review has Product check for editor in 24h when category is product, then Sign-off for editor in 24h, escalating to a named account. Trip review has one stage, Fact check for editor in 24h.](images/features-editorial-review-definitions.png)
+
+To delete a definition, choose the trash icon on its row. The console asks to confirm, with the
+definition's name, and warns that its assignments, their history and their comments go with it.
+Choose **Delete**. The page says **Definition deleted.**
 
 Every install holds one definition per tenant, with as many stages as it needs. At that
 ceiling the **Definitions** tab turns **New definition** off and shows **No more workflows**.
@@ -666,7 +792,7 @@ does not allow, fails the step.
 ## Events
 
 Three events can start a flow. `review.transitioned` and `review.sla.breached` appear in
-`GET /api/admin/flows/event-types`. `review.escalated` is not listed there in v0.67.0, but a
+`GET /api/admin/flows/event-types`. `review.escalated` is not listed there in v0.68.0, but a
 flow can still name it.
 
 `review.transitioned` fires on every transition, including the node's. It carries these

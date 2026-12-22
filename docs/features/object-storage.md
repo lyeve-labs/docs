@@ -186,9 +186,13 @@ check took in milliseconds, and the answer has no `error` field.
 </div>
 
 **5. Send new uploads to the bucket.** If the engine started with no provider,
-its own directory stays in the running pool at priority 0. It can keep taking
-new uploads until the engine restarts, whatever the console shows. Restart the
-engine once after you add the first provider.
+its own directory is in the running pool at priority 0. It leaves the pool
+within five minutes of the first provider you add, with no restart. Until then
+it can take new uploads, whatever the console shows.
+
+Every replica picks up a provider you add, change or remove. The others reload
+their providers as soon as the write lands, and each replica also reloads every
+five minutes.
 
 **6. Repeat step 2.** The answer now carries an `upload_url` on your bucket.
 Send the file from the client as [Upload from the client](#upload-from-the-client)

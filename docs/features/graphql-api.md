@@ -37,7 +37,7 @@ the fields it needs, and subscriptions tell it when content changes.
 
 ## In the console
 
-Open **Delivery > GraphQL**. The page has two tabs.
+Open **Delivery** > **GraphQL**. The page has two tabs.
 
 - **Schema** opens first. Its **Endpoints** table gives the address for
   queries and mutations (`POST /api/v1/graphql`) and the one for
@@ -54,7 +54,23 @@ Open **Delivery > GraphQL**. The page has two tabs.
 
 ![The Schema tab of the GraphQL page, with the Endpoints table, A first request, and the Queries, Mutations and Subscriptions generated from the content types.](images/graphql-api.png)
 
-**Try it in API labs**, at the top of the page, opens **Delivery > API labs**
+On the **Persisted queries** tab, each row carries more than its query:
+
+- The **Operation** cell shows the operation name, or `unnamed`. The
+  description you gave sits under it.
+- An **off** badge marks a query you disabled. A client that sends its hash
+  is refused until you enable it again.
+- An **automatic** badge marks a query a client registered itself. That
+  happens only when auto register is on, as described under
+  [Lock clients to persisted queries](#lock-clients-to-persisted-queries).
+- The list shows 50 queries a page, with page links below it.
+- The delete button asks **Delete persisted query LatestPosts?** first, with
+  the name of the row. Clients that send only its hash are refused after
+  that.
+
+![The Persisted queries tab with LatestPosts, LatestTrips and PostBySlug enabled, and PostTitles marked off. Each row shows its description, the first 16 characters of its hash, its query and the copy, enable and delete buttons.](images/features-graphql-api-persisted.png)
+
+**Try it in API labs**, at the top of the **Schema** tab, opens **Delivery** > **API labs**
 on its **GraphQL** tab. There you run a query or a mutation as yourself.
 A subscription and a request by hash come from a client, so the console does
 not send them. The persisted query rules are settings, listed under
@@ -161,7 +177,7 @@ For the API steps, you need an admin's token in `TOKEN`. The
 <div class="paths">
 <div data-path="console">
 
-Open **Delivery > GraphQL**. The **Endpoints** table shows
+Open **Delivery** > **GraphQL**. The **Endpoints** table shows
 `POST /api/v1/graphql` for queries and mutations and `GET /api/v1/graphql/ws`
 for subscriptions.
 
@@ -175,7 +191,7 @@ curl http://localhost:3002/api/v1/graphql -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
-{"message":"GraphQL endpoint ready. POST a query to this URL.","plugin":"graphql","version":"v0.67.0"}
+{"message":"GraphQL endpoint ready. POST a query to this URL.","plugin":"graphql","version":"v0.68.0"}
 ```
 
 `version` is the engine's release.
@@ -189,7 +205,7 @@ curl http://localhost:3002/api/v1/graphql -H "Authorization: Bearer $TOKEN"
 <div class="paths">
 <div data-path="console">
 
-1. Open **Delivery > API labs** and choose the **GraphQL** tab.
+1. Open **Delivery** > **API labs** and choose the **GraphQL** tab.
 2. Paste this in **Query or mutation**:
 
    ```graphql
@@ -200,8 +216,12 @@ curl http://localhost:3002/api/v1/graphql -H "Authorization: Bearer $TOKEN"
 3. Choose **Send**. The console asks **Send this mutation?**
 4. Choose **Send it**.
 
-**Response** shows `200 OK` and the body. `createPost.id` is the new entry's
-id.
+The notice **That was a mutation, so its changes are already applied.**
+appears above **Response**. **Response** shows `200 OK` and the body.
+`createPost.id` is the new entry's id. The text you sent stays in the box, so
+a second **Send** creates a second entry.
+
+![API labs on its GraphQL tab after the createPost mutation. The badge This document mutates sits beside Send, the notice says the changes are already applied, and Response shows 200 OK with the new entry's id and title.](images/features-graphql-api-mutation.png)
 
 </div>
 <div data-path="api">
@@ -256,25 +276,107 @@ curl -X POST http://localhost:3002/api/v1/graphql \
 </div>
 </div>
 
-**4. Register a query as persisted.** A persisted query is a query stored on
+**4. Pass the slug as a variable.** A client rarely writes a value into the
+query text. It declares a variable in the query and sends the value beside
+it.
+
+<div class="paths">
+<div data-path="console">
+
+1. In **API labs** on the **GraphQL** tab, replace the text in
+   **Query or mutation** with this query:
+
+   ```graphql
+   query PostBySlug($slug: String!) {
+     post(limit: 5, where: {slug: $slug}) { id title }
+   }
+   ```
+
+2. Enter this in **Variables**:
+
+   ```json
+   {"slug": "from-graphql"}
+   ```
+
+3. Choose **Send**.
+
+**Response** shows `200 OK` and the same entries as step 3.
+
+Now clear **Variables** and choose **Send** again. **Response** still shows
+`200 OK`, and the console warns **The status is 200, but the body has an
+errors array.** The body reads:
+
+```json
+{"data":null,"errors":[{"message":"Variable \"$slug\" of required type \"String!\" was not provided.","locations":[{"line":1,"column":18}]}]}
+```
+
+A GraphQL request that fails on its document answers `200`, so read the
+body, never the status alone.
+
+**Variables** takes a JSON object or nothing. The console does not send
+anything else:
+
+- Text that is not JSON shows **Variables are not valid JSON:** followed by
+  where it stopped.
+- A JSON value that is not an object, such as a list, shows
+  **Variables are a JSON object, such as {"id": "abc"}.**
+
+</div>
+<div data-path="api">
+
+Send the value in `variables`, beside `query`:
+
+```bash
+curl -X POST http://localhost:3002/api/v1/graphql \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "query PostBySlug($slug: String!) { post(limit: 5, where: {slug: $slug}) { id title } }", "variables": {"slug": "from-graphql"}}'
+```
+
+The answer is the same as step 3:
+
+```json
+{"data":{"post":[{"id":"68f9b277-787f-4821-beba-07fe4a61fd1c","title":"From GraphQL"}]}}
+```
+
+Leave out `variables` and send it again. The status is still `200`, and the
+body holds the failure:
+
+```json
+{"data":null,"errors":[{"message":"Variable \"$slug\" of required type \"String!\" was not provided.","locations":[{"line":1,"column":18}]}]}
+```
+
+A GraphQL request that fails on its document answers `200`, so check the
+body for `errors`, never the status alone.
+
+</div>
+</div>
+
+**5. Register a query as persisted.** A persisted query is a query stored on
 the engine, so a client can send its hash instead of its text.
 
 <div class="paths">
 <div data-path="console">
 
-1. Open **Delivery > GraphQL** and choose the **Persisted queries** tab.
+1. Open **Delivery** > **GraphQL** and choose the **Persisted queries** tab.
 2. Choose **New persisted query**.
 3. Enter `{ post(limit: 10) { id title } }` in **Query**.
 4. Enter `LatestPosts` in **Operation name**.
-5. Choose **Create**.
+5. Optionally, enter a note for your team in **Description**, such as
+   `Home page list of the ten newest posts.`
+6. Choose **Create**.
 
-The query is listed with the first 16 characters of its hash. The copy button
-under **Actions** copies the whole hash.
+The query is listed with the first 16 characters of its hash, and the
+description under its name. The copy button under **Actions** copies the
+whole hash.
 
 </div>
 <div data-path="api">
 
-The persisted query routes are admin routes, so `TOKEN` has to be an admin's.
+The persisted query routes take a person's sign-in only. `TOKEN` is the
+token you got by signing in, and your account needs the `admin` or
+`super_admin` role. An [admin token](../how-to/admin-tokens.md) and an
+[API key](api-keys.md) are refused here.
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/graphql/persisted-queries \
@@ -290,14 +392,15 @@ The answer is `201`:
 ```
 
 `query_hash` is the SHA-256 of the query text, so the same text always gives
-the same hash.
+the same hash. Registering the same text again answers `201` too, and its
+`operation_name` and `description` replace the ones stored.
 
 </div>
 </div>
 
-**5. Run it by hash alone.** Only a client sends a hash, so this step is an
+**6. Run it by hash alone.** Only a client sends a hash, so this step is an
 API call. Take the hash from the copy button on the **Persisted queries** tab
-or from `query_hash` in step 4:
+or from `query_hash` in step 5:
 
 ```bash
 curl -X POST http://localhost:3002/api/v1/graphql \
@@ -383,8 +486,8 @@ does not offer it is closed with `1008` right after the upgrade.
 - Authenticate the upgrade request itself, with an `Authorization` header or
   the session cookie, like any other call. An upgrade without one answers
   `401`.
-- Send `connection_init`. The server answers `connection_ack`. The payload
-  can be empty, or carry `Authorization` with a bearer token. That token
+- Send `connection_init` within 10 seconds. The server answers
+  `connection_ack`. The payload can be empty, or carry `Authorization` with a bearer token. That token
   must belong to the same tenant as the upgrade.
 - The upgrade needs an `Origin` header that is in `CORS_ORIGINS` or matches the
   instance's own host. Any other origin is refused with
@@ -392,6 +495,9 @@ does not offer it is closed with `1008` right after the upgrade.
 - The socket carries subscriptions only. A query or a mutation sent over it is
   refused with an `error` message whose `extensions.code` is
   `OPERATION_NOT_SUPPORTED`. Send those as a POST to `/api/v1/graphql`.
+- Each instance holds at most 1,000 open sockets per tenant and 100 per client
+  address. An upgrade past either answers `429` before the socket opens.
+  Close a socket you no longer use.
 - One socket runs at most 32 subscriptions at once. One more is refused with
   an `error` message whose `extensions.code` is `TOO_MANY_SUBSCRIPTIONS`, and
   the others carry on. Complete one before you start another.
@@ -410,6 +516,7 @@ does not offer it is closed with `1008` right after the upgrade.
   | `4400` | A message the protocol does not allow, such as an unknown `type`. |
   | `4401` | A `subscribe` before `connection_ack`. |
   | `4403` | The server refused `connection_init`, such as for a token that does not verify. |
+  | `4408` | No `connection_init` within 10 seconds of the upgrade. |
   | `4409` | A `subscribe` whose `id` is already running. |
   | `4429` | A second `connection_init`. |
 
@@ -451,7 +558,14 @@ tenant has its own list.
 <details>
 <summary>Persisted query routes</summary>
 
-Every persisted query route needs an admin token.
+Every persisted query route takes the sign-in token of a person with the
+`admin` or `super_admin` role, the `TOKEN` of step 5. Other credentials are
+refused:
+
+- An [admin token](../how-to/admin-tokens.md) answers `403` with
+  `This route needs a signed-in session.`
+- An [API key](api-keys.md) answers `401` when it carries the `admin` or
+  `super_admin` role, and `403` with `insufficient permissions` otherwise.
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -571,6 +685,7 @@ column or the database.
 | `404` | `The requested endpoint does not exist.` | The license does not include `graphql`, so the feature does not start. |
 | `403` | `mutation requires the graphql:write scope` | An API key without write scope sent a mutation. |
 | `404` | `persisted query not found` | A wrong hash on the admin routes. |
+| `429` | `max connections reached for this tenant`, `max connections reached for this address` | A subscription socket past the caps in [Subscribe to changes](#subscribe-to-changes). |
 
 </details>
 

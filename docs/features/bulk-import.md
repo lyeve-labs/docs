@@ -188,6 +188,7 @@ rows it created, updated, skipped and rejected. **Refresh** reads the list again
 
 The rows button on the line opens the import's details: its counts, and each rejected or skipped
 row with its reason. For an import that rejected rows, a download button gives them as CSV.
+[Read the rejected and skipped rows](#read-the-rejected-and-skipped-rows) walks the drawer.
 
 ![The Imports page. History lists store-pages.csv, imported into landing_page to create and update, which finished with rows rejected: 3 created and 1 rejected. The Mapping templates tab sits beside History.](images/bulk-import.png)
 
@@ -253,6 +254,225 @@ curl -X POST http://localhost:3001/api/admin/imports/$JOB/rollback \
 </div>
 </div>
 
+## Import from a web address
+
+The engine can fetch the file itself from an `http` or `https` address. Use this for a file
+another system publishes, or for the signed download link of a [data export](data-export.md)
+from another LyEve engine. Private and internal addresses are refused, as [Limits](#limits)
+explains.
+
+The examples here and in the next two sections use a content type `country`. It has two
+required text fields, `name` and `code`. Save these lines as `countries.csv`:
+
+```text
+Name,Code
+Portugal,PT
+Norway,NO
+Japan,JP
+Kenya,KE
+```
+
+Put the file on a web server your engine can reach, such as
+`https://files.example.com/countries.csv`. The steps below use that address.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Insight > Imports** and choose **New import**.
+2. Under **Source**, choose **From a web address**.
+3. Paste the address into **Address**.
+4. Pick **country** in **Content type**, and keep **Format** at **Read it from the file**.
+5. Choose **Read the file**.
+
+![The Source step of a new import. From a web address is chosen, Address holds the country list's address, Content type is country and Format reads Read it from the file.](images/features-bulk-import-url.png)
+
+The **Map** step reads **4 rows of CSV from** and the address. The console maps `Name` to
+**Entry title** and to **name**, and `Code` to **code**. Choose **Dry run**, then
+**Import 4 rows**. The page confirms that the import of the address started.
+
+In **History**, the line under the address reads **country · csv · web address**. Its outcome
+reads **Every row imported**, with 4 created.
+
+</div>
+<div data-path="api">
+
+Send `source_url` in place of `file_data`. A preview reads the file and writes nothing:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/imports/preview \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"source_url": "https://files.example.com/countries.csv"}'
+```
+
+The answer, shortened to its first row:
+
+```json
+{"source_format": "csv", "source_name": "https://files.example.com/countries.csv", "columns": ["Name", "Code"], "rows": [{"Code": "PT", "Name": "Portugal"}], "total_rows": 4, "errors": [], "export": false, "schemas": {}}
+```
+
+Start the import with the same address. `Name` fills both the entry title and `name`:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/imports \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"content_type": "country", "source_url": "https://files.example.com/countries.csv", "mode": "create", "field_mappings": [{"source_field": "Name", "target_field": "entry.title"}, {"source_field": "Name", "target_field": "name"}, {"source_field": "Code", "target_field": "code"}]}'
+```
+
+The answer is `201` with the job, as in step 3 of [Try it](#try-it). Its `source_kind` reads
+`url`, and its `source_name` holds the address without its query string.
+
+</div>
+</div>
+
+The engine reads the address again for the dry run and for the import. A file that changes in
+between is imported as it reads at the start of the import.
+
+## Import an Excel workbook and pick a sheet
+
+A workbook can hold several sheets, and an import reads one of them. Its first row is the
+header. This example uses a workbook `countries.xlsx` with two sheets:
+
+| Sheet | Name | Code |
+|---|---|---|
+| `Europe` | France | FR |
+| `Europe` | Spain | ES |
+| `Americas` | Canada | CA |
+| `Americas` | Mexico | MX |
+| `Americas` | (empty) | BR |
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Insight > Imports** and choose **New import**.
+2. Keep **Upload a file** and add `countries.xlsx` under **File**.
+3. Pick **country** in **Content type**. A **Sheet** field appears, because the file name ends
+   in `.xlsx`. It also appears when **Format** is **XLSX**. Leave it empty to read the first
+   sheet, or type a sheet's exact name.
+4. Choose **Read the file**. The **Map** step reads **2 rows of XLSX from countries.xlsx.**
+   Its **Sheet** list shows **Europe**, the first sheet. The list appears only when the
+   workbook holds more than one sheet.
+5. Pick **Americas** in **Sheet**. The console reads that sheet and maps its columns again.
+   The step now reads **3 rows of XLSX from countries.xlsx.**
+6. Choose **Dry run**.
+
+The **Check** step counts 3 rows: 2 would import and 1 would be rejected. Row 3 has no name,
+so it reads `the row has neither a title nor a slug; map a column to the entry title or slug`.
+Choose **Import 2 rows**. In **History**, the outcome reads **Finished with rows rejected**,
+with 2 created and 1 rejected. Under the rejected count, **33.3% of the 3 rows read** gives
+the share.
+
+</div>
+<div data-path="api">
+
+Put the encoded workbook in `FD`, as in [Try it](#try-it). A preview names the sheet it read
+and lists every sheet under `sheets`:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/imports/preview \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"source_name\": \"countries.xlsx\", \"file_data\": \"$FD\"}"
+```
+
+```json
+{"source_format": "xlsx", "source_name": "countries.xlsx", "columns": ["Name", "Code"], "rows": [{"Code": "FR", "Name": "France"}, {"Code": "ES", "Name": "Spain"}], "total_rows": 2, "errors": [], "export": false, "schemas": {}, "sheets": ["Europe", "Americas"]}
+```
+
+Name another sheet with `sheet` beside `file_data`. This dry run reads `Americas`:
+
+```bash
+curl -X POST http://localhost:3001/api/admin/imports/validate \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"content_type\": \"country\", \"source_name\": \"countries.xlsx\", \"file_data\": \"$FD\", \"sheet\": \"Americas\", \"field_mappings\": [{\"source_field\": \"Name\", \"target_field\": \"entry.title\"}, {\"source_field\": \"Name\", \"target_field\": \"name\"}, {\"source_field\": \"Code\", \"target_field\": \"code\"}]}"
+```
+
+```json
+{"total_rows": 3, "valid_rows": 2, "error_rows": 1, "errors": [{"row_index": 2, "error_code": "validation_error", "message": "the row has neither a title nor a slug; map a column to the entry title or slug"}]}
+```
+
+`row_index` counts from 0, so `2` is the third row under the header. Send the same body to
+`POST /api/admin/imports` to start the import. A sheet the workbook lacks answers `400` with
+`failed to parse file: the workbook has no sheet named "Asia"`.
+
+</div>
+</div>
+
+## Read the rejected and skipped rows
+
+An import keeps every row's outcome. A row is rejected when it fails a check. A row is skipped
+when a create-only import with a key field finds an entry that already holds its key. To see
+both, import the `Americas` sheet a second time, with `code` as the key.
+
+<div class="paths">
+<div data-path="console">
+
+1. Start a new import of `countries.xlsx` and pick **Americas** in **Sheet**, as above.
+2. Under **When an entry already exists**, keep **Create only**. Pick **code** in **Key field**.
+3. Choose **Dry run**. It still counts 2 rows that would import. A dry run counts a row that
+   matches an existing entry as one it would import, so it does not show which rows will be
+   skipped.
+4. Choose **Import 2 rows**. In **History**, the outcome reads
+   **Finished with nothing imported**, with 2 skipped and 1 rejected.
+5. On the import's line, choose the rows button, **Rows of the import of countries.xlsx**.
+
+The drawer opens with the title **Import of countries.xlsx** and the outcome under it. It shows:
+
+- **Content type**, **Source** and **Key field**. **Source** reads **Upload, xlsx** here, or
+  **Web address, csv** for a CSV file the engine fetched.
+- **When an entry exists**: **Leave it alone** for create only, or **Update it** for create
+  and update.
+- Four counts: **Created**, **Updated**, **Skipped** and **Rejected**.
+- **Rejected rows**, each with its row number, its reason and its error code. Here row 3 reads
+  `the row has neither a title nor a slug (validation_error)`.
+  **Download all 1 as CSV** downloads every rejected row.
+- **Skipped rows**, each with its row number and reason. Rows 1 and 2 read
+  `an entry with this code already exists, and a create-only import leaves it alone`.
+
+Row numbers count from 1 at the first row under the header. The drawer lists up to 100
+rejected rows and 100 skipped rows, and the download holds every rejected row. **Close**
+closes the drawer. The drawer's address carries the import's id, so a link to it opens the
+same drawer.
+
+</div>
+<div data-path="api">
+
+Put the second import's id in `JOB`. Filter its rows by outcome with `status`:
+
+```bash
+curl "http://localhost:3001/api/admin/imports/$JOB/rows?status=skipped" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer, shortened to the first row:
+
+```json
+{"data": {"rows": [{"row_index": 0, "status": "skipped", "error_code": "exists", "error_message": "an entry with this code already exists, and a create-only import leaves it alone", "source_data": {"Code": "CA", "Name": "Canada"}}], "total_count": 2, "offset": 0, "limit": 50}, "limit": 50, "offset": 0, "total_count": 2}
+```
+
+`?status=errored` lists the rejected rows the same way. Download them as CSV:
+
+```bash
+curl -OJ http://localhost:3001/api/admin/imports/$JOB/rejected \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+This saves `countries-rejected.csv`:
+
+```text
+row,error_code,error,Code,Name
+3,validation_error,the row has neither a title nor a slug,BR,
+```
+
+</div>
+</div>
+
+To fix a rejected row, correct it in the file and import it again. To remove the example
+countries, roll back the web address import and the first import of the `Americas` sheet, as
+in step 5 of [Try it](#try-it).
+
 ## Formats
 
 | `source_format` | What it reads |
@@ -267,6 +487,8 @@ A workbook's cells come back as the sheet shows them. A header cell left empty i
 its column letter, such as `C`, and empty rows are skipped. Name another sheet with
 `"sheet": "Products"` beside `file_data`. The preview of a workbook lists every sheet it
 holds under `sheets`, so you can pick another one.
+[Import an Excel workbook and pick a sheet](#import-an-excel-workbook-and-pick-a-sheet) walks
+both paths.
 
 Leave `source_format` out and it is detected from the file name, the URL path, the response
 content type, and then the first bytes.
@@ -433,9 +655,21 @@ With a key and no `mode`, the import is an upsert.
 
 ## Settings
 
-Bulk import has no settings of its own. It runs on every install. If you set `LYEVE_PLUGINS`
-to choose which features start, include `bulk-import` and `content` in it, because imports
-write content entries. See
+| Variable | What it does | Default |
+|---|---|---|
+| `BULK_IMPORT_ROW_RETENTION_DAYS` | Days after a job finishes that its row outcomes are kept. | keep every row |
+
+An import keeps the outcome of each row, which its rows list, its rejected-rows download and
+its rollback read. With `BULK_IMPORT_ROW_RETENTION_DAYS` set above zero, the instance deletes
+the rows of every job that finished longer ago than that, at start and every hour after, for
+every tenant. A job that is `pending` or `running` has not finished, so its rows stay whatever
+its age. Unset, `0`, a negative value or a value that is not a number keeps every row.
+
+The job itself stays, with its counts, and gains `rows_swept_at`, the time its rows were
+deleted. After that, its rows list, its rejected-rows download and its rollback answer `409`.
+
+Bulk import runs on every install. If you set `LYEVE_PLUGINS` to choose which features start,
+include `bulk-import` and `content` in it, because imports write content entries. See
 [licensing and tiers](../concepts/licensing-and-tiers.md).
 
 ## Routes
@@ -490,6 +724,9 @@ create, an upsert also needs update, and a rollback needs delete. `{id}` is the 
 | `409` | `a mapping template with that name already exists` |
 | `409` | `job is already <status>` on cancel |
 | `409` | `only completed jobs can be rolled back (current status: <status>)` |
+| `409` | `this import can no longer be rolled back: the row retention deleted the record of the entries it created` |
+| `409` | `the rows of this import were deleted by the row retention`, on the rows list |
+| `409` | `the rejected rows of this import were deleted by the row retention`, on the download |
 | `409` | `imports for a tenant need DATABASE_MAX_CONNECTIONS of at least 4` |
 | `413` | `Request body exceeds the 70953644 byte limit.`, for a request over 70,953,644 bytes |
 | `413` | `decoded file exceeds maximum size of 52428800 bytes` |

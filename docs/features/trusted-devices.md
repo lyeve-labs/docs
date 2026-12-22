@@ -14,7 +14,9 @@ login history that admins can review.
 
 A device is one browser, or one program such as `curl`, signing in from
 one address. The same browser on another network counts as a new device.
-People mark the devices they trust, and a trusted device lowers the score.
+People mark the devices they trust. On this release, trusting a device
+lowers the score of the account's sign-ins, but not by recognizing the
+trusted device itself. [How it works](#how-it-works) explains.
 
 :::tip[Best for]
 - **Stopping password guessing on every sign-in route.** Five failures within
@@ -27,32 +29,78 @@ People mark the devices they trust, and a trusted device lowers the score.
 
 :::note[Use something else when]
 - You want people to prove who they are with a second factor. Have them
-  enroll in [multi-factor authentication](multi-factor-auth.md). The risk
-  score does not ask for a second factor on its own, as
-  [How it works](#how-it-works) explains.
+  enroll in [multi-factor authentication](multi-factor-auth.md). A risky
+  score never asks for a second factor, as [How it works](#how-it-works)
+  explains.
 - You want a limit on request volume. Use [rate limiting](rate-limiting.md).
 :::
 
 ## In the console
 
-Each person manages the devices their own account trusts. To open the page,
-choose your email address at the top right of the console, then choose
-**Trusted devices**.
+Each person manages the devices their own account trusts, whatever their
+role. Three places open **Trusted devices**:
+
+- The account menu: choose your email address at the top right, then
+  **Trusted devices**.
+- **Settings**, under **Your account**.
+- **Account and appearance**, from the button **Trusted devices**.
+
+The page has two parts.
 
 - **This device** holds the form. Enter a name in **Name this device** and
-  choose **Trust this device**. You can trust only the browser you are
-  reading the page in. Once it is trusted, the form gives way to **This
-  device is already trusted, as** followed by its name.
+  choose **Trust this device**. The field suggests the browser's name, such
+  as `Chrome on Linux`. You can trust only the browser you are reading the
+  page in. Once it is trusted, the form gives way to **This device is
+  already trusted, as** followed by its name.
 - **Your trusted devices** lists every trusted device with its name, the
   browser it was trusted from (such as Chrome on macOS), **Last seen** and
-  **Added**. **Looks like this one** marks the browser you are using. Type in
-  **Device name or browser** to filter the list.
-- The trash button on a row forgets that device.
+  **Added**. **Looks like this one** marks a device trusted from a browser
+  that names itself exactly as yours does, down to its version. Two copies
+  of one browser look the same, so the mark is a likeness, not a proof.
+
+Type in **Device name or browser** to filter the list as you type. A search
+that matches nothing shows **No devices match this search** with a **Clear
+search** button. The list shows 25 devices a page, with page controls under
+it once there are more. **Settings** at the top goes back to the Settings
+page.
+
+![The Trusted devices page of an editor's account, with the Trust this device form and two trusted devices: Phone, which is Safari on iOS, and Work laptop, which is Chrome on macOS.](images/trusted-devices.png)
 
 LyEve Console has no screen for login history or brute-force blocks on this
 release. The Engine API serves them, as shown below.
 
-![The Trusted devices page of an editor's account, with the Trust this device form and two trusted devices: Phone, which is Safari on iOS, and Work laptop, which is Chrome on macOS.](images/trusted-devices.png)
+### Forget a device
+
+Forget a device you no longer use, or one you did not trust yourself.
+
+1. On **Trusted devices**, choose the trash button on the device's row. Its
+   label is **Forget** followed by the device's name.
+2. The dialog asks **Forget Work laptop?**, with the device's own name. It
+   says the device stops being trusted, and that signing in from it again
+   counts as a new device.
+3. Choose **Forget**. **Cancel** keeps the device.
+
+![The Forget Work laptop? dialog over the Trusted devices page, with Cancel and Forget buttons. Phone and Work laptop are listed behind it.](images/features-trusted-devices-forget.png)
+
+The message **Forgot Work laptop** appears, and the row leaves the list.
+When it was the last device, the list reads **No trusted devices yet**.
+Forgetting a device does not block it. It only stops being trusted.
+
+### Without the license
+
+The account menu, **Settings** and **Account and appearance** show no
+**Trusted devices** entry while the feature does not run. Someone who opens
+the page by its address sees why in place of the page:
+
+- An admin or a super admin sees **Trusted devices** with **Not included in
+  your license.** It carries a link to the license, or the line **Ask a super
+  admin for a license that includes it.**
+- An editor or a viewer sees **Not running** with **The plugin behind this
+  page is not running. Ask an administrator why.**
+
+When the license stops including the feature while the instance runs, the
+entries stay. The page then shows the **Not included in your license.**
+notice in place of the form and the list.
 
 ## How it works
 
@@ -82,7 +130,13 @@ These signals add to the score:
 - An address the reputation provider reports: its abuse confidence, plus 20
   for a Tor exit node and 10 for a VPN.
 
-A trusted device takes 20 off.
+A sign-in from a trusted device takes 20 off. On this release that never
+happens in practice. Sign-in and **Trust this device** record a browser in
+two different ways, so a sign-in does not match the device you trusted.
+What trusting does change is the "no trusted device" signal: once the
+account trusts any device, its sign-ins lose those 10 points. **Last seen**
+also keeps the time the device was trusted, because sign-ins do not update
+it.
 
 On this release the score decides nothing at sign-in by itself:
 
@@ -94,6 +148,10 @@ On this release the score decides nothing at sign-in by itself:
   `risk escalation wanted MFA but the account has none enrolled, allowing login`.
 - A `critical` score, a Tor exit node or a VPN address logs the warning
   `suspicious login detected`.
+
+For example, an account without MFA signed in from a new device inside the
+unusual-hours window. It scored 45, `medium`, and the answer held
+`"require_mfa":true` next to a session `token`.
 
 The score is recorded in the login history. A sign-in answer that holds a
 token carries it too, in `risk`. A [flow](flows.md) can score a login of its
@@ -121,6 +179,8 @@ own, as [Review logins](#review-logins) shows.
 2. Behind a load balancer or reverse proxy, set `TRUSTED_PROXIES` to its CIDR
    ranges. Without it, every login appears to come from the proxy.
 3. Restart the instance.
+
+The account menu then shows **Trusted devices**.
 
 ## Try it
 
@@ -158,7 +218,7 @@ curl -X POST http://localhost:3001/api/admin/devices/trust \
 The answer holds the new device's id and its name:
 
 ```json
-{"device_id":"ee33ef20-9848-4071-916e-b1c3561213fd","label":"Work laptop"}
+{"device_id":"4b99f164-e000-4ad9-8f49-f4a4d0100fb8","label":"Work laptop"}
 ```
 
 </div>
@@ -182,11 +242,12 @@ curl http://localhost:3001/api/admin/devices \
 ```
 
 ```json
-{"data":[{"id":"ee33ef20-9848-4071-916e-b1c3561213fd","user_id":"59086821-48e8-48e8-bc9b-ed367570f029","label":"Work laptop","last_seen_at":"2026-12-18T09:18:19.044237Z","created_at":"2026-12-18T09:18:19.044237Z","user_agent":"curl/8.18.0"}],"limit":50,"offset":0,"total_count":1}
+{"data":[{"id":"4b99f164-e000-4ad9-8f49-f4a4d0100fb8","user_id":"447c1aec-86de-4b4c-a2b3-1c4690851e02","label":"Work laptop","last_seen_at":"2026-12-21T00:28:09.348141Z","created_at":"2026-12-21T00:28:09.348141Z","user_agent":"curl/8.18.0"}],"limit":50,"offset":0,"total_count":1}
 ```
 
 `id` is the device's id, the same value as `device_id` above. `user_agent`
-is the program the device was trusted from.
+is the program the device was trusted from. Add `q` to search, as in
+`?q=curl`. It matches the name or the user agent without regard to case.
 
 </div>
 </div>
@@ -204,7 +265,7 @@ the token in `TOKEN`.
    ```
 
    ```json
-   {"email":"you@example.com","id":"59086821-48e8-48e8-bc9b-ed367570f029","roles":["super_admin"]}
+   {"email":"you@example.com","id":"447c1aec-86de-4b4c-a2b3-1c4690851e02","roles":["super_admin"]}
    ```
 
 2. Keep the `id` from that answer in `USER_ID`:
@@ -224,23 +285,25 @@ the token in `TOKEN`.
    like this:
 
    ```json
-   {"entries":[{"id":"fa6edb73-1d4c-4d0a-a8ab-eea960237f34","ip":"[redacted-ip]","risk_level":"low","risk_reason":"20 signals: [login outside typical hours no trusted devices configured]","risk_score":20,"success":true,"timestamp":"2026-12-18T09:17:35.976636Z","user_agent":"curl/8.18.0","user_id":"59086821-48e8-48e8-bc9b-ed367570f029"}],"limit":20,"offset":0}
+   {"entries":[{"id":"eec94d0e-8dde-4090-936a-1c27353cd684","ip":"[redacted-ip]","risk_level":"medium","risk_reason":"45 signals: [new device fingerprint no trusted devices configured login inside the configured off-hours window]","risk_score":45,"success":true,"timestamp":"2026-12-21T00:28:01.236405Z","user_agent":"curl/8.18.0","user_id":"447c1aec-86de-4b4c-a2b3-1c4690851e02"}],"limit":20,"offset":0}
    ```
 
 `risk_reason` starts with the score and lists the signals behind it. This
-sign-in scored 20: 10 for the hour and 10 because the account had no trusted
-device. `ip` reads `[redacted-ip]` on an install whose license carries
-`pii-mask`, because [PII masking](pii-masking.md) hides addresses. Without
-it, `ip` holds the address.
+sign-in scored 45: 25 for a new device, 10 because the account had no
+trusted device and 10 for the hour. `ip` reads `[redacted-ip]` on an
+install whose license carries `pii-mask`, because
+[PII masking](pii-masking.md) hides addresses. Without it, `ip` holds the
+address.
 
 A sign-in on `/api/admin/auth/login` that holds a `token` carries the same
 score in `risk`:
 
 ```json
-{"risk":{"level":"low","score":20,"reason":"20 signals: [login outside typical hours no trusted devices configured]","require_mfa":false,"require_alert":false,"device_recognized":true,"device_id":"47c9f08f-6515-4468-8e2c-4c73b6f5ce59"}}
+{"risk":{"level":"medium","score":45,"reason":"45 signals: [new device fingerprint no trusted devices configured login inside the configured off-hours window]","require_mfa":true,"require_alert":false,"device_recognized":false,"device_id":"3b51f2de-17de-4c80-abec-cad22a64bdfe"}}
 ```
 
-`require_mfa` says whether the score asked for a second factor.
+`require_mfa` says whether the score asked for a second factor. Here it is
+`true`, and the account still got its token, because it has no MFA enrolled.
 `require_alert` says whether the sign-in logged `suspicious login detected`.
 `device_recognized` is `true` when the account has signed in from this
 device before.
@@ -254,7 +317,8 @@ Forget the device again:
    row.
 2. The dialog asks **Forget Work laptop?** Choose **Forget**.
 
-The list reads **No trusted devices yet**.
+The page says **Forgot Work laptop**, and the list reads **No trusted
+devices yet**.
 
 </div>
 <div data-path="api">
@@ -262,11 +326,12 @@ The list reads **No trusted devices yet**.
 Use the `id` from the list:
 
 ```bash
-curl -X DELETE http://localhost:3001/api/admin/devices/ee33ef20-9848-4071-916e-b1c3561213fd \
+curl -X DELETE http://localhost:3001/api/admin/devices/4b99f164-e000-4ad9-8f49-f4a4d0100fb8 \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-The answer is `204` with no body.
+The answer is `204` with no body. The list then holds no devices, and a
+second request for the same `id` answers `404`.
 
 </div>
 </div>

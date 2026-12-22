@@ -78,8 +78,11 @@ report there.
 - Below the counts, one table lists how many tenants each region holds. A
   second lists each tenant with its region, its replica and when it was
   assigned.
+- When a tenant has no region, an alert under the counts says how many.
 - **Regions** lists every region with where it runs (**Runs on**) and its
-  state, such as **Accepting tenants**.
+  state: **Accepting tenants**, **Default for new tenants** or **Closed to new
+  tenants**. Each row has an edit button and a delete button. See
+  [Edit or delete a region](#edit-or-delete-a-region).
 - **New region** opens a form with **Slug**, **Name**, **Runs on**,
   **Latitude**, **Longitude**, **Accepting new tenants** and **Default for new
   tenants**.
@@ -280,6 +283,131 @@ Without the license the feature does not start, and its routes answer `404`.
 If the license loses the feature while the engine runs, the routes answer
 `402`.
 
+## Edit or delete a region
+
+Regions need a super admin. On the API path, put the region's id in `REGION`.
+Step 2 of [Try it](#try-it) shows how to look it up.
+
+**Edit a region.**
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Settings > Data residency**.
+2. Under **Regions**, choose the pencil button on the region's row. Its label
+   is **Edit** and the region's name, such as **Edit US East (Virginia)**.
+3. The drawer **Edit US East (Virginia)** opens. **Slug** is read-only.
+4. Change **Name**, **Runs on**, **Latitude** or **Longitude**, or either
+   toggle.
+5. Choose **Save**. A message says **US East (Virginia) saved.**, and the row
+   shows the new state.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/regions/$REGION \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"display_name": "US East (N. Virginia)", "is_default": true}'
+```
+
+The answer is `200` with the region. A field you leave out keeps its value:
+
+```json
+{
+  "slug": "us-east-1",
+  "display_name": "US East (N. Virginia)",
+  "provider": "aws",
+  "coordinates": {"lat": 38.13, "long": -78.45},
+  "enabled": true,
+  "is_default": true
+}
+```
+
+The answer is shortened here. It also carries `id`, `created_at` and
+`updated_at`.
+
+</div>
+</div>
+
+Three limits apply:
+
+- The slug never changes. Each assignment and the report name a region by its
+  slug.
+- The console cannot remove saved coordinates. Empty coordinate fields keep
+  them. Send `"coordinates": null` over the API to clear them.
+- You cannot close the default region. Turn off **Accepting new tenants** on
+  it, and the drawer stays open with **a closed region cannot be the
+  default**. The API answers `400` with the same message. Make another region
+  the default first.
+
+**Delete a region.**
+
+A region that holds tenants cannot be deleted. Move its tenants first: assign
+each one to another region over the API, as step 2 of [Try it](#try-it) does.
+Deleting a tenant also removes its assignment.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Settings > Data residency**. The tenant table under **Where tenants
+   are** shows which tenants the region still holds.
+2. Under **Regions**, choose the trash button on the region's row. Its label
+   is **Delete** and the region's name, such as **Delete EU West (Ireland)**.
+3. The dialog asks **Delete region EU West (Ireland)?** and says its tenants
+   are not moved. Choose **Delete**.
+4. A message says **EU West (Ireland) deleted.**, and the region leaves the
+   list.
+
+While the region holds a tenant, the page shows **failed to delete region**
+above **Where tenants are**. The region stays.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X DELETE http://localhost:3001/api/admin/regions/$REGION \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `204` with no body. While the region holds a tenant, the answer
+is `409`:
+
+```json
+{"code": "conflict", "error": "failed to delete region"}
+```
+
+</div>
+</div>
+
+## What the default region does
+
+Mark one region as the default. In the console, turn on **Default for new
+tenants** in its drawer. Over the API, send `"is_default": true`. Marking one
+region clears the mark from the others, and its state reads **Default for new
+tenants**.
+
+The default region is a fallback for the nearest-region lookup. When no open
+region has coordinates, `POST /api/v1/regions/nearest` answers the default
+region with a `distance_km` of `0`. With no default, it answers the first
+open region by name.
+
+The default region does not do these things:
+
+- **It does not place a tenant.** A tenant created while a default exists has
+  no region. `GET /api/admin/tenants/{id}/region` answers `404` with
+  `no region assigned`, and the report counts the tenant under **Not placed**.
+- **It does not hold a tenant's writes.** A tenant with no region writes on
+  every engine, whatever its `INSTANCE_REGION`.
+- **It does not win a lookup by distance.** When regions have coordinates,
+  the nearest open region wins. A call from Paris answers `eu-west-1` even
+  when `us-east-1` is the default.
+
+So assign every tenant yourself, as step 2 of [Try it](#try-it) does. The
+console's alert says the same: **1 tenant has no region assigned. They are not
+in a default region, and this report cannot show where their data is.**
+
 ## Manage regions
 
 Regions need a super admin.
@@ -291,7 +419,7 @@ Regions need a super admin.
 - `enabled` defaults to `true`. A region with `enabled: false` is closed to
   new tenants, and only open regions are listed publicly.
 - `is_default` marks the default region, and marking one clears the mark from
-  the others.
+  the others. See [what the default region does](#what-the-default-region-does).
 - `PUT /api/admin/regions/{id}` changes `display_name`, `provider`,
   `coordinates`, `enabled` or `is_default`. A field you leave out keeps its
   value, and `"coordinates": null` clears the coordinates. The slug cannot
@@ -304,7 +432,8 @@ default: marking a closed region `is_default`, or closing the default region,
 answers `400`. Make another region the default first.
 
 A region that still has tenants cannot be deleted. The delete answers `409`
-until you assign those tenants elsewhere.
+until you assign those tenants elsewhere. See
+[Delete a region](#edit-or-delete-a-region).
 
 An admin can read and set their own tenant's region. A super admin can do it for
 any tenant. `GET /api/admin/tenants/{id}/region` returns the assignment, or `404`

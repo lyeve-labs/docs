@@ -29,7 +29,7 @@ writes, while a test run with side effects allowed does. Use this page for
 the built-in nodes. When the flow needs a node type another feature adds,
 also give the model that type's section from the instance's copy.
 
-Only the Engine API serves the instance's copy, because LyEve Console v0.33.1
+Only the Engine API serves the instance's copy, because LyEve Console v0.34.0
 has no download for it. Fetch it with your admin token in `$TOKEN`.
 [Sign in](../getting-started/quickstart.md#3-sign-in) shows how to get one.
 

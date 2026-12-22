@@ -37,6 +37,8 @@ The server answers on two endpoints, one on each listener:
 Each endpoint speaks the Streamable HTTP transport of MCP version `2026-07-28`. It also answers
 clients of versions `2025-11-25`, `2025-06-18` and `2025-03-26`, which open with `initialize`.
 Each request is one JSON-RPC message and gets one JSON answer. The server keeps no session.
+[Requests at protocol 2026-07-28](#requests-at-protocol-2026-07-28) lists what a request of the
+newest version carries.
 
 The server offers three tools:
 
@@ -58,8 +60,9 @@ The server offers three tools:
 The server also describes the site builder to the agent, and it gives the agent the steps to build
 a site. [Build a site with an agent](#build-a-site-with-an-agent) covers both.
 
-A refused call comes back to the agent as a tool result that says why. A request sent from a web
-page on another origin is refused with `403`.
+A refused call comes back to the agent as a tool result that says why.
+[What a refused call looks like](#what-a-refused-call-looks-like) shows one. A request sent from a
+web page on another origin is refused with `403`.
 
 A connected agent is one credential: one API key, or one account for any other token. The server
 records it on its first call. The list of connected agents shows its first and last use.
@@ -82,6 +85,8 @@ Step 4 calls the MCP endpoint the way the agent does, so it has no console path.
 
 1. Open **Settings > MCP server**.
 2. Switch on **MCP server**. The switch saves at once.
+
+![The MCP server settings page with the MCP server switch off, Keep disconnected agents out on, admin ticked under Roles that can connect an agent, and the Content API and Admin API addresses under Endpoints.](images/features-connect-ai-agents-off.png)
 
 </div>
 <div data-path="api">
@@ -189,6 +194,8 @@ To let editors connect an agent with their own sign-in, add their role:
 1. On **Settings > MCP server**, under **Roles that can connect an agent**, tick **editor**.
 2. Choose **Save**. The page says **Roles saved.**
 
+![The MCP server settings page with the MCP server switch on, editor and admin ticked under Roles that can connect an agent, and the message Roles saved. above the Save button.](images/features-connect-ai-agents-roles.png)
+
 </div>
 <div data-path="api">
 
@@ -215,10 +222,38 @@ A new agent that signs in as a person who holds none of the roles is refused wit
 
 ## 4. Connect the agent
 
-Give the agent the endpoint's address and the key in the `X-API-Key` header. Give the Admin API's
-address only to an agent that needs admin operations. What it runs there still depends on the
-key's roles. In the console, **Settings > MCP server** shows both addresses under **Endpoints**, as
-**Content API** and **Admin API**, each with a copy button.
+An MCP client asks for a remote server in its own settings. Enter these values there:
+
+| The client asks for | Enter |
+|---|---|
+| Server address or URL | The Content API's address, such as `http://localhost:3002/api/v1/mcp` |
+| Transport | Streamable HTTP, which some clients list as HTTP |
+| Header | `X-API-Key` with the key from step 2 as its value |
+| Name | A label for the server in your client. The server does not read it |
+
+A client that opens with `initialize` gets the server's answer under the version it asked for. The
+server mints no session.
+
+Give the Admin API's address, such as `http://localhost:3001/api/admin/mcp`, only to an agent that
+needs admin operations. What it runs there still depends on the key's roles. A key with the `admin`
+or `super_admin` role is refused there with `401`.
+
+In the console, **Settings > MCP server** shows both addresses under **Endpoints**, as
+**Content API** and **Admin API**, each with a copy button. The text under each says what an agent
+connected there can reach.
+
+### Behind a proxy
+
+The console builds both addresses from the address you opened the console on. On
+`https://cms.example.com` it shows `https://cms.example.com/api/v1/mcp` and
+`https://cms.example.com/api/admin/mcp`. Those addresses work when a proxy in front of the console
+sends `/api/v1/` to the Content API and `/api/admin/` to the Admin API on the same address.
+
+When the agent reaches the engine's listeners directly, give it each listener's own address
+instead: `http://localhost:3002/api/v1/mcp` and `http://localhost:3001/api/admin/mcp` in the
+examples.
+
+### Check the connection
 
 To check the connection before you hand the key over, list the tools:
 
@@ -263,6 +298,40 @@ The agent now shows under **Connected agents** on **Settings > MCP server**. Its
 **API key** and the first eight characters of the key's id, such as **API key 7d784d6c**.
 
 ![The MCP server settings page with the server on, admin ticked under Roles that can connect an agent, the Content API and Admin API addresses with copy buttons, and Connected agents listing one agent named API key followed by eight characters, with its first and last use and a Disconnect button.](images/connect-ai-agents.png)
+
+## What a refused call looks like
+
+A refused call is still a tool result, so the agent reads it and the HTTP answer is `200`. The
+result carries `"isError": true`, and its text is a JSON object whose `message` says why. Ask the
+key from step 2 to delete a record:
+
+```bash
+curl -X POST http://localhost:3002/api/v1/mcp \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "call_api", "arguments": {"operation_id": "deleteContent", "path_params": {"schema": "article", "id": "1"}}}}'
+```
+
+The engine makes no call. The agent receives:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "content": [{"type": "text", "text": "{\"message\":\"This call was not made. Its effect is delete, or only a super admin may call it, and this server runs only reads and drafts. A person makes this change in the console.\"}"}],
+    "isError": true
+  }
+}
+```
+
+The other refusals have the same shape, and each `message` starts `This call was not made.` and
+names its cause. An admin operation asked through the Content API's endpoint reads:
+`This call was not made. It is an operation of the admin API, and this MCP endpoint is served on the content API, which reaches only the content API's operations. Connect to the MCP endpoint the admin API serves to reach it.`
+
+A refusal for the credential's roles adds a `roles` list, and one for marked fields adds a
+`fields` list. A call the engine makes and answers with an error also comes back with
+`"isError": true`, and its text carries the engine's `status` and `body`.
 
 ## One connected agent without `ai-pro`
 
@@ -375,6 +444,8 @@ so revoke the key to stop it everywhere.
    the time. To allow the agent again, choose **Allow** on its row. The page says
    **Agent allowed. It connects again on its next call if there is room.**
 
+![The MCP server settings page with the server on, editor and admin ticked under Roles that can connect an agent, and Connected agents listing one agent named API key followed by eight characters, with a Disconnected badge and its time, the first and last use, and an Allow button.](images/features-connect-ai-agents-kept-out.png)
+
 </div>
 <div data-path="api">
 
@@ -454,6 +525,49 @@ Send `{"keep_disconnected_out": false}` to `PUT /api/admin/mcp/settings`.
 </div>
 </div>
 
+## Requests at protocol 2026-07-28
+
+This section is for a person who writes an MCP client. A client of version `2026-07-28` sends no
+`initialize`. Each request names its version and the client's capabilities in `params._meta`, and
+repeats them in headers:
+
+| Where | Name | Value |
+|---|---|---|
+| `params._meta` | `io.modelcontextprotocol/protocolVersion` | `2026-07-28` |
+| `params._meta` | `io.modelcontextprotocol/clientCapabilities` | An object, `{}` when the client offers none |
+| Header | `MCP-Protocol-Version` | `2026-07-28`, the same as in `_meta` |
+| Header | `Mcp-Method` | The request's `method`, such as `tools/call` |
+| Header | `Mcp-Name` | For `tools/call` and `prompts/get` the `name`, for `resources/read` the `uri` |
+
+`Mcp-Name` may also carry its value in base64 as `=?base64?<value>?=`. A search with every part in
+place:
+
+```bash
+curl -X POST http://localhost:3002/api/v1/mcp \
+  -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -H "MCP-Protocol-Version: 2026-07-28" \
+  -H "Mcp-Method: tools/call" \
+  -H "Mcp-Name: search_api" \
+  -d '{"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "search_api", "arguments": {"query": "list content types"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}}}'
+```
+
+The answer is `200`. Besides `content` and `isError`, the result carries `"resultType": "complete"`
+and `_meta` with `io.modelcontextprotocol/serverInfo`. It names the server `lyeve`, titled `LyEve`,
+and its `version` is the engine's release, such as `v0.68.0`.
+
+`server/discover` with the same `_meta` answers `supportedVersions`, `capabilities` and
+`instructions`, the text that tells the agent how to use the tools.
+
+A request that breaks a rule is answered `400` with a JSON-RPC error:
+
+| Code | Message | Cause |
+|---|---|---|
+| `-32020` | `Header mismatch:` and the header that differs, such as `Header mismatch: the Mcp-Method header does not match the method.` | `Mcp-Method`, `Mcp-Name` or `MCP-Protocol-Version` differs from the body, or is missing |
+| `-32602` | `_meta names no client capabilities.` | `_meta` names the version but no capabilities |
+| `-32602` | `A request of protocol version 2026-07-28 carries it in _meta.` | The header names `2026-07-28` and `_meta` does not |
+| `-32022` | `Unsupported protocol version` | The version is not one the server answers. `error.data.supported` lists the ones it does |
+
 ## Settings
 
 `GET` and `PUT /api/admin/mcp/settings` answer an admin and a super admin of the tenant, on every
@@ -488,6 +602,7 @@ In the console, **Settings > MCP server** holds each one: the **MCP server** swi
 | Status | Message | Cause |
 |---|---|---|
 | `400` | A JSON-RPC error | The message is not one JSON-RPC request, or its protocol version is not supported. |
+| `400` | A JSON-RPC error with code `-32020`, `-32022` or `-32602` | A request at version `2026-07-28` lacks a header or a `_meta` part, or names an unsupported version. See [Requests at protocol 2026-07-28](#requests-at-protocol-2026-07-28). |
 | `400` | `Send at least one of enabled and keep_disconnected_out as true or false, or agent_roles as a list of at most 16 names.` | A settings body names no setting, names another field, or lists more than 16 roles. |
 | `401` | `API keys with an admin role are not accepted on the admin API. Use an admin token.` | A key with the `admin` or `super_admin` role called the Admin API's endpoint. |
 | `402` | `cap_exceeded` with `mcp.agents` | The tenant already holds its one agent without `ai-pro`. |
@@ -503,6 +618,7 @@ In the console, **Settings > MCP server** holds each one: the **MCP server** swi
 
 - [AI](ai.md): what is free and what `ai-pro` adds.
 - [API keys](api-keys.md): roles, scopes and revoking a key.
+- [MCP server screen](../console/mcp-server.md): every control on **Settings > MCP server**.
 - [AI assistant](ai-assistant.md): the assistant inside LyEve Console.
 - [Build with the assistant](../builder/assistant.md): the builder's assistant and its agent
   operations.

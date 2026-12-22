@@ -9,8 +9,8 @@ sidebar:
 
 Recommendations learns from what signed-in readers do with your entries: what they view,
 like, share and bookmark. From that it answers three questions: which entries are similar to
-this one, which are trending, and what this reader should see next. Scores are recomputed when
-you ask, from LyEve Console or from your own scheduler.
+this one, which are trending, and what this reader should see next. Scores are recomputed every
+day on their own, and when you ask from LyEve Console or the API.
 
 :::tip[Best for]
 - **"Readers also viewed" blocks.** Show the entries the same readers engaged with under an
@@ -33,7 +33,7 @@ you ask, from LyEve Console or from your own scheduler.
 | Step | What happens |
 |---|---|
 | Record | Your front end reports each action a reader takes on an entry, with the reader's own token. |
-| Recompute | A super admin runs a recompute. It pairs entries the same readers acted on in the last 30 days. It also ranks the last seven days' activity for trending. |
+| Recompute | A recompute pairs entries the same readers acted on in the last 30 days. It also ranks the last seven days' activity for trending. It runs every day on its own, and a super admin can run one at any time. |
 | Read | Your front end asks for similar entries, trending entries or the reader's feed, and gets entry ids back. Read the entries through the Content API to show them. |
 
 An action is a `view`, `like`, `share` or `bookmark`. Each has a weight, which sets how much
@@ -45,6 +45,31 @@ it counts in a reader's feed:
 | `like` | 2 |
 | `share` | 3 |
 | `bookmark` | 5 |
+
+## Find the screen
+
+The console screen is **Settings** > **Recommendations**. The sidebar lists it to a super admin
+only, and so does the **Settings** page, under **Tenant**.
+
+An admin does not see the entry but can open the screen at its address,
+`/admin/settings/recommendations`. An admin sees less than a super admin:
+
+- **Recompute** is not shown.
+- **What one reader would see** holds a notice instead of the form. It says that only a super
+  admin can generate a feed for a named reader, because it shows what that person has done.
+- **Trending now**, **The split** and **Wire it into your application** show as they do for a
+  super admin.
+
+The screen has three empty states:
+
+| Shown | What it means |
+|---|---|
+| No trending entries yet | No recompute has ranked an entry. Record actions, then recompute. |
+| No recommendations for this reader | The feed you generated is empty. The reader acted on nothing, or nothing is close enough to rank. |
+| No readers assigned yet | No reader has asked for their group. See [Show recommendations to half your readers](#show-recommendations-to-half-your-readers). |
+
+The [console reference](../console/locales-and-recommendations.md) lists every control on the
+screen.
 
 ## Try it
 
@@ -100,7 +125,7 @@ Each call answers `201` with the recorded action. The first one reads:
 <div class="paths">
 <div data-path="console">
 
-1. Open **Settings > Recommendations**.
+1. Open **Settings** > **Recommendations**.
 2. Choose **Recompute** at the top right. It runs at once, with no confirmation.
 
 A green message reports the result, such as "Recomputed in 11 ms: 21 similarity pairs, 7
@@ -147,7 +172,7 @@ first.
 <div class="paths">
 <div data-path="console">
 
-On **Settings > Recommendations**, the **Trending now** table lists both entries. Each row
+On **Settings** > **Recommendations**, the **Trending now** table lists both entries. Each row
 shows the entry's title and slug, with its **Score** and **Views**. A like scores 1 and adds no
 views. An entry that is not published shows only its id.
 
@@ -174,6 +199,25 @@ The answer lists the entries highest score first. The two from step 2 read:
 </div>
 
 ![The Recommendations settings page. Trending now lists five entries with their score and views. The first, with a score of 12.0 and 6 views, shows only its id, and the other four show a title and slug. Recompute sits at the top right.](images/recommendations.png)
+
+## Wire it into your application
+
+The **Wire it into your application** card on **Settings** > **Recommendations** lists the
+calls your front end makes, in the order it needs them:
+
+1. `POST /api/v1/recommendations/behavior` with a body such as
+   `{"content_id": "<entry id>", "action": "view"}`, to record what a reader did.
+2. `GET /api/v1/recommendations/similar?content_id=<entry id>&limit=10`, for a "more like
+   this" block.
+3. `GET /api/v1/recommendations/trending?limit=20`, for what is read most this week.
+4. `GET /api/v1/recommendations/feed?limit=20`, for the reader's own feed.
+
+Choose **Copy the calls** to put all four on your clipboard, with a comment line above each.
+The card names no address and no token, so add your engine's address and a token to each call.
+
+The card says to send the reader's token or an API key, and that the tenant comes from that
+token or key. A recorded action and a feed belong to whoever calls. So send `behavior` and
+`feed` with the reader's own token, as the sections below do. An admin sees the card too.
 
 ## Record what readers do
 
@@ -226,7 +270,7 @@ call.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Settings > Recommendations** and go to **What one reader would see**.
+1. Open **Settings** > **Recommendations** and go to **What one reader would see**.
 2. Type the reader's email in **Find a reader** and pick them, or paste their id in **User id**.
 3. Choose **Generate**.
 
@@ -249,14 +293,23 @@ nothing to recommend gets `{"entries": [], "total": 0}`.
 
 ## Recompute scores
 
-Recompute after a batch of activity with **Recompute** on **Settings > Recommendations**. You
-can also call `POST /api/admin/recommendations/refresh` on a timetable from your own tooling,
-signed in as a super admin. Only one recompute runs at a time, and a second answers `409`.
+Pairs and scores recompute on a schedule. Every hour, one instance recomputes each tenant whose
+newest result is more than a day old, the oldest first. It also recomputes a tenant that has
+activity in the last 30 days and no results yet. The first pass runs five minutes after start,
+and a pass stops starting tenants after 30 minutes. The rest wait for the next pass.
+
+Recompute sooner after a batch of activity with **Recompute** on **Settings** >
+**Recommendations**, or call `POST /api/admin/recommendations/refresh` signed in as a super
+admin. One tenant recomputes once at a time. A second recompute of the same tenant on the same
+instance answers `409` while the first runs.
+
+A recompute writes the new pairs and scores, then deletes the tenant's pairs and scores that no
+longer qualify. An entry whose activity has aged out of the window drops out of similar and
+trending.
 
 :::caution
 Trending counts each action in the last seven days as 1, and a view as 1.5. It does not weigh
-recent days more. A recompute adds and updates scores but never removes one. An entry with no
-recent activity keeps the last score it had.
+recent days more.
 :::
 
 ## Show recommendations to half your readers
@@ -285,9 +338,18 @@ To see how readers divide:
 <div class="paths">
 <div data-path="console">
 
-On **Settings > Recommendations**, **The split** shows **Readers assigned**, **Getting
-recommendations** and **Control arm, random**. Until a reader is in a group, it shows "No
-readers assigned yet".
+On **Settings** > **Recommendations**, **The split** shows **Readers assigned**, **Getting
+recommendations** and **Control arm, random**. An admin and a super admin both see it.
+
+Until a reader is in a group, it shows "No readers assigned yet". A reader joins a group the
+first time a call with their own token asks `ab-test`. Generating a feed with **Generate**
+assigns no one.
+
+When one group holds less than 10 percent of the readers, a warning reads "The two arms are far
+apart." Either the control arm is too small to measure against, or many readers get random
+content. With one reader assigned, the split reads 0.0% and 100.0%, and the warning shows.
+Each new reader lands in either group with even odds, so the warning usually clears once more
+readers are assigned.
 
 </div>
 <div data-path="api">
@@ -306,9 +368,19 @@ curl http://localhost:3001/api/admin/recommendations/ab-stats \
 
 ## Settings
 
-Recommendations have no settings of their own. If you set `LYEVE_PLUGINS` to choose which
-features start, include `recommendations` in it. See
-[licensing and tiers](../concepts/licensing-and-tiers.md).
+| Variable | What it does | Default |
+|---|---|---|
+| `RECOMMENDATIONS_BEHAVIOR_RETENTION_DAYS` | Days of recorded reader actions to keep. | keep every action |
+
+Every view, like, share and bookmark is kept until you set a retention period. With
+`RECOMMENDATIONS_BEHAVIOR_RETENTION_DAYS` set above zero, the instance deletes older actions
+at start and every hour after, for every tenant. Unset, `0`, a negative value or a value that
+is not a number keeps every action. A recompute reads the last 30 days of actions for similar
+entries and the last seven for trending, so a period under 30 days leaves it less to work with.
+Scores already computed are not deleted with the actions.
+
+If you set `LYEVE_PLUGINS` to choose which features start, include `recommendations` in it.
+See [licensing and tiers](../concepts/licensing-and-tiers.md).
 
 ## Routes
 
@@ -351,7 +423,7 @@ An error answers JSON with the message in `error`, such as
 | `400` | `invalid user ID` | The id in `generate-feed` is not a UUID. |
 | `401` | `authentication required` | The caller is not signed in. |
 | `402` | `payment_required` | The license lapsed while the instance ran. |
-| `409` | `a refresh is already in progress` | A recompute is still running. |
+| `409` | `a refresh is already in progress` | A recompute of the same tenant is still running on this instance. |
 | `422` | `user ID must not be the nil UUID` | The id in `generate-feed` is all zeros. |
 | `503` | `recommendations is not available` | The feature is not ready. |
 

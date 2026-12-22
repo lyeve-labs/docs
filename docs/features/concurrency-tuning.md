@@ -54,12 +54,48 @@ and hook queue. A change made over the API is stored
 and reaches every replica. Each replica applies it again when it starts.
 There are no per-tenant limits.
 
-In LyEve Console, open **Insight > Observability** and select the
-**Goroutine engine** tab. Its **Tracker**, **Worker pool**, **Parallel
-engine** and **Async hooks** cards show the same numbers as the API reads
-below. **Goroutines by owner** lists the live tasks of each feature, with the
-age of the oldest. Below them, the **Resize the pool**, **Parallel engine**
-and **Async hooks** forms change the settings, each with its own **Apply**.
+## In the console
+
+Open **Insight** > **Observability** and select the **Goroutine engine** tab.
+Every admin can open the tab and read it. Only a super admin can change it.
+
+![The Goroutine engine tab with the Tracker, Worker pool, Parallel engine and Async hooks cards.](images/features-concurrency-tuning-readings.png)
+
+The tab shows these parts, from the top:
+
+| Part | What it shows | Who sees it |
+|---|---|---|
+| **Tracker** | **Tracked** tasks, the **Runtime** total, the **Ceiling** and the **Leak threshold**. | Every admin |
+| **Worker pool** | **Size**, **Active**, **Waiting**, **Completed**, **Failed**, **Dropped**, **Avg latency** and **Task timeout**. | Every admin |
+| **Parallel engine** | **Max concurrent** and **Timeout**. | Every admin |
+| **Async hooks** | **Enabled**, **Workers**, **Queue size**, **Timeout**, **Queued**, **Running**, **Overflow** and **Dropped**. | Every admin |
+| **Goroutines by owner** | The live tasks of each feature, with the age of the oldest. | Every admin |
+| The three forms | **Resize the pool**, **Parallel engine** and **Async hooks**, each with its own **Apply**. | Every admin sees them. A super admin with the license can use them. |
+| **Runtime and scaling** | The CPU threads, memory limit, GC target and database pool. See [Runtime and scaling](#runtime-and-scaling). | Super admin |
+
+**Refresh**, at the top right, reads every number again.
+
+The forms open on the values in force. Each form sends all of its fields, so
+a field you leave alone keeps its value.
+
+![The Resize the pool, Parallel engine and Async hooks forms, with Applied. under Resize the pool.](images/features-concurrency-tuning-forms.png)
+
+| Control | What it does | Allowed values |
+|---|---|---|
+| **Pool size** | Sets how many workers run at the same time. | 1 to 4096 |
+| **Max concurrent** | Sets how many tasks the parallel engine runs at the same time. | 1 to 1024 |
+| **Timeout** (parallel engine) | Sets how long one task may run, as a duration such as `30s`. | Up to `1h` |
+| **Workers** | Sets how many workers run async hooks. | 1 to 1024 |
+| **Queue size** | Sets how many hooks can wait for a worker. When the queue is full, the next hook runs inside the request. | 1 to 65536 |
+| **Timeout** (async hooks) | Sets how long one hook may run, as a duration such as `5s`. | Up to `10m` |
+| **Run hooks asynchronously** | When checked, hooks run in the background. When clear, each hook runs inside the request that saved the record. | On or off |
+| **Apply** | Saves that form's fields. | |
+
+The forms are turned off when you cannot change these settings, and the tab
+says why:
+
+- An admin who is not a super admin sees **Only a super admin can change these.**
+- Without the license, the tab shows **Your license does not include tuning the goroutine engine. You can still see the readings above.**
 
 ## Try it
 
@@ -73,14 +109,12 @@ shows how to get one. Step 4 needs a super admin and a license with
 <div class="paths">
 <div data-path="console">
 
-1. Open **Insight > Observability**.
+1. Open **Insight** > **Observability**.
 2. Select the **Goroutine engine** tab.
 
 The **Worker pool** card shows **Size** `100` and **Task timeout** `30 s`. It
 also shows **Active**, **Waiting**, **Completed**, **Failed**, **Dropped** and
 **Avg latency**. [Read the numbers](#read-the-numbers) says what each one means.
-
-![The Goroutine engine tab with the tracker, a worker pool of 100 with nothing waiting, the parallel engine at 4 at once, and async hooks off.](images/concurrency-tuning.png)
 
 </div>
 <div data-path="api">
@@ -166,15 +200,8 @@ the record.
 The form shows **Applied.** and then **The change applies to every replica and
 stays after a restart.** The **Worker pool** card now shows **Size** `200`.
 
-The **Parallel engine** form takes **Max concurrent** and **Timeout**. The
-**Async hooks** form takes **Workers**, **Queue size**, **Timeout** and **Run
-hooks asynchronously**.
-
-The forms are turned off when you cannot change these settings, and the tab
-says why:
-
-- An admin who is not a super admin sees **Only a super admin can change these.**
-- Without the license, the tab shows **Your license does not include tuning the goroutine engine. You can still see the readings above.**
+The **Parallel engine** and **Async hooks** forms work the same way. The
+controls of each are in [In the console](#in-the-console).
 
 </div>
 <div data-path="api">
@@ -212,8 +239,9 @@ the answer is `402`.
 
 ## Change a setting
 
-Writes need a super admin and a license with `goroutine-engine-pro`. The
-pool write needs `size`. In the other two writes, a field you leave out keeps
+Writes need a super admin and a license with `goroutine-engine-pro`. In the
+console, the three forms on the **Goroutine engine** tab make these writes.
+Over the API, the pool write needs `size`. In the other two writes, a field you leave out keeps
 its value. Durations are strings such as `30s` or `5m`. Each write answers the
 new state. Each write is also recorded in the [audit log](audit-log.md) with
 the values before and after.
@@ -235,6 +263,34 @@ At start, an environment variable wins over a stored value for the same
 setting. That holds for `GOROUTINE_ENGINE_POOL_SIZE`, `ASYNC_HOOKS_ENABLED`
 and `ASYNC_HOOK_TIMEOUT`. An engine that runs without a database stores
 nothing, so there a change lasts until it restarts.
+
+## Runtime and scaling
+
+Below the forms, the **Runtime and scaling** panel sets how the engine uses
+its CPU, memory and database. Only a super admin sees it. Another admin sees
+**Only a super admin can see the runtime settings.**
+
+![The Runtime and scaling panel with Recommendations, Start from, and the CPU threads and Soft memory limit cards.](images/features-concurrency-tuning-runtime.png)
+
+| Part | What it does |
+|---|---|
+| **Recommendations** | Shows any warnings about the database pool, the replicas or the cache. It asks for **Replicas** when the engine cannot count them, and for **Database cores** when the database does not report them. **Recalculate** works the recommendations out again. |
+| **Start from** | **In force**, **One server** or **Replicas**. A preset fills the fields below and saves nothing. |
+| **CPU threads** | **Automatic** or **Fixed**, with the value in force and where it came from. |
+| **Soft memory limit** | **Automatic**, **Share**, **Fixed** or **None**. |
+| **GC target** | **Target (%)**. `100` is the default. |
+| **Database pool** | **Connections per replica**, from 5 to 10,000. |
+| **Save settings** | Saves the fields you changed, on every replica. |
+| **Applied when the engine starts** | **Replica database pool**, **Backpressure** and **Connection pooler**. These are read only, and change only when the engine starts. |
+| **Machine and database** | What the engine read from the machine and the database, such as **Host memory** and **Database connection limit**. |
+
+Under each card, a **Recommended:** line gives a value and why it fits. On
+one server with a soft memory limit, the **GC target** card recommends
+`200%`.
+
+Saving, the presets and the recommendations need `goroutine-engine-pro`, as
+the forms above do. [Runtime settings](runtime-settings.md) walks the panel,
+the presets and how each value is picked.
 
 ## Without the license
 
@@ -286,6 +342,12 @@ choose which features start, include `goroutine-engine` in it. See
 | `PUT` | `/api/admin/debug/goroutines/pool` | Super admin, with `goroutine-engine-pro` | Resize the pool. |
 | `PUT` | `/api/admin/debug/goroutines/parallel` | Super admin, with `goroutine-engine-pro` | Change the parallel engine. |
 | `PUT` | `/api/admin/debug/goroutines/async-hooks` | Super admin, with `goroutine-engine-pro` | Change async hooks. |
+| `GET` | `/api/admin/runtime/settings` | Super admin | The runtime values in force and where each came from. |
+| `PUT` | `/api/admin/runtime/settings` | Super admin, with `goroutine-engine-pro` | Change the runtime values. |
+| `GET` | `/api/admin/runtime/recommendations` | Super admin, with `goroutine-engine-pro` | The presets and recommended values. |
+
+The three runtime routes are described in full on
+[runtime settings](runtime-settings.md#routes).
 
 ## Errors
 
