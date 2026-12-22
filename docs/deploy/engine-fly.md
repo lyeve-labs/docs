@@ -91,7 +91,7 @@ The engine listens on port `3001` for the Admin API and `3002` for the Content A
 already binds both on all interfaces. Two services in one app cannot share external port 443,
 so the Content API takes 443 and the Admin API takes 8443.
 
-Pin a release tag such as `0.68.0` instead of `latest` in production. See
+Pin a release tag such as `0.69.0` instead of `latest` in production. See
 [Docker images](docker.md#images-and-tags).
 
 ## Secrets
