@@ -56,7 +56,7 @@ To turn AI off and on, see
 **Operations** > **AI** > **Providers**. An admin and a super admin can
 open it.
 
-![The AI providers page with the stat row reading All time, Providers 2/2 enabled, Calls 11, Average latency 1 ms and a cost. The table lists two providers, openai and ollama-lab, each with its key Stored and its status Enabled. New provider sits at the top right.](images/console-ai-providers.png)
+![The AI providers page with the stat row reading Last 30 days, with the 7 days, 30 days and 90 days switch on 30 days, and Providers 2/2 enabled, Calls 11, Average latency 1 ms and a cost. The table lists two providers, openai and ollama-lab, each with its key Stored and its status Enabled. New provider sits at the top right.](images/console-ai-providers.png)
 
 A row of four numbers sits above the table. It reads **Last 30 days**, and
 a switch beside it shows **7 days**, **30 days** or **90 days** instead. The

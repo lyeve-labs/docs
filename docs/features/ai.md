@@ -111,7 +111,7 @@ settings and takes no calls. **New provider** adds one, and **Manage** on a row
 opens it. An admin who is not a super admin sees **View** in place of
 **Manage**, and no **New provider**.
 
-![The AI providers page with one OpenAI-compatible provider named Example gateway at https://example.com/v1, priority 10, serving text, embeddings and images, with its key stored and the provider disabled.](images/ai.png)
+![The AI providers page with the stat row reading Last 30 days, with the 7 days, 30 days and 90 days switch on 30 days, and Providers 2/2 enabled, Calls 11, Average latency 1 ms and a cost. The table lists two providers, openai and ollama-lab, each with its key Stored and its status Enabled. New provider sits at the top right.](../console/images/console-ai-providers.png)
 
 ## Try it
 
