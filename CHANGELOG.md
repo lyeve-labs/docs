@@ -4,6 +4,12 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.22.1] - 2026-12-22
+
+### Fixed
+
+- The database user guide has a description short enough to show in full in a search result.
+
 ## [0.22.0] - 2026-12-22
 
 ### Added
