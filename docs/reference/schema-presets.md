@@ -279,8 +279,8 @@ Every error answers a JSON body whose `error` field holds the message below.
 | `409` | `Your saved presets can take up to 4 MiB in total. Delete a saved preset first.` |
 | `422` | `a document is required`, from the import route |
 | `422` | `a url or a document is required` or `send a url or a document, not both` |
-| `422` | `the URL must be http or https` |
-| `422` | What is wrong with the document, such as `the id must be a lower-case slug` |
+| `422` | `Enter a URL that starts with http:// or https://.` |
+| `422` | What is wrong with the document, such as `Use a preset id of up to 64 lowercase letters, digits, hyphens or underscores that starts with a letter.` |
 | `422` | `This name is reserved for content types LyEve manages. Choose another name.` |
 | `502` | `the URL did not answer with a preset document` |
 
