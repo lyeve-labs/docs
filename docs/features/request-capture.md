@@ -77,7 +77,7 @@ Without the `request-capture-pro` feature, each tab shows **Capture rules and
 replay sets are not included**, and **New rule** and **New replay set** are
 turned off.
 
-On console v0.33.1, the console cannot show one capture in full, replay one
+On console v0.34.0, the console cannot show one capture in full, replay one
 capture or compare two captures. Use the API for those, as in the steps
 below.
 

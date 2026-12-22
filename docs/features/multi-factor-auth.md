@@ -39,30 +39,44 @@ Each person turns it on for their own account. You need an authenticator app
 on your phone, such as 1Password, Authy or Google Authenticator.
 
 1. Select your email address at the top right of the console, then choose
-   **Two-factor authentication**. The page reads **Not enabled on this
-   account.**
+   **Two-factor authentication**. **Settings** > **Two-factor
+   authentication** opens the same page. The page reads **Not enabled on
+   this account.**
 2. Choose **Turn on two-factor authentication**. The page shows a QR code and
    a **Manual entry secret**.
 
    If you signed in more than 15 minutes ago, the page first asks for your
    **Password**. Enter it and choose **Turn on two-factor authentication**
-   again.
+   again. **Cancel** goes back without a change.
 3. Scan the QR code with the authenticator app. If the app cannot scan, type
    the **Manual entry secret** into it instead. The app now shows a new
    six-digit code every 30 seconds.
+
+   ![The Two-factor authentication page during enrollment, with the QR code, the manual entry secret and the field for the six-digit code.](images/multi-factor-auth.png)
+
 4. Type the app's current code into **The 6-digit code from the app**. Choose
    **Verify and turn on**. The page reads **Two-factor authentication is on**
    and lists eight backup codes.
+
+   ![The Two-factor authentication page after Verify and turn on, with the success alert, eight backup codes, Copy all codes and Done.](images/features-multi-factor-auth-backup-codes.png)
+
 5. Save the backup codes in a password manager, or choose **Copy all codes**.
    The page shows them only once. Each code signs you in once if you lose the
    phone.
 6. Choose **Done**.
 
-![The Two-factor authentication page during enrollment, with the QR code, the manual entry secret and the field for the six-digit code.](images/multi-factor-auth.png)
+To see that it worked, look at the page after **Done**. It reads **Enabled
+on this account.** and **Two-factor authentication is on**, with **Signing
+in to this account takes a code from the authenticator app.** below it. Your
+next sign-in asks for a code, as [Try it](#try-it) shows.
+
+![The Two-factor authentication page with the app turned on: the success alert, the Code field above Replace the authenticator app, and the Code field above Turn off.](images/features-multi-factor-auth-enabled.png)
 
 To turn it off, open the same page. Enter a current code or a backup code in
 the **Code** field above **Turn off**, then choose **Turn off**. The page
-reads **Not enabled on this account.**
+reads **Not enabled on this account.** **Turn off** and **Replace the
+authenticator app** stay unavailable until the **Code** field above each
+holds a code.
 
 To move to another authenticator app:
 
@@ -74,12 +88,45 @@ To move to another authenticator app:
 
 The old app keeps working until step 3 succeeds.
 
-An account that holds a passkey sees a different page. It offers **Confirm
-with a passkey**, and an **Or enter a code** field with a **Set up with this
-code** button. After **Confirm with a passkey**, choose **Use a passkey** and
-answer the browser's prompt. Confirm with either one, then set up the app
-from step 3 above. On that page, **Turn off the authenticator app** turns off the app
-only, and the passkeys stay.
+The **Settings** link above the page title goes back to **Settings**.
+
+### An account with a passkey
+
+An account that holds a passkey sees a different page. It reads **Enabled on
+this account.** and **Two-factor authentication is on**, with **This account
+has a passkey, so signing in takes a second factor.** The page cannot tell
+whether an authenticator app is also set up, so it offers both actions
+below.
+
+To set up an authenticator app, confirm one factor the account holds first:
+
+1. Choose **Confirm with a passkey**. The page reads **Confirm it is you with
+   one of this account's passkeys.**
+2. Choose **Use a passkey** and answer the browser's prompt. The page shows
+   the QR code, as in step 2 above. **Cancel** goes back without a change.
+
+Or enter a current code from the app, or a backup code, in **Or enter a
+code** and choose **Set up with this code**. Either way, carry on from step 3
+above. If an app was set up already, the new key replaces it once you verify
+a code.
+
+To turn off the app on this page, enter a current code or a backup code in
+**Code** and choose **Turn off the authenticator app**. The app is turned
+off, and the passkeys stay. If no app was set up, the page reads **No
+authenticator app is set up on this account.**
+
+The passkey step works only on an origin listed in `WEBAUTHN_RP_ORIGINS`. On
+any other origin the page reads **Could not confirm the passkey. Try again,
+or enter a code instead.** Use **Or enter a code** there.
+
+### An account without a password
+
+An account that signs in through an identity provider, such as SAML or OAuth
+sign-in, has no password to give. If it signed in more than 15 minutes ago,
+**Turn on two-factor authentication** shows **Sign in again to add a second
+factor.** in place of the password step. Choose **Sign in again**. The console signs you out. Sign in
+through your provider, then open the page and start again within 15
+minutes.
 
 ## How it works
 
@@ -104,6 +151,10 @@ Content API's `POST /api/v1/auth/token`:
 `mfa_methods` always lists `totp`. It adds `webauthn` when the account holds a
 passkey. When the instance scores sign-in risk, the answer also carries a
 `risk` object, as [Trusted devices](trusted-devices.md) describes.
+
+An account that holds a factor gets this challenge at every password sign-in,
+whatever its risk score. An account with no factor never gets one, even when
+the score is high, because it has nothing to answer with.
 
 A code finishes the challenge at `POST /api/admin/auth/mfa-verify`. A passkey
 finishes it as [Use passkeys](#use-passkeys) shows. Each challenge gives one
@@ -605,6 +656,10 @@ codes in the `code` field:
 - **The console asks for your password before it shows the QR code.** You
   signed in more than 15 minutes ago. Enter the password, or sign out and in
   again.
+- **The console reads "Could not confirm the passkey."** The instance refused
+  the passkey. Check that the console's origin is in `WEBAUTHN_RP_ORIGINS`,
+  and restart after you add it. Or confirm with a code in **Or enter a code**
+  instead.
 - **The QR code points at `https://localhost`.** Set `PUBLIC_URL` to the
   instance's public address.
 - **Someone is locked out of every factor.** A super admin resets their MFA,
@@ -614,8 +669,9 @@ codes in the `code` field:
 
 - [Sign-in options](../integrations/oauth-sso.md): every way to sign in, side
   by side.
-- [Trusted devices](trusted-devices.md): ask for the second step only when a
-  sign-in looks risky.
+- [Trusted devices](trusted-devices.md): score the risk of each sign-in and
+  review the login history. The risk score never asks for a second factor on
+  its own.
 - [Admin tokens](../how-to/admin-tokens.md): creating one asks for an MFA code
   when the account has MFA.
 - [Harden your instance](../how-to/secure-your-instance.md).

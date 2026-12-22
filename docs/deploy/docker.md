@@ -28,11 +28,11 @@ Each release publishes three tags per image:
 
 | Tag | Moves? |
 |---|---|
-| `0.67.0` | Never. One release, exactly |
-| `0.67` | To the latest patch of that minor release |
+| `0.68.0` | Never. One release, exactly |
+| `0.68` | To the latest patch of that minor release |
 | `latest` | To every new release |
 
-Tags carry no `v` prefix: release `v0.67.0` is the image tag `0.67.0`. Pin an exact version in
+Tags carry no `v` prefix: release `v0.68.0` is the image tag `0.68.0`. Pin an exact version in
 production and upgrade on purpose.
 
 ### Release candidates
@@ -109,7 +109,7 @@ its tables on first start.
      -v lyeve-state:/var/lib/lyeve \
      -v lyeve-uploads:/app/uploads \
      -p 3001:3001 -p 3002:3002 \
-     ghcr.io/lyeve-labs/lyeve-core:0.67.0
+     ghcr.io/lyeve-labs/lyeve-core:0.68.0
    ```
 
    Docker prints the new container's id. After about 15 seconds, `docker ps` shows the
@@ -266,6 +266,38 @@ Run these checks on the host after [Run it](#run-it).
 
 The [quickstart](../getting-started/quickstart.md#2-create-the-first-administrator) continues
 from here with the first account.
+
+## Upgrading to engine 0.68.0 and console 0.34.0
+
+Upgrade the engine image first, then the console image. Console 0.34.0 sets field keys that
+only engine 0.68.0 knows, such as the slug type, Read-only and indexes over several fields.
+
+Before you upgrade, check `LYEVE_AUDIT_HMAC_KEY`. In production the engine refuses to start
+when it is 64 characters that are not hexadecimal, such as a base64 key. Engine 0.67.0 accepted
+such a key and signed the audit chain with a key of zeros. Set a key from
+`openssl rand -hex 32`, then rehash the chain with 64 zeros as `previous_key`.
+
+What else changes:
+
+- The engine answers `431` when a request line and its headers pass 64 KiB. No setting changes
+  it.
+- Five optional settings delete old rows: `BULK_IMPORT_ROW_RETENTION_DAYS`,
+  `RECOMMENDATIONS_BEHAVIOR_RETENTION_DAYS`, `SEARCH_ANALYTICS_RETENTION_DAYS`,
+  `WAF_VIOLATION_RETENTION_DAYS` and `WEBHOOK_DELIVERY_RETENTION_DAYS`. Unset, every row stays.
+- Content type saves refuse validation rules no write can pass, relations toward a type with no
+  table and preset keys a save does not take. A definition stored before is logged at start.
+- A public search rule that names a private field answers `422`.
+- A console role that may read a content type but not update it sees published entries only.
+- Email templates and `template` exports refuse `range`, `template` and `block`.
+- The Loki sink labels a stream by tenant, level and plugin only.
+- On MySQL, the A/B testing migration copies its tables. On SQL Server, the first start rebuilds
+  each unique field index beside the old one.
+- Console 0.34.0 allows 10 sign-in attempts a minute from one address and no longer reads
+  `RATE_LIMIT_AUTH_WINDOW_MS` or `RATE_LIMIT_AUTH_MAX_ATTEMPTS`.
+- Engine 0.68.0 and console 0.34.0 still read `ADMIN_CONSOLE_KEY`, and console 0.34.0 is also
+  published under `ghcr.io/lyeve-labs/lyeve-admin`.
+
+[Docker Compose](docker-compose.md#upgrading-to-engine-0680-and-console-0340) explains each step.
 
 ## Upgrading to engine 0.67.0 and console 0.33.1
 
@@ -434,7 +466,7 @@ and a realtime key's content scope.
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so run that image from now
 on. Every 0.25 release is also published under `ghcr.io/lyeve-labs/lyeve-admin` with the same
-tags and digests. The old name has received every release through 0.33.1 so far, and the tags
+tags and digests. The old name has received every release through 0.34.0 so far, and the tags
 already published there stay.
 [Docker Compose](docker-compose.md#upgrading-to-console-0250) has the details.
 

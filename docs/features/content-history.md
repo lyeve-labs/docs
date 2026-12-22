@@ -603,6 +603,58 @@ reads it in full on both routes, and the masking access log records each of thos
 The audit log, when your license carries `audit`, keeps receiving its own record of each
 create, update and delete, and of each change to these settings.
 
+### Follow one entry or one person
+
+Narrow the log to the changes of one entry, or of one person, to answer who changed it.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Insight** > **Content activity**. The line under the title counts the changes,
+   such as **151 changes**, and the table shows 50 a page.
+2. In the **Entry** column, choose the entry's title. The table keeps that entry's rows,
+   and a line above it reads **Changes to entry** with the start of the entry's id.
+3. In the **Who** column, choose a person. The table keeps that person's rows, and the line
+   adds **Changes by** with the start of their id. Both narrowings now apply.
+4. Choose **Version** on a row, such as **Version 3**, to open the entry it changed.
+5. Choose **Clear filters** to see every change again.
+
+![Content activity narrowed to the Leave policy entry: four rows from Created to Published, each with a Version link.](images/features-content-history-activity.png)
+
+The filters above the table keep these narrowings when you choose **Apply**. With **Action**
+set to **Updated**, the entry's four rows became its two updates. The narrowed view lives in
+the page address, so you can keep it as a link.
+
+**Who** shows the person's email address, or the start of their id when no account of the
+tenant matches. With PII masking on, an admin reads `[redacted-email]` there. A change made
+with an API key reads **API key** with the start of the key's id. A change made with an
+admin token adds **through an admin token** under the name.
+
+**Version** is a link only when the change recorded a version and the entry still exists.
+A super admin reads every tenant's rows, so their **Version** cells link nowhere.
+
+</div>
+<div data-path="api">
+
+Put the entry's id in `ENTRY_ID`, and the `actor_id` of a row in `ACTOR_ID`.
+
+```bash
+curl "http://localhost:3001/api/admin/content/activity?entry_id=$ENTRY_ID" \
+  -H "Authorization: Bearer $TOKEN"
+
+curl "http://localhost:3001/api/admin/content/activity?actor=$ACTOR_ID" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The first call lists the entry's changes newest first. For an entry created, edited twice
+and published, `total_count` is `4` and the rows carry `revision_num` `4`, `3`, `2` and `1`.
+The second call lists every change that person made, across every entry. Send both
+parameters to narrow to one person's changes to one entry. An `entry_id` that is not a UUID
+answers `400` with `entry_id must be a UUID`.
+
+</div>
+</div>
+
 ## Upgrade and downgrade
 
 Upgrading adds history's storage beside what your database holds and rewrites nothing, so

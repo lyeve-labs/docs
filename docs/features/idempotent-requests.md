@@ -189,6 +189,7 @@ used least recently. A running request's key is never dropped. The keys share
 256 MiB, counting each key's record and its stored answer. Past that, the
 finished key used least recently keeps its record and drops its answer, and
 an answer larger than 256 MiB is never held. A retry of such a key answers `409` rather than running the write again.
+Use Redis when clients send many keyed writes with large answers.
 
 To see which store holds the keys, read the counters:
 

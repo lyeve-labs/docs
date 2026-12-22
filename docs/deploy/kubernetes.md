@@ -218,7 +218,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.67.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.68.0   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -378,7 +378,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.33.1   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.34.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -799,6 +799,46 @@ persistent volumes instead.
 Without Redis, refresh tokens live in the pod's memory. Every restart or rollout therefore signs
 everyone out once their access token expires, after `JWT_EXPIRY_SECS`.
 
+## Upgrading to engine 0.68.0 and console 0.34.0
+
+Upgrade the engine first and the console once the engine is ready. Console 0.34.0 sets field
+keys that only engine 0.68.0 knows, such as the slug type, Read-only and indexes over several
+fields.
+
+Before you upgrade:
+
+- Check `LYEVE_AUDIT_HMAC_KEY` in the Secret. In production the engine refuses to start when it
+  is 64 characters that are not hexadecimal, such as a base64 key. Engine 0.67.0 accepted such a
+  key and signed the audit chain with a key of zeros. Set a key from `openssl rand -hex 32`,
+  then rehash the chain with 64 zeros as `previous_key`.
+- On SQL Server Standard or Express, plan a window. The first start rebuilds each unique field
+  index beside the old one, offline, and holds writes to the table until it commits.
+
+What else changes:
+
+- The engine answers `431` when a request line and its headers pass 64 KiB. No setting changes
+  it.
+- Five optional settings for the ConfigMap delete old rows: `BULK_IMPORT_ROW_RETENTION_DAYS`,
+  `RECOMMENDATIONS_BEHAVIOR_RETENTION_DAYS`, `SEARCH_ANALYTICS_RETENTION_DAYS`,
+  `WAF_VIOLATION_RETENTION_DAYS` and `WEBHOOK_DELIVERY_RETENTION_DAYS`. Unset, every row stays.
+- While old and new pods run side by side, a realtime event reaches only the pods of its own
+  version.
+- The gRPC listener closes a connection with no stream after 5 minutes, and the GraphQL
+  subscription socket takes at most 100 sockets per client address.
+- Console 0.34.0 no longer reads `RATE_LIMIT_AUTH_WINDOW_MS` or `RATE_LIMIT_AUTH_MAX_ATTEMPTS`.
+- Engine 0.68.0 and console 0.34.0 still read `ADMIN_CONSOLE_KEY`.
+
+[Docker Compose](docker-compose.md#upgrading-to-engine-0680-and-console-0340) lists the rest. An
+install made before the rename names its console Deployment and container `lyeve-admin`. Use
+that name in the commands.
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.68.0
+kubectl -n lyeve rollout status deploy/lyeve-core
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.34.0
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
+
 ## Upgrading to engine 0.67.0 and console 0.33.1
 
 Upgrade the engine first and the console once the engine is ready. Console 0.33.1 drafts flows
@@ -1052,7 +1092,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.33.1 so far, and the tags already published there stay.
+has received every release through 0.34.0 so far, and the tags already published there stay.
 Point the console's Deployment at the new name. An install made before the rename names its
 Deployment and container `lyeve-admin`. Use that name in the command.
 

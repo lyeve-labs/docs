@@ -24,6 +24,9 @@ site on your instance. Many entries show only to a super admin, the role that ma
 whole instance. "None" means the feature works through the API and settings alone. A route
 of a feature that is not running answers `404`.
 
+[LyEve Console](../console/index.md#every-screen) lists every screen with its address and the
+roles that see it.
+
 To choose which features start, and to apply a license, see
 [Licensing and tiers](../concepts/licensing-and-tiers.md). Prices are at
 [lyeve.com/pricing](https://lyeve.com/pricing/).
@@ -133,20 +136,36 @@ To choose which features start, and to apply a license, see
 | [PII masking](pii-masking.md) | Hiding personal data in responses and logs, and seeing who read it unmasked | `pii-mask` | Settings > PII masking |
 | [Data residency](data-residency.md) | Keeping each tenant's data in its assigned region | `data-residency` | Settings > Data residency |
 
-## Built into every install
+## Screens for running the instance
 
-These screens come with the engine rather than with a feature, so no feature list turns
-them off. Users and the Settings screens below show only to a super admin.
+These screens manage the instance itself rather than one job above. Each row links to the
+console reference page for the screen, which names every control on it.
 
-| Screen | What it is for | Read more |
-|---|---|---|
-| Access > Users | Creating accounts and giving them roles | [Roles and permissions](../guides/user/roles-and-permissions.md) |
-| Access > Admin tokens | Credentials for scripts that call the Admin API | [Admin tokens](../how-to/admin-tokens.md) |
-| Delivery > API access, API reference, API labs | How apps authenticate, every route the instance serves, and a place to send a real request | [The two APIs](../concepts/index.md#the-two-apis) |
-| Operations > Plugins | Which features run on this instance, and their settings | [Licensing and tiers](../concepts/licensing-and-tiers.md) |
-| Settings > License | The license the instance runs on, and where a new key is activated | [Licensing and tiers](../concepts/licensing-and-tiers.md) |
-| Settings > Configuration | Every setting the engine reads, and where each value came from | [Configuration](../reference/configuration.md) |
-| Settings > Security | Which protections are on right now | [Security controls](../trust/security-controls.md) |
-| Settings > Privacy requests | Exporting or erasing everything held about one person | [Data protection](../trust/data-protection.md) |
+The screens in this first table come with the engine rather than with a feature, so no
+feature list turns them off.
+
+| Screen | What it is for | Who sees it | Read more |
+|---|---|---|---|
+| Access > Users | Creating accounts and giving them roles | Super admin | [Access](../console/access.md#users), [Roles and permissions](../guides/user/roles-and-permissions.md) |
+| Access > Admin tokens | Credentials for scripts that call the Admin API | Admin, super admin | [API access, API keys and admin tokens](../console/api-access-and-credentials.md#admin-tokens), [Admin tokens](../how-to/admin-tokens.md) |
+| Delivery > API access | How apps authenticate, and a token to try it with | Every role | [API access, API keys and admin tokens](../console/api-access-and-credentials.md#api-access), [The two APIs](../concepts/index.md#the-two-apis) |
+| Delivery > API reference, API labs | Every route the instance serves, and a place to send a real request | Admin, super admin | [API reference and API labs](../console/api-reference-and-labs.md), [The two APIs](../concepts/index.md#the-two-apis) |
+| Operations > Plugins | Which features run, why one is off, and the routes each one serves. A feature's settings live in Settings > Configuration | Admin, super admin | [Plugins](../console/plugins.md), [Licensing and tiers](../concepts/licensing-and-tiers.md) |
+| Settings > License | The license the instance runs on, and where a new key is activated | Super admin. An admin can open it by address and only read it | [Settings](../console/settings.md#license), [Licensing and tiers](../concepts/licensing-and-tiers.md) |
+| Settings > Configuration | Every setting the engine reads, where each value came from, and each feature's settings | Super admin | [Settings](../console/settings.md#configuration), [Configuration](../reference/configuration.md) |
+| Settings > Security | Which protections are on right now | Super admin | [Access](../console/access.md#security), [Security controls](../trust/security-controls.md) |
+| Settings > Privacy requests | Exporting or erasing everything held about one person | Super admin | [Privacy](../console/privacy.md#privacy-requests), [Data protection](../trust/data-protection.md) |
+
+On a feature's page under **Operations** > **Plugins**, a super admin sees a **Settings**
+button. It opens **Settings** > **Configuration** with only that feature's settings listed.
+
+The next three screens belong to a feature, so each shows only while its feature runs. The
+**Free or license** cell says what else the screen needs.
+
+| Screen | What it is for | Who sees it | Free or license | Read more |
+|---|---|---|---|---|
+| Settings > Customization | A tenant's own name, accent color, logo, menu, dashboard and pages in the console | Admin, super admin | `multitenant-customization`. Without it, the entry is hidden | [Customization and custom pages](../console/customization.md), [Brand the console per tenant](tenants.md#brand-the-console-per-tenant) |
+| Settings > Config sync | Moving content types, flows, access rules, webhooks and settings to another instance in one bundle | Super admin | `config-sync` | [Settings](../console/settings.md#config-sync), [Promote configuration](promote-configuration.md) |
+| Settings > Email | The mail providers, templates and triggers of a tenant | Super admin. An admin can open it by address | Free, with one SMTP provider and five templates per tenant. More providers, the API transport, more templates and triggers need `email-pro` | [Settings](../console/settings.md#email), [Email](email.md) |
 
 The [User guide](../guides/user/index.md) walks through the screens an editor uses.

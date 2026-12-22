@@ -61,13 +61,20 @@ For the console steps, sign in to LyEve Console as an `admin` or `super_admin`. 
 steps, keep a sign-in token for one of them in `TOKEN`.
 [Sign in](../getting-started/quickstart.md#3-sign-in) in the quickstart shows how to get it.
 
+The locale settings live at `/admin/settings/localization`. A super admin finds them in the
+navigation under **Settings** > **Locales**, and on the **Settings** page. An admin may change
+them too, but the menu and the **Settings** page do not list them for an admin. An admin follows
+the **Locales** link at the top of any entry's **Translations** card, or types the address
+after the console's host. For the stack from the quickstart, that is
+`http://localhost:8080/admin/settings/localization`.
+
 **1. Turn on French beside English.**
 
 <div class="paths">
 <div data-path="console">
 
-1. In the navigation, open **Settings** and choose **Locales**. **Default locale** shows `en`
-   until you change it.
+1. Open **Settings** > **Locales** as a super admin, or the address above as an admin.
+   **Default locale** shows `en` until you change it.
 2. Under **Enabled locales**, enter `fr` in **Add locale**, then choose **Add locale**. A `fr`
    tag joins `en (default)`.
 3. Choose **Save**. The page confirms **Locales saved.**
@@ -301,13 +308,22 @@ Every other part of localization is free.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Settings > Locales**.
+1. Open **Settings** > **Locales**. An admin opens it from the **Locales** link on an
+   entry's **Translations** card, or by its address, as [Try it](#try-it) shows.
 2. Enter the source language's code in **Default locale**.
-3. Under **Enabled locales**, enter each code in **Add locale** and choose **Add locale**. The
-   **x** on a tag removes it.
+3. Under **Enabled locales**, enter each code in **Add locale** and choose **Add locale**, or
+   press Enter. The **x** on a tag removes it, and takes the locale out of the fallback chain.
 4. Under **Fallback chain**, pick a locale in **Append a locale** and choose **Append**. Repeat
-   in the order readers should fall back. The arrows move a locale up or down.
-5. Choose **Save**.
+   in the order readers should fall back. The arrows move a locale up or down, and the **x**
+   takes it out of the chain.
+5. Choose **Save**. The page confirms **Locales saved.**
+
+Nothing on this page is stored until you choose **Save**. If you leave the page first, your
+changes are lost and the stored settings stay as they were.
+
+The default locale's tag reads `(default)` and has no **x**, because the default is always
+enabled. To drop it, enter another code in **Default locale** first. On **Save**, the console
+adds the default locale to the enabled locales if you did not.
 
 ![The Locales settings page. English is the default locale, German, French and Italian are enabled, and the fallback chain holds German.](images/localization.png)
 
@@ -336,8 +352,9 @@ The settings:
 ## Manage translations
 
 In the console, each tab of an entry's **Translations** card writes the translation for its
-locale, as in step 4. Deleting a translation, the field-by-field view below and the bulk
-export and import are API only.
+locale, as in step 4. The rest of this section is API only, because the console has no
+screen for it. That covers deleting a translation, the field-by-field view, the bulk export
+and import, and the list of rich text repairs.
 
 `POST /api/admin/content/{id}/translations` creates one. `locale` is required, and so is
 `title` when the content type's title field is required. `translation_status` is `draft` (the

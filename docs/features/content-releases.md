@@ -67,7 +67,7 @@ A release moves through these states:
 | `scheduled` | Goes out at `scheduled_at`. |
 | `publishing` | Going out now. |
 | `published` | Gone out. Each item carries its `previous_status` and its `outcome`. |
-| `failed` | Nothing changed, because every entry was put back. `failure_reason` says why. You can still edit it, schedule it or publish it again. |
+| `failed` | Nothing changed, because every entry was put back. `failure_reason` says why. The API can still edit it, schedule it or publish it again. See [Fix a failed release](#fix-a-failed-release). |
 | `canceled` | Canceled before it went out. |
 
 When a release goes out, each item gets an `outcome`:
@@ -319,8 +319,61 @@ curl -X POST http://localhost:3001/api/admin/content/releases/$RELEASE_ID/items 
 </div>
 </div>
 
-Entries can change only while the release is `draft`, `scheduled` or `failed`. An entry whose
-content type has no draft and publish cannot be added with `unpublish`.
+The console offers **Edit**, **Include entry** and the **X** on each row only while the release
+is a draft or scheduled. **Schedule** shows on a draft, and a scheduled release shows
+**Unschedule** in its place. A published, failed or canceled release shows only **Delete**.
+The API also changes a `failed` release. An entry whose content type has no draft and publish
+cannot be added with `unpublish`.
+
+## Find a release
+
+The list shows every release, newest first. Narrow it to one status to find the release you
+want.
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Delivery** > **Releases**.
+2. Choose a status chip above the list: **All**, **Draft**, **Scheduled**, **Published**,
+   **Failed** or **Canceled**.
+
+The list shows only the releases in that status. The address keeps the chip, such as
+`/admin/releases?status=scheduled`, so you can bookmark a filtered list. When nothing
+matches, the page reads **No releases match these filters**. **Clear filters** brings back
+the whole list.
+
+</div>
+<div data-path="api">
+
+```bash
+curl "http://localhost:3001/api/admin/content/releases?status=scheduled" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer lists the scheduled releases under `data`, with `total_count`, `limit` and
+`offset`. The list shows 50 releases unless you set `limit`. A status the engine does not
+know answers `400` with `unknown release status`.
+
+To find the releases that hold one entry, add `?entry_id=` with the entry's id. The answer
+repeats `entry_id` beside `total_count`, `limit` and `offset`. An id that is not a UUID
+answers `400` with `invalid query parameter: entry_id`.
+
+</div>
+</div>
+
+![The Releases list with the Scheduled chip chosen. It shows one release, Partner launch, with 2 entries, going out on 2027-04-06 at 09:00 UTC.](images/features-content-releases-scheduled.png)
+
+Each row of the list shows:
+
+| Column | What it shows |
+|---|---|
+| **Name** | The release's name. It opens the release. A failed release shows its reason in red under the name. |
+| **Status** | The release's status, as in the table under [How it works](#how-it-works). |
+| **Entries** | How many entries the release holds. |
+| **Goes out** | When it went out, or when it is scheduled to. A release with neither reads **Not scheduled**. |
+| **Updated** | When the release last changed. |
+
+The console shows every time in UTC, and lists 50 releases a page.
 
 ## Schedule it
 
@@ -355,6 +408,23 @@ release to draft. `POST .../cancel` cancels it before it goes out.
 </div>
 
 The time must be in the future. Scheduling a `failed` release clears its `failure_reason`.
+
+## Fix a failed release
+
+A failed release changed nothing, because every entry was put back. In the console, the
+release's page shows **The release did not publish** with the reason, and offers only
+**Delete**. The **Failed** chip on the list finds every failed release.
+
+To send it again, use the API:
+
+1. Fix the cause the reason names.
+2. Change its entries if you need to, with `POST .../items` and `DELETE .../items/{entryID}`
+   as in [Build a release](#build-a-release).
+3. Publish it now with `POST .../publish`, as in step 3 of [Try it](#try-it). Or schedule it
+   with `POST .../schedule`, as in [Schedule it](#schedule-it).
+
+Scheduling it clears `failure_reason` and sets its status to `scheduled`. From there the
+console offers every control again.
 
 ## Conflicts
 
@@ -399,7 +469,7 @@ Every route needs the `admin` or `super_admin` role. An
 
 | Method | Path | Purpose | Needs `content-pro` |
 |---|---|---|---|
-| `GET` | `/api/admin/content/releases` | List releases, newest first. Filter with `?status=`, page with `limit` and `offset`. | No |
+| `GET` | `/api/admin/content/releases` | List releases, newest first. Filter with `?status=` and `?entry_id=`, page with `limit` and `offset`. | No |
 | `POST` | `/api/admin/content/releases` | Create a release. Answers `201`. | Yes |
 | `GET` | `/api/admin/content/releases/{id}` | A release with its entries. | No |
 | `PUT` | `/api/admin/content/releases/{id}` | Change `name` or `description`. | Yes |
@@ -431,6 +501,7 @@ The ones you are most likely to meet:
 | `400` | `invalid JSON body` | The body does not parse. |
 | `400` | `validation failed on field ...` | A field is too long, or a create lists more than 500 items. `fields` names each one. |
 | `400` | `unknown release status` | `?status=` names no status above. |
+| `400` | `invalid query parameter: entry_id` | `?entry_id=` is not a UUID. |
 | `400` | `publish_at is required`, `publish_at must be in the future` | The schedule time is missing or has passed. |
 | `400` | `the release has no entries` | Add an entry before you publish or schedule. |
 | `400` | `a release holds at most 500 entries` | Split it into two releases. |

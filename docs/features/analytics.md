@@ -54,7 +54,7 @@ and a provider in the API. This page calls it a destination.
 
 ## In the console
 
-Open **Insight > Analytics destinations**. The page has two sections:
+Open **Insight** > **Analytics destinations**. The page has two sections:
 
 - **Destinations** lists the services this tenant's events go to. Each row
   shows the **Name**, the **Type**, the **Status** (**On** or **Off**) and the
@@ -63,9 +63,10 @@ Open **Insight > Analytics destinations**. The page has two sections:
   with **All**, **Retrying** or **Failed**.
 
 **New destination** at the top of the page connects a service. The pencil
-button on a row edits that destination, and the trash button deletes it.
+button on a row (**Edit** and the name) edits that destination, and the trash
+button (**Delete** and the name) deletes it.
 
-Some tasks have no page in console v0.33.1, so you do them with the API:
+Some tasks have no page in console 0.34.0, so you do them with the API:
 
 - the daily figures
 - sending and listing events
@@ -78,7 +79,7 @@ For the console steps, sign in to the console as an admin. For the API
 steps, sign in as an admin and put the `token` from the answer in `TOKEN`.
 Step 3 of the [quickstart](../getting-started/quickstart.md) shows how.
 
-**1. Send an event of your own.** This is API only on console v0.33.1.
+**1. Send an event of your own.** This is API only on console 0.34.0.
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/analytics/events \
@@ -98,7 +99,7 @@ The answer is `201` with the saved event:
   on. Send a list such as `["segment"]` to reach only those types.
 - `processed` is `false` until every destination has accepted the event.
 
-**2. List the events in that category.** This is API only on console v0.33.1.
+**2. List the events in that category.** This is API only on console 0.34.0.
 
 ```bash
 curl "http://localhost:3001/api/admin/analytics/events?category=store&limit=10" \
@@ -119,10 +120,11 @@ The event is now `processed`, because no destination was owed it.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Insight > Analytics destinations** and choose **New destination**.
+1. Open **Insight** > **Analytics destinations** and choose **New destination**.
    A drawer opens.
 2. Enter `main-ga4` in **Name**. Keep **Google Analytics 4** as the **Type**.
-3. Turn **On** off. A new destination starts on.
+3. Turn **On** off. A new destination starts on, and
+   [Pause a destination](#pause-a-destination) says what off does.
 4. Under **Settings**, fill in **Measurement id** and **API secret**. Google
    Analytics shows both on the web data stream's page: the measurement ID at
    the top, and the API secret under **Measurement Protocol API secrets**.
@@ -218,7 +220,7 @@ midnight, it happens within 15 minutes of the next start. Only the day that
 just ended is computed this way.
 
 :::caution
-On engine v0.67.0 this schedule skips the `default` tenant of an install
+On engine v0.68.0 this schedule skips the `default` tenant of an install
 that runs without `MULTI_TENANT=true`. Compute that tenant's days by hand, as
 shown below. Tenants created through the [tenant routes](tenants.md) are
 computed on schedule.
@@ -297,16 +299,35 @@ Each tenant connects its own services. Content events use the names
 category. Your own events go to every destination that is on, or only to the
 types you list in `provider_types`, such as `["segment"]`.
 
-| `type` | `config` keys | Free or `analytics-pro` |
-|---|---|---|
-| `ga4` | `measurement_id`, `api_secret`, `api_url`, `timeout_seconds` | Free |
-| `mixpanel` | `project_token`, `api_url`, `timeout_seconds` | Free |
-| `plausible` | `site_id`, `api_url`, `api_token`, `timeout_seconds` | Free |
-| `segment` | `write_key`, `api_url`, `timeout_seconds` | Free |
-| `posthog` | `api_key`, `api_url`, `timeout_seconds` | `analytics-pro` |
-| `amplitude` | `api_key`, `api_url`, `timeout_seconds` | `analytics-pro` |
-| `webhook` | `url`, `timeout_seconds` | `analytics-pro` |
+In the console you choose the service in **Type**, and the drawer shows
+that type's fields under **Settings**. The console refuses to create a
+destination while a required field is empty. Each field sets one key of
+`config` in the API.
 
+| **Type** in the console | `type` | Fields, with the key each sets | License |
+|---|---|---|---|
+| **Google Analytics 4** | `ga4` | **Measurement id** (`measurement_id`) and **API secret** (`api_secret`), both required. **Endpoint** (`api_url`). | Free |
+| **Mixpanel** | `mixpanel` | **Project token** (`project_token`), required. **Endpoint** (`api_url`). | Free |
+| **Plausible** | `plausible` | **Site id** (`site_id`), required. **API token** (`api_token`). **Endpoint** (`api_url`). | Free |
+| **Segment** | `segment` | **Write key** (`write_key`), required. **Endpoint** (`api_url`). | Free |
+| **PostHog** | `posthog` | **Project API key** (`api_key`), required. **Endpoint** (`api_url`). | `analytics-pro` |
+| **Amplitude** | `amplitude` | **API key** (`api_key`), required. **Endpoint** (`api_url`). | `analytics-pro` |
+| **Signed webhook** | `webhook` | **HTTPS URL** (`url`), required. | `analytics-pro` |
+
+- The API requires only a webhook's `url`. A destination of another type
+  saved through the API without its id, token or key sends nothing, and its
+  events still count as delivered. GA4 sends with `measurement_id` alone.
+- Saved settings are write only, ids and addresses included. The API answers
+  `config` as `{"redacted":true}`, and the edit drawer never shows them.
+  Leaving every field empty keeps them.
+- Filling in any field on an edit replaces every saved setting. A setting the
+  drawer does not show, such as `timeout_seconds`, goes back to its default.
+- An edit that fills in any field needs every required field too. Otherwise
+  the drawer stays open and asks for the first one missing, such as
+  **Enter the measurement id.**
+- The **Type** of a saved destination cannot change. Delete it and create a
+  new one.
+- `timeout_seconds` has no field in the console. Set it with the API.
 - `timeout_seconds` defaults to `10`. A webhook takes `0` to `30`.
 - `api_url` is the service's address. It must be an `http://` or `https://`
   URL of at most 2048 characters.
@@ -315,9 +336,10 @@ types you list in `provider_types`, such as `["segment"]`.
   EU.
 - Mixpanel defaults to `https://api.mixpanel.com` and Segment to
   `https://api.segment.io`.
-- Plausible has no default. Set `api_url` to `https://plausible.io`, or to
-  your own Plausible server. Without it nothing is sent, yet the event still
-  counts as delivered.
+- Plausible has no default. Set **Endpoint** to `https://plausible.io`, or
+  to your own Plausible server. Left empty, nothing is sent, yet the event
+  still counts as delivered. The field's hint in console 0.34.0 says an
+  empty **Endpoint** sends to the hosted service. It does not.
 - PostHog defaults to `https://us.i.posthog.com` and Amplitude to
   `https://api2.amplitude.com/2/httpapi`. Point `api_url` at the EU endpoint or
   at your own PostHog. Both receive the event id as their deduplication key,
@@ -384,7 +406,7 @@ a destination takes a retry policy:
 <div class="paths">
 <div data-path="console">
 
-1. On **Insight > Analytics destinations**, choose the pencil button on the
+1. On **Insight** > **Analytics destinations**, choose the pencil button on the
    destination's row. A drawer opens.
 2. Leave the **Settings** fields empty. Saved settings are never shown, and
    empty fields keep them.
@@ -452,6 +474,53 @@ setting a retry policy, and a replay. If the license lapses, every stored
 destination keeps delivering and every stored policy keeps retrying. Clearing
 a policy, sending back the stored one and every other edit stay free.
 
+## Pause a destination
+
+Turn a destination off to stop sending to it and keep its settings. Use it
+while a service is down for maintenance, or while you change its account.
+
+<div class="paths">
+<div data-path="console">
+
+1. On **Insight** > **Analytics destinations**, choose the pencil button on
+   the destination's row. The **Edit** drawer opens with the destination's
+   name in its title.
+2. Turn **On** off.
+3. Choose **Save**.
+
+The drawer closes, and the row's **Status** reads **Off**. To send to it
+again, turn **On** back on the same way.
+
+</div>
+<div data-path="api">
+
+Send `enabled` alone in the update, with the destination's id in
+`PROVIDER_ID`:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/analytics/providers/$PROVIDER_ID \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled": false}'
+```
+
+The answer is `200` with the destination, now `"enabled":false`. Every other
+setting stays as it was. Send `{"enabled": true}` to turn it back on.
+
+</div>
+</div>
+
+While a destination is off:
+
+- An event is not sent to it, and nothing is kept to send later. An event
+  whose only destination is off reads `processed` as `true` with nothing
+  owed.
+- A delivery it already owes fails when its next retry comes. The row under
+  **Deliveries owed** moves to **Failed**, with `provider is disabled` as its
+  last error.
+- Sending that delivery again fails the same way. Turn the destination on
+  first, then [send it again](#retry-and-replay-failed-deliveries).
+
 ## Verify a webhook delivery
 
 Each webhook destination has a signing secret, a 64-character hex string
@@ -463,9 +532,49 @@ your install. It is shown once, so copy it to your receiver right away.
 - With the API, the answer that creates the destination carries it as
   `signing_secret`.
 
-Changing the URL makes a new secret, shown the same way. To replace the
-secret on purpose, check **Make a new signing secret** in the destination's
-edit drawer, or send `"rotate_secret": true` in the update.
+Changing the URL makes a new secret, shown the same way.
+
+**Replace the signing secret.** Do this when the secret may have leaked, or
+on your own schedule. Deliveries are signed with the new secret from the
+moment you save, so have your receiver ready to take it.
+
+<div class="paths">
+<div data-path="console">
+
+1. On **Insight** > **Analytics destinations**, choose the pencil button on
+   the webhook's row. The **Edit** drawer opens.
+2. Leave **HTTPS URL** empty, so the saved address stays.
+3. Check **Make a new signing secret**. The box shows only on a signed
+   webhook.
+4. Choose **Save**.
+
+![The Edit orders-hook drawer of a signed webhook that is switched off, with Make a new signing secret checked above the Retries fields.](images/features-analytics-webhook-edit.png)
+
+The **Webhook signing secret** dialog opens with the new secret in
+**Signing secret**. Copy it to your receiver, then choose **Close**. The box
+is unchecked the next time you open the drawer.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/analytics/providers/$PROVIDER_ID \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"rotate_secret": true}'
+```
+
+The answer is `200` with the destination and the new secret, shortened here:
+
+```json
+{"id":"6c8fca63-...","name":"orders-hook","type":"webhook","enabled":true,"config":{"redacted":true},"retry_policy":{"max_attempts":1,"backoff_seconds":0},"signing_secret":"0efe83a6..."}
+```
+
+An update without `rotate_secret` or a new `url` keeps the secret and
+returns no `signing_secret`.
+
+</div>
+</div>
 
 Each delivery is a JSON `POST` of `id`, `tenant_id`, `event_name`,
 `event_category`, `properties` and `created_at`, with these headers:
@@ -513,7 +622,7 @@ the person, named after that feature. The section `engine` is the account
 itself. A section appears only while its feature runs on the install. A
 paid feature adds its section only while the license includes it. The tenant
 chooses which sections it offers, as
-[shown below](#choose-what-the-tenant-offers-and-who-may-export).
+[described below](#choose-what-the-tenant-offers-and-who-may-export).
 
 List the sections the tenant offers:
 
@@ -604,138 +713,28 @@ of this.
 
 ### Choose what the tenant offers and who may export
 
-An admin of the tenant chooses which sections the tenant offers. Every section
-is offered until one is left out. That includes a section that appears later,
-when its feature starts running.
+An admin of the tenant chooses which sections the tenant offers, and which
+roles may export their own data and erase their own account. Both are on
+**Settings** > **Privacy**, and
+[Answer privacy requests](answer-privacy-requests.md#let-people-export-their-own-data)
+walks each one in the console and with the API.
 
-<div class="paths">
-<div data-path="console">
-
-1. Open **Settings > Privacy**.
-2. Under **Exporting their own data**, find **What a person may include**. It
-   lists the sections the install can export now, by name, such as
-   **Account** for the account itself. A section is checked while the tenant
-   offers it.
-3. Uncheck a section and choose **Save**.
-
-The page confirms **Saved. The next export offers these.** A section can be
-left out while its feature is not running. The page names it after **Also
-left out**, and it stays left out.
-
-</div>
-<div data-path="api">
-
-Read the sections, each with whether the tenant offers it, and the sections
-the tenant left out in `excluded`:
-
-```bash
-curl http://localhost:3002/api/admin/analytics/gdpr/export-sections \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-```json
-{"sections":[{"section":"ai","offered":true},{"section":"analytics","offered":true},{"section":"builder","offered":true},{"section":"email","offered":true},{"section":"engine","offered":true},{"section":"flow","offered":true},{"section":"magic-link","offered":true},{"section":"schema","offered":true}],"excluded":[]}
-```
-
-To leave sections out, send `PUT` on the same path with the full list, such
-as `{"excluded": ["email"]}`. The answer is the new state. A name that is
-neither a section the install can export now nor one the tenant already left
-out is a `400`. Both routes need a signed-in session.
-
-</div>
-</div>
-
-Every role may export its own data, and erase its own account, until the
-tenant lists the roles that may. Admins and super admins always may.
-
-<div class="paths">
-<div data-path="console">
-
-1. On the same page, find **Who may export their own data**.
-2. Choose **Every role**, or choose **Chosen roles** and check them under
-   **Roles that may export**.
-3. Choose **Save**.
-
-The page confirms **Saved. The next export follows this choice.** With no role
-checked, only admins and super admins can export.
-
-</div>
-<div data-path="api">
-
-```bash
-curl -X PUT http://localhost:3002/api/admin/analytics/gdpr/export-roles \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"roles": ["editor"]}'
-```
-
-```json
-{"roles":["editor"]}
-```
-
-The answer is the stored list, sorted, and `GET` on the same path reads it.
-
-- An empty list lets every role export.
-- A role is 1 to 64 characters, and at most 64 are listed.
-- A duplicate collapses into one. Two names that differ only by case are a
-  `400`.
-- Both routes need a signed-in session.
-
-</div>
-</div>
-
-A person whose role is not listed gets `403` on the sections, the export, the
-erasure and the emailed codes.
-
-The same page holds what an erasure does with the tenant's form submissions,
-which [data protection](../trust/data-protection.md#right-to-erasure)
-describes.
+- Every section is offered until one is left out.
+- Every role may export and erase its own data until the tenant lists the
+  roles that may. Admins and super admins always may.
+- A person whose role is not listed gets `403` on the sections, the export,
+  the erasure and the emailed codes.
 
 ### Ask the person to prove it is them
 
 An export hands one caller a person's whole history, and an erasure cannot be
 undone. A super admin can require proof before either one runs, for every
-tenant on the install. Nothing is required until a super admin checks
-something. Every checked proof is then required, for a person's own export and
-for their own erasure.
-
-<div class="paths">
-<div data-path="console">
-
-1. Open **Settings > Privacy requests**.
-2. Find **Required checks** under **Before a person exports their own
-   data**.
-3. Check any of **Their password**, **A code from their authenticator app**
-   and **A code sent to their email address**.
-4. Choose **Save**.
-
-The page confirms **Export requirements saved. They apply to the next export
-on every tenant.** The same checks apply to a person's own erasure.
-
-</div>
-<div data-path="api">
-
-```bash
-curl -X PUT http://localhost:3002/api/admin/analytics/gdpr/export-step-up \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"factors": ["password", "email"]}'
-```
-
-```json
-{"factors":["password","email"]}
-```
-
-`factors` takes `password`, `code` and `email`, and an empty list requires
-nothing. The answer is the stored list, and `GET` on the same path reads it.
-
-- Any other name is a `400`.
-- `email` on an install that cannot send mail is a `422` with the code
-  `step_up_mail_unavailable`.
-- Both routes need a signed-in session.
-
-</div>
-</div>
+tenant on the install. The proofs are a password, a code from an
+authenticator app and a code sent by email. A super admin checks them under
+**Required checks** on **Settings** > **Privacy requests**, as
+[Answer privacy requests](answer-privacy-requests.md#require-proof-first)
+shows. Nothing is required until one is checked. Every checked proof is then
+required, for a person's own export and for their own erasure.
 
 The person answers in the body of the export or the erasure:
 
@@ -835,7 +834,7 @@ A super admin lists the erasures that have not finished, across every tenant,
 oldest first and at most 500:
 
 ```bash
-curl http://localhost:3002/api/admin/analytics/gdpr/erasures \
+curl http://localhost:3001/api/admin/analytics/gdpr/erasures \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -854,7 +853,7 @@ Fix what failed, such as a storage provider that was down. Then run the
 erasure again with the account's `user_id` from the list:
 
 ```bash
-curl -X POST http://localhost:3002/api/admin/analytics/gdpr/erasures/3e7cc859-1207-4c7c-9af2-363fa5079e0b/rerun \
+curl -X POST http://localhost:3001/api/admin/analytics/gdpr/erasures/3e7cc859-1207-4c7c-9af2-363fa5079e0b/rerun \
   -H "Authorization: Bearer $TOKEN"
 ```
 

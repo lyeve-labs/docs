@@ -149,10 +149,23 @@ of the definition, and it changes with every save.
 
 **2. Preview a change that adds `pinned` and drops `color`.** Nothing changes yet.
 
-On console 0.33.1, **Preview DDL** cannot preview a content type that is already saved. The
-dialog shows `invalid JSON: decode JSON: json: unknown field "version"` instead of the
-statements. A save that removes or renames a field stops at the same message. This step and
-the next one use the Engine API.
+<div class="paths">
+<div data-path="console">
+
+1. In **Schema builder**, choose **Note** in the content type list.
+2. Choose **Add field**, enter `pinned` as its name, and pick `boolean` as its type.
+3. Remove `color` with the remove button at the end of its row. The toolbar reads
+   **Unsaved changes**.
+4. Choose **Preview DDL** in the toolbar.
+
+The **Preview DDL** dialog lists two statements, each with its SQL. The first is
+**add column _note.pinned**, and **Down SQL** shows the statement that undoes it. The second
+is **drop column _note.color**, marked **Queued**. It says the statement drops data, so
+saving queues it and it runs only when a super admin applies it from **History**. The SQL is
+written for your database. Choose **Close**.
+
+</div>
+<div data-path="api">
 
 Send the definition you want, without the `name`:
 
@@ -185,7 +198,26 @@ Each statement has its `sql` and a `down_sql` that undoes it. `"destructive": tr
 statement the save queues instead of running. The SQL is written for your database,
 PostgreSQL here.
 
-**3. Save the change.** Send the same definition with its name:
+</div>
+</div>
+
+**3. Save the change.**
+
+<div class="paths">
+<div data-path="console">
+
+1. Choose **Save** in the toolbar. A dialog asks you to confirm, under the title
+   **This save changes columns that hold data**. It says how many rows `note` holds and
+   lists the same two statements. It also says the `color` column and its data stay in the
+   table until the queued change is applied from **History**.
+2. Choose **Save** in the dialog.
+
+The toolbar reads **Saved**, and the top bar shows **1 pending migration**.
+
+</div>
+<div data-path="api">
+
+Send the same definition with its name:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/schemas \
@@ -198,14 +230,16 @@ The answer is `200` with the stored definition. It lists `pinned` and no `color`
 carries a new `version`. The `pinned` column exists now. The `color` column and its values are still
 stored.
 
+</div>
+</div>
+
 **4. See what is queued.**
 
 <div class="paths">
 <div data-path="console">
 
-1. Reload **Schema builder**. The top bar now shows **1 pending migration**.
-2. Choose **Note** in the content type list.
-3. Choose the **History** tab above the definition. Only a super admin sees it.
+1. Keep **Note** open. The top bar shows **1 pending migration**.
+2. Choose the **History** tab above the definition. Only a super admin sees it.
 
 The tab lists the statements run on the table, newest first. Above them, **1 queued change**
 says the columns and their data stay until you apply them, beside an **Apply** button. The
@@ -351,8 +385,22 @@ Both answer `200` with the stored definition, and every save is recorded in the
 
 ## Rename a content type or a field
 
-On console 0.33.1, a field rename is made with the Engine API. In the console, the save that
-renames a field stops at `invalid JSON: decode JSON: json: unknown field "version"`.
+To rename a field:
+
+<div class="paths">
+<div data-path="console">
+
+1. Open the content type in **Schema builder**.
+2. Type the new name over the old one in the field's row, such as `starred` over `pinned`.
+3. Choose **Preview DDL** to check the change. The dialog says
+   `Renames pinned to starred. The data moves with it.`
+4. Choose **Save**, then **Save** again in the dialog
+   **This save changes columns that hold data**.
+
+The toolbar reads **Saved**, and the field row shows the new name.
+
+</div>
+<div data-path="api">
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/schemas/note/fields/pinned/rename \
@@ -367,6 +415,9 @@ curl -X PUT http://localhost:3001/api/admin/schemas/note/fields/pinned/rename \
 
 The column keeps its data under the new name. `version` is the definition's new version, for
 your next `If-Match`.
+
+</div>
+</div>
 
 To rename the content type itself:
 
@@ -578,7 +629,8 @@ Schema changes have no settings of their own. They run on every install. If you 
 
 ## Routes
 
-`GET /api/admin/schemas`, `GET /api/admin/schemas/{name}` and its `stats` also accept an
+`GET /api/admin/schemas`, `GET /api/admin/schemas/{name}`, its `stats` and
+`GET /api/admin/schemas/batch-stats` also accept an
 [admin token](../how-to/admin-tokens.md) with the `schemas:read` grant. Every other admin
 route takes a signed-in session.
 
@@ -590,6 +642,7 @@ route takes a signed-in session.
 | `GET` | `/api/admin/schemas` | signed in | List content types. |
 | `GET` | `/api/admin/schemas/{name}` | signed in | One content type, with its `version` as the `ETag`. |
 | `GET` | `/api/admin/schemas/{name}/stats` | signed in | Your tenant's entry count as `rows`, the `table`, and `last_updated`. |
+| `GET` | `/api/admin/schemas/batch-stats` | signed in | The same figures for many content types in one call, as a list with each type's `name`, sorted by name. `names` takes up to 200 names, comma separated, and more answers `422`. Without `names`, it covers every content type of your tenant, and a tenant with more than 200 answers `422`. A name you cannot read or that does not exist is left out. |
 | `POST` | `/api/admin/schemas` | `admin` | Create or update a content type. |
 | `PUT` | `/api/admin/schemas/{name}` | `admin` | Replace a content type's definition. |
 | `DELETE` | `/api/admin/schemas/{name}` | `admin` | Delete a content type and its entries. `?content=soft` keeps the entries. |

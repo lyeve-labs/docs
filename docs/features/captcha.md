@@ -37,7 +37,10 @@ the password. A successful sign-in resets the count.
 
 ## How it works
 
-LyEve counts failed attempts on `POST /api/admin/auth/login` three ways. Any
+LyEve counts failed sign-ins on two routes: the console's
+`POST /api/admin/auth/login` and the API's `POST /api/v1/auth/token`, which
+the SDKs and the CLI call. Both add to the same counts, so a client cannot
+switch routes to avoid the challenge. Each failure counts three ways, and any
 one of them can trigger the challenge:
 
 - one address trying one email
@@ -49,7 +52,7 @@ Emails are compared without case or surrounding spaces. Once a count reaches
 extra fields:
 
 ```json
-{"captcha_provider":"turnstile","captcha_required":true,"captcha_site_key":"1x00000000000000000000AA","code":"AUTH_INVALID_CREDENTIALS","error":"Invalid email or password.","request_id":"9c0ef09a8b0e6a1768344d2ac18f7662"}
+{"captcha_provider":"turnstile","captcha_required":true,"captcha_site_key":"3x00000000000000000000FF","code":"AUTH_INVALID_CREDENTIALS","error":"Invalid email or password.","request_id":"9c0ef09a8b0e6a1768344d2ac18f7662"}
 ```
 
 - `captcha_required` is `true` while the next attempt needs a token.
@@ -60,6 +63,10 @@ extra fields:
 The console's sign-in page reads these fields. It shows the widget, keeps the
 email you typed and holds **Sign in** until the widget has issued a token.
 After each refused attempt it shows a fresh widget.
+
+Once the challenge is on, an attempt without a token answers `400` with the
+code `captcha_verification_failed` on both routes. The password is not
+checked. The console then says **Complete the security check to sign in.**
 
 The counts are kept for the whole instance and for each tenant. A failed
 admin sign-in on a tenant's own domain counts in both. The admin sign-in is
@@ -96,6 +103,14 @@ its flows and pages check.
 Saving tenant settings needs `multitenant-customization`. The instance captcha
 comes from the settings in [Turn it on](#turn-it-on).
 
+Without that feature, **Tenant settings** opens with the note **Your license
+does not include tenant captcha settings. Settings already saved still apply,
+and you can always clear them.** The fields still show, and **Save** is off.
+**What is checked now** reads **This tenant's flows use this engine's
+Turnstile.** when the instance has a Turnstile captcha set.
+
+![The Captcha settings page on an install without multitenant-customization. What is checked now says this tenant's flows use this engine's Turnstile. Under Tenant settings, a note says the license does not include tenant captcha settings, and the Save button is off.](images/features-captcha-unlicensed.png)
+
 ## Turn it on
 
 Captcha runs on every install and does nothing until both keys are set.
@@ -116,6 +131,27 @@ Captcha runs on every install and does nothing until both keys are set.
 
 With either key missing, no attempt is counted and no sign-in is challenged.
 
+To check that captcha is on, read the public settings. They need no
+credential:
+
+```bash
+curl http://localhost:3001/api/admin/captcha/site-key
+```
+
+`enabled` is `true` and `site_key` is the key you set:
+
+```json
+{"provider":"turnstile","site_key":"3x00000000000000000000FF","enabled":true,"tenant":null}
+```
+
+:::tip[Try it before you create a widget]
+Cloudflare publishes Turnstile test keys that work on `localhost`. The site
+key `3x00000000000000000000FF` always shows a checkbox to click. The secret
+key `1x0000000000000000000000000000000AA` accepts every token. The widget
+then carries a line that says it is for testing only. Never use these keys on
+a public install, because every token passes.
+:::
+
 ## Try it
 
 This needs the three variables from [Turn it on](#turn-it-on). Use an email
@@ -130,6 +166,9 @@ and password that can sign in to the console.
    pauses for a while. Complete the security check to try again.** It shows
    the widget above **Sign in** and keeps your email filled in. **Sign in**
    stays off until the widget passes.
+
+   ![The sign-in page after three failed attempts. A red alert says the email or password is incorrect and asks to complete the security check. The email stays filled in, a Turnstile widget with a Verify you are human checkbox sits above Sign in, and Sign in is off.](images/features-captcha-challenged.png)
+
 3. Complete the widget.
 4. Enter the right password and choose **Sign in**. You are signed in, and
    the counts reset.
@@ -159,7 +198,7 @@ and password that can sign in to the console.
    The answer is `400`, and the password is not checked:
 
    ```json
-   {"captcha_provider":"turnstile","captcha_required":true,"captcha_site_key":"1x00000000000000000000AA","code":"captcha_verification_failed"}
+   {"captcha_provider":"turnstile","captcha_required":true,"captcha_site_key":"3x00000000000000000000FF","code":"captcha_verification_failed"}
    ```
 
    A token the provider refuses gets the same answer.

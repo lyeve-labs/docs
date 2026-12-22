@@ -79,7 +79,8 @@ admin finds **Rate limits** under **Settings** too, and it opens on
   come from the engine's environment and change only there. The pencil button
   on a row edits that limit, and **New rule** adds a custom rule.
 - **Right now** counts the **Callers at their limit** and lists each caller
-  with the requests it has left.
+  with the requests it has left. [See who is near a
+  limit](#see-who-is-near-a-limit) walks it.
 - **Tenant controls** opens **Tenant rate limits**. **Set a limit** gives the
   tenant a limit of its own. The **Allow list** and **Deny list** cards each
   add entries through **New address**.
@@ -297,6 +298,110 @@ An anonymous client that sends more than ten requests at once to a `GET`
 route under `/api/v1/` now gets `429` until its allowance refills. In the run
 behind this page, the eleventh request was refused.
 
+## See who is near a limit
+
+The **Right now** tab lists every caller a limit is counting at this moment.
+It shows how many requests each one has left, and when its allowance is
+full again. Any admin can open it.
+
+To see a caller appear, give a rule a small burst and spend it. This rule
+counts signed-out reads of a `price_sheet` content type. The type does not
+have to exist, because the rule counts the request before the route answers.
+
+1. Create a rule as in step 4 of [Try it](#try-it), with `GET
+   /api/v1/content/price_sheet` in **Endpoint**, `anonymous` in **Role**, `1`
+   in **Requests per second** and `5` in **Burst**.
+2. Send seven requests with no token. The first five answer `401`, because
+   the route needs a token. The last two answer `429`, because the burst is
+   spent.
+
+   ```bash
+   for i in 1 2 3 4 5 6 7; do
+     curl -s -o /dev/null -w "%{http_code} " \
+       http://localhost:3001/api/v1/content/price_sheet
+   done
+   ```
+
+   ```text
+   401 401 401 401 401 429 429
+   ```
+
+<div class="paths">
+<div data-path="console">
+
+3. On **Settings > Rate limits**, choose the **Right now** tab.
+
+The **Right now** table lists the caller with `0 of 5` under **Left**, in
+red. **Callers at their limit** counts it.
+
+![The Right now tab with three callers at their limit, one on GET /api/v1/content/price_sheet and two on the console sign-in route.](images/features-rate-limiting-right-now.png)
+
+Each row reads:
+
+- **Caller** is the client address with its last part hidden. With
+  [PII masking](pii-masking.md) on, it reads `[redacted-ip]`. Below it is
+  whose count this is: **Tenant** and its id, **Every tenant** for the
+  global limit, or **No tenant** for a request that named none.
+- **Endpoint** is the route or pattern the limit counts.
+- **Left** is the requests left out of the burst. It turns red at 0.
+- **Resets in** is the time until the whole allowance is back, such as
+  `5s` or `14m 8s`. It reads `now` once the allowance is full.
+
+A caller whose allowance has refilled stays listed for a while, so a row can
+read `5 of 5`. With nobody counted, the tab reads **Nobody is near a
+limit**. Only a super admin sees the callers of the global limit, because
+that limit counts one address across every tenant.
+
+</div>
+<div data-path="api">
+
+3. Read the live counters:
+
+```bash
+curl http://localhost:3001/api/admin/rate-limits/status \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer lists one entry per caller and limit. Here it is cut to the one
+entry, with the `rule_id` shortened:
+
+```json
+{
+  "buckets": [
+    {
+      "burst": 5,
+      "client_ip": "[redacted-ip]",
+      "endpoint": "GET /api/v1/content/price_sheet",
+      "kind": "custom",
+      "rate": 1,
+      "remaining": 0,
+      "reset_at": "2026-12-21T09:38:23Z",
+      "rule_id": "117873ee-...",
+      "tenant_id": "default"
+    }
+  ],
+  "count": 3
+}
+```
+
+- `remaining` is the requests left, and `burst` is the most the allowance
+  holds.
+- `reset_at` is when the allowance is full again.
+- `kind` names the limit: `custom`, `protection` or `global`.
+- `client_ip` hides the last part of the address. With PII masking on, it
+  reads `[redacted-ip]`.
+
+A super admin reads another tenant with `?tenant=<id>`. Entries of the global
+limit reach a super admin only.
+
+</div>
+</div>
+
+The counters are a snapshot from the engine process that answered. With more
+than one replica, each counts on its own unless you [share the
+limits](#share-the-limits-across-replicas). Delete the `price_sheet` rule
+when you are done, as [Delete a rule](#delete-a-rule) shows.
+
 ## The sign-in protections
 
 The two sign-in routes allow 5 attempts per client address. A right password
@@ -387,6 +492,86 @@ curl -X POST http://localhost:3001/api/admin/rate-limits/protections/reset \
 | `key_by` | `ip` counts each client address. `user` counts each signed-in account across every address it uses. A caller who is not signed in is counted by address. | `ip` |
 
 A change to a rule reaches every replica within about ten seconds.
+
+The **Custom rules** table pages its rules, and the line below it reads
+**Rules 1 to 2 of 2**.
+
+### Duplicate a rule
+
+Duplicate copies a rule into a new one, so you change one field and keep the
+rest. This is a console task. The API has no copy route, so send a new rule
+to `POST /api/admin/rate-limits` instead.
+
+1. On the **Limits** tab, find the rule under **Custom rules**. Choose
+   **Duplicate the rule for GET /api/v1/content/price_sheet**, the copy button
+   on its row. The **New rule** drawer opens with the rule's fields filled in.
+2. **Endpoint** reads `GET /api/v1/content/price_sheet (copy)`. Change it to
+   the endpoint the copy should count, such as `HEAD
+   /api/v1/content/price_sheet`. The `(copy)` ending is not a valid endpoint,
+   so **Create** refuses it with **Enter \* for every request, or a method and
+   a path**.
+3. **Enforce this rule** starts off, so the copy limits nothing until you
+   want it to. Turn it on now, or leave it off and turn it on later with
+   the pencil button on its row.
+4. Choose **Create**.
+
+The page confirms **HEAD /api/v1/content/price_sheet created.** A copy you
+left off shows a **Disabled** badge, and **Enforced** then counts fewer rules
+than **Custom rules**.
+
+An admin who is not a super admin can also duplicate a rule for every
+tenant. Their copy applies to their own tenant only.
+
+### Delete a rule
+
+Deleting a rule needs no license, so you can remove a rule after the license
+lapses.
+
+<div class="paths">
+<div data-path="console">
+
+1. On the **Limits** tab, choose **Delete the rule for HEAD
+   /api/v1/content/price_sheet**, the trash button on its row.
+2. The dialog asks **Delete rule HEAD /api/v1/content/price_sheet?** For an
+   enforced rule it adds **That endpoint stops being limited by it
+   immediately.** For a rule that is off, it says nothing changes for
+   callers.
+3. Choose **Delete**.
+
+The page confirms **Rule deleted**, and the row leaves the table.
+
+An admin who is not a super admin cannot delete a rule for every tenant. Its
+row reads **Only a super admin can change a rule for every tenant.**
+
+</div>
+<div data-path="api">
+
+Send the rule's `id`, from the answer that created it or from the rule list:
+
+```bash
+curl -X DELETE http://localhost:3001/api/admin/rate-limits/<id> \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer is `204` with no body. An `id` the engine does not hold answers
+`404` with `rate-limit rule not found`.
+
+</div>
+</div>
+
+### Warnings on the Limits tab
+
+- **Enforced** turns to the warning color while a saved rule has **Enforce
+  this rule** off.
+- Without `rate-limit-pro`, **Custom rules** warns that your saved rules are
+  not enforced. The engine enforces every stored rule that is switched on
+  all the same, as [How it works](#how-it-works) says. To stop a rule
+  without the license, delete it.
+- A red warning reads **1 rule blocks every request, not only the excess.**
+  A rule that is on, with a rate or a burst of zero, refuses even the first
+  request. Its row shows a **Blocks everything** badge, and a rate of zero
+  reads **Blocked** under **Rate**. The engine refuses a rate or burst of zero when you create or
+  edit a rule. Delete the rule, or give it a rate and a burst above zero.
 
 ## Give a tenant its own limit
 
@@ -483,8 +668,8 @@ The public routes that need no sign-in each run on one of two limits:
   with a burst of 100, and `PUBLIC_RATE_LIMIT_GLOBAL` sets it.
 
 With `rate-limit-pro`, a super admin gives one of those routes a limit of its
-own, higher or lower than the general one. This is API only on the current
-release:
+own, higher or lower than the general one. Console 0.34.0 has no screen for
+these limits, so set, read and reset them with the API:
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/rate-limits/public-routes \

@@ -65,7 +65,7 @@ therefore needs a name of its own, set in `INSTANCE_ID` (see
 
 ## Try it
 
-LyEve Console v0.33.1 has no screen for the list of replicas, so the list
+LyEve Console v0.34.0 has no screen for the list of replicas, so the list
 comes from the engine API. Before you start, you need:
 
 - a license with the `cluster` feature.

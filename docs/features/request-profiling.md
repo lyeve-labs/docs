@@ -1,6 +1,6 @@
 ---
 title: Request profiling
-description: Find the slowest endpoints and watch heap growth on a running instance. Download CPU, heap and goroutine profiles and tune garbage collection.
+description: Check the connection pool, find the slowest endpoints and watch heap growth. Download CPU, heap and goroutine profiles and tune garbage collection.
 sidebar:
   order: 53
 ---
@@ -21,6 +21,8 @@ signs of a leak. It also hands you profiles to open on your own computer.
   the heap keeps growing, and how fast.
 - **Finding a goroutine leak.** Goroutine counts are grouped by the feature
   that started them.
+- **Checking the database connection pool.** The overview shows open, busy
+  and idle connections, and whether the pool passes its health checks.
 - **Trading memory for CPU.** Change how often garbage collection runs on the
   live process, with no restart.
 :::
@@ -37,8 +39,8 @@ signs of a leak. It also hands you profiles to open on your own computer.
 ## How it works
 
 Every tool on this page answers a super admin only, because each one describes
-every tenant's traffic. A plain admin can read only the garbage collection
-settings and the concurrency views listed under [Routes](#routes).
+every tenant's traffic. A plain admin can read the connection pool, the garbage
+collection settings and the concurrency views listed under [Routes](#routes).
 
 | Tool | What it gives you |
 |---|---|
@@ -62,7 +64,7 @@ server. Reading the result needs no Go knowledge:
 `go tool pprof -http=:8080 cpu.pb.gz` opens it in a browser, flame graph
 included.
 
-In LyEve Console, the profiler is under **Insight > Observability > Profiler**.
+In LyEve Console, the profiler is under **Insight** > **Observability** > **Profiler**.
 The menu entry shows for a super admin only. The page has three tabs:
 
 - **Timings** ranks the twenty slowest endpoints by p95 under **Slowest
@@ -79,8 +81,9 @@ The menu entry shows for a super admin only. The page has three tabs:
 **Reset** on the Timings and Memory tabs clears the recorded requests and heap
 samples, then takes a new heap sample.
 
-**Insight > Observability** also shows the latency ranking, under **Latency
-rankings**.
+**Insight** > **Observability** opens on its **Overview** tab, with the health
+of the database connection pool and the latency ranking.
+[Read the overview](#read-the-overview) explains each figure.
 
 ## Try it
 
@@ -106,7 +109,7 @@ The loop prints nothing.
 <div class="paths">
 <div data-path="console">
 
-1. Open **Insight > Observability > Profiler**. The **Timings** tab opens.
+1. Open **Insight** > **Observability** > **Profiler**. The **Timings** tab opens.
 2. Read **Slowest endpoints**. Each row shows the method and path with its
    **Count**, **Avg**, **P50**, **P95**, **P99**, **Max** and **Avg alloc**,
    slowest p95 first. The line beside the heading says how many endpoints were
@@ -165,6 +168,14 @@ stay `0` unless `PROFILER_CAPTURE_MEMSTATS` is on (see [Settings](#settings)).
 3. Read **Recent GET requests**. It lists up to 20 requests with their
    **Captured** time, **Status**, **Duration**, **Alloc**, **Goroutines** and
    **Plugin**. Choose **Clear selection** to close the section.
+
+![The Profiler page with /api/admin/auth/me selected: its GET row, then Recent GET requests with the captured time, status, duration, allocation, goroutines and plugin of each.](images/features-request-profiling-endpoint.png)
+
+The section covers the oldest 100 requests to the path that the profiler
+still holds. The line beside the path counts every request it
+holds. With more than 100, the table counts those 100, and **Recent GET
+requests** lists the last 20 of them, which can be hours old. **Reset**
+starts the count over, for everyone who uses the profiler.
 
 </div>
 <div data-path="api">
@@ -341,6 +352,107 @@ out when there is nothing to report.
 
 </div>
 </div>
+
+## Read the overview
+
+**Insight** > **Observability** opens on its **Overview** tab. An admin and a
+super admin can open it. It shows whether the database connection pool is
+healthy, and which routes are slowest. **Refresh** reads both again.
+
+![The Overview tab of Observability: the Connection pool card marked Healthy, and the Latency rankings below it at Top 10.](images/features-request-profiling-overview.png)
+
+### Connection pool
+
+The instance checks its connection pool every 30 seconds, and the card shows
+the last check. Each replica checks its own pool.
+
+| Figure | What it shows |
+|---|---|
+| **Engine** | The database the instance runs on: `postgres`, `mysql` or `mssql`. |
+| **Ping latency** | How long the database took to answer the check. |
+| **Goroutines** | Every task running inside the process. A plain admin sees a dash. |
+| **Open** | Connections open to the database, busy or idle. |
+| **In use** | Connections running a query at the moment of the check. |
+| **Idle** | Open connections waiting for work. |
+| **Wait count** | Requests that waited for a free connection since the replica started. |
+
+The badge beside **Connection pool** reads **Healthy** when every check
+passed. It reads **Unhealthy** when one failed, and a **Pool errors** box
+under the figures names each failure. The checks, with their defaults:
+
+- The database answers. Otherwise the error starts with `ping failed`.
+- It answers within 1 second (`POOL_HEALTH_MAX_LATENCY`).
+- At least 1 connection is idle (`POOL_HEALTH_MIN_IDLE`).
+- At most 90% of the open connections are in use (`POOL_HEALTH_MAX_UTIL`).
+
+**Pool errors** can also show beside **Healthy**. It then reports churn:
+more than 100 connections closed since the replica started, either because
+too many sat idle or because they reached their age limit. The pool still
+works, but its idle settings may be too tight.
+
+To change a threshold or size the pool, see
+[watching the pool](../scaling/index.md#watching-the-pool).
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Insight** > **Observability**. The **Overview** tab opens.
+2. Read the badge beside **Connection pool**, then the figures under it.
+
+</div>
+<div data-path="api">
+
+Ask for the last check. An admin can read it:
+
+```bash
+curl http://localhost:3001/api/admin/pool/health \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Read `healthy`, and `errors` when it is present. This is the start of a
+run's answer:
+
+```json
+{
+  "engine": "postgres",
+  "healthy": true,
+  "latency_ms": 0.121,
+  "open_connections": 3,
+  "in_use": 1,
+  "idle": 2,
+  "max_open_connections": 25,
+  "wait_count": 38,
+  "wait_duration_ms": 74.058
+}
+```
+
+`latency_ms` is the ping in milliseconds. The rest of the answer is
+described under [watching the pool](../scaling/index.md#watching-the-pool).
+
+</div>
+</div>
+
+### Latency rankings
+
+**Latency rankings** lists the slowest routes by p95, with each route's ids
+folded into one row. Only a super admin sees it. A plain admin reads **Your
+role cannot open the latency rankings. Ask a super admin if you need it.** in
+its place.
+
+**Top 10**, **Top 20**, **Top 50** and **Top 100** set how many rows it
+lists. It opens on **Top 20**. The choice is kept in the address, such as
+`?top=50`, so a refresh or a shared link keeps it. The line under the
+heading, such as **10 endpoints tracked**, counts the rows listed.
+
+Each row shows **Method**, **Path**, **Count**, **Min**, **Avg**, **P50**,
+**P95**, **P99** and **Max**. The **P95** badge is green at 10 ms or less,
+amber from 100 ms and red from 1 second.
+
+The ranking counts streams too, such as an event stream or a WebSocket. A
+stream's time is how long its client stayed connected, so a stream can top
+the list without being slow. The profiler leaves streams out. The same
+ranking from the API is under
+[rank the slowest endpoints](#rank-the-slowest-endpoints).
 
 ## Rank the slowest endpoints
 
@@ -608,6 +720,7 @@ counts, garbage collection and the standard pprof URLs are always served. See
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
+| `GET` | `/api/admin/pool/health` | Admin | The last check of the database connection pool. |
 | `GET` | `/api/admin/debug/latency` | Super admin | The slowest routes, with `top`. |
 | `GET` | `/api/admin/debug/goroutines` | Super admin | Goroutine counts. |
 | `GET` | `/api/admin/debug/gc-config` | Admin | Garbage collection settings. |

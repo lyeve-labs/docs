@@ -91,7 +91,92 @@ Each row in the list has up to three buttons on the right:
   only on an active key.
 - **Delete**, a red trash can, removes the key and its history.
 
-![Access > API keys listing four keys with their roles, scopes, status and requests this month, one of them revoked.](images/api-keys-list.png)
+![Access > API keys listing five keys with their roles, scopes, content types, status and requests this month, one of them revoked.](images/api-keys-list.png)
+
+### Find a key
+
+Type in the search field above the list, which reads **Name, role or
+content type**. The list keeps the keys whose name, roles or content types
+contain what you typed, without regard to case. It narrows as you type, and
+it searches every key in the tenant, not only the page you see. **All**,
+**Active** and **Revoked** narrow it further. The address bar keeps both
+filters, so a reload or the pager keeps them too.
+
+When no key matches, the page shows **No keys match these filters**. Choose
+**Clear filters** to see every key again.
+
+The API takes the same filters as `q` and `status`:
+
+```bash
+curl "http://localhost:3001/api/admin/api-keys?q=trip_stop&status=active" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The answer lists the matching keys under `data`, with their count in
+`total_count`.
+
+### Warnings and badges
+
+![Access > API keys with the warning 1 key carries an admin role above the list, and the key nightly-reindex marked admin and Admin API: refused, at 3 requests and 15% of its monthly limit.](images/features-api-keys-admin-key.png)
+
+Two warnings can show above the list. Each one counts the active keys on the
+page you see, after the search and the status filter.
+
+| Warning | What it counts | What to do |
+|---|---|---|
+| **1 key carries an admin role** | Keys with the `admin` or `super_admin` role. The Admin API refuses them, and they still work on the Content API. | Move automation that calls the Admin API to an [admin token](../how-to/admin-tokens.md). |
+| **1 admin key never expires** | Keys with an admin role and no expiry date. Each one works until you revoke it. | Create a key that expires, move the program to it, then revoke the old key. |
+
+The number in each warning is the count of keys it found.
+
+A row can carry these badges:
+
+| Badge | Column | What it means |
+|---|---|---|
+| **Admin API: refused** | **Roles** | The key holds `admin` or `super_admin`. The Admin API answers it `401`. |
+| **No expiry** | **Expires** | The key holds an admin role and has no expiry date. |
+| **Server key of** and a site's name | **Name** | The site builder made this key for that site's server. |
+| **Active** or **Revoked** | **Status** | Whether the key still works. |
+
+A server key is the key a builder site's server reads its pages and its
+refused form posts with. If you revoke or delete that key, the site's server
+stops reading them. Make a new server key with the `editor` role instead, as
+[Give the site its server key](../builder/forms.md#give-the-site-its-server-key)
+shows. The badge
+reads **Server key** alone when the console cannot read the site names.
+
+### Usage (this month)
+
+This column counts each key's requests since the first day of the month, in
+UTC. The engine's usage counter adds one for each request once it accepts
+the key. A request refused after that, for its scope, roles or access rules,
+still counts. A key with an admin role is refused at the Admin API before the
+count, so those calls do not show here. The cell takes one of these forms:
+
+| The cell shows | When |
+|---|---|
+| A bar with a count and a percent, such as **3 req** and **15%** | The key has a monthly limit. The bar shows the share of it used, and changes color at 70% and again at 90%. |
+| A count alone, such as **27 req** | The key has no monthly limit. |
+| **Also 10/h** or **Also 1,000/h, 10,000/day** below the count | The key also has an hourly or daily limit. |
+| **None** | No count came back for the key. An install that does not count usage shows this on every row. |
+| **Could not load usage** | The counts could not be read. Reload the page to try again. |
+
+[API key request limits](api-key-request-limits.md) shows how to set the
+limits. The same counts come from the API, for up to 500 keys at once:
+
+```bash
+curl "http://localhost:3001/api/admin/usage/api-keys?ids=$KEY_ID&period=2026-12" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+[{"api_key_id":"6aacac88-10a7-40ff-b02e-7153d8d5e186","tenant_id":"default","billing_period":"2026-12","requests":2,"bytes_in":0,"bytes_out":1430}]
+```
+
+`ids` takes key ids separated by commas. `period` is a month as `YYYY-MM`,
+and it defaults to the current month in UTC. Another format answers `400`
+with `period must be YYYY-MM`. An id that is not a key in your tenant is left
+out of the answer.
 
 ## How a key is checked
 
@@ -299,28 +384,8 @@ request the key made in it, refused ones included. `bytes_in` and
 </div>
 </div>
 
-Each request the key made is in its history, which the API serves. LyEve Console
-has no view of it on this release. The call needs a super admin token in
-`TOKEN`.
-[Turn on drafts and publishing](../getting-started/first-content-type.md#5-turn-on-drafts-and-publishing)
-shows how to get one with your console account. If you made the key in the
-console, find its `id` in the list from `GET /api/admin/api-keys` and keep it
-in `KEY_ID`. Then ask:
-
-```bash
-curl "http://localhost:3001/api/admin/api-keys/$KEY_ID/audit?limit=10" \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-```json
-[
-  {"id":"c698c1ea-a864-491e-a06d-ce791d41562a","api_key_id":"7a38fb8f-dba7-4a1b-ba99-34e2341099ff","method":"POST","path":"/api/v1/content/post","status":403,"ip":"10.39.0.4","ts":"2026-12-18T04:20:25.027375Z"},
-  {"id":"844cc5ab-2140-4270-8845-45d697beed09","api_key_id":"7a38fb8f-dba7-4a1b-ba99-34e2341099ff","method":"GET","path":"/api/v1/content/post","status":200,"ip":"10.39.0.4","ts":"2026-12-18T04:20:25.013019Z"}
-]
-```
-
-The newest request comes first. `ip` is the address the request came from,
-and `ts` is when it arrived, in UTC.
+Each request the key made is also in its history.
+[Read a key's history](#read-a-keys-history) shows how to read it.
 
 Revoke the key when you are done:
 
@@ -348,6 +413,56 @@ The answer is `204` with no body.
 </div>
 
 From then on the key answers `401` with `authentication required`.
+
+## Read a key's history
+
+Each key keeps a history of its requests, one entry per request. The API
+serves it, and LyEve Console has no view of it on this release.
+
+The call needs a super admin token in `TOKEN`.
+[Turn on drafts and publishing](../getting-started/first-content-type.md#5-turn-on-drafts-and-publishing)
+shows how to get one with your console account. Keep the key's `id` in
+`KEY_ID`. A key made in the console has its `id` in the list from
+`GET /api/admin/api-keys`. Then ask:
+
+```bash
+curl "http://localhost:3001/api/admin/api-keys/$KEY_ID/audit?limit=10" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+[
+  {"id":"c698c1ea-a864-491e-a06d-ce791d41562a","api_key_id":"7a38fb8f-dba7-4a1b-ba99-34e2341099ff","method":"POST","path":"/api/v1/content/post","status":403,"ip":"10.39.0.4","ts":"2026-12-18T04:20:25.027375Z"},
+  {"id":"844cc5ab-2140-4270-8845-45d697beed09","api_key_id":"7a38fb8f-dba7-4a1b-ba99-34e2341099ff","method":"GET","path":"/api/v1/content/post","status":200,"ip":"10.39.0.4","ts":"2026-12-18T04:20:25.013019Z"}
+]
+```
+
+The newest request comes first. Each entry holds:
+
+- `method` and `path`, the request the key sent.
+- `status`, the answer it got. Refused requests are in the history too.
+  That includes a call the key made to the Admin API. It shows as `401` for
+  a key with an admin role and `403` for any other key.
+- `ip`, the address the request came from.
+- `ts`, when the request arrived, in UTC.
+
+`limit` sets how many entries come back, 50 by default. `offset` skips
+entries, so `offset=50` reads the second page.
+
+How far back you can read depends on the license:
+
+| License | What the history route returns |
+|---|---|
+| Without `apikey-pro` | The entries from the last thirty days. |
+| With `apikey-pro` | Every entry the instance still keeps. |
+
+The instance keeps each entry for `APIKEY_RETENTION_DAYS` days, 365 by
+default. The thirty-day window only limits what the route returns. Older
+entries stay stored, and they come back when a license with `apikey-pro`
+is active.
+
+Revoking a key keeps its history, so you can still read what it did.
+Deleting a key removes its history with it.
 
 ## Cap a key's requests
 

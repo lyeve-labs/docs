@@ -127,7 +127,7 @@ use.
 </div>
 
 **2. Run it now instead of waiting for 02:00.** Only the API runs a job on
-demand: console v0.33.1 has no button for it. If you took the console path,
+demand: console v0.34.0 has no button for it. If you took the console path,
 get a token for your console account as
 [Sign in](../getting-started/quickstart.md#3-sign-in) shows. Then look up the
 job's id by its name and trigger the job:
@@ -152,7 +152,7 @@ seconds.
 
 Reload **Operations > Scheduled jobs**. **Last run** on the job's row shows
 when the job last ran. A check marks a run that worked, and a cross marks
-one that failed. Console v0.33.1 shows no status code or error, so read
+one that failed. Console v0.34.0 shows no status code or error, so read
 those with the API.
 
 </div>
@@ -246,8 +246,17 @@ body is the job's payload, or empty when the job has no payload.
 - Each attempt times out after 30 seconds, and a run gives up after 60.
 - A call to a private, loopback or link-local address fails. Point jobs at a
   public address.
+- A run reads at most 64 KiB of the endpoint's answer, then closes the
+  connection.
 
-Once a job has run, the job itself carries `last_run_at` and `last_status`.
+Each instance sends at most 64 scheduled runs at once, and at most 16 of them
+for one tenant. A run that finds no free slot waits for one. When the job's
+next run comes due first, the waiting run is recorded with the status
+`skipped` and never sent. A skipped run does not count as a failure and
+publishes no event. A run you start by hand does not wait for a slot.
+
+Once a job has run, the job itself carries `last_run_at` and `last_status`,
+which reads `ok`, `error` or `skipped`.
 `consecutive_failures` counts the failed runs since its last success. Run
 history is kept for 30 days. Deleting a job deletes its history at once.
 

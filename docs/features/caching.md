@@ -62,6 +62,7 @@ page has three tabs:
   tag** field and its **Purge tag** button. **New rule** is at the top right.
 - **Stored** has the flush button. A super admin also sees the stored entries
   a page at a time, with their **Key**, **Size**, **Tags** and **Expires**.
+  Each tag those entries carry gets a button labeled **Flush** and the tag.
   A tenant admin sees no entries, because the store holds every tenant's
   keys.
 
@@ -163,9 +164,13 @@ content type marked for public delivery, with one published entry. The
    keep **Serve from the cache** on.
 4. Choose **Create**.
 
-The console confirms that the rule for `/api/v1/delivery/**` was created.
-The table lists the route with **5 min** under **Time to live**, **Every content
+![The New rule drawer over the Response cache rules tab. Route holds /api/v1/delivery/**, Time to live, in seconds holds 300, Tags is empty, Serve from the cache is on, and Create is at the bottom.](images/features-caching-new-rule.png)
+
+The console confirms **Rule for /api/v1/delivery/\*\* created.** The table
+lists the route with **5 min** under **Time to live**, **Every content
 change** under **Tags**, and **Serving** under **State**.
+
+![The Response cache rules tab with one rule: /api/v1/delivery/**, 5 min, Every content change, Serving, and its Purge, Edit and Delete buttons.](images/features-caching-rules.png)
 
 </div>
 <div data-path="api">
@@ -213,8 +218,16 @@ content change clears it. A `HEAD` request carries no `X-Cache` header, so
 <div data-path="console">
 
 1. Open the **Stored** tab. It lists the entry the last step cached.
+   The response cache names its keys and tags itself, so they start with
+   `rc:`. Each tag also gets a button labeled **Flush** and the tag, such
+   as **Flush rc:all:tenant:default**. It takes that tag off each entry
+   and removes only an entry left with no tag. An answer a rule cached
+   keeps its other tags, so it stays cached. To remove answers by tag, use
+   [Purge tag](#purge-cached-answers) instead.
 2. Choose **Flush the cache**.
 3. In the **Flush the cache?** dialog, choose **Flush**.
+
+![The Stored tab with one entry of 822 B. Flush the cache comes first, then one Flush button for each of the entry's three rc: tags.](images/features-caching-stored.png)
 
 The console confirms **Cache flushed.**, and the tab reads **No cached
 entries yet**. For a tenant admin, or a session that names a tenant, the
@@ -298,11 +311,12 @@ CACHE_PROVIDER_1_ENABLED=true
 | `CACHE_PROVIDER_N_MAX_ENTRIES` | Entry ceiling for an `inmemory` provider. |
 
 When `CACHE_PROVIDER_0_KIND` is set, `CACHE_DRIVER` and `REDIS_URL` are not
-used for the cache. A provider that was skipped after failures can be put
-back at once with `POST /api/admin/cache/providers/{name}/reset-circuit`. In
-the console, a super admin does the same on the **Overview** tab. While a
-provider is skipped, its row shows a reset button with a circular arrow,
-titled **Try this provider again**.
+used for the cache. To use a skipped provider again before its timeout ends,
+see [Bring a provider back](#bring-a-provider-back).
+
+Sign-in sessions are kept on the server of the first Redis, Valkey or KeyDB
+provider in the list, apart from the cache entries. Failover does not move
+them. While that server does not answer, nobody can sign in.
 
 ### Skip a failing server faster
 
@@ -321,10 +335,75 @@ The `CACHE_CIRCUIT_*` names apply to `CACHE_DRIVER=redis`. With listed
 providers, use the same names with the `CACHE_PROVIDER_N_` prefix, such as
 `CACHE_PROVIDER_0_CIRCUIT_MAX_FAILURES`.
 
+An in-memory provider has no circuit breaker, so it always reads
+**Healthy**.
+
+### Bring a provider back
+
+A provider whose circuit breaker tripped takes no requests until its open
+timeout passes. Once its server answers again, a super admin can put it
+back at once.
+
+The **Circuit** column of **Providers**, on the **Overview** tab, gives each
+provider's state. The API returns the same state as `circuit_state`.
+
+| **Circuit** | `circuit_state` | What it means |
+|---|---|---|
+| **Healthy** | `closed` | The provider takes requests. |
+| **Taken out of use after failures** | `open` | The breaker tripped. Requests go to the next provider. |
+| **Testing whether it recovered** | `half_open` | The open timeout passed, and a few requests try the provider again. |
+| **Not reported** | none | The provider reports no state. |
+
+While a provider is tripped, the tab also shows a red alert above the
+counters. It reads **1 provider is switched off by their circuit breaker.**
+The next provider takes over, so **Hit rate** looks normal and only the
+alert shows the outage.
+
+In this example, `primary` and `replica` are two Redis servers, and `local`
+is in memory. The server behind `replica` stopped answering.
+
+![The Overview tab with a red alert saying 1 provider is switched off by their circuit breaker. In Providers, primary and local read Healthy, replica reads Taken out of use after failures, and a circular arrow button ends replica's row.](images/features-caching-tripped.png)
+
+Fix or restart the cache server first. Then:
+
+<div class="paths">
+<div data-path="console">
+
+1. Open **Insight > Observability > Cache**.
+2. In the tripped provider's row, choose the circular arrow button, titled
+   **Try this provider again**. Only a super admin sees it, and only on a
+   tripped row.
+
+The console confirms **Circuit reset for replica.** The row reads
+**Healthy**, and the alert goes away.
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X POST http://localhost:3001/api/admin/cache/providers/replica/reset-circuit \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"message":"circuit breaker reset","provider":"replica"}
+```
+
+`GET /api/admin/cache/providers/replica` then answers `"circuit_state":
+"closed"`. An unknown name answers `404`.
+
+</div>
+</div>
+
+A reset does not test the server. If it still does not answer, the provider
+trips again after its next run of failures. With `CACHE_PROBE_INTERVAL=2s`
+and the server still down, `replica` read **Taken out of use after
+failures** again within 15 seconds.
+
 ## Move to a new cache server
 
 Copy entries from one provider to another before you switch. This needs a
-super admin and `cache-pro`. Console v0.33.1 has no screen to move entries
+super admin and `cache-pro`. Console 0.34.0 has no screen to move entries
 or to time the providers, so both run over the API. In this example,
 `primary` and `replacement` are the `CACHE_PROVIDER_N_NAME` values of the two
 providers:
@@ -453,13 +532,142 @@ stored in it. A pattern that can name only them is refused when you save it.
 - A person's [erasure](../trust/data-protection.md#right-to-erasure) clears,
   in every tenant, the answers of every rule tagged `comments` or
   `form_submissions` and of every rule with no tags.
-- `POST /api/admin/cache/rules/{id}/purge` clears one rule's answers. In the
-  console, it is the **Purge** button, an eraser, in the rule's row.
-- `POST /api/admin/cache/rules/purge` with `{"tag": "posts"}` clears every
-  rule carrying the tag. With no body it clears every answer the tenant has
-  cached. Both answer with the count, such as `{"purged":1,"tag":""}`. In the
-  console these are **Purge tag** and **Purge all** on the **Response cache
-  rules** tab.
+- A purge clears one rule's answers, the answers of every rule with a tag,
+  or every answer the tenant has cached. The steps are in
+  [Purge cached answers](#purge-cached-answers).
+
+### Purge cached answers
+
+A purge removes cached answers before their time to live ends. The rules
+stay, and the next anonymous read stores each answer again. These steps use
+the rule from step 3 of [Try it](#try-it). Step 1 gives it the tag
+`press_release`, so a purge by tag can find it.
+
+**1. Tag the rule.**
+
+<div class="paths">
+<div data-path="console">
+
+1. On the **Response cache rules** tab, choose **Edit**, the pencil, in the
+   rule's row.
+2. In **Tags**, type `press_release`, and choose **Save**.
+
+The console confirms **Rule for /api/v1/delivery/\*\* saved.** The rule's
+**Tags** cell reads `press_release`, and **Tags in use: press_release**
+appears beside the purge controls.
+
+</div>
+<div data-path="api">
+
+Put the rule's `id`, from the answer in step 3 of [Try it](#try-it), in
+`RULE`. A `PUT` replaces the whole rule, so send every field:
+
+```bash
+curl -X PUT http://localhost:3001/api/admin/cache/rules/$RULE \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"pattern": "/api/v1/delivery/**", "ttl_seconds": 300, "tags": ["press_release"], "enabled": true}'
+```
+
+The answer is `200` with the rule.
+
+</div>
+</div>
+
+Load the delivery list twice with no token, so the cache holds its answer
+again. The first answer reads `X-Cache: MISS` and the second `X-Cache: HIT`.
+
+**2. Purge by tag.**
+
+<div class="paths">
+<div data-path="console">
+
+1. In **Purge by tag**, type `press_release`. **Purge tag** stays disabled
+   while the field is empty.
+2. Choose **Purge tag**.
+3. In the confirmation dialog, choose **Purge**.
+
+The console confirms **1 response purged.**
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X POST http://localhost:3001/api/admin/cache/rules/purge \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"tag": "press_release"}'
+```
+
+```json
+{"purged":1,"tag":"press_release"}
+```
+
+</div>
+</div>
+
+The next anonymous read of the list answers `X-Cache: MISS`. `purged` counts
+the cached answers the purge removed.
+
+**3. Purge one rule.**
+
+<div class="paths">
+<div data-path="console">
+
+1. In the rule's row, choose **Purge**, the eraser.
+2. In the **Purge what /api/v1/delivery/\*\* cached?** dialog, choose
+   **Purge**.
+
+The console confirms **1 response purged.**
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X POST http://localhost:3001/api/admin/cache/rules/$RULE/purge \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"purged":1,"rule":"6314600a-..."}
+```
+
+The `rule` id is shortened here.
+
+</div>
+</div>
+
+**4. Purge every answer of the tenant.**
+
+<div class="paths">
+<div data-path="console">
+
+1. Choose **Purge all**.
+2. In the **Purge every cached response of this tenant?** dialog, choose
+   **Purge**.
+
+The console confirms how many responses it purged, such as **1 response
+purged.**
+
+</div>
+<div data-path="api">
+
+```bash
+curl -X POST http://localhost:3001/api/admin/cache/rules/purge \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"purged":1,"tag":""}
+```
+
+</div>
+</div>
+
+To take the tag off again, edit the rule and empty **Tags**. Its **Tags**
+cell then reads **Every content change**.
+
+### Replicas and limits
 
 Each replica reads the rules again at most every 10 seconds. With the
 in-memory provider each replica keeps its own cached answers, so a clear
@@ -526,7 +734,7 @@ features start, include `cache` in it. See
 | `402` | `payment_required`, naming `feature:cache-pro`, on migrate or the benchmark |
 | `402` | `cap_exceeded` with `"cap": "cache.rules"`, an 11th rule without `cache-pro` |
 | `403` | `cannot query another tenant's tags`, `cannot flush another tenant's cache entries`, `cannot delete another tenant's cache entries` |
-| `404` | `provider "<name>" not found`, or `cache provider not found` on migrate |
+| `404` | `provider "<name>" not found`, `failed to reset circuit breaker` on reset-circuit, or `cache provider not found` on migrate |
 | `409` | `the tenant already has a rule for this pattern` |
 | `422` | `pattern must be a path under /api/v1/`, `pattern must be at most 255 characters`, `pattern is a path and carries no query or fragment`, `** may only end a pattern`, `pattern cannot hold an empty segment`, `pattern holds a malformed glob` |
 | `422` | `pattern names routes the cache never serves: sign-in, signed downloads, media files, flows, experiments or answers about the caller` |

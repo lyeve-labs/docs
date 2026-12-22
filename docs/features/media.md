@@ -400,6 +400,7 @@ The admin routes take the `admin` or `super_admin` role. An
 | Method | Path | Result |
 |---|---|---|
 | `GET` | `/api/admin/media` | The library, paginated. Query: `folder`, `limit`, `offset`. |
+| `GET` | `/api/admin/media/usage` | The library's totals: `files`, `bytes`, and `kinds`, the count of each kind (`image`, `video`, `audio`, `pdf` or `other`), most files first. |
 | `GET` | `/api/admin/media/{id}` | One item with its thumbnails and a freshly signed `url`. |
 | `GET`, `HEAD` | `/api/admin/media/{id}/download` | The original file as a download. `HEAD` answers the size and type only. Byte ranges are supported. |
 | `GET` | `/api/admin/media/{id}/thumbnails` | The item's thumbnails with links. |
