@@ -334,7 +334,7 @@ check a definition before you send it.
 
 A body with a key a definition does not take answers `400` with the code
 `VALIDATION_UNKNOWN_FIELD`. The message names where the key sits, such as
-`request body carries a key that is not recognized: "fields[2].requird"`. A save, an update,
+`The request has a key that is not recognized at "fields[2].requird". Remove the key, or correct its spelling.` A save, an update,
 a preview and both renames answer it the same way.
 
 A save, an update or a preview that refuses a field, an index or a cross-field rule answers
@@ -677,34 +677,35 @@ The two you meet most:
 | Status | Message | Cause |
 |---|---|---|
 | `400` | `invalid JSON` | The body is not JSON. |
-| `400` | `request body carries a key that is not recognized: "<path>"`, code `VALIDATION_UNKNOWN_FIELD` | A save, an update, a preview or a rename with a key it does not take, such as `fields[2].requird`. |
-| `400` | `format_version 2 is not supported, and the supported version is 1` | A save, an update or a preview whose `format_version` is not `1`. |
+| `400` | `The request has a key that is not recognized at "<path>". Remove the key, or correct its spelling.`, code `VALIDATION_UNKNOWN_FIELD` | A save, an update, a preview or a rename with a key it does not take, such as `fields[2].requird`. |
+| `400` | `This content type uses format_version 2, which is not supported. Set format_version to 1, or leave it out.` | A save, an update or a preview whose `format_version` is not `1`. |
 | `402` | `payment_required` | Saving the canvas layout needs `schema-pro`, or a configuration bundle route needs `config-sync`. |
 | `404` | `content type not found` or `field not found in content type` | Unknown name. |
 | `404` | `no unfinished rename of this content type` | An abandon names a content type no unfinished rename of your tenant holds. |
 | `404` | `the rename of this content type ended before it could be abandoned: it finished, or another request abandoned it` | The rename ended while the abandon waited. |
 | `409` | `a content type with that name already exists` | A rename onto a name in use. |
-| `409` | A message that starts `a rename of this content type` and says it has not finished | A save or delete of a name an unfinished rename holds. Run the rename again, or abandon it. |
-| `409` | A message that starts `field "<name>" cannot change from` | A type change that stored values block. See [Changing a field's type](#changing-a-fields-type). |
-| `409` | A message that starts `the relation's key cannot be added` | Rows the table already holds have values the new relation key would refuse. Apply the queued changes, or give the relation a key column of its own. |
+| `409` | A message that starts `A rename of this content type` and says it has not finished | A save or delete of a name an unfinished rename holds. Run the rename again, or abandon it. |
+| `409` | A message that starts `The field "<name>" cannot change from` | A type change that stored values block. See [Changing a field's type](#changing-a-fields-type). |
+| `409` | A message that starts `The key of this relation cannot be added` | Rows the table already holds have values the new relation key would refuse. Apply the queued changes, or give the relation a key column of its own. |
 | `409` | `the rename cannot be abandoned: a content type of another tenant holds its old name` | Another tenant created a content type under the old name. |
-| `409` | A message that starts `this content type conflicts with its table` | Another tenant's content type of the same name stores the field as another type, or with a name that differs only in case. |
+| `409` | A message that starts `This content type conflicts with its table` | Another tenant's content type of the same name stores the field as another type, or with a name that differs only in case. |
+| `409` | `Could not change the table of this content type. Make sure existing entries fit the change, such as each entry having its own value in a field you made unique, then save again.` | The entries the table already holds do not fit the change, such as two entries with one value in a field made unique. Nothing changes. |
 | `412` | `a content type of this name already exists, and this write was sent to create one only`, code `SCHEMA_EXISTS` | `POST` with `If-None-Match: *` names a content type that exists. |
 | `412` | `the content type changed since the version this write was sent with: read it again and make the change on what it holds now`, code `SCHEMA_VERSION_MISMATCH` | `POST`, `PUT` or a field rename with `If-Match` names a version the content type is no longer at, or `PUT` with `If-Match` names a content type that does not exist. |
 | `413` | `layout too large` | The canvas layout is over 256 KiB. |
-| `422` | `content type name is required` | `POST` with no `name`. |
+| `422` | `Give the content type a name.` | `POST` with no `name`. |
 | `422` | `the body names another content type than the URL` | `PUT` with a body whose `name` differs from the name in the path. |
 | `422` | `invalid content type: ...` | `POST` or `PUT` with an invalid name, field or option, two fields of one name in any case, or a relation field with no `relation_to`. A refusal of a field, an index or a cross-field rule carries the code `SCHEMA_DEFINITION_INVALID` and `params`. See [Check a definition before you save it](#check-a-definition-before-you-save-it). |
-| `422` | A message that starts `field "<name>" cannot change from` | A type change no conversion can make. |
+| `422` | A message that starts `The field "<name>" cannot change from` | A type change no conversion can make. |
 | `422` | `This name is reserved for content types LyEve manages. Choose another name.`, code `schema_name_reserved` | A create or rename onto a reserved name, among them `presets`, `export`, `import` and `migrate`. A tenant that already holds one of these four keeps it. |
-| `422` | A message that says `its table can hold at most` and names the limit | A save that would take the table past the database's column, index or row size limit. Nothing changes. |
+| `422` | A message that says `the table of this content type can have at most` and names the limit | A save that would take the table past the database's column, index or row size limit. Nothing changes. |
 | `422` | `new_name is required`, `new_name must differ from current name` or `new_name must differ from current field name` | Bad rename body. |
 | `422` | `content must be hard or soft` | Bad `content` on delete. |
 | `429` | `content type mutation rate limit exceeded` | Over 2,000 changes in five minutes. |
 | `503` | `another session holds a lock this content type change needs; retry in 1s` | Another replica or session is changing the same content type. Retry after the `Retry-After` second. |
 | `503` | `another instance is applying DDL; retry in 1s` | Another replica is applying the same content type's queue. Retry after the `Retry-After` second. |
 | `503` | `a lock on this content type's tables is held elsewhere: retry in a few seconds` | An abandon waited on a lock another session holds. Retry after the `Retry-After` seconds. |
-| `503` | `content type migration failed` | The database could not run the change. Nothing changes. |
+| `503` | `Could not change the table of this content type. Try again in a moment.` | The database could not run the change. Nothing changes. |
 | `503` | A static message | The database could not be reached. |
 
 </details>
