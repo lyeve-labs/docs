@@ -334,7 +334,7 @@ curl "http://localhost:3002/api/v1/search/story?q=hello&limit=10"
 
 ## Limit what a public search matches
 
-Each public content type has a rule, set with the API only. Console v0.33.1 shows no rule
+Each public content type has a rule, set with the API only. Console v0.34.0 shows no rule
 settings. A rule has one of three sources:
 
 | `source` | What a public search of the type matches |
@@ -444,7 +444,7 @@ takes to remove them:
 </div>
 </div>
 
-Weights for one content type are API only. Console v0.33.1 sets the `*` row.
+Weights for one content type are API only. Console v0.34.0 sets the `*` row.
 
 A search uses the weights saved for its content type, then the ones saved under `*`, then
 the defaults: title 1.0, body 0.4, tags 0.2. A negative weight counts as 0, and all three at

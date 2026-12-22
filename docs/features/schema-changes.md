@@ -149,7 +149,7 @@ of the definition, and it changes with every save.
 
 **2. Preview a change that adds `pinned` and drops `color`.** Nothing changes yet.
 
-On console 0.33.1, **Preview DDL** cannot preview a content type that is already saved. The
+On console 0.34.0, **Preview DDL** cannot preview a content type that is already saved. The
 dialog shows `invalid JSON: decode JSON: json: unknown field "version"` instead of the
 statements. A save that removes or renames a field stops at the same message. This step and
 the next one use the Engine API.
@@ -351,7 +351,7 @@ Both answer `200` with the stored definition, and every save is recorded in the
 
 ## Rename a content type or a field
 
-On console 0.33.1, a field rename is made with the Engine API. In the console, the save that
+On console 0.34.0, a field rename is made with the Engine API. In the console, the save that
 renames a field stops at `invalid JSON: decode JSON: json: unknown field "version"`.
 
 ```bash

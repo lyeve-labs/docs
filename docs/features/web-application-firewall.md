@@ -116,7 +116,7 @@ You need a token for that account in `TOKEN`. The
 
 ## Try it
 
-Console v0.33.1 has no screen for the rules, the violation log, exceptions
+Console v0.34.0 has no screen for the rules, the violation log, exceptions
 or the firewall's settings. The steps below use the engine API.
 
 You need an admin token in `TOKEN`. The

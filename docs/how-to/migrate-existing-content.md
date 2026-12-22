@@ -280,7 +280,7 @@ into the same tenant or another one, and can rename fields on the way.
 
 - An admin works on their own tenant.
 - Naming another tenant in `tenant_id` takes `super_admin`.
-- These routes are API only on console 0.33.1.
+- These routes are API only on console 0.34.0.
 
 The content types must exist in the target tenant first, because the import never creates
 one. In this example, the source tenant has a `product` type with a `title` field. The target
@@ -395,7 +395,7 @@ PostgreSQL, MySQL and SQL Server.
 
 - It copies tables and rows, not constraints, keys or indexes.
 - `db` is the only job `type`.
-- The feature is in beta, and it is API only on console 0.33.1.
+- The feature is in beta, and it is API only on console 0.34.0.
 
 1. Read the compatibility report. Nothing is touched:
 
