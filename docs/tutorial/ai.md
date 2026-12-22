@@ -1,6 +1,6 @@
 ---
 title: "21. AI"
-description: "Connect a model provider with your own key, set the prompt a kind of call runs under, check the model's price, summarize a trip, read its transcript and let an agent read your trips."
+description: "Connect a model provider with your own key, set a prompt, check a model's price, summarize a trip and let an agent read your trips."
 sidebar:
   order: 21
 covers:

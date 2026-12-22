@@ -1,6 +1,6 @@
 ---
 title: "20. Rate limits"
-description: "Read the limits that protect your engine, change the global limit, write a rule for the trip routes, watch who is near a limit, and give your tenant its own limit and address lists."
+description: "Read the limits that protect your engine, change the global limit, write a rule for the trip routes and give a tenant its own limit."
 sidebar:
   order: 20
 covers:

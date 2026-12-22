@@ -1,6 +1,6 @@
 ---
 title: "17. Sign-in, SSO and provisioning"
-description: "Check which security controls protect your engine, let people sign in with OpenID Connect or SAML, provision accounts from a directory with SCIM, and set the sign-in window and the captcha."
+description: "Check the security controls, let people sign in with OpenID Connect or SAML, provision accounts with SCIM, and set the sign-in window and captcha."
 sidebar:
   order: 17
 covers:

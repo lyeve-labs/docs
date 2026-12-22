@@ -1,6 +1,6 @@
 ---
 title: "24. Performance"
-description: "Read the connection pool and the slowest endpoints, capture a flame graph, check the heap for a leak, size the goroutine engine, analyze slow requests, cache public reads and see idempotency keys."
+description: "Read the connection pool and the slowest endpoints, capture a flame graph, check the heap, size the goroutine engine and cache public reads."
 sidebar:
   order: 24
 covers:

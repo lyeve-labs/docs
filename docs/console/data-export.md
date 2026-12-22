@@ -1,5 +1,5 @@
 ---
-title: Data export
+title: Data export screens
 description: Every control on the console's Data export screen, from the exports list and its filters to the New export and New schedule drawers.
 sidebar:
   order: 13

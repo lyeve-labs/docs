@@ -1,6 +1,6 @@
 ---
 title: "22. Tenants and costs"
-description: "Give a partner agency a tenant of its own, choose what it may use and who works in it, read what each tenant used, cap it with a quota, and track what the usage costs."
+description: "Give a partner agency its own tenant, choose what it may use and who works in it, read its usage, cap it with a quota and track the cost."
 sidebar:
   order: 22
 covers:

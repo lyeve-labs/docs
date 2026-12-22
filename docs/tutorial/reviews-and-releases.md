@@ -1,6 +1,6 @@
 ---
 title: "6. Reviews and releases"
-description: "Define an editorial review for trips, send a trip through it and approve it, then group entries into a release and publish them together, now or at a set time."
+description: "Define an editorial review for trips, approve a trip through it, then group entries into a release and publish them together, now or later."
 sidebar:
   order: 6
 covers:

@@ -1,6 +1,6 @@
 ---
 title: "7. Search"
-description: "Search the travel guide from LyEve Console, see what readers search for, make one word match another, weigh title matches, and let visitors search trips with no credential."
+description: "Search the travel guide in LyEve Console, see what readers search for, add synonyms, weigh title matches and let visitors search trips."
 sidebar:
   order: 7
 covers:

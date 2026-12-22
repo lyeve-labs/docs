@@ -1,6 +1,6 @@
 ---
 title: "11. GraphQL, gRPC, streams and realtime"
-description: "Send real requests from API labs, query trips over GraphQL, register a persisted query, check the gRPC listener, watch content events arrive on a stream, and see the message broker's state."
+description: "Send requests from API labs, query trips over GraphQL, register a persisted query, check the gRPC listener and watch content events on a stream."
 sidebar:
   order: 11
 covers:

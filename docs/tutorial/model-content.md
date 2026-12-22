@@ -1,6 +1,6 @@
 ---
 title: "3. Model your content"
-description: "Create the trip and trip_stop content types of the travel guide in the schema builder or over the Admin API, preview the database change, link them with a relation and turn on drafts."
+description: "Create the trip and trip_stop content types in the schema builder or over the Admin API, preview the database change, add a relation and turn on drafts."
 sidebar:
   order: 3
 covers:

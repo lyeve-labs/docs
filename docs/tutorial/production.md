@@ -1,6 +1,6 @@
 ---
 title: "30. Run it in production"
-description: "Take a deployment to real traffic in order: work through the checklist, harden the instance, point the probes, confirm the security controls are enforcing, and watch it."
+description: "Take a deployment to real traffic: work through the checklist, harden the instance, point the probes and confirm the security controls enforce."
 sidebar:
   order: 30
 covers:

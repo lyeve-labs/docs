@@ -1,6 +1,6 @@
 ---
 title: "28. Back up, upgrade and scale"
-description: "Back up the database and test a restore, export one tenant, upgrade the engine and the console in the right order, and add replicas when one is no longer enough."
+description: "Back up the database and test a restore, export one tenant, upgrade the engine and the console in order, and add replicas."
 sidebar:
   order: 28
 covers:

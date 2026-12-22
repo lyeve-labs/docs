@@ -1,6 +1,6 @@
 ---
 title: "4. Write and publish"
-description: "Write trips and their stops in LyEve Console or over the Content API, publish and unpublish them, keep earlier versions, restore one and discuss an entry with your team."
+description: "Write trips and stops in LyEve Console or over the Content API, publish and unpublish them, restore an earlier version and discuss an entry."
 sidebar:
   order: 4
 covers:

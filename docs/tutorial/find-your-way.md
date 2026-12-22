@@ -1,6 +1,6 @@
 ---
 title: "2. Find your way and secure your account"
-description: "Read the dashboard and the sidebar, choose how the console looks, add an authenticator app, trust a device, approve a command-line sign-in, recover a password and sign out."
+description: "Read the dashboard and the sidebar, choose how the console looks, add an authenticator app, trust a device, recover a password and sign out."
 sidebar:
   order: 2
 covers:

@@ -1,6 +1,6 @@
 ---
 title: "9. Import, export and config sync"
-description: "Load trips from a CSV file with a dry run first, save the column mapping as a template, export the guide on a schedule, and move its content types and settings to another engine."
+description: "Load trips from a CSV file after a dry run, save the mapping as a template, export on a schedule and move content types to another engine."
 sidebar:
   order: 9
 covers:

@@ -1,6 +1,6 @@
 ---
 title: "18. Privacy, compliance and the audit log"
-description: "Export or erase one person's data, choose what an erasure removes and what people export themselves, mask personal data, place a tenant in a region, and read, keep and stream the audit log."
+description: "Export or erase one person's data, mask personal data, place a tenant in a region, and read, keep and stream the audit log."
 sidebar:
   order: 18
 covers:

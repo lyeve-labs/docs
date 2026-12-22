@@ -1,5 +1,5 @@
 ---
-title: Flows
+title: Flow screens
 description: Every control on the console's Flows screens, the flow editor, Datasources and Variables, what each one does and who can use it.
 sidebar:
   order: 15

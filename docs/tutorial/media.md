@@ -1,6 +1,6 @@
 ---
 title: "5. Media"
-description: "Upload a photo to the media library, describe and publish it, use it as a trip's cover, import a file from a URL, crop around a focal point and choose where files are stored."
+description: "Upload a photo, describe and publish it, use it as a trip's cover, import a file from a URL, crop around a focal point and choose where files go."
 sidebar:
   order: 5
 covers:

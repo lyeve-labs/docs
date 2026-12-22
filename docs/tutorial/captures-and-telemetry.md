@@ -1,6 +1,6 @@
 ---
 title: "25. Captures, synthetic checks and telemetry"
-description: "Look at captured requests, choose what is captured, replay a saved set and compare the answers, check the site on a schedule, browse the metrics and send them to a collector."
+description: "Look at captured requests, choose what is captured, replay a saved set, check the site on a schedule and send metrics to a collector."
 sidebar:
   order: 25
 covers:

@@ -1,6 +1,6 @@
 ---
 title: "26. Customize the console"
-description: "Find a setting, read where each engine setting comes from and change one, apply a license, then give a tenant's console its own name, menu, dashboard and pages."
+description: "Find a setting and change one, apply a license, then give a tenant's console its own name, menu, dashboard and pages."
 sidebar:
   order: 26
 covers:

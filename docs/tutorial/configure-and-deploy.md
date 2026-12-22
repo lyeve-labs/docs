@@ -1,6 +1,6 @@
 ---
 title: "27. Configure and deploy the engine"
-description: "Move from the laptop install to a server: pick a host and a database, set what the engine needs to start, run both images, check the engine answers, and choose which features start."
+description: "Move from the laptop install to a server: pick a host and a database, set what the engine needs, run both images and choose which features start."
 sidebar:
   order: 27
 covers:

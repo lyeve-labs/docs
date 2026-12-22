@@ -1,6 +1,6 @@
 ---
 title: "12. Webhooks, events and email"
-description: "Send trip changes to another service with a webhook, take in payloads from outside, replay the event log, and send mail through a provider, a template and a trigger."
+description: "Send trip changes to another service with a webhook, take in outside payloads, replay the event log, and send mail with templates and triggers."
 sidebar:
   order: 12
 covers:

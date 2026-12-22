@@ -1,6 +1,6 @@
 ---
 title: "10. API access and keys"
-description: "Choose the right credential for each caller: a token for an app that signs in, an API key for the travel guide's website, an admin token for a deploy script, and the API reference to try any route."
+description: "Choose a credential for each caller: a token for an app that signs in, an API key for a website, an admin token for a script, and the API reference."
 sidebar:
   order: 10
 covers:

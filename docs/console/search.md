@@ -1,5 +1,5 @@
 ---
-title: Search
+title: Search screens
 description: Every control on the console's Search, Synonyms and Settings tabs, what each one does and which role can use it.
 sidebar:
   order: 12
