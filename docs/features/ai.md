@@ -621,9 +621,15 @@ cap, calls to that provider answer `402` with
 does not move on to another provider.
 
 `GET /api/admin/ai/dashboard` shows calls, cost and latency per provider and
-model since the start. `GET /api/admin/ai/cost-log` lists the newest 50 calls
-under `entries`. Filter it by `provider_id`, `model`, and `from` and `to` as
-RFC 3339 times.
+model over one period. By default the period is the last 30 days. Set its
+ends with `from` and `to` as RFC 3339 times. Without `from`, the period starts
+30 days before `to`. A period runs at most 366 days, and a longer one answers
+`422` with `the period must not be longer than 366 days`. A `from` after `to`
+answers `422`, and a time that is not RFC 3339 answers `400`. The answer
+carries `from` and `to`, the period it covers, both ends included.
+
+`GET /api/admin/ai/cost-log` lists the newest 50 calls under `entries`.
+Filter it by `provider_id`, `model`, and `from` and `to` as RFC 3339 times.
 
 ## Support desk
 
@@ -776,7 +782,9 @@ The ones you are most likely to meet:
 | `400` | `base_url does not resolve to a public address; allow_private is required for a private one` | A local server without `allow_private`. |
 | `402` | `payment_required` | A desk route without `support`. |
 | `409` | `conversation is closed` | A desk turn on an escalated or resolved conversation. |
+| `400` | `invalid 'from' timestamp, use RFC3339`, `invalid 'to' timestamp, use RFC3339` | A dashboard period end that is not an RFC 3339 time. |
 | `422` | `validation error: the source and the target are the same locale` | Translate with `from` equal to `to`. |
+| `422` | `'from' must not be after 'to'`, `the period must not be longer than 366 days` | A dashboard period that runs backward or past 366 days. |
 | `429` | `the AI provider's limit of calls a minute is reached, try again in 12 seconds` | The provider's `rate_limit_rpm` is used up. The `Retry-After` header carries the seconds. |
 | `503` | the operation's message, such as `ai summarization failed` | The provider failed. The reason is in the server log, never in the response. |
 

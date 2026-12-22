@@ -671,6 +671,14 @@ webhook whose deliveries all succeed stays healthy.
 
 </details>
 
+The history keeps every delivery until its webhook is deleted. To delete old
+deliveries on a schedule, set `WEBHOOK_DELIVERY_RETENTION_DAYS` to the number
+of days to keep. The instance then deletes older deliveries at start and every
+hour after, for every tenant. A failed delivery that still has retries to come
+is never deleted, whatever its age, because a retry sends its payload again.
+Unset, `0`, a negative value or a value that is not a number keeps every
+delivery.
+
 ## Get told when a delivery fails
 
 When a delivery moves to the dead-letter queue, the instance publishes a
@@ -845,6 +853,7 @@ because it sends a payload of your own outside the instance. See
 |---|---|---|
 | `WEBHOOK_ALLOWED_PRIVATE_NETWORKS` | Comma-separated CIDR ranges or addresses that webhooks may reach although they are private, such as an internal event sink. Checked on save and on every send. | none |
 | `ENCRYPTION_KEY` | Encrypts signing secrets at rest, with the other stored credentials. At least 32 characters, and different from `JWT_SECRET`. | required |
+| `WEBHOOK_DELIVERY_RETENTION_DAYS` | Days of delivery history to keep. Older deliveries are deleted every hour, except a failed one with retries still to come. See [Read the history](#read-the-history). | keep every delivery |
 
 If you set `LYEVE_PLUGINS` to choose which features start, include `webhook`.
 See [Licensing and tiers](../concepts/licensing-and-tiers.md).
