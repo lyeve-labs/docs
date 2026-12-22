@@ -578,7 +578,8 @@ Schema changes have no settings of their own. They run on every install. If you 
 
 ## Routes
 
-`GET /api/admin/schemas`, `GET /api/admin/schemas/{name}` and its `stats` also accept an
+`GET /api/admin/schemas`, `GET /api/admin/schemas/{name}`, its `stats` and
+`GET /api/admin/schemas/batch-stats` also accept an
 [admin token](../how-to/admin-tokens.md) with the `schemas:read` grant. Every other admin
 route takes a signed-in session.
 
@@ -590,6 +591,7 @@ route takes a signed-in session.
 | `GET` | `/api/admin/schemas` | signed in | List content types. |
 | `GET` | `/api/admin/schemas/{name}` | signed in | One content type, with its `version` as the `ETag`. |
 | `GET` | `/api/admin/schemas/{name}/stats` | signed in | Your tenant's entry count as `rows`, the `table`, and `last_updated`. |
+| `GET` | `/api/admin/schemas/batch-stats` | signed in | The same figures for many content types in one call, as a list with each type's `name`, sorted by name. `names` takes up to 200 names, comma separated, and more answers `422`. Without `names`, it covers every content type of your tenant, and a tenant with more than 200 answers `422`. A name you cannot read or that does not exist is left out. |
 | `POST` | `/api/admin/schemas` | `admin` | Create or update a content type. |
 | `PUT` | `/api/admin/schemas/{name}` | `admin` | Replace a content type's definition. |
 | `DELETE` | `/api/admin/schemas/{name}` | `admin` | Delete a content type and its entries. `?content=soft` keeps the entries. |
