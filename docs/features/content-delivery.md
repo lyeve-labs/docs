@@ -454,6 +454,11 @@ It also fires when a type's definition changes. That delivery has
 receives the body and headers [webhooks](webhooks.md) describes, and decides
 what to purge.
 
+With `flow-pro`, the `cdn-purge-delivery`
+[flow template](../how-to/flow-templates.md#cdn-purge-delivery) is the other
+way. It purges the whole delivery prefix from Cloudflare after an entry or a
+content type changes, with no endpoint of your own to run.
+
 ## Response cache on the instance
 
 The [response cache](caching.md#cache-the-answers-of-public-routes) can keep
