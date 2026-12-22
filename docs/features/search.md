@@ -178,7 +178,8 @@ The `Hello` entry is in `results`, and `total` is `1`.
 
 Open the **Search** tab. The **Last 30 days** card shows **Searches**, the number of searches,
 and **No results**, the share that found nothing. Below them it lists the top ten queries
-with a count each. `hello` and `hi` are among them.
+with a count each. `hello` and `hi` are among them. The card can take up to 30 seconds to
+count a new search.
 
 </div>
 <div data-path="api">
@@ -477,6 +478,10 @@ By default it covers the last month, and `?since=` with an RFC 3339 time sets th
 Every full search with a `q` is recorded, filtered or not, public or admin. A search with no
 `q` is a listing and is not recorded.
 
+A search answers without waiting for its record, which is written in the background. A search
+made while the database cannot keep up is left out of the analytics rather than slowed down.
+The summary can lag a search by up to 30 seconds.
+
 Reporting searches and clicks yourself is API only. Both routes answer `202`:
 
 - `POST /api/admin/search/analytics/log` records a search your front end ran. It takes
@@ -549,7 +554,7 @@ On the database backend a rebuild is rarely needed. On PostgreSQL it answers:
 | `SEARCH_MEILI_INDEX_PREFIX` | Prefix for Meilisearch index names. | `lyeve` |
 | `SEARCH_MEILI_API_KEY` | Meilisearch API key. | unset |
 | `SEARCH_REINDEX_BATCH_SIZE` | Changes sent to the external index per batch. | `200` |
-| `SEARCH_ANALYTICS_RETENTION_DAYS` | Days of recorded searches to keep. Older ones are deleted every hour. See [See what readers search for](#see-what-readers-search-for). | keep every search |
+| `SEARCH_ANALYTICS_RETENTION_DAYS` | Days of recorded searches to keep. Older ones are deleted at start and then every hour. Zero, a negative number or a value that is not a number keeps every record. See [See what readers search for](#see-what-readers-search-for). | keep every search |
 | `SEARCH_ALLOWED_PRIVATE_NETWORKS` | Private, loopback or link-local networks the search engine may be reached on, as CIDRs or addresses, comma-separated. | unset |
 
 Search needs a license with `search`. If you set `LYEVE_PLUGINS` to choose which features

@@ -287,8 +287,8 @@ The answer is `201` with the recorded `action`. The `action` is `view`, `like`, 
 `share`, and any other answers `400`. A call with no token answers `401`. An entry of a type
 the reader may not read also answers `201`, but nothing is recorded for it.
 
-The lists are not live. They change only after a super admin recomputes them, and only a
-super admin can generate a feed for a named reader.
+The lists are not live. They change when the scores recompute, once a day on their own or
+when a super admin recomputes them. Only a super admin can generate a feed for a named reader.
 
 <div class="paths">
 <div data-path="console">

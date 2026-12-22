@@ -246,8 +246,17 @@ body is the job's payload, or empty when the job has no payload.
 - Each attempt times out after 30 seconds, and a run gives up after 60.
 - A call to a private, loopback or link-local address fails. Point jobs at a
   public address.
+- A run reads at most 64 KiB of the endpoint's answer, then closes the
+  connection.
 
-Once a job has run, the job itself carries `last_run_at` and `last_status`.
+Each instance sends at most 64 scheduled runs at once, and at most 16 of them
+for one tenant. A run that finds no free slot waits for one. When the job's
+next run comes due first, the waiting run is recorded with the status
+`skipped` and never sent. A skipped run does not count as a failure and
+publishes no event. A run you start by hand does not wait for a slot.
+
+Once a job has run, the job itself carries `last_run_at` and `last_status`,
+which reads `ok`, `error` or `skipped`.
 `consecutive_failures` counts the failed runs since its last success. Run
 history is kept for 30 days. Deleting a job deletes its history at once.
 

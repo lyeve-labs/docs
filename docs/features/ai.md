@@ -925,18 +925,23 @@ nothing.
 
 ### Read the spend
 
-In the console, the row at the top of the **Providers** tab reads **All
-time**. It shows four figures for the tenant:
+In the console, the row at the top of the **Providers** tab reads **Last
+30 days**. A switch beside it shows **7 days**, **30 days** or **90 days**
+instead. The row shows four figures for the tenant:
 
 - **Providers**, the enabled providers out of all of them, such as **1/1**.
-- **Calls**, every call since the first one.
+- **Calls**, the calls made in the period.
 - **Average latency**, in milliseconds.
 - **Cost**, the sum of the estimates, such as **$0.000332**.
 
 Spend per provider, per model and per call is API only on these releases:
 
 - `GET /api/admin/ai/dashboard` answers the same totals, with
-  `cost_by_provider` and `latency_by_model` beside them.
+  `cost_by_provider` and `latency_by_model` beside them. It sums one period,
+  named by `from` and `to` as RFC 3339 times. With neither, it covers the
+  last 30 days. A period longer than 366 days, or a `from` after its `to`,
+  answers `422`. The answer carries the period it covered in `from` and
+  `to`.
 - `GET /api/admin/ai/cost-log` lists the newest 50 calls under `entries`,
   each with its provider, model, tokens, latency and `cost_estimate`. Filter
   it by `provider_id`, `model`, and `from` and `to` as RFC 3339 times.

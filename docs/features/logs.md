@@ -460,6 +460,8 @@ its window. A super admin sets every rule at once with
 | Field | Meaning |
 |---|---|
 | `id` | Names the rule. A rule keeps it across writes, and one sent without it gets one. |
+| `source` | What the rule counts: `log` for log entries, the default, or `event` for an event's counts, as described below the table. |
+| `event`, `schema` | For an event rule, the event counted and, optionally, one content type. |
 | `level` | The level counted. Empty counts every level. |
 | `tenant_id`, `plugin` | Count only that tenant's or that feature's entries. A rule with no tenant counts every tenant. |
 | `max_count` | How many entries within `window` fire the rule. |
@@ -467,6 +469,25 @@ its window. A super admin sets every rule at once with
 | `enabled` | Whether the rule is checked. |
 | `channels` | Where the alert goes: email on every install, and Slack, Discord, PagerDuty or a signed webhook with `alerts-pro`. See [Alerts](alerts.md#alert-on-log-volume). |
 | `cooldown` | The shortest time between two alerts from one rule. |
+
+An event rule counts an event instead of log entries. The one event it can
+count is `content.validation_refused`, the number of content writes a
+validation rule refused, which arrives once a minute for each tenant and
+content type. Set `source` to `event`, `event` to
+`content.validation_refused`, and `schema` to watch one content type only:
+
+```json
+{ "id": "refused-writes", "source": "event", "event": "content.validation_refused", "schema": "post",
+  "max_count": 50, "window": "1h", "enabled": true, "channels": { "email": ["ops@example.com"] } }
+```
+
+An event rule names no `level` or `plugin`, and its `window` is at most `24h`.
+It fires for each tenant whose sum over the window passes `max_count`, with a
+cooldown for each tenant. One check alerts for at most 20 tenants of one rule,
+the highest sums first. One more alert says how many other tenants passed the
+limit. A write that sends no `source`, `event` or `schema` keeps what the
+stored rule with the same `id` counts. Send `"source": "log"` to turn an event
+rule back into a log rule.
 
 To add one rule that emails your team when more than 500 errors arrive in five
 minutes, as a super admin:

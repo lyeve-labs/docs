@@ -634,6 +634,7 @@ you set `LYEVE_PLUGINS` to choose which features start, include `content` in it.
 | Method | Path | Purpose | Grant |
 |---|---|---|---|
 | `GET` | `/api/admin/content` | List entries. `?schema=`, `?status=`, `filters[...]`, `match`, `q`, `sort`, `limit`, `offset`. | `content:read` |
+| `GET` | `/api/admin/content/daily-counts` | How many entries of the content type named with `?schema=` last changed on each UTC day, as `data` with a `day` and a `count` each, oldest first, today included. `?days=` sets how many days, 14 by default and 1 to 90. Counts only the entries the caller may list. | `content:read` |
 | `GET` | `/api/admin/content/access` | What you may do with one content type, named with `?schema=`: `allowed_actions` and `hidden_fields`. | `content:read` |
 | `GET` | `/api/admin/content/rich-text-repairs` | Rich text repairs that have not finished after a field became `rich_text`. See [Schema changes](schema-changes.md#how-it-works). | `content:read` |
 | `POST` | `/api/admin/content` | Create an entry. | `content:write` |

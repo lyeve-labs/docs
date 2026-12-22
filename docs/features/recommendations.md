@@ -9,8 +9,8 @@ sidebar:
 
 Recommendations learns from what signed-in readers do with your entries: what they view,
 like, share and bookmark. From that it answers three questions: which entries are similar to
-this one, which are trending, and what this reader should see next. Scores are recomputed when
-you ask, from LyEve Console or from your own scheduler.
+this one, which are trending, and what this reader should see next. Scores are recomputed every
+day on their own, and when you ask from LyEve Console or the API.
 
 :::tip[Best for]
 - **"Readers also viewed" blocks.** Show the entries the same readers engaged with under an
@@ -33,7 +33,7 @@ you ask, from LyEve Console or from your own scheduler.
 | Step | What happens |
 |---|---|
 | Record | Your front end reports each action a reader takes on an entry, with the reader's own token. |
-| Recompute | A super admin runs a recompute. It pairs entries the same readers acted on in the last 30 days. It also ranks the last seven days' activity for trending. |
+| Recompute | A recompute pairs entries the same readers acted on in the last 30 days. It also ranks the last seven days' activity for trending. It runs every day on its own, and a super admin can run one at any time. |
 | Read | Your front end asks for similar entries, trending entries or the reader's feed, and gets entry ids back. Read the entries through the Content API to show them. |
 
 An action is a `view`, `like`, `share` or `bookmark`. Each has a weight, which sets how much
@@ -293,14 +293,23 @@ nothing to recommend gets `{"entries": [], "total": 0}`.
 
 ## Recompute scores
 
-Recompute after a batch of activity with **Recompute** on **Settings** > **Recommendations**. You
-can also call `POST /api/admin/recommendations/refresh` on a timetable from your own tooling,
-signed in as a super admin. Only one recompute runs at a time, and a second answers `409`.
+Pairs and scores recompute on a schedule. Every hour, one instance recomputes each tenant whose
+newest result is more than a day old, the oldest first. It also recomputes a tenant that has
+activity in the last 30 days and no results yet. The first pass runs five minutes after start,
+and a pass stops starting tenants after 30 minutes. The rest wait for the next pass.
+
+Recompute sooner after a batch of activity with **Recompute** on **Settings** >
+**Recommendations**, or call `POST /api/admin/recommendations/refresh` signed in as a super
+admin. One tenant recomputes once at a time. A second recompute of the same tenant on the same
+instance answers `409` while the first runs.
+
+A recompute writes the new pairs and scores, then deletes the tenant's pairs and scores that no
+longer qualify. An entry whose activity has aged out of the window drops out of similar and
+trending.
 
 :::caution
 Trending counts each action in the last seven days as 1, and a view as 1.5. It does not weigh
-recent days more. A recompute adds and updates scores but never removes one. An entry with no
-recent activity keeps the last score it had.
+recent days more.
 :::
 
 ## Show recommendations to half your readers
@@ -414,7 +423,7 @@ An error answers JSON with the message in `error`, such as
 | `400` | `invalid user ID` | The id in `generate-feed` is not a UUID. |
 | `401` | `authentication required` | The caller is not signed in. |
 | `402` | `payment_required` | The license lapsed while the instance ran. |
-| `409` | `a refresh is already in progress` | A recompute is still running. |
+| `409` | `a refresh is already in progress` | A recompute of the same tenant is still running on this instance. |
 | `422` | `user ID must not be the nil UUID` | The id in `generate-feed` is all zeros. |
 | `503` | `recommendations is not available` | The feature is not ready. |
 

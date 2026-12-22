@@ -362,7 +362,7 @@ lists the users, paginated with `limit` and `offset`:
     {
       "connected_at": "2026-12-18T08:28:57.964553968Z",
       "connection_count": 1,
-      "email": "[redacted-email]",
+      "display_name": "a***@example.com",
       "last_heartbeat_at": "2026-12-18T08:28:57.964553968Z",
       "user_id": "59086821-48e8-48e8-bc9b-ed367570f029"
     }
@@ -373,9 +373,15 @@ lists the users, paginated with `limit` and `offset`:
 }
 ```
 
-`connection_count` is the number of streams the user holds open. `email` is
-the user's address. This sample ran with [PII masking](pii-masking.md) on, so
-it reads `[redacted-email]`.
+`connection_count` is the number of streams the user holds open.
+`display_name` is the user's address masked, such as `a***@example.com`, so
+users can be told apart without reading the address. An account with no
+address reads `Signed-in user`. An admin and a super admin also get `email`,
+the user's full address. Every other role sees the list as above.
+
+A join or leave event on the `presence` topic carries `action`, `user_id`
+and `display_name`. It never carries the full address, whatever the role of
+the subscriber.
 
 ## Publish from a flow
 

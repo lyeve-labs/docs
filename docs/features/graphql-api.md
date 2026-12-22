@@ -486,8 +486,8 @@ does not offer it is closed with `1008` right after the upgrade.
 - Authenticate the upgrade request itself, with an `Authorization` header or
   the session cookie, like any other call. An upgrade without one answers
   `401`.
-- Send `connection_init`. The server answers `connection_ack`. The payload
-  can be empty, or carry `Authorization` with a bearer token. That token
+- Send `connection_init` within 10 seconds. The server answers
+  `connection_ack`. The payload can be empty, or carry `Authorization` with a bearer token. That token
   must belong to the same tenant as the upgrade.
 - The upgrade needs an `Origin` header that is in `CORS_ORIGINS` or matches the
   instance's own host. Any other origin is refused with
@@ -495,6 +495,9 @@ does not offer it is closed with `1008` right after the upgrade.
 - The socket carries subscriptions only. A query or a mutation sent over it is
   refused with an `error` message whose `extensions.code` is
   `OPERATION_NOT_SUPPORTED`. Send those as a POST to `/api/v1/graphql`.
+- Each instance holds at most 1,000 open sockets per tenant and 100 per client
+  address. An upgrade past either answers `429` before the socket opens.
+  Close a socket you no longer use.
 - One socket runs at most 32 subscriptions at once. One more is refused with
   an `error` message whose `extensions.code` is `TOO_MANY_SUBSCRIPTIONS`, and
   the others carry on. Complete one before you start another.
@@ -513,6 +516,7 @@ does not offer it is closed with `1008` right after the upgrade.
   | `4400` | A message the protocol does not allow, such as an unknown `type`. |
   | `4401` | A `subscribe` before `connection_ack`. |
   | `4403` | The server refused `connection_init`, such as for a token that does not verify. |
+  | `4408` | No `connection_init` within 10 seconds of the upgrade. |
   | `4409` | A `subscribe` whose `id` is already running. |
   | `4429` | A second `connection_init`. |
 
@@ -681,6 +685,7 @@ column or the database.
 | `404` | `The requested endpoint does not exist.` | The license does not include `graphql`, so the feature does not start. |
 | `403` | `mutation requires the graphql:write scope` | An API key without write scope sent a mutation. |
 | `404` | `persisted query not found` | A wrong hash on the admin routes. |
+| `429` | `max connections reached for this tenant`, `max connections reached for this address` | A subscription socket past the caps in [Subscribe to changes](#subscribe-to-changes). |
 
 </details>
 

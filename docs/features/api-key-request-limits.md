@@ -65,7 +65,7 @@ applies the values. The **New key** form has the same three fields under
 | How the limits relate | A shorter window's limit cannot be above a longer one's, because it could never be reached. |
 | What `0` means | No limit. It is the default. |
 | Who counts | [Usage and quotas](usage-and-quotas.md), which runs on every install. If the count cannot be read, the request goes through. |
-| How exact it is | The count is checked before a request and written after it, so requests that arrive together can pass a limit by as many as are in flight at once. |
+| How exact it is | Each replica reads a key's limits and counts at most twice a second, and writes its counts twice a second. A key can pass a limit by up to half a second of its traffic on the replica that checks it, and one second of its traffic on each other replica, plus the requests in flight. A changed limit applies within half a second. |
 
 ## Try it
 

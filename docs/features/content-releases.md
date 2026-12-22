@@ -354,6 +354,10 @@ The answer lists the scheduled releases under `data`, with `total_count`, `limit
 `offset`. The list shows 50 releases unless you set `limit`. A status the engine does not
 know answers `400` with `unknown release status`.
 
+To find the releases that hold one entry, add `?entry_id=` with the entry's id. The answer
+repeats `entry_id` beside `total_count`, `limit` and `offset`. An id that is not a UUID
+answers `400` with `invalid query parameter: entry_id`.
+
 </div>
 </div>
 
@@ -465,7 +469,7 @@ Every route needs the `admin` or `super_admin` role. An
 
 | Method | Path | Purpose | Needs `content-pro` |
 |---|---|---|---|
-| `GET` | `/api/admin/content/releases` | List releases, newest first. Filter with `?status=`, page with `limit` and `offset`. | No |
+| `GET` | `/api/admin/content/releases` | List releases, newest first. Filter with `?status=` and `?entry_id=`, page with `limit` and `offset`. | No |
 | `POST` | `/api/admin/content/releases` | Create a release. Answers `201`. | Yes |
 | `GET` | `/api/admin/content/releases/{id}` | A release with its entries. | No |
 | `PUT` | `/api/admin/content/releases/{id}` | Change `name` or `description`. | Yes |
@@ -497,6 +501,7 @@ The ones you are most likely to meet:
 | `400` | `invalid JSON body` | The body does not parse. |
 | `400` | `validation failed on field ...` | A field is too long, or a create lists more than 500 items. `fields` names each one. |
 | `400` | `unknown release status` | `?status=` names no status above. |
+| `400` | `invalid query parameter: entry_id` | `?entry_id=` is not a UUID. |
 | `400` | `publish_at is required`, `publish_at must be in the future` | The schedule time is missing or has passed. |
 | `400` | `the release has no entries` | Add an entry before you publish or schedule. |
 | `400` | `a release holds at most 500 entries` | Split it into two releases. |

@@ -58,11 +58,13 @@ open it.
 
 ![The AI providers page with the stat row reading All time, Providers 2/2 enabled, Calls 11, Average latency 1 ms and a cost. The table lists two providers, openai and ollama-lab, each with its key Stored and its status Enabled. New provider sits at the top right.](images/console-ai-providers.png)
 
-A row of four numbers sits above the table. It reads **All time**, because
-it counts every call the tenant made:
+A row of four numbers sits above the table. It reads **Last 30 days**, and
+a switch beside it shows **7 days**, **30 days** or **90 days** instead. The
+choice stays in the address, so a reload or a shared link shows the same
+period:
 
 - **Providers**, the enabled providers out of all of them, such as **2/2**.
-- **Calls**, the number of calls.
+- **Calls**, the calls made in the period.
 - **Average latency**, in milliseconds.
 - **Cost**, estimated from the [price table](#ai-prices).
 

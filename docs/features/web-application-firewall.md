@@ -195,7 +195,7 @@ You need an admin token in `TOKEN`. The
          "tenant_id": "default",
          "timestamp": "2026-12-19T07:17:09.160805Z",
          "user_agent": "curl/8.18.0",
-         "value": "q=1 UNION SELECT password FROM users"
+         "value": "UNION SELECT"
        }
      ],
      "limit": 1,
@@ -205,8 +205,8 @@ You need an admin token in `TOKEN`. The
    ```
 
    `timestamp` is when the request arrived. `created_at` is not filled in on
-   this list, so read `timestamp`. `value` is the matched text, and
-   `total_count` counts every logged match in the category. `client_ip`
+   this list, so read `timestamp`. `value` is the text the rule matched, cut
+   to 200 bytes, and `total_count` counts every logged match in the category. `client_ip`
    reads `[redacted-ip]` when [PII masking](pii-masking.md) runs, and the
    caller's address otherwise.
 
@@ -400,6 +400,11 @@ The violation list takes these query parameters:
 - `limit` sets the page size, 50 by default and at most 500. `offset` skips
   that many entries.
 
+A logged entry keeps only the text a rule matched, never the rest of the
+request. A match in a JSON or form body that holds a password, token, secret,
+API key or one-time code field keeps that field's value as `[redacted]`. When
+the match needs the field's own text, `value` reads `[redacted]` alone.
+
 The firewall keeps every logged violation until something deletes it. To
 delete old entries on a schedule, set `WAF_VIOLATION_RETENTION_DAYS` to the
 number of days to keep:
@@ -448,6 +453,13 @@ the limit with care.
 
 Saved settings apply again after a restart. `GET /api/admin/waf/config`
 shows the ones in force.
+
+Two environment variables apply to the whole instance:
+
+| Variable | What it does | Default |
+|---|---|---|
+| `WAF_ALLOWED_PRIVATE_NETWORKS` | Private networks a URL in an admin request body may name, as [Let a private network through](#let-a-private-network-through) shows. | none |
+| `WAF_VIOLATION_RETENTION_DAYS` | Deletes logged violations older than this many days, at start and then every hour, for every tenant. Zero, a negative number or a value that is not a number keeps every entry. | unset, so every entry stays |
 
 :::caution
 If the license lapses, the firewall's routes answer `402`. Inspection and

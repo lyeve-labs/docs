@@ -91,8 +91,9 @@ log](../features/audit-log.md#export-the-log).
 
 When entries were deleted, the page says so with the count, such as
 **Pruned 12 audit log entries.** A prune that deletes nothing shows no
-message. Every prune adds an `audit.prune` entry with the cutoff and the
-count. A prune skips entries a legal hold covers. See [Prune old
+message. Every prune adds an `audit.prune.started` entry before it deletes,
+and an `audit.prune` entry with the cutoff and the count when it ends. A prune
+skips entries a legal hold covers. See [Prune old
 entries](../features/audit-log.md#prune-old-entries).
 
 ## Retention and holds
