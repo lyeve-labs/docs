@@ -77,7 +77,8 @@ The answer is `200` with the stored definition:
     {"name": "name", "field_type": "text", "required": true, "unique": false, "indexed": false},
     {"name": "bio", "field_type": "text", "required": false, "unique": false, "indexed": false}
   ],
-  "version": "db1b0cce370d651ac5cf526db19768e1"
+  "version": "db1b0cce370d651ac5cf526db19768e1",
+  "format_version": 1
 }
 ```
 
@@ -223,7 +224,8 @@ The answer is `200` with the definition as stored:
     {"name": "author_id", "field_type": "uid", "required": false, "unique": false, "indexed": true, "system": true}
   ],
   "with_draft_publish": true,
-  "version": "e941a95b88bff840c859af445bda4970"
+  "version": "e941a95b88bff840c859af445bda4970",
+  "format_version": 1
 }
 ```
 

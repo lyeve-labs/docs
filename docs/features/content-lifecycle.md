@@ -103,7 +103,8 @@ The answer is the stored content type. The engine adds the `id` field itself:
     { "name": "body", "field_type": "rich_text", "required": false, "unique": false, "indexed": false }
   ],
   "with_draft_publish": true,
-  "version": "ef281df929cf16045a8b4e0bf12be2b0"
+  "version": "ef281df929cf16045a8b4e0bf12be2b0",
+  "format_version": 1
 }
 ```
 

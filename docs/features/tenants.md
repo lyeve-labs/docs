@@ -192,7 +192,8 @@ field of its own:
     {"name": "id", "field_type": "uid", "required": true, "unique": true, "indexed": true, "system": true},
     {"name": "title", "field_type": "text", "required": true, "unique": false, "indexed": false}
   ],
-  "version": "beccc8625408c58da6f2fe987074ce84"
+  "version": "beccc8625408c58da6f2fe987074ce84",
+  "format_version": 1
 }
 ```
 

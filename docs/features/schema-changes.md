@@ -137,7 +137,8 @@ The answer is `200` with the stored definition:
     {"name": "title", "field_type": "text", "required": true, "unique": false, "indexed": false},
     {"name": "color", "field_type": "text", "required": false, "unique": false, "indexed": false}
   ],
-  "version": "a06ee270bc0602bda20af0eae11375f4"
+  "version": "a06ee270bc0602bda20af0eae11375f4",
+  "format_version": 1
 }
 ```
 

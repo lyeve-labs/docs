@@ -373,7 +373,8 @@ The engine answers `200` with the stored definition. It adds an `id` field of it
     {"name": "title", "field_type": "text", "required": true, "unique": false, "indexed": false},
     {"name": "body", "field_type": "rich_text", "required": false, "unique": false, "indexed": false}
   ],
-  "version": "d7c77415878ae7ebd8b19b36db2a180f"
+  "version": "d7c77415878ae7ebd8b19b36db2a180f",
+  "format_version": 1
 }
 ```
 
