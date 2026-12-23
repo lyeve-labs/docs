@@ -144,7 +144,7 @@ file, load it, run scheduled encrypted backups to a bucket, test restores and cl
    ```
 
    It prints the version, the commit and the build date. On 0.69.2 it printed, with the
-   commit shortened: `lyeve v0.69.2 (commit 5edfa560, built 2026-12-23T10:01:19Z)`.
+   commit shortened: `lyeve v0.69.2 (commit 5edfa560, built 2026-12-23T06:08:26Z)`.
 
 To try a release before it is stable, run its release candidate on a copy of your data, such as
 the `lyeve_restore` database from step 1. A database that ran a candidate cannot go back to an
