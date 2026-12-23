@@ -4,6 +4,12 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.25.2] - 2026-12-23
+
+### Changed
+
+- The pages that say which image to run, and the tabs that show which release a task was written for, name console 0.35.1.
+
 ## [0.25.1] - 2026-12-23
 
 ### Changed
