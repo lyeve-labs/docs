@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/api-access", "/admin/api-keys", "/admin/admin-tokens"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These three screens give a program a way to call LyEve without a person at
@@ -185,7 +185,7 @@ The **New key** drawer makes a key. A key cannot be edited once it is made.
 Only its request limits change later. **Create** asks you to confirm it is
 you, in the field at the end of the drawer.
 
-![The whole New key drawer for larkspur-flow-caller: Read on every content type, Flows read for latest_trips only, the request limits at 0, and Your password filled in.](images/console-api-access-and-credentials-new-key.png)
+![The whole New key drawer for larkspur-flow-caller: Chosen content types with Read on trip and trip_stop, Flows read for latest_trips only, the request limits at 0, and Your password filled in.](images/console-api-access-and-credentials-new-key.png)
 
 | Control | What it does |
 |---|---|
@@ -322,7 +322,7 @@ The drawer is titled **Request log**, with the token's name and prefix. It
 lists every request made with the token, refused ones included, fifty to a
 page.
 
-![The Request log of larkspur-deploy (lyat_xnXY2nZ6): a GET of /api/admin/schemas answered 403 and a GET of /api/admin/content answered 200.](images/console-api-access-and-credentials-request-log.png)
+![The Request log of larkspur-deploy (lyat_f-Fn7oKu): a GET of /api/admin/schemas answered 403 and a GET of /api/admin/content answered 200.](images/console-api-access-and-credentials-request-log.png)
 
 | Column | What it shows |
 |---|---|

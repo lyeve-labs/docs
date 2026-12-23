@@ -259,7 +259,7 @@ The delete answers `204 No Content` with an empty body.
 </div>
 </div>
 
-![The Data export page. Exports lists two finished exports, published-pages-json in JSON and landing-pages-csv in CSV, each with its entry count, size and a download button. Schedules lists Nightly backup, every day at 02:00 UTC, enabled and next running on 2026-12-18 at 02:00 UTC.](images/data-export.png)
+![The Data export page. Exports lists two finished exports, published-pages-json in JSON and landing-pages-csv in CSV, each with its entry count, size and a download button. Schedules lists Nightly backup, every day at 02:00 UTC, enabled and next running on 2026-12-24 at 02:00 UTC.](images/data-export.png)
 
 **New export** and **New schedule** in the console also offer **Statuses**, **Include the
 content type definitions** and **Bundle referenced media**. **When** offers **Every hour**,

@@ -52,7 +52,7 @@ the **Target** address, whether **TLS** is on, the **Topics** pattern and the
 events are discarded. The page only reads the connection. You set the broker
 as [Settings](#settings) describes. **Refresh** reads the page again.
 
-![The Message broker page with no broker configured. The badge reads No broker, events are discarded, Published shows 25, the other counters show 0, and the Connection table shows No broker configured as the backend.](images/message-broker-events.png)
+![The Message broker page with no broker configured. The badge reads No broker, events are discarded, Published shows 26, the other counters show 0, and the Connection table shows No broker configured as the backend.](images/message-broker-events.png)
 
 ## How it works
 

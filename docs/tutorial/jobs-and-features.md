@@ -15,8 +15,8 @@ covers:
     - "GET /api/admin/plugins/status"
     - "GET /api/admin/plugins/running"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Some work has to happen on a clock, such as rebuilding the trip pages of your site every
@@ -85,7 +85,10 @@ The list shows each job's **Name**, **Schedule**, **Endpoint**, **Status** and *
 **Search jobs** finds a job by its name, description, schedule or endpoint. **All**, **Enabled** and
 **Disabled** narrow the list by status. Both cover every job, not only the page on screen.
 
-The pencil on a row opens **Edit rebuild-trip-pages**, and **Save** keeps the change. The
+The pencil on a row opens **Edit rebuild-trip-pages**, and **Save** keeps the change.
+Where PII masking runs, **Email** opens with each address shown as `[redacted-email]`.
+Type the addresses again before you choose **Save**, or the save is refused with
+`invalid alert channels`. The
 trash can asks **Delete rebuild-trip-pages?** first. Deleting stops its schedule and deletes
 its run history.
 
@@ -150,6 +153,8 @@ curl http://localhost:3001/api/admin/plugins/status \
 
 The answer lists every feature under `plugins`. Each one carries `compiled`, `entitled`,
 `requested`, `active` and its `phase`, such as `running`, and a `reason` when it is off.
+An admin's answer is narrower. It has no top-level `entitled` list, no feature carries its
+`version` or the error it stopped with, and every `requested` reads `false`.
 `GET /api/admin/plugins/running` answers any signed-in role. Its `plugins` lists the features
 serving your tenant, and `withheld` lists the ones that run but are withheld from it.
 

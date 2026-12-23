@@ -8,8 +8,8 @@ covers:
   api:
     - "GET /api/v1/content/{schema}"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. The GraphQL, gRPC and realtime clients call features that need a license.
@@ -28,11 +28,11 @@ The engine image runs one binary, `lyeve`. Reach it in the `engine` service of t
 docker compose exec engine /app/lyeve --version
 ```
 
-It prints the version, the commit and the build date. On the release candidate of 0.68.0 it
-printed this, with the commit shortened:
+It prints the version, the commit and the build date. On 0.69.2 it printed this, with the
+commit shortened:
 
 ```text
-lyeve v0.68.0-rc.4 (commit 9af70055, built 2026-12-20T16:44:29Z)
+lyeve v0.69.2 (commit 5edfa560, built 2026-12-23T06:08:26Z)
 ```
 
 Then ask the engine's own health probe:

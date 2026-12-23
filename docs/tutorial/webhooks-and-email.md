@@ -273,7 +273,7 @@ and its `run_id`, `"status": "running"`. Read the result with
 A real replay cannot be undone, and every listener gets the events again. Set the start time
 before you replay. A start left at `00:00` replays everything published since that midnight.
 
-![The Replay section of Events with three runs of trip-backfill: a rehearsal and a real run that each covered 119 events from a start left at midnight, and a later rehearsal over a shorter window that skipped the one event the real run had replayed. Below them, the log searched for trip.](./images/webhooks-and-email-replay.png)
+![The Replay section of Events with two runs of trip-backfill, a rehearsal and a real run that each covered 3 events. Below them, the log searched for trip.](./images/webhooks-and-email-replay.png)
 
 ## Add an email provider
 

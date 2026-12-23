@@ -4,10 +4,10 @@ description: What the Plugins list and a feature's page show, what each state me
 sidebar:
   order: 31
 covers:
-  console: ["/admin/plugins", "/admin/plugins/[name]", "/admin/plugins/[name]/config"]
+  console: ["/admin/plugins", "/admin/plugins/[name]", "/admin/settings/configuration"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 The Plugins screens show which features run on this engine and why one is
@@ -25,6 +25,7 @@ list.
 |---|---|---|---|
 | The list | Yes | Yes | No |
 | A feature's name, state and routes | Yes | Yes | No. The page says your role cannot open it. |
+| The error a failed feature stopped with, and its version | Yes | No | No |
 | **Settings** button | Yes | No | No |
 | **Requests** statistics | Yes | No | No |
 
@@ -46,7 +47,7 @@ The state is one of five:
 | State | What it means |
 |---|---|
 | **Running** | The feature started and serves its routes. |
-| **Failed** | The feature is in this build and enabled, but did not start. The row shows the error in red. Its routes answer `404` until it starts. |
+| **Failed** | The feature is in this build and enabled, but did not start. A super admin sees the error in red under the row, and an admin sees the state alone. Its routes answer `404` until it starts. |
 | **Not included in your license** | The license in force does not carry the feature. When the license names where to get it, a link under the row leads there. |
 | **Not started** | The license carries the feature, but the engine did not start it. The row shows the engine's reason, such as a feature left off the `LYEVE_PLUGINS` list. |
 | **Not in this build** | The engine was built without the feature. |
@@ -82,7 +83,7 @@ facts, each from the engine:
 - **State**: one of the five states above. A feature that is off shows the
   engine's reason, and a link when the license lacks it and names where to get it.
 - **Version**: the version the feature reports. A feature that reports none
-  has no row.
+  has no row. An admin never sees this row.
 - **Running since**: when it started, with how long ago. It shows only while
   the feature runs.
 
@@ -107,8 +108,10 @@ reads **Request statistics unavailable**.
 | **Open the profiler** | Opens the request profiler. See [Profiler](observability.md#profiler). | Super admin |
 | **Requests sampled**, **Average**, **Slowest**, **Allocated** | Show the sampled requests. They have nothing to press. | Super admin |
 
-The address `/admin/plugins/<name>/config` opens the same **Configuration**
-view as the **Settings** button.
+The address `/admin/plugins/<name>/config` has no screen of its own. It
+opens **Settings** > **Configuration** with that feature's settings alone,
+as the **Settings** button does. An admin who opens it reads **Your role
+cannot open configuration.**
 
 ## Change a feature's settings
 
@@ -196,7 +199,9 @@ The engine refuses three things:
   configuration file, answers `422`.
 
 An admin may read the schema and the stored values. Only a super admin may
-save or reset them.
+save or reset them. The audit log records each save as
+`plugin.config.update` and each reset as `plugin.config.reset`, with the
+stored values before and after and each credential masked.
 
 </div>
 </div>

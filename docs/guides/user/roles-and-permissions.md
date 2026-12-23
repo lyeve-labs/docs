@@ -170,7 +170,7 @@ one role.
    **Custom role. Gets only what its permission rules allow.**
 4. Choose **Save**.
 
-![The Edit drawer for nora.lind@example.com: the address grayed out, and the Roles list with Viewer, Editor, Admin, Super admin and two custom roles, each with its description. Editor is ticked.](images/guides-user-roles-and-permissions-edit-roles.png)
+![The Edit drawer for nora.lind@example.com: the address grayed out, and the Roles list with Viewer, Editor, Admin, Super admin and the copy-desk custom role, each with its description. Editor is ticked.](images/guides-user-roles-and-permissions-edit-roles.png)
 
 The console confirms with **Updated roles for nora.lind@example.com**, and
 the account's row shows its new roles. The drawer lists every custom role

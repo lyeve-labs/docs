@@ -194,6 +194,8 @@ Some settings belong in the environment or the file only:
 3. Read the message under the row. **Saved. It applies now.** means the engine uses the value
    already. **Saved. It applies when the engine next restarts.** means it waits for a restart.
 
+![The Configuration page filtered to FLOW_RUN_RETENTION after a save. The row is marked saved here, the line under it reads Saved. It applies now., and the counts above show 1 saved here.](images/configuration-saved.png)
+
 A feature's own settings page saves that feature's settings and credentials. For example,
 **Settings > Email** sets up mail, and **Settings > Storage** adds the providers that store
 uploads. A saved credential is encrypted and never shown again.

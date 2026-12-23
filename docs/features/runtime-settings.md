@@ -107,7 +107,7 @@ You see four cards: **CPU threads**, **Soft memory limit**, **GC target** and
 **Database pool**. Each card shows its value under **In force**, with its
 source below it, such as **This machine** or **Default**.
 
-![The Runtime and scaling panel on the Goroutine engine tab: Recommendations with Replicas and Database cores, Start from set to In force, and the CPU threads and Soft memory limit cards, each with its value in force and a Recommended line.](images/runtime-settings.png)
+![The Runtime and scaling panel on the Goroutine engine tab: Recommendations with Database cores, Start from set to In force, and the CPU threads and Soft memory limit cards, each with its value in force and a Recommended line.](images/runtime-settings.png)
 
 **Machine and database** shows what the engine read about where it runs:
 

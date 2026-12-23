@@ -242,7 +242,7 @@ new point.** **Reset to center** now appears beside the button. **Transform URL*
 shows **Center a crop on the focal point**, switched on, which adds the point to
 the URLs you build.
 
-![The Focal point section of a preview of desk.png, with the marker at 0.10, 0.30, the confirmation that the focal point was saved, and the Save focal point and Reset to center buttons.](images/image-transforms-focal.png)
+![The Focal point section of a preview of desk.png, with the marker at 0.30, 0.40, the confirmation that the focal point was saved, and the Save focal point and Reset to center buttons.](images/image-transforms-focal.png)
 
 </div>
 <div data-path="api">

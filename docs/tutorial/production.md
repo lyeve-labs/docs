@@ -11,8 +11,8 @@ covers:
     - "GET /api/admin/security/controls"
     - "GET /api/admin/metrics"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. The web application firewall and trusted devices need a license with the `waf` and `device-fingerprint` features. See [pricing](https://lyeve.com/pricing/).

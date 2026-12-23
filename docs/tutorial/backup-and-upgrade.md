@@ -10,8 +10,8 @@ covers:
     - "GET /readyz"
     - "GET /api/admin/pool/health"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A running install needs three habits: a backup you have restored once, upgrades taken in the
@@ -143,9 +143,8 @@ file, load it, run scheduled encrypted backups to a bucket, test restores and cl
    docker compose exec engine /app/lyeve --version
    ```
 
-   It prints the version, the commit and the build date. On the release candidate of 0.68.0
-   it printed, with the commit shortened:
-   `lyeve v0.68.0-rc.4 (commit 9af70055, built 2026-12-20T16:44:29Z)`.
+   It prints the version, the commit and the build date. On 0.69.2 it printed, with the
+   commit shortened: `lyeve v0.69.2 (commit 5edfa560, built 2026-12-23T06:08:26Z)`.
 
 To try a release before it is stable, run its release candidate on a copy of your data, such as
 the `lyeve_restore` database from step 1. A database that ran a candidate cannot go back to an
@@ -189,6 +188,9 @@ The answer describes this engine's connection pool. Shortened, it reads:
 ```json
 {"engine":"postgres","healthy":true,"open_connections":3,"in_use":1,"idle":2,"max_open_connections":25,"wait_count":38,"wait_duration_ms":74.058,"utilization":0.04,"utilization_warning":false}
 ```
+
+A super admin's answer also carries `slow_queries`, the slowest query shapes on the install.
+An admin who is not a super admin gets the counts and the verdict only.
 
 </div>
 </div>

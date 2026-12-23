@@ -28,7 +28,7 @@ An export holds only the entries and fields your account may read. See
 
 **Insight** > **Data export**. An admin or a super admin can open it.
 
-![The Data export screen searched for almanac. The Running tile reads 1. The almanac-yaml export shows the status running, the step Reading entries, a progress bar and a cancel button. Three finished exports, an earlier almanac-yaml, almanac-json and almanac-csv, show Finished and a download button. The two finished archive_record exports show the 10,000 entry warning. Below, the Schedules table lists trips-nightly as Enabled.](images/console-data-export-running.png)
+![The Data export screen searched for almanac. The Running tile reads 1. The almanac-yaml export shows the status running, the step Writing 301 of 10,000 entries, a progress bar and a cancel button. Three finished exports, an earlier almanac-yaml, almanac-json and almanac-csv, show Finished and a download button. The two finished archive_record exports show the 10,000 entry warning. Below, the Schedules table lists trips-nightly as Enabled.](images/console-data-export-running.png)
 
 The screen has two parts: **Exports** at the top and **Schedules** below
 it. Each export is one run that made, or tried to make, a file. A schedule

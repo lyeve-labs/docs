@@ -62,7 +62,7 @@ Each run is listed under the form with its **Started** time, **Run name**,
 badge. **Published** lists the log, with a search box and a choice between
 **All** and **With errors**.
 
-![The Events page with its three counters, the Replay form, one completed search-rebuild rehearsal of 25 events and the newest logged events.](images/event-replay.png)
+![The Events page with its three counters, the Replay form, one completed search-rebuild rehearsal of 26 events and the newest logged events.](images/event-replay.png)
 
 ## How it works
 

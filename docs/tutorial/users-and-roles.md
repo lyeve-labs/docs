@@ -16,8 +16,8 @@ covers:
     - "GET /api/admin/permissions/limits"
     - "POST /api/admin/permissions"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 So far you have worked mostly alone as a super admin. In this lesson you add a colleague and
@@ -42,7 +42,7 @@ built-in role may do.
 1. Open **Access** > **Users** and choose **New user**.
 2. Enter `sam@example.com` in **Email** and `Editor-Account-2026` in **Password**. No email
    is sent, so you pass the password on yourself. The password policy asks for at least 12
-   characters, with upper case, lower case and a digit.
+   characters, with upper case, lower case and a digit, and refuses common passwords.
 3. On an engine with several tenants, pick the **Tenant** the account signs in to.
 4. Under **Roles**, **Viewer** starts ticked. Clear it, tick **Editor** and choose
    **Create**.
@@ -148,7 +148,7 @@ Every session the person held ends.
 </div>
 </div>
 
-![The Edit sam@example.com drawer with Admin ticked, the four built-in roles and two custom roles, each with its line.](./images/users-and-roles-edit-roles.png)
+![The Edit sam@example.com drawer with Admin ticked, the four built-in roles and the custom role trip-reader, each with its line.](./images/users-and-roles-edit-roles.png)
 
 ## Make a role that reads trips and nothing else
 

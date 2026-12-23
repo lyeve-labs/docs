@@ -202,7 +202,7 @@ Each call is listed in the editor under **Runs** as **Live**, and each test as *
 [Flows](../features/flows.md#test-publish-and-roll-back) shows how to roll back to an earlier
 version.
 
-![The Latest trips editor, published as v1, with the trigger, Query content and Response in a row and the Runs tab listing live calls.](./images/flows-runs.png)
+![The Latest trips editor, published as v1, with the trigger, Query content and Response in a row and the Runs tab listing a live call and a test run.](./images/flows-runs.png)
 
 ## Store a value every flow can read
 

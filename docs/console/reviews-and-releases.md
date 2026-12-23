@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/reviews", "/admin/reviews/definitions", "/admin/releases", "/admin/releases/[id]"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Two groups of screens decide when content goes live. **Reviews** sends an
@@ -29,7 +29,7 @@ UTC.
 **Reviews**. Every role finds it in the sidebar. The **Assignments** tab
 opens first.
 
-![The Assignments tab of Reviews as an admin. Seven reviews in Pending review, In review, Rejected and Published. Two Legal rows show 0 of 2 approvals. Spring catalog note shows its due time with an Overdue badge. The first row shows a short id for an entry deleted since.](images/console-reviews-and-releases-assignments.png)
+![The Assignments tab of Reviews as an admin. Five reviews in Pending review, In review, Rejected and Published. Harbor store opening, in the Legal stage, shows 0 of 2 approvals. Spring catalog note shows its due time with an Overdue badge.](images/console-reviews-and-releases-assignments.png)
 
 The tab is the review queue. It lists every entry under review in the
 tenant, newest first, 50 to a page. Each row shows six columns:
@@ -133,7 +133,7 @@ created. To walk these tasks, see
 other role reads **Your role cannot open releases. Ask a super admin if you
 need it.**
 
-![The Releases list with five releases: Reference desk swap and Partner FAQ refresh as Draft, Partner launch as Scheduled for 2027-04-06 09:00 UTC, and Partner preview and Spring trips as Published.](images/console-reviews-and-releases-releases.png)
+![The Releases list with four releases: Reference desk swap and Partner FAQ refresh as Draft, Partner launch as Scheduled for 2027-04-06 09:00 UTC, and Partner preview as Published.](images/console-reviews-and-releases-releases.png)
 
 The list shows every release, newest first:
 

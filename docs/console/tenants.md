@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/tenants", "/admin/tenants/[id]", "/admin/tenants/usage", "/admin/tenants/costs", "/admin/tenants/costs/budgets", "/admin/tenants/costs/prices"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These screens manage the tenants on one install. Use them to create a
