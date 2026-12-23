@@ -187,7 +187,7 @@ The fields of each trigger and node are in the
 The drawer under the canvas has three tabs. **Collapse drawer** folds it
 away, and the bar above it resizes it.
 
-![The Runs tab's live run of Orchard harvest log opened on the Test tab: Succeeded, Live run, 3.0 ms, the trigger and Log steps, and the Log step's INPUT and OUTPUT with copy buttons.](images/console-flows-run.png)
+![The Runs tab's live run of Orchard harvest log opened on the Test tab: Succeeded, Live run, 1.0 ms, the trigger and Log steps, and the Log step's INPUT and OUTPUT with copy buttons.](images/console-flows-run.png)
 
 | Control | What it does | Who can use it |
 |---|---|---|

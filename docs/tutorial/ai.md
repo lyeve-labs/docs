@@ -224,7 +224,7 @@ again as a new version. On the shipped row it reads **Make the shipped default c
 version is ever deleted. **Guardrail, always appended** shows the text added to every prompt,
 which you cannot remove.
 
-![The Summarize prompt with the trip text in System prompt, using version 2 after a second save, and Versions listing v2, v1 and the shipped v0.](./images/ai-prompt.png)
+![The Summarize prompt with the trip text in System prompt, using version 1, and Versions listing v1 and the shipped v0.](./images/ai-prompt.png)
 
 ## Check the price of the model
 

@@ -35,7 +35,7 @@ The start page at `/`. Anyone can open it. It shows the engines this browser con
 form to connect another one. [Connect the builder](connect.md) walks the whole connection, both
 in the builder and in LyEve Console.
 
-![The code card after Connect: the code, the key fingerprint, three steps, Open LyEve Console and the countdown "The code expires in 9:58"](images/builder-the-builder-screens-connect.png)
+![The code card after Connect: the code, the key fingerprint, three steps, Open LyEve Console and the countdown "The code expires in 9:59"](images/builder-the-builder-screens-connect.png)
 
 | Control | What it does | Who can use it |
 |---|---|---|
@@ -51,7 +51,7 @@ in the builder and in LyEve Console.
 | **Actions for** an engine | Offers **Connect again** for an engine that stopped working, and **Disconnect**. | Everyone |
 | **Disconnect** | Asks "Disconnect default?" and says "This browser deletes its key. Your pages stay in your engine." The engine ends the connection. | Everyone |
 
-While the card waits, it reads "Waiting for approval. The code expires in 9:58." Once someone
+While the card waits, it reads "Waiting for approval. The code expires in 9:59." Once someone
 approves the code, the builder says "Connected to default." and opens **Sites**.
 
 ### When a connection fails
@@ -85,7 +85,7 @@ and names the contract it needs. Update the engine, then connect again.
 
 **Sites** lists the engine's sites. Any connection can open it.
 
-![Sites with four sites behind the New site drawer, which shows Name, How do you want to start?, the preset search, the Category chips and the first presets](images/builder-the-builder-screens-sites.png)
+![Sites with two sites behind the New site drawer, which shows Name, How do you want to start?, the preset search, the Category chips and the first presets](images/builder-the-builder-screens-sites.png)
 
 | Control | What it does | Who can use it |
 |---|---|---|
@@ -254,7 +254,7 @@ controls draws the site's home page. Each change saves as a draft a moment after
 
 **Stylesheet** holds one CSS file of your own for the published pages.
 
-![Stylesheet with a draft of 68 bytes uploaded at 22:44, Live reading Not published, and Open Changes](images/builder-the-builder-screens-stylesheet.png)
+![Stylesheet with a draft of 68 bytes uploaded at 16:38, Live reading Not published, and Open Changes](images/builder-the-builder-screens-stylesheet.png)
 
 | Control | What it does | Who can use it |
 |---|---|---|

@@ -128,7 +128,7 @@ nanoseconds such as `p95_duration_ns`.
 </div>
 </div>
 
-![The trip reads opened on the Timings tab, with the GET and POST rows and the recent GET requests.](./images/performance-endpoint.png)
+![The trip reads opened on the Timings tab, with the GET row and the recent GET requests.](./images/performance-endpoint.png)
 
 ## Capture a flame graph
 

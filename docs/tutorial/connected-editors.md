@@ -165,7 +165,7 @@ Each row in `data` carries the `id` to revoke, with `label`, `fingerprint`, `exp
 </div>
 </div>
 
-![The Connections tab with one active connection from Chrome on Linux and two revoked ones.](./images/connected-editors-connections.png)
+![The Connections tab with one active connection from Chrome on Linux.](./images/connected-editors-connections.png)
 
 A connection that ended answers no signed call, so the builder in that browser has to connect
 again. A connection also stops when the person who approved it can no longer edit in the

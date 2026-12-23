@@ -102,7 +102,7 @@ link to upgrade.
 
 ### Set password
 
-![The Set password drawer for d41-ana@example.org, with a New password typed in, Remove this account's passkeys ticked and Your password filled in.](images/console-access-users-set-password.png)
+![The Set password drawer for ana.reyes@example.org, with a New password typed in, Remove this account's passkeys ticked and an empty Your password field.](images/console-access-users-set-password.png)
 
 | Control | What it does |
 |---|---|
@@ -207,7 +207,7 @@ To write rules step by step, see [Access rules](../features/access-rules.md#in-t
 
 **Access** > **OAuth providers**. Only a super admin can open it.
 
-![OAuth providers with fernwood-id enabled: Providers 1 and Enabled 1, the row with its sign-in address, issuer, scopes and roles, and the edit and delete icons.](images/console-access-oauth.png)
+![OAuth providers with Providers 3 and Enabled 1. The table lists fernwood-id as Enabled and google and keycloak as Disabled, each with its sign-in address, issuer, scopes, roles and the edit and delete icons.](images/console-access-oauth.png)
 
 Two counts sit at the top: **Providers** and **Enabled**. Each row shows the
 provider's name and an **Enabled** or **Disabled** badge. Under the name is
@@ -302,7 +302,7 @@ To connect a provider, see [SAML SSO](../features/saml-sso.md#in-the-console).
 **Access** > **SCIM provisioning**. A super admin changes it. An admin can
 read it by address.
 
-![SCIM provisioning with the Rotate the token for d41-directory drawer open: the warning that the old token stops at once, with New bearer token and Your password filled in.](images/console-access-scim-rotate.png)
+![SCIM provisioning with the Rotate the token for fernwood-directory drawer open: the warning that the old token stops at once, with New bearer token and Your password filled in.](images/console-access-scim-rotate.png)
 
 A directory such as Okta or Microsoft Entra creates and removes accounts here
 through SCIM. **Connections** counts the connections. **Where the directory

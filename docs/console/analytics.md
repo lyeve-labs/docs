@@ -36,7 +36,7 @@ see [Analytics](../features/analytics.md).
 
 **Insight** > **API analytics**. An admin and a super admin can open it.
 
-![API analytics for the last 24 hours. The tiles read 69,418 requests, 0.0% server errors within threshold, 1.7% client errors and latencies near 60 ms. Responses splits them into 68,196 2xx, 1,207 4xx and 15 5xx. Where the errors are names three paths, and Top endpoints starts with /api/admin/content.](images/console-analytics-api.png)
+![API analytics for the last 24 hours. The tiles read 7,707 requests, 0.0% server errors within threshold, 0.2% client errors and latencies near 150 ms. Responses splits them into 7,690 2xx, 17 4xx and 0 5xx. Where the errors are names two paths, and Top endpoints starts with /api/admin/users.](images/console-analytics-api.png)
 
 The page covers the Content API and the Admin API. Every figure but
 **Anomalies** covers the 24 hours before you opened the page, counted back from that moment. Reload the page to move the window. The engine writes its
@@ -125,7 +125,7 @@ still show.
 **Insight** > **Analytics destinations**. An admin and a super admin can
 open it and use every control.
 
-![Analytics destinations with the Failed segment chosen. Destinations lists tally-hook, a Signed webhook that is On with One attempt. Deliveries owed lists one Failed delivery to tally-hook with 3 attempts, the last error webhook: unexpected status 405 and the Send this delivery again button.](images/console-analytics-deliveries.png)
+![Analytics destinations with the Failed segment chosen. Destinations lists main-ga4, a Google Analytics 4 destination that is Off, and tally-hook, a Signed webhook that is On. Both make One attempt. Deliveries owed lists one Failed delivery to tally-hook with 1 attempt, the last error webhook: unexpected status 405 and the Send this delivery again button.](images/console-analytics-deliveries.png)
 
 The screen has two sections.
 

@@ -88,7 +88,7 @@ the default retries are in [Retry policy](../features/webhooks.md#retry-policy).
 **Delivery history** on a row. The drawer is titled **Delivery history for**
 the webhook's name.
 
-![Delivery history for Beacon status relay with one row: a test event at 2026-12-21 17:21 UTC, content type *, status 405, 140ms, the result Failed and its retry button.](images/console-webhooks-history.png)
+![Delivery history for Beacon status relay with one row: a test event at 2026-12-23 18:23 UTC, content type *, status 405, 152ms, the result Failed and its retry button.](images/console-webhooks-history.png)
 
 Each row is one attempt, newest first. The columns are **Time**, **Event**,
 **Content type**, **Status**, **Duration** and **Result**. **Status** is the
@@ -110,7 +110,7 @@ More on the history is in
 
 **Dead letters** at the top of the page.
 
-![The Dead letter queue with Beacon status relay first: a test event, content type *, 1 attempt, no last error and pending. Older pending entries of Trip changes follow, and the table runs on past the drawer's right edge.](images/console-webhooks-dead-letters.png)
+![The Dead letter queue with one entry for Beacon status relay: a test event, content type *, 1 attempt, no last error, pending and its Dead at time. The table runs on past the drawer's right edge.](images/console-webhooks-dead-letters.png)
 
 A delivery that fails on its last attempt lands here. The queue lists every
 webhook's entries, newest first. The columns are **Webhook**,

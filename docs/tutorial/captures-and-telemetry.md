@@ -343,7 +343,7 @@ you can still delete it.
 
 ![The Export tab on a free install, with the tenant destination form turned off.](./images/captures-and-telemetry-export-free.png)
 
-![The Export tab on a licensed install, with an OTLP destination, a stored header and a failed first push.](./images/captures-and-telemetry-export-licensed.png)
+![The Export tab on a licensed install, with an OTLP destination and a stored header.](./images/captures-and-telemetry-export-licensed.png)
 
 ## Next
 

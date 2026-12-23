@@ -148,7 +148,7 @@ Every session the person held ends.
 </div>
 </div>
 
-![The Edit sam@example.com drawer with Admin ticked, the four built-in roles and two custom roles, each with its line.](./images/users-and-roles-edit-roles.png)
+![The Edit sam@example.com drawer with Admin ticked, the four built-in roles and the custom role trip-reader, each with its line.](./images/users-and-roles-edit-roles.png)
 
 ## Make a role that reads trips and nothing else
 

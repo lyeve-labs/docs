@@ -189,7 +189,7 @@ The answer lists each variant with its `sample_size`, `conversions` and `convers
 </div>
 </div>
 
-![The trip-page-layout page after one reader saw photos-first and saved a trip, with the verdict, the warning about too few exposures and the results table.](./images/experiments-and-analytics-results.png)
+![The trip-page-layout page after one reader saw map-first and saved a trip, with the verdict, the warning about too few exposures and the results table.](./images/experiments-and-analytics-results.png)
 
 A stopped experiment cannot be started again, so the console asks before **Stop**. Pause it
 instead if you mean to come back to it.

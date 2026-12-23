@@ -20,7 +20,7 @@ need a license with the `multitenant-customization` feature.
 
 ## What each role sees
 
-![The dashboard for a super admin: the 24h window selected, four rows under Needs attention with Analytics, Webhooks and Logs buttons, and eight tiles under Right now.](images/console-dashboard-super-admin.png)
+![The dashboard for a super admin: the 24h window selected, one row under Needs attention with a Logs button, and eight tiles under Right now.](images/console-dashboard-super-admin.png)
 
 | Part | Viewer or editor | Admin | Super admin |
 |---|---|---|---|
@@ -34,7 +34,7 @@ need a license with the `multitenant-customization` feature.
 A tile or a card shows only while the feature behind it runs. An instance
 without API analytics has no **Requests** tile and no **Traffic** section.
 
-![The dashboard for an editor: Right now holds one tile, Content types, with 10 content types, 7 with draft and publish.](images/console-dashboard-editor.png)
+![The dashboard for an editor: Right now holds one tile, Content types, with 14 content types, 4 with draft and publish.](images/console-dashboard-editor.png)
 
 An editor or a viewer sees only **Content types**. The console reads the
 other counts and the license state only for an admin or a super admin.

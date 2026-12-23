@@ -77,7 +77,7 @@ the lists again, set `GRAPHQL_INTROSPECTION` back to `admin-only` or `on`, as
 
 **Delivery** > **GraphQL**, then the **Persisted queries** tab. An admin or a super admin.
 
-![The Persisted queries tab with six queries. PostTitles and SitemapSlugs carry an off badge, and each row has the copy, power and delete buttons under Actions.](images/console-graphql-and-grpc-persisted.png)
+![The Persisted queries tab with four queries. SitemapSlugs carries an off badge, and each row has the copy, power and delete buttons under Actions.](images/console-graphql-and-grpc-persisted.png)
 
 A client can send the hash of a query instead of its text. Only a query on this list runs by
 hash. Each tenant has its own list. A tenant with no persisted query shows

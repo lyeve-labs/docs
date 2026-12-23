@@ -55,7 +55,7 @@ feature. See [How far back you can read](../features/content-history.md#how-far-
 
 ### Storage
 
-![The Storage section of Content history: Stored, As full copies, Versions and Earlier revisions, then Prune now, then Trip chosen under Content type beside Delete history.](images/console-content-settings-history.png)
+![The Storage section of Content history: Stored, As full copies, Versions and Earlier revisions, then Prune now, then Author chosen under Content type beside Delete history.](images/console-content-settings-history.png)
 
 Four figures describe what history holds in this tenant:
 

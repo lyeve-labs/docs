@@ -167,7 +167,7 @@ Open it from **Insight** > **Content activity**, or from **Activity** at the top
 3. Choose a person in **Who** to show only their changes. The list says **Changes by**, with
    the start of their id.
 4. Choose **Portugal by train** in **Entry** to show only that trip's changes. The list says
-   **Changes to entry** with the start of its id, here `335f5ed3` (shortened). It shows the
+   **Changes to entry** with the start of its id, here `974728b6` (shortened). It shows the
    trip's creation, publishes, edits and the restore from lesson 4.
 
 </div>

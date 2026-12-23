@@ -121,7 +121,7 @@ would lock everyone out. **Window in minutes** is at most a day.
 **Settings** > **Rate limits** > **Right now**. An admin and a super admin can
 open it.
 
-![Right now with one caller at its limit: two callers on the ferry_board rule, one at 0 of 5 and one at 2 of 5, beside the sign-in protections.](images/console-rate-limits-right-now.png)
+![Right now with one caller at its limit: a caller on the ferry_board rule at 0 of 5, beside three callers on the sign-in protections.](images/console-rate-limits-right-now.png)
 
 **Callers at their limit** counts the rows with nothing left. The table lists
 each caller a limit is counting now, one row per caller and limit:

@@ -39,7 +39,7 @@ To walk a connection from start to finish, see
 **Settings** > **Builder connections**. An editor, an admin or a super admin
 can open it.
 
-![The Connections tab: Approve connection and Revoke all above a table of twelve connections. Two are Active with a Revoke button, one is Expired and the rest are Revoked.](images/console-builder-connections-list.png)
+![The Connections tab: Approve connection and Revoke all above a table of three connections. One is Expired, one is Active with a Revoke button, and one is Revoked.](images/console-builder-connections-list.png)
 
 The table lists every connection ever approved, 50 to a page, newest first.
 Each row shows who approved it and the name the browser gave itself, such as
