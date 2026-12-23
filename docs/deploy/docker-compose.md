@@ -416,12 +416,25 @@ docker compose up -d
 ```
 
 `latest` follows every stable release. For a deliberate upgrade, pin both images to a version
-tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.69.1` and `ghcr.io/lyeve-labs/lyeve-console:0.35.1`.
+tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.69.2` and `ghcr.io/lyeve-labs/lyeve-console:0.35.1`.
 Then change the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves. A new console in front of an older engine shows errors on those
 pages. Each section below names the releases it covers and what to do before you start.
+
+### Upgrading to engine 0.69.2
+
+Engine 0.69.2 fixes the relay settings saved from the **Email** feature's settings. An earlier
+release stored them under names the relay never read, so that relay sent no mail. At start,
+0.69.2 moves them to `SMTP_HOST` and the other relay settings, and encrypts the user name and
+password. The relay uses the moved settings after the next restart, or after you next save a
+setting.
+
+When a relay is already set, in the environment or under **Fallback transport**, the engine
+removes the old settings and keeps that relay. Without `ENCRYPTION_KEY` the engine cannot
+encrypt a saved password, so it removes the password and logs a warning. Enter the password
+again after you set the key.
 
 ### Upgrading to engine 0.69.1 and console 0.35.0
 

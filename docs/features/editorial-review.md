@@ -792,7 +792,7 @@ does not allow, fails the step.
 ## Events
 
 Three events can start a flow. `review.transitioned` and `review.sla.breached` appear in
-`GET /api/admin/flows/event-types`. `review.escalated` is not listed there in v0.69.1, but a
+`GET /api/admin/flows/event-types`. `review.escalated` is not listed there in v0.69.2, but a
 flow can still name it.
 
 `review.transitioned` fires on every transition, including the node's. It carries these
