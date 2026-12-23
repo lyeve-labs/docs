@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/users", "/admin/settings/permissions", "/admin/settings/oauth", "/admin/settings/saml", "/admin/settings/scim", "/admin/settings/sign-in", "/admin/settings/captcha", "/admin/settings/security"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These screens decide who can sign in, how they sign in and what each role
@@ -84,7 +84,7 @@ The **New user** drawer and the **Edit** drawer share their fields. On
 | Control | What it does |
 |---|---|
 | **Email** | The address the person signs in with. |
-| **Password** | Their first password. No email is sent, so you give it to them. The password policy applies. By default it needs 12 characters, with upper case, lower case and a digit. |
+| **Password** | Their first password. No email is sent, so you give it to them. The password policy applies. By default it needs at least 12 characters, with upper case, lower case and a digit, and no common password. |
 | **Tenant** | Shows only on an engine with more than one tenant. The account signs in to this tenant only. |
 | **Roles** | **Viewer**, **Editor**, **Admin** and **Super admin**, then each custom role. **Viewer** starts ticked. A line under each role says what it may do. |
 | **Your password** | Shows once **Super admin** is ticked for an account that does not hold it yet. Your sign-in password, to confirm it is you. An account with two-factor authentication sees **Authentication code** instead. |
@@ -102,7 +102,7 @@ link to upgrade.
 
 ### Set password
 
-![The Set password drawer for d41-ana@example.org, with a New password typed in, Remove this account's passkeys ticked and Your password filled in.](images/console-access-users-set-password.png)
+![The Set password drawer for ana.reyes@example.org, with a New password typed in, Remove this account's passkeys ticked and an empty Your password field.](images/console-access-users-set-password.png)
 
 | Control | What it does |
 |---|---|
@@ -207,7 +207,7 @@ To write rules step by step, see [Access rules](../features/access-rules.md#in-t
 
 **Access** > **OAuth providers**. Only a super admin can open it.
 
-![OAuth providers with fernwood-id enabled: Providers 1 and Enabled 1, the row with its sign-in address, issuer, scopes and roles, and the edit and delete icons.](images/console-access-oauth.png)
+![OAuth providers with Providers 3 and Enabled 1. The table lists fernwood-id as Enabled and google and keycloak as Disabled, each with its sign-in address, issuer, scopes, roles and the edit and delete icons.](images/console-access-oauth.png)
 
 Two counts sit at the top: **Providers** and **Enabled**. Each row shows the
 provider's name and an **Enabled** or **Disabled** badge. Under the name is
@@ -302,7 +302,7 @@ To connect a provider, see [SAML SSO](../features/saml-sso.md#in-the-console).
 **Access** > **SCIM provisioning**. A super admin changes it. An admin can
 read it by address.
 
-![SCIM provisioning with the Rotate the token for d41-directory drawer open: the warning that the old token stops at once, with New bearer token and Your password filled in.](images/console-access-scim-rotate.png)
+![SCIM provisioning with the Rotate the token for fernwood-directory drawer open: the warning that the old token stops at once, with New bearer token and Your password filled in.](images/console-access-scim-rotate.png)
 
 A directory such as Okta or Microsoft Entra creates and removes accounts here
 through SCIM. **Connections** counts the connections. **Where the directory

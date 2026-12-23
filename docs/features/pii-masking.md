@@ -294,7 +294,7 @@ The table shows the read from step 3. **Read** is when it happened, **Kind**
 is the rule that matched (**EMPLOYEE_ID**) and **Role** is the reader's role.
 **Most read on this page** counts the reads of each kind on the page.
 
-![The Unmasked reads tab filtered to EMPLOYEE_ID, with reads by the super_admin and viewer roles and the Most read on this page count.](images/pii-masking-reads.png)
+![The Unmasked reads tab filtered to EMPLOYEE_ID, with one read by the super_admin role and the Most read on this page count.](images/pii-masking-reads.png)
 
 </div>
 <div data-path="api">

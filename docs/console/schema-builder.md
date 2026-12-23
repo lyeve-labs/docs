@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/schema"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 The **Schema builder** is where you define content types: their names, their fields, their
@@ -40,13 +40,14 @@ The engine checks the same roles, so a script with a lower role gets a refusal t
 
 The list on the left holds every content type. Each row shows the display name, the number
 of fields, the table name, the number of relations and the number of rows. The row count
-arrives a moment after the page, and a count the engine could not read is left out rather
-than shown as 0.
+arrives a moment after the page. A count that could not be read, or one for a content type
+your role cannot read, is left out rather than shown as 0.
 
 The toolbar names the open content type and its state. **Saved** means the screen matches
 what the engine holds. **Unsaved changes** means you edited it, and **Not saved yet** marks a
-new content type. A problem that blocks the save appears beside it as **Fix these before
-saving**, and choosing a problem moves you to its field.
+new content type. A problem that blocks the save shows beside it as a count, such as **2 problems**.
+Choosing the count opens the list **Fix these before saving**, and choosing a problem moves
+you to its field.
 
 | Control | What it does | Who can use it |
 |---|---|---|
@@ -61,7 +62,7 @@ saving**, and choosing a problem moves you to its field.
 | **Import** | Opens **Import content types**. See [Import content types](#import-content-types). | Super admin |
 | **Undo**, **Redo** | Step through your unsaved edits. Outside a text box, Ctrl+Z undoes, and Ctrl+Shift+Z or Ctrl+Y redoes. An undo back to the saved definition reads **Saved** again. | Admin, super admin |
 | **Preview DDL** | Shows the database statements a save would run, and runs nothing. See [Preview DDL](#preview-ddl). | Admin, super admin |
-| **Delete content type** (trash icon) | Asks first, then deletes the definition, its table and every row in it. The question names the number of rows. | Admin, super admin |
+| **Delete content type** (trash icon) | Asks first, then deletes the definition, its table and every row in it. When the table holds rows, the question names how many. | Admin, super admin |
 | **Save** | Saves the definition, also with Ctrl+S. It stays off while nothing changed or a problem is listed. | Admin, super admin |
 
 Leaving the page with unsaved edits asks the same **Discard** question.

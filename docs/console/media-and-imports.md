@@ -33,7 +33,7 @@ more:
 
 **Media library** in the sidebar. An admin or a super admin can open it.
 
-![The Media library in the List view, searched for png. The table lists team.png, desk.png and harbor.png, each an Image with its size and upload time. Grid and List sit beside the search box.](images/console-media-and-imports-media.png)
+![The Media library in the List view, searched for png. The table lists tidewell-bench.png, team.png, desk.png and harbor.png, each an Image with its size and upload time. Grid and List sit beside the search box.](images/console-media-and-imports-media.png)
 
 The title shows how many files the library holds, such as **4 files**. A
 line under it gives the upload limit: **By default a file can be up to 10.0

@@ -429,6 +429,9 @@ PostgreSQL, MySQL and SQL Server.
 3. Follow `GET /api/admin/migration/jobs/{id}`. It reports `status`, `progress`,
    `migrated_rows` and `failed_rows`.
 
+   - `GET /api/admin/migration/jobs` lists the jobs, `limit` at a time (50 by default) from
+     `offset`. It answers `{"jobs", "total", "limit", "offset"}`, with each job's connection
+     strings redacted.
    - `POST /api/admin/migration/jobs/{id}/cancel` stops a pending or running job and answers
      `{"status": "canceled"}`. The job then reads `failed`, with `canceled by user`.
    - `POST /api/admin/migration/jobs/{id}/rollback` drops only the tables the job created.

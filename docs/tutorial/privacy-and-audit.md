@@ -345,7 +345,7 @@ by the address. Search matches whole values only, so try the exact name of an ac
 
 ![The audit log on a free install, with the card that says Not included in your license.](./images/privacy-and-audit-audit-free.png)
 
-![The audit log on a licensed install, searched for gdpr_dsar, with the lesson's exports and erasures.](./images/privacy-and-audit-audit-licensed.png)
+![The audit log on a licensed install, searched for gdpr_dsar, with the lesson's export.](./images/privacy-and-audit-audit-licensed.png)
 
 ## Keep entries for a set time, or hold them
 

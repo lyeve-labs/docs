@@ -334,7 +334,7 @@ have to exist, because the rule counts the request before the route answers.
 The **Right now** table lists the caller with `0 of 5` under **Left**, in
 red. **Callers at their limit** counts it.
 
-![The Right now tab with three callers at their limit, one on GET /api/v1/content/price_sheet and two on the console sign-in route.](images/features-rate-limiting-right-now.png)
+![The Right now tab with one caller at its limit on GET /api/v1/content/price_sheet, beside two rows for the console sign-in route with 5 of 5 and 1 of 5 left.](images/features-rate-limiting-right-now.png)
 
 Each row reads:
 

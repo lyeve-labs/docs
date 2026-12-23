@@ -67,7 +67,7 @@ both cover the tenant you are signed in to.
 | Control | What it does | Who can use it |
 |---|---|---|
 | **Subject (email or ID)**, under export | The person to export. | Super admin |
-| **Export** | Collects the bundle. A count line such as **1 record from 1 of 7 plugins** appears, with the bundle below it. | Super admin |
+| **Export** | Collects the bundle. A count line such as **2 records from 2 of 7 plugins** appears, with the bundle below it. | Super admin |
 | **Download JSON** | Saves the bundle as `dsar-export-<subject>.json`. | Super admin |
 | **Subject (email or ID)**, under erase | The person to erase. | Super admin |
 | **Type the subject again to confirm** | Must match the subject exactly. Until it does, **Erase permanently** stays off and the field says **Type the subject exactly as above.** | Super admin |

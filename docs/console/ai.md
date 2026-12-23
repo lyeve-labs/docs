@@ -56,7 +56,7 @@ To turn AI off and on, see
 **Operations** > **AI** > **Providers**. An admin and a super admin can
 open it.
 
-![The AI providers page with the stat row reading Last 30 days, with the 7 days, 30 days and 90 days switch on 30 days, and Providers 2/2 enabled, Calls 11, Average latency 1 ms and a cost. The table lists two providers, openai and ollama-lab, each with its key Stored and its status Enabled. New provider sits at the top right.](images/console-ai-providers.png)
+![The AI providers page with the stat row reading Last 30 days, with the 7 days, 30 days and 90 days switch on 30 days, and Providers 1/1 enabled, Calls 1, Average latency 5 ms and a cost. The table lists one provider, ollama-lab at http://ollama:11434/v1, with its key Stored and its status Enabled. New provider sits at the top right.](images/console-ai-providers.png)
 
 A row of four numbers sits above the table. It reads **Last 30 days**, and
 a switch beside it shows **7 days**, **30 days** or **90 days** instead. The
@@ -158,7 +158,7 @@ To change, turn off or remove a provider, see
 **Operations** > **AI** > **Prompts**. An admin and a super admin can open
 it.
 
-![The AI prompts page listing the use cases. Summarize and Search suggestions read Version 2 with 2 saved versions and the time of the last save. The others read Shipped default, 0 saved versions and never. Each row ends in Manage.](images/console-ai-prompts.png)
+![The AI prompts page listing the use cases. Summarize reads Version 1 with 1 saved version and the time of the last save. The others read Shipped default, 0 saved versions and never. Each row ends in Manage.](images/console-ai-prompts.png)
 
 Each row is one use case, the kind of call a prompt applies to. The columns
 are:
@@ -181,7 +181,7 @@ The use cases and the calls that use each are listed in
 **Prompts** > **Manage** on a row. The title is the use case. An admin and a
 super admin can open it.
 
-![The Summarize prompt page: Using version 2 and 2 saved versions, the System prompt box with the text in force, a Save as version 3 button that is off, the Guardrail, always appended section, and the Versions table with v2 marked current and a restore icon on v1 and v0.](images/console-ai-prompt.png)
+![The Summarize prompt page: Using version 1 and 1 saved version, the System prompt box with the text in force, a Save as version 2 button that is off, the Guardrail, always appended section, and the Versions table with v1 marked current and a restore icon on v0.](images/console-ai-prompt.png)
 
 A badge reads **Using the default prompt** or **Using version 2**. The
 **Versions** table lists each saved version with **Version**, **Saved**,
@@ -207,7 +207,7 @@ default**.
 **Operations** > **AI** > **Transcripts**. An admin and a super admin can
 open it.
 
-![The AI transcripts page with the Kind filter set to route. Eight Summarize rows show their prompt version, some marked recapped, the kind route, the caller /api/admin/ai/summarize, the model, the message count, the time and Open.](images/console-ai-transcripts.png)
+![The AI transcripts page with the Kind filter set to route. One Summarize row shows its prompt version, the kind route, the caller /api/admin/ai/summarize, the model llama3.2, 2 messages, the time and Open.](images/console-ai-transcripts.png)
 
 Each row is one recorded conversation. The columns are:
 
@@ -239,7 +239,7 @@ in settings.** opens **AI settings**.
 **Transcripts** > **Open** on a row. An admin and a super admin can open
 it.
 
-![A Summarize transcript after a recap: Messages 4, Tokens in 412, Tokens out 72 and Cost $0.00035, then the facts, four messages, and the Recap section with Recap again and the recap text.](images/console-ai-transcript.png)
+![A Summarize transcript after a recap: Messages 4, Tokens in 482, Tokens out 76 and Cost $0.00, then the facts, four messages, and the Recap section with Recap again and the recap text.](images/console-ai-transcript.png)
 
 Four numbers open the page: **Messages**, **Tokens in**, **Tokens out** and
 **Cost**, which is estimated from the price table. A list gives the

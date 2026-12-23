@@ -19,8 +19,8 @@ covers:
     - "PUT /api/admin/auth/provider-window"
     - "PUT /api/admin/captcha/settings"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 The accounts you made in [lesson 16](users-and-roles.md) sign in with a password. In this
@@ -196,7 +196,11 @@ echo "$SCIM_TOKEN"
 3. Leave **SAML provider** on **None**. Pick a provider there when people sign in through it
    and it should use this connection's attribute mapping. The link cannot change later.
 4. Under **When the directory removes somebody**, choose **Disable the account** or **Delete
-   the account**, then choose **Create**.
+   the account**.
+5. Enter your own sign-in password in **Your password**, which confirms it is you. With
+   two-factor authentication on your account, the field reads **Authentication code** and
+   takes the current code from your authenticator app. **Create** stays off until it is
+   filled. Choose **Create**.
 
 A message says **Created entra**. The row shows what happens to a removed account under
 **Deprovisioned accounts are**.
@@ -226,7 +230,7 @@ disables the account, whatever you chose.
 `/api/v1/scim/v2`, with the token as its only credential. Check that it answers:
 
 ```bash
-curl http://localhost:3001/api/v1/scim/v2/Users \
+curl http://localhost:3002/api/v1/scim/v2/Users \
   -H "Authorization: Bearer $SCIM_TOKEN"
 ```
 
@@ -234,8 +238,8 @@ The answer is a `ListResponse` with `totalResults` at `0`, because the directory
 nobody yet. A wrong token answers `401`.
 
 **Rotate token**, the arrows on a connection's row, replaces the token. Enter the new one in
-**New bearer token** and choose **Save**. The old one stops working at
-once, and provisioning fails until the directory holds the new one.
+**New bearer token**, confirm it is you in **Your password** and choose **Save**. The old one
+stops working at once, and provisioning fails until the directory holds the new one.
 
 ## Close the other ways in
 

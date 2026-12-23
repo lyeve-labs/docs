@@ -106,7 +106,7 @@ a signed alert, see
 
 **Insight** > **Events**. An admin or a super admin can open it.
 
-![The Events page: 11316 events recorded, the Replay form with Rehearse without publishing ticked, a rehearsal and a real run of automation-ref-backfill that each covered 1000 events, and the Published log below.](images/console-automation-events.png)
+![The Events page: 7 events recorded, the Replay form with Rehearse without publishing ticked, a rehearsal and a real run of automation-ref-backfill, and the Published log below.](images/console-automation-events.png)
 
 The page holds the log of every event published in your tenant. Three
 counters sit at the top:
@@ -182,7 +182,7 @@ To open a stream or a socket, see
 
 **Settings** > **Message broker**. Only a super admin can read it.
 
-![The Message broker page on an engine that publishes to NATS JetStream: the Publishing badge, a notice that the broker refused 1 publish attempt, 8 published, the Connection table, Connecting services and the Most recent failure, a context deadline exceeded on a post update.](images/console-automation-broker.png)
+![The Message broker page on an engine that publishes to NATS JetStream: the Publishing badge, a notice that the broker refused 1 publish attempt, 8 published, the Connection table, Connecting services and the Most recent failure, a context deadline exceeded on a new post.](images/console-automation-broker.png)
 
 The page shows where content events go once they leave the engine, and
 whether they arrive. The broker is chosen in the engine's configuration, so

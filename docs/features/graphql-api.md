@@ -68,7 +68,7 @@ On the **Persisted queries** tab, each row carries more than its query:
   the name of the row. Clients that send only its hash are refused after
   that.
 
-![The Persisted queries tab with LatestPosts, LatestTrips and PostBySlug enabled, and PostTitles marked off. Each row shows its description, the first 16 characters of its hash, its query and the copy, enable and delete buttons.](images/features-graphql-api-persisted.png)
+![The Persisted queries tab with LatestPosts and PostBySlug enabled, and PostTitles marked off. Each row shows its description, the first 16 characters of its hash, its query and the copy, enable and delete buttons.](images/features-graphql-api-persisted.png)
 
 **Try it in API labs**, at the top of the **Schema** tab, opens **Delivery** > **API labs**
 on its **GraphQL** tab. There you run a query or a mutation as yourself.

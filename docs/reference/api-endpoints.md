@@ -63,6 +63,8 @@ the tenant their credential belongs to. See [Tenants](../features/tenants.md).
 | `POST` | `/api/admin/auth/logout` | Signed in | End the session. An optional `refresh_token` in the body is revoked too |
 | `GET` | `/api/admin/auth/me` | Signed in | The caller's `id`, `email` and `roles` |
 | `GET` | `/api/admin/auth/memberships` | Signed in | The tenants the caller belongs to |
+| `GET` | `/api/admin/auth/sign-in-routes` | Anyone | The ways in that features add under `/api/admin/auth/`, such as a sign-in link by email. Answers `routes`, each with `method` and `path`. A feature withheld from the tenant is left out |
+| `GET` | `/api/admin/auth/brand` | Anyone, rate limited | The tenant's `name`, `logo_url`, `accent` and `favicon_url`, for a sign-in page. Each is empty until the tenant saves its brand, and without the `multitenant-customization` feature |
 | `POST` | `/api/v1/auth/token` | Anyone, rate limited | Sign in on the Content API with `email`, `password` and an optional `tenant`. Answers `token` and `expires_in`, in seconds. An account with a second factor gets the `mfa_required` challenge instead, finished at `mfa-verify` |
 
 A session token lasts `JWT_EXPIRY_SECS`, 900 seconds by default. Five failed sign-ins for one
@@ -499,9 +501,128 @@ A build without license support answers `404` on both license routes and reports
 | `GET` | `/api/admin/debug/gc-config` | `admin` | The garbage collector percentage and the memory limit in force |
 | `POST` | `/api/admin/debug/gc-config` | `super_admin` | Change the collector percentage with `{"gogc": <n>}`, with no restart. A negative value, or one above 1000, needs a memory limit below the machine's memory, or the answer is `422` |
 | `GET` | `/api/admin/debug/pprof/` | `super_admin` | Go's profiler index. `heap`, `goroutine`, `goroutineleak`, `profile`, `allocs`, `block`, `mutex`, `threadcreate`, `trace`, `cmdline` and `symbol` sit under it |
+| Any | `/api/admin/debug/pprof/allocs` | `super_admin` | Every allocation since the process started, as a profile. With `PROFILER_NO_HEAP_EXPORT=true` it answers `403` with `heap profile export is disabled`, the same as `heap` |
+| Any | `/api/admin/debug/pprof/goroutine`, `/api/admin/debug/pprof/goroutineleak` | `super_admin` | The stack of every goroutine, or of the goroutines parked where nothing else can wake them |
+| Any | `/api/admin/debug/pprof/block`, `/api/admin/debug/pprof/mutex` | `super_admin` | Where goroutines waited on a channel or a lock, and on a contended lock |
+| Any | `/api/admin/debug/pprof/threadcreate` | `super_admin` | The stacks that created operating system threads |
+| Any | `/api/admin/debug/pprof/trace` | `super_admin` | An execution trace for `seconds`, 1 by default, read with `go tool trace` |
+| Any | `/api/admin/debug/pprof/cmdline` | `super_admin` | The command line the process started with |
+| Any | `/api/admin/debug/pprof/symbol` | `super_admin` | The function names behind program counters, for `go tool pprof` |
 
 [Request profiling](../features/request-profiling.md) shows how to read these, and adds its
 own routes under `/api/admin/debug/profiler/`.
+
+</details>
+
+<details>
+<summary>Content schedules</summary>
+
+| Method | Path | Who | Does |
+|---|---|---|---|
+| `POST` | `/api/admin/content/{id}/schedule-conflicts` | `admin` | Check a proposed schedule for an entry from `scheduled_publish_at` or `scheduled_unpublish_at`. Answers `has_conflicts` and `conflicts`. A body with neither field answers `422` |
+
+On this release the check answers `{"has_conflicts": false, "conflicts": []}` for every entry
+you may read. [Content lifecycle](../features/content-lifecycle.md) shows how to set a schedule.
+
+</details>
+
+<details>
+<summary>GraphQL persisted queries</summary>
+
+| Method | Path | Who | Does |
+|---|---|---|---|
+| `GET` | `/api/admin/graphql/persisted-queries` | `admin`, signed-in session | List the persisted queries. `search`, `limit` and `offset` narrow and page the list |
+| `POST` | `/api/admin/graphql/persisted-queries` | `admin`, signed-in session | Register a query from `query`, with an optional `operation_name` and `description`. Answers `201` with the stored query and its `query_hash` |
+| `GET` | `/api/admin/graphql/persisted-queries/{hash}` | `admin`, signed-in session | One persisted query. An unknown hash answers `404` with `persisted query not found` |
+| `DELETE` | `/api/admin/graphql/persisted-queries/{hash}` | `admin`, signed-in session | Delete a persisted query. Answers `204` |
+| `PATCH` | `/api/admin/graphql/persisted-queries/{hash}/toggle` | `admin`, signed-in session | Turn a persisted query off, or back on. Answers `query_hash` and `enabled` |
+
+These need the `graphql` feature. [GraphQL API](../features/graphql-api.md#lock-clients-to-persisted-queries)
+shows how clients send a persisted query.
+
+</details>
+
+<details>
+<summary>Builder</summary>
+
+LyEve Builder calls these routes on the Content API. **The builder connection** in the **Who**
+column means a call signed with the key of an approved builder connection. A person approves the
+connection first, as [Connect the builder](../builder/connect.md) shows. That person's role
+limits what the connection may do. [Draw builder pages in your own site](../builder/connect-your-own-site.md)
+shows the routes a connected site calls and the keys it uses.
+
+A signed route answers a call with no signature with `400` and the code `bad_headers`. A
+signature that is not valid, or a connection that is not approved, answers `401`. While the
+builder is off for the tenant, the answer is `403`. A write past the connection's write limit
+answers `429`, and `Retry-After` says when to try again.
+
+| Method | Path | Who | Does |
+|---|---|---|---|
+| `GET` | `/api/v1/builder/connect` | Anyone | What the engine offers a builder: the connection contracts and page formats it accepts, and the console's address |
+| `POST` | `/api/v1/builder/connections` | Anyone, rate limited | Ask to connect a builder from `public_key`, `alg`, `label` and `contract`. Answers `201` with the code a person approves in the console |
+| `GET` | `/api/v1/builder/connection` | The builder connection | Whether the connection waits for approval, is approved, expired or was revoked, and when it expires |
+| `DELETE` | `/api/v1/builder/connection` | The builder connection | End the connection that signs the call, or cancel its waiting request |
+| `GET` | `/api/v1/builder/limits` | The builder connection | Each limit of the free tier and what the tenant holds against it. A limit the license lifts reads `0` |
+| `GET` | `/api/v1/builder/presets` | The builder connection, when it may create a site | The presets a site can start from |
+| `GET`, `POST` | `/api/v1/builder/sites` | The builder connection | List the tenant's sites, or create one, blank or from a `preset` |
+| `POST` | `/api/v1/builder/sites/draft` | The builder connection | Create a site that changes nothing a visitor sees |
+| `POST` | `/api/v1/builder/sites/preset` | The builder connection | Create a site from a preset and its images, sent as one `multipart/form-data` body. Past the free tier's sites it answers `402` |
+| `GET`, `PUT`, `DELETE` | `/api/v1/builder/sites/{site}` | The builder connection | Read a site, save its settings, or delete a site that holds no page and no section |
+| `POST` | `/api/v1/builder/sites/{site}/archive`, `/api/v1/builder/sites/{site}/restore` | The builder connection | Archive a site, or return an archived site to use |
+| `GET` | `/api/v1/builder/sites/{site}/schemas` | The builder connection | The content types the site's pages may bind, with the fields the Content API serves |
+| `GET`, `DELETE` | `/api/v1/builder/sites/{site}/samples` | The builder connection | How many of a preset's sample entries are unedited, or delete them. Deleting takes an approver who may create content types |
+| `GET` | `/api/v1/builder/sites/{site}/form-targets` | The builder connection | The content types and flows an admin listed for forms, with the fields a form can fill |
+| `GET` | `/api/v1/builder/sites/{site}/forms` | The builder connection | Whether the forms preset is in place, what the production build reported, and where each form block sends |
+| `GET`, `PUT`, `DELETE` | `/api/v1/builder/sites/{site}/deploy-hook` | The builder connection | Read the deploy hook's host and last outcome, store its address, or remove it. Storing takes the role that changes the site's production address |
+| `POST` | `/api/v1/builder/sites/{site}/deploy-hook/test` | The builder connection | Call the deploy hook once in the background |
+| `POST` | `/api/v1/builder/sites/{site}/publish`, `/api/v1/builder/sites/{site}/unpublish` | The builder connection | Make the named drafts live, or take the named items off the live site. A `publish_id` already used writes nothing |
+| `GET` | `/api/v1/builder/sites/{site}/publishes` | The builder connection | The site's publishes and unpublishes, newest first, 50 a page |
+| `GET` | `/api/v1/builder/sites/{site}/media` | The builder connection | The files in the site's media folder, newest first |
+| `POST` | `/api/v1/builder/sites/media` | The builder connection | Upload one image as the raw `application/octet-stream` body. The query names `site`, `filename` and an optional `alt` |
+| `POST` | `/api/v1/builder/sites/{site}/media/{id}/publish` | The builder connection | Make a file of the media folder reachable at its public path |
+| `GET` | `/api/v1/builder/sites/{site}/folders` | The builder connection | The folders and pages under `parent`, or under `/` without it |
+| `GET` | `/api/v1/builder/sites/{site}/sheet` | The builder connection | The site's draft stylesheet and its live one |
+| `PUT` | `/api/v1/builder/sites/sheet` | The builder connection | Replace the draft stylesheet with a `text/css` body. The query names `site` |
+| `GET`, `PUT` | `/api/v1/builder/sites/{site}/theme` | The builder connection | Read the theme's tokens, or save its draft on top of `base_revision` |
+| `GET`, `POST` | `/api/v1/builder/sites/{site}/pages` | The builder connection | List the site's pages, or create an unpublished page |
+| `GET`, `PUT`, `DELETE` | `/api/v1/builder/sites/{site}/pages/{page}` | The builder connection | Read a page with its draft, save the draft, or delete a page that is not published |
+| `PUT` | `/api/v1/builder/sites/{site}/pages/{page}/blocks/{block}` | The builder connection | Save one block of the page's draft. `props` replaces the block's props whole |
+| `DELETE` | `/api/v1/builder/sites/{site}/pages/{page}/draft` | The builder connection | Discard the draft. The page's history keeps it |
+| `POST` | `/api/v1/builder/sites/{site}/pages/{page}/archive`, `/api/v1/builder/sites/{site}/pages/{page}/restore` | The builder connection | Take a page off the site, or return an archived page to draft |
+| `GET`, `POST` | `/api/v1/builder/sites/{site}/pages/{page}/versions` | The builder connection | List the page's saved versions, or save the draft as a version |
+| `GET` | `/api/v1/builder/sites/{site}/pages/{page}/versions/{version}/changes` | The builder connection | The changes a version made to the one before it |
+| `POST` | `/api/v1/builder/sites/{site}/pages/{page}/versions/{version}/restore` | The builder connection | Write a version's document into the draft as a new version |
+| `GET`, `PUT` | `/api/v1/builder/sites/{site}/pages/{page}/steps` | The builder connection | Read or store the caller's own undo steps on the page |
+| `GET`, `POST` | `/api/v1/builder/sites/{site}/sections` | The builder connection | List the site's shared sections, or create an unpublished one |
+| `GET`, `PUT`, `DELETE` | `/api/v1/builder/sites/{site}/sections/{section}` | The builder connection | Read a section with its draft, save the draft, or delete a section no page places |
+| `GET` | `/api/v1/builder/sites/{site}/sections/{section}/pages` | The builder connection | The pages whose live document or draft places the section |
+| `POST` | `/api/v1/builder/sites/{site}/sections/{section}/archive`, `/api/v1/builder/sites/{site}/sections/{section}/restore` | The builder connection | Take a section off the site, or return an archived section to draft |
+| `POST` | `/api/v1/builder/sites/{site}/assistant`, `/api/v1/builder/sites/{site}/pages/{page}/assistant` | The builder connection | Ask the assistant about a site or a page. The answer streams as server-sent events. See [Build with the assistant](../builder/assistant.md) |
+| `POST` | `/api/v1/builder/sites/{site}/pages/{page}/preview-token` | The builder connection | A short-lived token that shows the page's draft on the site's preview build |
+| `POST` | `/api/v1/builder/sites/{site}/preview-key/rotate` | The builder connection | Move the site to a new preview key, so every earlier preview token stops working |
+| `POST` | `/api/v1/builder/preview/verify` | Anyone. The token names its site | The site, page, revision, origin and expiry a preview token names |
+| `GET` | `/api/v1/builder/preview/page`, `/api/v1/builder/preview/theme`, `/api/v1/builder/preview/sheet` | The preview token, in `Lyeve-Preview-Token` | The draft page, the theme as last saved, or the draft stylesheet of the token's site. A refused token answers `401` with `preview_token_invalid` |
+| `GET` | `/api/v1/builder/sites/{site}/registry` | The builder connection | The block registry the site's build last reported |
+| `PUT` | `/api/v1/builder/registry` | An API key with `content.lyeve_builder_blocks:update`, or a person who may update the registry | Report the blocks a site's build renders |
+| `GET` | `/api/v1/builder/sheets/{site}` | An API key with `builder.sheet:read` | The site's published stylesheet |
+| `POST` | `/api/v1/builder/forms/submit` | Anyone, rate limited | A visitor's post of a published form, as `application/x-www-form-urlencoded`. Answers `303` back to the page |
+| `GET` | `/api/v1/builder/forms/refusals/{ticket}` | The site's server key, with `builder.form_refusals:read` | A refused form post, once, so the site can show what to fix. Any other key gets `404`. See [Add a form to a builder page](../builder/forms.md) |
+| `GET` | `/api/v1/builder/forms/static/{site}` | An API key with `builder.form_static:read` | Whether the site's forms take posts with no token, for a static build |
+
+The routes under `/api/v1/builder/agent` serve some of the same reads and drafts to a person's
+session token or an API key, with no signature. The caller needs the `editor` role or above, and
+an admin token is refused. [Build with the assistant](../builder/assistant.md#call-them-with-an-api-key)
+lists the scopes a key needs.
+
+| Method | Path | Who | Does |
+|---|---|---|---|
+| `GET` | `/api/v1/builder/agent/sites`, `/api/v1/builder/agent/sites/{site}`, `/api/v1/builder/agent/sites/{site}/pages`, `/api/v1/builder/agent/sites/{site}/pages/{page}`, `/api/v1/builder/agent/sites/{site}/sections`, `/api/v1/builder/agent/sites/{site}/sections/{section}` | `editor`, session token or API key | The same reads as the signed routes without `/agent` |
+| `GET` | `/api/v1/builder/agent/sites/{site}/theme`, `/api/v1/builder/agent/sites/{site}/schemas`, `/api/v1/builder/agent/sites/{site}/registry`, `/api/v1/builder/agent/sites/{site}/media`, `/api/v1/builder/agent/sites/{site}/form-targets`, `/api/v1/builder/agent/presets`, `/api/v1/builder/agent/limits` | `editor`, session token or API key | The same reads as the signed routes without `/agent` |
+| `POST` | `/api/v1/builder/agent/sites/draft`, `/api/v1/builder/agent/sites/{site}/pages`, `/api/v1/builder/agent/sites/{site}/sections` | `editor`, session token or API key | Create a draft site, an unpublished page or an unpublished section |
+| `PUT` | `/api/v1/builder/agent/sites/{site}/pages/{page}`, `/api/v1/builder/agent/sites/{site}/pages/{page}/blocks/{block}`, `/api/v1/builder/agent/sites/{site}/sections/{section}`, `/api/v1/builder/agent/sites/{site}/theme` | `editor`, session token or API key | Save the draft of a page, a block, a section or the theme |
+
+While the builder is off for the tenant, every route under `/api/v1/builder/agent` answers `403`
+with the code `builder_off`.
 
 </details>
 

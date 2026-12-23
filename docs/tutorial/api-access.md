@@ -23,8 +23,8 @@ covers:
     - "DELETE /api/admin/admin-tokens/{id}"
     - "GET /api/admin/openapi.json"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 So far every API step used your own session token. In this lesson each caller gets the
@@ -227,7 +227,7 @@ makes is logged. An admin and a super admin can create one.
 1. Open **Access** > **Admin tokens** and choose **New token**.
 2. Enter `deploy-content-types` in **Name**.
 3. Under **Grants**, tick `schemas:read` in the **Schemas** group. Open **Routes** under a
-   group to see what its grants open. `schemas:read` opens four routes, the content type
+   group to see what its grants open. `schemas:read` opens five routes, the content type
    export among them.
 4. **Expires** offers **7 days**, **30 days**, **90 days** and **Choose a day**. Keep **30
    days**.
@@ -266,7 +266,7 @@ On a server, add `"allowed_ips"` with the addresses the script runs from, such a
 </div>
 </div>
 
-![The New admin token drawer: schemas:read ticked in the Schemas group, with its four routes listed under Routes.](./images/api-access-admin-token.png)
+![The New admin token drawer: schemas:read ticked in the Schemas group, with its five routes listed under Routes.](./images/api-access-admin-token.png)
 
 The script sends the token like a session token:
 

@@ -33,7 +33,7 @@ An editor or a viewer cannot use either screen.
 
 **Settings** > **Locales**. A super admin finds it in the menu. An admin opens it by address.
 
-![The Locales screen. Default locale holds en. Enabled locales shows en (default), pt and es. The fallback chain lists es, then pt, each with up and down arrows and a remove button. Append a locale and Append sit below it, and Save is at the bottom.](images/console-locales-and-recommendations-locales.png)
+![The Locales screen. Default locale holds en. Enabled locales shows en (default), de, fr, it, pt and es. The fallback chain lists de, es and pt, each with up and down arrows and a remove button. Append a locale and Append sit below it, and Save is at the bottom.](images/console-locales-and-recommendations-locales.png)
 
 The screen carries a **Beta** badge. It holds three cards and a **Save** button:
 

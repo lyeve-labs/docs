@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/content", "/admin/content/[schema]", "/admin/content/[schema]/new", "/admin/content/[schema]/[id]", "/admin/content-activity"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These screens are where you write entries. You open a content type, filter
@@ -92,7 +92,7 @@ To find a type step by step, see
 **Content** > a content type's name. The page title is the type's display
 name.
 
-![Trail guide's entries with two filter rows. Region is any of Lake District and Cascade Range, and Distance Km is at least 5. Below them sit Show entries that match with All filters chosen, Clear filters, and Columns. Three entries match: Old Mill River Walk, Larch Pass Traverse and Ridge Loop above Silver Lake.](images/console-content-entries.png)
+![Trail guide's entries with two filter rows. Region is any of Lake District and Cascade Range, and Distance Km is at least 5. Below them sit Show entries that match with All filters chosen, Clear filters, and Columns. Three entries match: Ridge Loop above Silver Lake, Larch Pass Traverse and Old Mill River Walk.](images/console-content-entries.png)
 
 The table lists the entries, 100 to a page. **Entry** shows each title with
 the first characters of its id under it. An entry with no title shows its id
@@ -190,7 +190,7 @@ To walk a first entry, see
 An entry's title in the list. The page title is the entry's title, or
 **Untitled entry**, with the entry's id under it.
 
-![The Ridge Loop above Silver Lake entry, published, with Unpublish and History (4) at the top. The Revision history panel is open on the right with the second revision selected and its Restore button. The Review panel shows Choose a definition, Choose a user and Start review turned off. Below it sit the API address, the form with Save, the Release panel, Comments with one open thread and its reply, and Translations with a pt tab.](images/console-content-entry.png)
+![The Ridge Loop above Silver Lake entry, published, with Unpublish and History (4) at the top. The Revision history panel is open on the right with the second revision selected and its Restore button. The Review panel reads Not under review. Below it sit the API address, the form with Save, the Release panel, Comments with one open thread and its reply, and Translations with de, fr and it tabs.](images/console-content-entry.png)
 
 The top of the page shows the entry's status on a type with draft and
 publish. Beside it are **Created** and, on a type that records it,
@@ -307,7 +307,7 @@ See [Manage translations](../features/localization.md#manage-translations).
 
 **Insight** > **Content activity**, or **Activity** on **Content**.
 
-![Content activity narrowed to Trail guide, as a super admin, with the Tenant, Content type, Action, Source, From and To filters and Apply. The table lists created, updated, published, restored and deleted rows. Most come from console, Coastal Bluff Path from api, and two entries from import.](images/console-content-activity.png)
+![Content activity narrowed to Trail guide, as a super admin, with the Tenant, Content type, Action, Source, From and To filters and Apply. The table lists created, updated and published rows. Most come from console, Coastal Bluff Path from api, and two entries from import.](images/console-content-activity.png)
 
 The log lists who created, changed, published, restored or deleted which
 entry, newest first, 50 to a page. The description under the title counts the
@@ -318,7 +318,9 @@ changes, such as **24 changes**. The columns are **When**, **Who**,
 **Source** says where a change came from: `console` for the console,
 `api` for the Content API, `graphql` for a GraphQL mutation and `import` for
 a bulk import. A version shows only for a type that keeps history. A row
-appears while activity is on in the content history settings.
+appears while activity is on in the content history settings. Saving those
+settings adds a row too. It names no entry, its action reads
+`history_settings`, and **Changed fields** lists the settings that changed.
 
 | Control | What it does | Who can use it |
 |---|---|---|

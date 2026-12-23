@@ -74,7 +74,7 @@ In the console, logs are under **Insight** > **Logs**:
 - **Volume alerts**, at the top right, opens the rules described under
   [Watch log volume](#watch-log-volume).
 
-![The Logs page with Volume and levels at the top, and Entries searched for slow, listing three WARN entries that read slow request detected.](images/logs.png)
+![The Logs page with Volume and levels at the top, and Entries searched for slow, listing five WARN entries that read slow request detected.](images/logs.png)
 
 The live log is under **Insight** > **Observability**, on the **Live log tail**
 tab. The console shows the levels and the sinks but cannot change them on

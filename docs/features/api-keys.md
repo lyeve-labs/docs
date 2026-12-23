@@ -76,7 +76,7 @@ field, such as **That password is not right.**
 The drawer reminds you that a viewer or editor key uses only the content
 types that a rule on the **Permissions** page allows.
 
-![The New key drawer scrolled to its end: the scope line 1 scope: content:read, Expires empty, the request limits at 0, and Your password filled in above Create.](images/api-keys-new-key.png)
+![The New key drawer with website-build in Name and viewer ticked under Roles. A note links the Permissions page. Under Access, Content reaches every content type with Read ticked, and the sections below it are Off.](images/api-keys-new-key.png)
 
 **Access** has these sections:
 

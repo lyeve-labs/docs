@@ -23,8 +23,8 @@ covers:
     - "PUT /api/admin/customization/dashboard"
     - "PUT /api/admin/customization/pages/{slug}"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This is the last lesson in the console. You find the settings and change one of the engine's
@@ -94,7 +94,8 @@ A setting a higher place holds is listed under `refused` with the reason, and a 
 refused settings answers `409`. For `admin_listen_addr`, which the environment sets, the
 reason reads `set by an environment variable. Name it in LYEVE_OVERRIDABLE to edit it here`.
 Save an empty value, `{"values": {"flow_run_retention": ""}}`, to return a setting to its
-default.
+default. The audit log records each save as `config.update`, with the saved settings before
+and after it.
 
 </div>
 </div>

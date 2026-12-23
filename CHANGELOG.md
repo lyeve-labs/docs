@@ -4,6 +4,24 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.27.0] - 2026-12-23
+
+### Added
+
+- The API endpoint reference lists the builder's signed routes and agent routes, the profiling routes, the sign-in routes and the schedule check.
+- The change-a-setting guide shows the Configuration page after a save, and the migration guide names the route that lists migration jobs.
+
+### Changed
+
+- Each page whose screen or route changed since engine 0.68.0 and console 0.34.0 was walked through again, in the console and through the API, on engine 0.69.2 and console 0.35.1.
+- The SCIM and tenant steps ask for the confirmation console 0.35 shows, the password rules name the common-password refusal, and the plugins page says where a feature's settings address leads.
+- The console screenshots were taken again on console 0.35.1, signed in as you@example.com, the account the pages name, and their alt text describes the new images. Where a new capture showed a state a page does not describe, the earlier image stays.
+
+### Fixed
+
+- The SCIM check sends its request to the Content API port.
+- The upgrade lesson quotes the version line of the published 0.69.2 image.
+
 ## [0.26.1] - 2026-12-23
 
 ### Changed

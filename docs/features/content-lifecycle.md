@@ -290,7 +290,7 @@ Each revision also carries its `id`, `entry_id`, `tenant_id`, `title`, `body`, `
 2. Choose **Restore**. If the form holds changes you have not saved, the console asks
    `Restore revision 1?` first. Choose **Restore** again to confirm.
 
-![An entry's page with the Revision history panel open beside it. The entry is published, with Unpublish and History (2) at the top, and the older of its two revisions is selected with a Restore button under it.](images/content-lifecycle.png)
+![An entry's page with the Revision history panel open beside it. The entry is published, with Unpublish and History (3) at the top, and the oldest of its three revisions is selected with a Restore button under it.](images/content-lifecycle.png)
 
 A notice reads `Revision 1 restored.` The entry takes that revision's fields and status, so
 the badge reads `draft` and **Publish** is back.

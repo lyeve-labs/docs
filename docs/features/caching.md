@@ -82,7 +82,7 @@ Open **Insight > Observability > Cache**. On the **Overview** tab,
 **Providers** lists `memory-primary`, of kind `inmemory`, as **Healthy**, with
 **Priority** `0`.
 
-![The Overview tab of the Cache page: the four counters read No requests yet and 0, and the memory-primary provider of kind inmemory is Healthy with priority 0.](images/caching.png)
+![The Overview tab of the Cache page: Hit rate reads No requests yet, Entries reads 10, and Evicted and Misses read 0. The memory-primary provider of kind inmemory is Healthy with priority 0.](images/caching.png)
 
 </div>
 <div data-path="api">

@@ -175,7 +175,7 @@ holds](../features/audit-log.md#retention-policies-and-legal-holds).
 **Insight** > **Audit log** > **Streaming**. An admin and a super admin can
 open it.
 
-![The Streaming tab with one destination, Audit screens Splunk. Its Splunk HEC badge sits beside a red badge reading 11 entries waiting, 2 min behind. Below the URL it reads Last delivered: never, 3 failed attempts in a row, and the error receiver answered HTTP 405. The test result reads The test entry was not delivered: receiver answered HTTP 405.](images/console-audit-log-streaming.png)
+![The Streaming tab with two destinations. Audit screens Splunk has a Splunk HEC badge beside a red badge reading 1 entry waiting, 24s behind. Below its URL it reads Last delivered: never, 1 failed attempt in a row, and the error receiver answered HTTP 405. Its test result reads The test entry was not delivered: receiver answered HTTP 405. The second card, security-team, is an HTTPS endpoint marked Paused.](images/console-audit-log-streaming.png)
 
 Each destination is a card. A card shows:
 

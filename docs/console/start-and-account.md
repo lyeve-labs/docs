@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/", "/setup", "/login", "/login/magic-link", "/auth/magic-link/verify", "/forgot-password", "/reset-password", "/logout", "/admin/settings/account", "/admin/settings/mfa", "/admin/settings/devices", "/admin/device"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These are the screens around your own session. Some come before you sign in:
@@ -96,7 +96,9 @@ locked account, so it never tells anyone which addresses have accounts.
 
 After three failed attempts, the instance can ask for a security check. The alert adds **Complete the security check to try again.**
 The captcha appears above **Sign in**, which stays off until you pass the
-check. Your email stays in the form. See [Captcha](../features/captcha.md).
+check. Your email stays in the form. A sign-in sent before the check passes
+reads **Complete the security check to sign in.** See
+[Captcha](../features/captcha.md).
 
 ![Sign in to your account after three wrong passwords: the alert asks for the security check, the captcha shows Verify you are human, and Sign in is off.](images/console-start-and-account-captcha.png)
 
@@ -206,7 +208,8 @@ link is used only when you save.
 A short password reads **Use at least 12 characters.** Two passwords that
 differ read **The passwords do not match.** Neither uses up the link. A link
 that was used or expired reads **This reset link no longer works. Request a
-new one.**
+new one.** A link with no token in it reads **This reset link is incomplete.
+Open the link from the email again, or request a new one.**
 
 ![Choose a new password with a link that no longer works: the alert, Request a new link and Back to sign in.](images/console-start-and-account-reset-expired.png)
 
@@ -247,7 +250,7 @@ a header on top.
 | **Open navigation** | Opens the sidebar on a phone. | Everyone |
 | **Go to** (Ctrl K, or Cmd K on a Mac) | Lists every page in the sidebar, under its section. Type part of a page's name, or a word it is known by, and press Enter to open it. With no match it reads **No pages match.** | Everyone |
 | **Assistant** | Opens the assistant beside the page. It appears while the AI assistant runs. See [AI assistant](../features/ai-assistant.md). | Everyone |
-| **Database synced** or **N pending** | Shows schema migrations that wait to be applied, and applies them. See [The dashboard](dashboard.md). | Super admin |
+| **Database synced** or **N pending** | Shows schema migrations that wait to be applied, and applies them. **Database unknown** means the console got no answer when it checked. See [The dashboard](dashboard.md). | Super admin |
 | **What's new** | The release notes that ship inside the console. Hidden under a tenant's own brand. | Everyone |
 | Theme button | Switches the color scheme in this browser, in turn Light, Dark and System. Hidden on a phone. | Everyone |
 | Your email address | Opens the account menu. Your roles show under it. | Everyone |
@@ -331,7 +334,7 @@ Every role can open it for their own account. It needs a license with the
 |---|---|---|
 | **Settings** | Back to the **Settings** page. | Everyone |
 | **Name this device** | A name for the browser you are using, such as `Chrome on Linux`. | Everyone |
-| **Trust this device** | Marks this browser as trusted. The page confirms **Trusted** and the name. | Everyone |
+| **Trust this device** | Marks this browser as trusted. The page confirms **Trusted** and the name, then reads **This device is already trusted, as** the name. | Everyone |
 | **Device name or browser** | Filters the list as you type. | Everyone, once a device is trusted |
 | **Clear search** | Clears a search that matched nothing. | Everyone |
 | **Forget** a device | Asks you to confirm, naming the device, then removes it from the list. | Everyone |

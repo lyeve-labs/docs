@@ -30,8 +30,8 @@ covers:
     - "POST /api/admin/api-keys"
     - "POST /api/v1/mcp"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one AI provider per tenant and transcripts kept for
@@ -224,7 +224,7 @@ again as a new version. On the shipped row it reads **Make the shipped default c
 version is ever deleted. **Guardrail, always appended** shows the text added to every prompt,
 which you cannot remove.
 
-![The Summarize prompt with the trip text in System prompt, using version 2 after a second save, and Versions listing v2, v1 and the shipped v0.](./images/ai-prompt.png)
+![The Summarize prompt with the trip text in System prompt, using version 1, and Versions listing v1 and the shipped v0.](./images/ai-prompt.png)
 
 ## Check the price of the model
 
@@ -378,7 +378,10 @@ The key keeps the `viewer` role, which reads `trip` and `trip_stop` by the rules
 4. Open **API reference** and tick **Read**.
 5. Open **MCP** and tick **Create**. The summary reads
    **4 scopes: content:read, schemas:read, mcp:create, openapi.json:read**.
-6. Choose **Create**. **API key created** shows the key once. Copy it into `KEY`.
+6. Enter your own sign-in password in **Your password**, which confirms it is you. With
+   two-factor authentication on your account, the field reads **Authentication code** and takes
+   the current code from your authenticator app.
+7. Choose **Create**. **API key created** shows the key once. Copy it into `KEY`.
 
 </div>
 <div data-path="api">

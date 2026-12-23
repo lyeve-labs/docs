@@ -243,7 +243,7 @@ request no enabled rule matches is not captured. To walk a rule, see
 **Request capture** > **Replay sets**. An admin and a super admin can open
 it.
 
-![The Replay sets tab after a replay was refused: the warning This set includes a write, with its Replay including writes button, above the kiosk-cache-check set and its Replay and Delete buttons.](images/console-cache-and-requests-replay-write.png)
+![The Replay sets tab after a replay was refused: the warning This set includes a write, with its Replay including writes button, above three sets, kiosk-cache-check, settings smoke and Content smoke, each with its Replay and Delete buttons.](images/console-cache-and-requests-replay-write.png)
 
 Each row shows the **Set**, how many **Captures** it holds and when it was
 **Created**. With no sets, the tab links to **Captures**, where you build one.

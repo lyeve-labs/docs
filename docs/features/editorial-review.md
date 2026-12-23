@@ -536,7 +536,7 @@ with less in it than an admin sees:
   content type's name.
 - A role with no `read` rule on `reviews` sees **You cannot see reviews** instead of the list.
 
-![The Assignments tab as Sam, who holds only the copy-desk role. There are no tabs. A line says entries, definitions and stages are shown by ID. Each row shows short ids, Sam's own address on the Spring catalog note row, and its Overdue badge.](images/features-editorial-review-reviewer.png)
+![The Assignments tab as Sam, who holds only the copy-desk role. There are no tabs. A line says entries, definitions and stages are shown by ID. Each row shows short ids, and Sam's own address shows on the row Sam is assigned to.](images/features-editorial-review-reviewer.png)
 
 On console 0.35.0 this reviewer acts on a review only through the API, with their own session
 token. They read their id from `GET /api/admin/auth/me` and list their reviews with
