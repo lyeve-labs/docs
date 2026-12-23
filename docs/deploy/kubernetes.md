@@ -378,7 +378,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.35.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.35.1   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
