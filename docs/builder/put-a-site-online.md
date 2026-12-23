@@ -83,8 +83,12 @@ curl -X POST https://cms.example.com/api/admin/api-keys \
   -d '{"name": "marram-dune-read", "roles": ["editor"],
        "scopes": ["content.lyeve_builder_sites:read", "content.lyeve_builder_pages:read",
                   "content.lyeve_builder_sections:read", "content.lyeve_builder_themes:read",
-                  "builder.form_static:read", "builder.sheet:read"]}'
+                  "builder.form_static:read", "builder.sheet:read"],
+       "current_password": "<your password>"}'
 ```
+
+`current_password` is your own sign-in password, which confirms it is you. With two-factor
+authentication, send the current code from your authenticator app as `mfa_code` instead.
 
 The answer is `201`. `raw_key` holds the key, 67 characters that start with `ly_`. It is shown
 once. Create the registry key the same way, with the name `marram-dune-registry` and

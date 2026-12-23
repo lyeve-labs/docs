@@ -4,6 +4,19 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.26.0] - 2026-12-23
+
+### Changed
+
+- The console pages for API keys, users, tenants, SCIM and builder connections show the confirmation console 0.35 asks for before it creates an API key or a server key, changes a SCIM connection, deletes a tenant, makes a super admin or sets another account's password, with each refusal it can show.
+- Every API example that creates an API key, deletes a tenant, creates a SCIM connection or sets another account's password sends `current_password`, as engine 0.69 asks, so a copied command no longer answers `403`.
+- The console's page finder is called Go to on every page that names it, and its screenshots show the new top bar.
+- The schema builder and schema presets pages show that a preset can be pasted as well as chosen as a file.
+- The tenant pages say the engine removes a deleted tenant's stored files once the delete commits.
+- The pages that said a task has no screen on console 0.34.0 were checked against console 0.35 and name it.
+- The deploy pages for Docker, Docker Compose and Kubernetes carry an upgrade note for engine 0.69 and console 0.35.
+- The rate limits page shows its refusals as the page describes them.
+
 ## [0.25.2] - 2026-12-23
 
 ### Changed

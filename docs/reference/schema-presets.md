@@ -233,7 +233,9 @@ because it creates only content types you could create one by one.
 
 1. In **Schema builder**, choose **Presets**.
 2. In **Preset file** at the top of the drawer, choose a JSON or YAML file of up to 1 MB.
-3. Choose **Import file**.
+   You can paste the document into **Or paste the preset** below it instead. A chosen
+   file wins over a paste.
+3. Choose **Import**.
 
    The drawer says **Content types created.**, and the new content types are in the list.
 

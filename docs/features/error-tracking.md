@@ -85,7 +85,7 @@ Registering codes and sending events are done with the API.
 
 ## Try it
 
-Steps 1 and 2 are API calls, because console v0.34.0 has no screen for them.
+Steps 1 and 2 are API calls, because console v0.35.0 has no screen for them.
 Step 1 needs a super admin token in `TOKEN`, and the
 [quickstart](../getting-started/quickstart.md) shows how to get one. For the
 console steps, sign in to the console as an admin.

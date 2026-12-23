@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/ai/providers", "/admin/ai/providers/[id]", "/admin/ai/prompts", "/admin/ai/prompts/[use_case]", "/admin/ai/prices", "/admin/ai/settings", "/admin/ai/transcripts", "/admin/ai/transcripts/[id]", "/admin/settings/mcp", "/admin/admin-tokens", "/admin/api-access", "/admin/api-keys", "/admin/api-labs", "/admin/api-labs/graphql", "/admin/api-labs/grpc", "/admin/api-labs/streams", "/admin/api-reference", "/admin/settings/graphql", "/admin/settings/graphql/persisted", "/admin/settings/grpc", "/admin/settings/rate-limits", "/admin/settings/rate-limits/live", "/admin/settings/rate-limits/tenant", "/admin/settings/rate-limits/tenant/refusals", "/admin/settings/connected-editors", "/admin/settings/connected-editors/builder", "/admin/pages/[slug]", "/admin/content", "/admin/content-activity", "/admin/content/[schema]", "/admin/content/[schema]/[id]", "/admin/content/[schema]/new", "/admin/imports", "/admin/imports/templates", "/admin/media", "/admin/schema", "/admin/settings/content-history", "/admin/settings/storage", "/admin/flows", "/admin/flows/[id]", "/admin/flows/datasources", "/admin/flows/variables", "/admin/jobs", "/admin/events", "/admin/realtime", "/admin/settings/message-broker", "/admin/webhooks", "/admin/webhooks/incoming", "/admin/logs", "/admin/logs/alerts", "/admin/audit-log", "/admin/audit-log/retention", "/admin/audit-log/sinks", "/admin/analytics", "/admin/analytics-destinations", "/admin/experiments", "/admin/experiments/[id]", "/admin/observability", "/admin/observability/goroutines", "/admin/observability/log-tail", "/admin/observability/profiler", "/admin/observability/profiler/memory", "/admin/observability/profiler/capture", "/admin/observability/queries", "/admin/observability/telemetry", "/admin/observability/telemetry/export", "/admin/observability/synthetic", "/admin/observability/errors", "/admin/observability/errors/alerts", "/admin/observability/cache", "/admin/observability/cache/rules", "/admin/observability/cache/stored", "/admin/observability/captures", "/admin/observability/captures/rules", "/admin/observability/captures/sets", "/admin/observability/idempotency", "/admin/plugins", "/admin/plugins/[name]", "/admin/settings/config-sync", "/admin/settings/configuration", "/admin/settings/customization", "/admin/settings/customization/menu", "/admin/settings/customization/dashboard", "/admin/settings/customization/pages", "/admin/settings/customization/pages/[slug]", "/admin/settings/email", "/admin/settings/email/templates", "/admin/settings/email/triggers", "/admin/settings/license", "/admin/data-export", "/admin/releases", "/admin/releases/[id]", "/admin/reviews", "/admin/reviews/definitions", "/admin/search", "/admin/search/settings", "/admin/search/synonyms", "/admin/settings/localization", "/admin/settings/recommendations", "/", "/admin", "/admin/settings", "/admin/settings/account", "/admin/settings/captcha", "/admin/settings/devices", "/admin/settings/mfa", "/admin/settings/security", "/admin/settings/sign-in", "/auth/magic-link/verify", "/forgot-password", "/login", "/login/magic-link", "/logout", "/reset-password", "/setup", "/admin/device", "/admin/gdpr", "/admin/settings/oauth", "/admin/settings/permissions", "/admin/settings/pii", "/admin/settings/pii/reads", "/admin/settings/privacy", "/admin/settings/residency", "/admin/settings/saml", "/admin/settings/scim", "/admin/tenants", "/admin/tenants/[id]", "/admin/tenants/costs", "/admin/tenants/costs/budgets", "/admin/tenants/costs/prices", "/admin/tenants/usage", "/admin/users"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.1
+  console: v0.35.0
 ---
 
 LyEve Console is the browser app your team works in. In it you write and
@@ -84,8 +84,11 @@ question:
 | **Settings** | Configuration you set once: email, the license, security, rate limits, storage, locales, privacy, customization and the MCP server |
 
 **Access** opens on its own, so **Users** is in sight on a phone. The other
-groups open when you choose them. **Search** in the header (Ctrl K, or Cmd K
-on a Mac) finds any page in the sidebar by its name.
+groups open when you choose them. **Go to** in the header, or Ctrl K (Cmd K
+on a Mac), lists every page the sidebar shows you. Type part of a page's
+name, or a word it is known by, such as `throttling` for **Rate limits**.
+Then press Enter to open the page. **Go to** finds pages only. The
+**Search** page finds entries.
 
 The sidebar lists a screen only while the feature behind it runs for your
 tenant. It also lists a screen only for the roles that may open it. A tenant

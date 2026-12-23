@@ -268,10 +268,14 @@ The page confirms **Quota test deleted.**
 
 ```bash
 curl -X DELETE http://localhost:3001/api/admin/tenants/$TENANT_ID \
-  -H "Authorization: Bearer $TOKEN"
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"current_password": "<your password>"}'
 ```
 
-The answer is `204` with no body.
+`current_password` is your own sign-in password, which confirms it is you. If
+your account has two-factor authentication, send the current code from your
+authenticator app as `mfa_code` instead. The answer is `204` with no body.
 
 </div>
 </div>

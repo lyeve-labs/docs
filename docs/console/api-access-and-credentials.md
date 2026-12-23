@@ -182,10 +182,10 @@ shows.
 ### New key
 
 The **New key** drawer makes a key. A key cannot be edited once it is made.
-Only its request limits change later. On these releases, creating a key asks
-for no password.
+Only its request limits change later. **Create** asks you to confirm it is
+you, in the field at the end of the drawer.
 
-![The New key drawer with Content on Chosen content types: the Actions by content type table narrowed to trip and trip_stop with Read ticked, Flows open with Read ticked and latest_trips in Only these, and the scope line under the sections.](images/console-api-access-and-credentials-new-key.png)
+![The whole New key drawer for larkspur-flow-caller: Read on every content type, Flows read for latest_trips only, the request limits at 0, and Your password filled in.](images/console-api-access-and-credentials-new-key.png)
 
 | Control | What it does |
 |---|---|
@@ -201,8 +201,9 @@ for no password.
 | Scope line | The line under the folds counts the scopes and lists them, such as **3 scopes: content.trip:read, content.trip_stop:read, flows.latest_trips:read**. **No scope chosen.** means the key could call nothing. **Create** then stays off, unless **admin** or **super_admin** is ticked. |
 | **Expires** | An optional expiry day. With **admin** or **super_admin** ticked, a day within 90 days is required. |
 | **Per hour**, **Per day**, **Per month** | The key's request limits. 0 means no limit. A shorter window above a longer one shows **Keep this at or below the daily limit, or it never takes effect**, or the same for the monthly limit. A limit needs `apikey-pro`. |
+| **Your password** | Your sign-in password, to confirm it is you. An account with two-factor authentication sees **Authentication code** instead and enters the current code from its authenticator app. A wrong answer shows its reason under the field, such as **That password is not right.** |
 | **Cancel** | Closes the drawer without making the key. |
-| **Create** | Makes the key and opens the **API key created** dialog. |
+| **Create** | Makes the key and opens the **API key created** dialog. It stays off while the confirmation field is empty. |
 
 With **admin** or **super_admin** ticked, the **Access** section reads **A key
 with the admin or super admin role gets the access of its role. These

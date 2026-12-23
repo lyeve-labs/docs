@@ -54,7 +54,7 @@ reads the counts again.
 **Delivery** > **API labs**, on its **Streams** tab, opens a stream and shows
 what arrives, as [Try it](#try-it) shows. The menu offers it to an `admin` or
 `super_admin`.
-Console v0.34.0 has no screen to broadcast or to list who is online, so those
+Console v0.35.0 has no screen to broadcast or to list who is online, so those
 sections use the engine API.
 
 ## How it works

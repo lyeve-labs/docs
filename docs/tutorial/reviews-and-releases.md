@@ -105,7 +105,8 @@ first. [Lesson 16](users-and-roles.md) covers accounts in full.
 2. Open **Content** > **Trip** > **Portugal by train** and choose **Unpublish**, so the trip is
    a draft again.
 3. In the trip's **Review** card, pick **Trip review (trip)** in **Definition**. **Assignee**
-   starts on your own account, so change it to `ines.silva@example.com`. Choose **Start
+   offers only the accounts of the trip's tenant. Your setup account is not one of them, so the
+   field starts on **Choose a user**. Pick `ines.silva@example.com`, then choose **Start
    review**.
 4. The card now shows the stage, **1 of 1: Fact check**, the status **Pending review**, the
    assignee and when the review is due, 24 hours from now.

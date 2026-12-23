@@ -65,7 +65,7 @@ Choose a tenant's name to open its page. It shows **Archive** at the top, then
 
 The console has no tenant switcher. A super admin's own session stays in its
 home tenant, so steps 3 to 5 of [Try it](#try-it) use the API on console
-0.34.0.
+0.35.0.
 
 To create an account in another tenant:
 
@@ -329,8 +329,10 @@ data. Purge those rows or choose another slug.
   `{"error":"tenant is archived - read-only"}`. Reads still work.
 - **Restore** (`POST /api/admin/tenants/{id}/restore`) makes it writable again.
 - **Delete** (`DELETE /api/admin/tenants/{id}`) removes the tenant's rows across
-  every feature, its media records included, in one transaction. The stored
-  files stay in your storage backend for you to remove. If any part fails,
+  every feature, its media records included, in one transaction. Once the
+  delete commits, the tenant's stored files go too: each original, its
+  thumbnails and its transformed versions. A file the storage provider refuses
+  is tried again, after a restart too, until it is gone. If any part fails,
   nothing is deleted and the tenant stays. The answer is `204`. There is no
   undo. A tenant under an active legal hold answers `409` until the hold is
   released.
@@ -377,18 +379,33 @@ time.
 1. Open **Operations > Tenants**.
 2. Choose the trash can on the tenant's row (**Delete Acme Inc.**). The dialog
    asks **Delete Acme Inc.?** It says that all of the tenant's data and users
-   are deleted, and that its stored files stay in your storage backend.
-3. Choose **Delete** in the dialog. The page confirms **Acme Inc. deleted.**
+   are deleted and that this cannot be undone. The dialog on console v0.35.0
+   also says the stored files stay in your storage backend. The engine removes
+   them once the delete commits.
+3. Enter your own sign-in password in **Your password**, which confirms it is
+   you. With two-factor authentication on your account, the field reads
+   **Authentication code** and takes the current code from your
+   authenticator app. **Delete** stays off while the field is empty.
+4. Choose **Delete** in the dialog. The page confirms **Acme Inc. deleted.**
+
+A wrong answer keeps the dialog open with its reason under the field, such as
+**That password is not right.**
 
 </div>
 <div data-path="api">
 
 ```bash
 curl -X DELETE http://localhost:3001/api/admin/tenants/$TENANT_ID \
-  -H "Authorization: Bearer $TOKEN"
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"current_password": "<your password>"}'
 ```
 
-The answer is `204` with no body.
+`current_password` is your own sign-in password, which confirms it is you.
+The route also reads it from `password`. If your account has two-factor
+authentication, send the current code from your authenticator app as
+`mfa_code` instead. The answer is `204` with no body. A delete without the
+body answers `403` with `password is required to confirm this change.`
 
 </div>
 </div>
@@ -414,7 +431,7 @@ content on an install with several tenants.
 
 A mapping resolves only once it is verified. Send `"verified": true` when you
 have already proved control of the domain, or set it later with `PUT`. These
-routes need a super admin. Console 0.34.0 has no screen for them, so use
+routes need a super admin. Console 0.35.0 has no screen for them, so use
 the API.
 
 ```bash
@@ -1091,7 +1108,7 @@ Tenants are in beta. Plan around these limits:
 | `GET` | `/api/admin/tenants/provisioning` | `{"enabled": true}` when this install may create tenants. |
 | `GET` | `/api/admin/tenants/{id}` | One tenant. |
 | `PUT` | `/api/admin/tenants/{id}` | Change `name`, `plan` or `enabled`. |
-| `DELETE` | `/api/admin/tenants/{id}` | Delete a tenant and its rows. Stored files stay. Session only. |
+| `DELETE` | `/api/admin/tenants/{id}` | Delete a tenant and its rows once `current_password` or `mfa_code` in the body confirms it is you. The tenant's stored files go once the delete commits. Session only. |
 | `POST` | `/api/admin/tenants/{id}/archive` | Make a tenant read-only. Session only. |
 | `POST` | `/api/admin/tenants/{id}/restore` | Make an archived tenant writable again. Session only. |
 | `POST` | `/api/admin/tenants/{id}/cold-archive` | Write an archived tenant's record to storage. Session only. |
@@ -1175,6 +1192,9 @@ Every route above except the last needs the `super_admin` role.
 | `403` | `insufficient permissions` | A tenant, membership or feature route called without the `super_admin` role. |
 | `403` | `super_admin role required` | A domain route called by an admin who is not a super admin. |
 | `403` | `This feature is not available to this tenant.` | The feature is withheld from the caller's tenant. |
+| `403` | `password is required to confirm this change.` | A tenant delete without `current_password` or `password`. |
+| `403` | `The password is not valid.` | A tenant delete whose password is not your sign-in password. |
+| `403` | `mfa_code is required: this account has MFA enrolled.` | A tenant delete from an account with two-factor authentication, without `mfa_code`. |
 | `404` | `tenant not found` or `domain mapping not found` | Unknown id. |
 | `409` | `tenant slug already exists` | Choose another slug. |
 | `409` | `slug "<slug>" still holds data from a deleted tenant in: ...` | Purge those rows or choose another slug. |

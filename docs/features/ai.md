@@ -31,7 +31,7 @@ its section.
 :::tip[Best for]
 - **Drafting and rewriting from your own code.** The content assistant route
   writes a first draft, changes the tone, shortens or translates an entry. On
-  console 0.34.0 it is API only.
+  console 0.35.0 it is API only.
 - **Translating a field.** Send one field and a target locale, keep product
   names with a glossary, and get text marked as machine translation.
 - **Alt text for the media library.** **Suggest alt text** describes an image
@@ -588,7 +588,7 @@ of the provider that answered. To keep the text, send it as `alt_text` with
 
 ## Use AI from the API
 
-These routes have no control in console 0.34.0, and they need an admin. Most
+These routes have no control in console 0.35.0, and they need an admin. Most
 take four optional fields:
 
 - `provider_id`, the provider to use instead of the priority order.
@@ -615,7 +615,7 @@ nothing, so write the result into the entry's translation yourself. A glossary
 entry that maps a term to itself keeps a product name untranslated.
 
 The content assistant is `POST /api/admin/content/ai-assist`. It is API only on
-console 0.34.0, because no screen of the console calls it. It takes an
+console 0.35.0, because no screen of the console calls it. It takes an
 `action` (`generate`, `rewrite`, `translate`, `summarize` or `tone-adjust`)
 and the entry's current text:
 
@@ -954,7 +954,7 @@ table.
 
 The support desk answers questions from a knowledge base you write, with the
 same providers, prompts and transcripts. It is for admins: there is no public
-chat route. The support desk has no screen in console 0.34.0, so every step
+chat route. The support desk has no screen in console 0.35.0, so every step
 below is an API call. Each conversation is a transcript of kind `support`,
 under the tenant's `support` prompt.
 
