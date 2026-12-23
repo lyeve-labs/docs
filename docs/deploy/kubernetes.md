@@ -218,7 +218,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.69.1   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.69.2   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -799,6 +799,19 @@ persistent volumes instead.
 Without Redis, refresh tokens live in the pod's memory. Every restart or rollout therefore signs
 everyone out once their access token expires, after `JWT_EXPIRY_SECS`.
 
+## Upgrading to engine 0.69.2
+
+Engine 0.69.2 fixes the relay settings saved from the **Email** feature's settings. An earlier
+release stored them under names the relay never read, so that relay sent no mail. At start,
+0.69.2 moves them to `SMTP_HOST` and the other relay settings, and encrypts the user name and
+password. The relay uses the moved settings after the next restart, or after you next save a
+setting.
+
+When a relay is already set, in the environment or under **Fallback transport**, the engine
+removes the old settings and keeps that relay. Without `ENCRYPTION_KEY` the engine cannot
+encrypt a saved password, so it removes the password and logs a warning. Enter the password
+again after you set the key.
+
 ## Upgrading to engine 0.69.1 and console 0.35.0
 
 Upgrade the engine to 0.69.0 or later before the console, or with it. From 0.69.0 the engine
@@ -821,7 +834,7 @@ the engine a user of its own. An install made before the rename names its consol
 and container `lyeve-admin`. Use that name in the commands.
 
 ```bash
-kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.69.1
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.69.2
 kubectl -n lyeve rollout status deploy/lyeve-core
 kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.35.1
 kubectl -n lyeve rollout status deploy/lyeve-console

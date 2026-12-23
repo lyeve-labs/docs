@@ -32,7 +32,7 @@ Each release publishes three tags per image:
 | `0.68` | To the latest patch of that minor release |
 | `latest` | To every new release |
 
-Tags carry no `v` prefix: release `v0.69.1` is the image tag `0.69.1`. Pin an exact version in
+Tags carry no `v` prefix: release `v0.69.2` is the image tag `0.69.2`. Pin an exact version in
 production and upgrade on purpose.
 
 ### Release candidates
@@ -109,7 +109,7 @@ its tables on first start.
      -v lyeve-state:/var/lib/lyeve \
      -v lyeve-uploads:/app/uploads \
      -p 3001:3001 -p 3002:3002 \
-     ghcr.io/lyeve-labs/lyeve-core:0.69.1
+     ghcr.io/lyeve-labs/lyeve-core:0.69.2
    ```
 
    Docker prints the new container's id. After about 15 seconds, `docker ps` shows the
@@ -266,6 +266,19 @@ Run these checks on the host after [Run it](#run-it).
 
 The [quickstart](../getting-started/quickstart.md#2-create-the-first-administrator) continues
 from here with the first account.
+
+## Upgrading to engine 0.69.2
+
+Engine 0.69.2 fixes the relay settings saved from the **Email** feature's settings. An earlier
+release stored them under names the relay never read, so that relay sent no mail. At start,
+0.69.2 moves them to `SMTP_HOST` and the other relay settings, and encrypts the user name and
+password. The relay uses the moved settings after the next restart, or after you next save a
+setting.
+
+When a relay is already set, in the environment or under **Fallback transport**, the engine
+removes the old settings and keeps that relay. Without `ENCRYPTION_KEY` the engine cannot
+encrypt a saved password, so it removes the password and logs a warning. Enter the password
+again after you set the key.
 
 ## Upgrading to engine 0.69.1 and console 0.35.0
 
