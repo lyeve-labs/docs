@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/users", "/admin/settings/permissions", "/admin/settings/oauth", "/admin/settings/saml", "/admin/settings/scim", "/admin/settings/sign-in", "/admin/settings/captcha", "/admin/settings/security"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These screens decide who can sign in, how they sign in and what each role
@@ -84,7 +84,7 @@ The **New user** drawer and the **Edit** drawer share their fields. On
 | Control | What it does |
 |---|---|
 | **Email** | The address the person signs in with. |
-| **Password** | Their first password. No email is sent, so you give it to them. The password policy applies. By default it needs 12 characters, with upper case, lower case and a digit. |
+| **Password** | Their first password. No email is sent, so you give it to them. The password policy applies. By default it needs at least 12 characters, with upper case, lower case and a digit, and no common password. |
 | **Tenant** | Shows only on an engine with more than one tenant. The account signs in to this tenant only. |
 | **Roles** | **Viewer**, **Editor**, **Admin** and **Super admin**, then each custom role. **Viewer** starts ticked. A line under each role says what it may do. |
 | **Your password** | Shows once **Super admin** is ticked for an account that does not hold it yet. Your sign-in password, to confirm it is you. An account with two-factor authentication sees **Authentication code** instead. |

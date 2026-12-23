@@ -22,8 +22,8 @@ covers:
     - "POST /api/admin/content/releases/{id}/publish"
     - "GET /api/admin/content/releases/{id}/conflicts"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 In this lesson a trip waits for a second pair of eyes before it goes live, and then several

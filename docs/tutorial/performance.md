@@ -32,8 +32,8 @@ covers:
     - "GET /api/admin/idempotency/stats"
     - "DELETE /api/admin/idempotency/{key}"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 In this lesson you look for what makes the engine slow: the database pool, the slowest
@@ -86,8 +86,8 @@ curl "http://localhost:3001/api/admin/debug/latency?top=10" \
 ```
 
 The pool answer carries `engine`, `healthy`, `open_connections`, `in_use`, `idle` and
-`wait_count`. The rankings come in `slowest`, one row per method and path, with times in
-microseconds such as `p95_us`.
+`wait_count`. A super admin's answer also carries `slow_queries`. The rankings come in
+`slowest`, one row per method and path, with times in microseconds such as `p95_us`.
 
 </div>
 </div>
@@ -240,7 +240,8 @@ to 4096 answers `422` with `worker pool size must be between 1 and 4096`.
 
 On a free install the readings are the same and the forms are turned off. A note says your
 license does not include tuning the goroutine engine. An admin who is not a super admin sees the
-forms turned off with **Only a super admin can change these.**
+forms turned off with **Only a super admin can change these.** That admin also sees
+**Could not load the tracker.** and **Only a super admin can see the runtime settings.**
 [Concurrency tuning](../features/concurrency-tuning.md) explains each setting.
 
 ![The Goroutine engine tab on a free install, with the numbers and the resize controls not enabled.](./images/performance-goroutines-free.png)

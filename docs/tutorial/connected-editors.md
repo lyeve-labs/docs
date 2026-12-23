@@ -14,8 +14,8 @@ covers:
     - "GET /api/admin/builder/connections"
     - "POST /api/admin/builder/connections/{id}/revoke"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.
@@ -46,7 +46,8 @@ is off, the builder refuses to connect and says the builder is turned off for th
 3. Keep **90 days** in **Valid for**. It applies to connections approved from now on.
 4. Under **Open to the builder**, tick `trip`, so pages can show trips.
 5. Keep **Writes a minute for each connection** at 120 and choose **Save**. The page says
-   "Settings saved."
+   "Settings saved." The box you ticked and the writes field show clear again until you
+   reload the page. The engine keeps `trip` open and 120 writes a minute.
 
 </div>
 <div data-path="api">

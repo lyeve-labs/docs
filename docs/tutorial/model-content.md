@@ -15,8 +15,8 @@ covers:
     - "GET /api/admin/schemas/canvas-layout"
     - "PUT /api/admin/schemas/canvas-layout"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A content type defines one kind of entry, its fields and the table that stores it. In this

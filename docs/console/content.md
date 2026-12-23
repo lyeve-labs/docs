@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/content", "/admin/content/[schema]", "/admin/content/[schema]/new", "/admin/content/[schema]/[id]", "/admin/content-activity"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These screens are where you write entries. You open a content type, filter
@@ -318,7 +318,9 @@ changes, such as **24 changes**. The columns are **When**, **Who**,
 **Source** says where a change came from: `console` for the console,
 `api` for the Content API, `graphql` for a GraphQL mutation and `import` for
 a bulk import. A version shows only for a type that keeps history. A row
-appears while activity is on in the content history settings.
+appears while activity is on in the content history settings. Saving those
+settings adds a row too. It names no entry, its action reads
+`history_settings`, and **Changed fields** lists the settings that changed.
 
 | Control | What it does | Who can use it |
 |---|---|---|

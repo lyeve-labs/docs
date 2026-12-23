@@ -25,8 +25,8 @@ covers:
     - "POST /api/admin/cost-monitor/budgets"
     - "PUT /api/admin/cost-monitor/prices/{resource_type}"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A tenant is a separate set of content, users and settings on one install. In this lesson a

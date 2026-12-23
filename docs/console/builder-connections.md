@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/settings/connected-editors", "/admin/settings/connected-editors/builder"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.
@@ -131,7 +131,7 @@ off, the page says **The builder is off. Connected browsers cannot save.**
 | **Valid for** | 30, 90 or 180 days, the longest a connection approved from now on may last. The default is 90. Connections already approved keep their expiry. | Admin, super admin |
 | **Open to the builder** | The content types whose entries a page may show. A long list becomes a searchable menu. See [Open it to the builder](../builder/content.md#open-it-to-the-builder). | Admin, super admin |
 | **Writes a minute for each connection** | How many saves each connection may make in a minute. The default is 120. The highest is the instance's [builder.connection_writes limit](../features/rate-limiting.md#the-sign-in-protections), also 120 unless changed. At the limit the builder waits and saves again. | Admin, super admin |
-| **Save** | Saves the three fields above and says **Settings saved.** | Admin, super admin |
+| **Save** | Saves the three fields above and says **Settings saved.** The boxes ticked under **Open to the builder** show clear again until the page reloads, and the types stay open. When **Enabled** was turned on since the page loaded, the writes field shows empty too, and the engine keeps its number. | Admin, super admin |
 
 ### Where forms can send
 
@@ -183,7 +183,7 @@ says **That password is not right.** With no site chosen, the card says
 that key keeps working until you delete it on the **API keys** page.
 
 The engine refuses a key with no role when a site's server reads its pages.
-So on console 0.35.0, create and bind the server key with the API, as
+So on console 0.35.1, create and bind the server key with the API, as
 [Give the site its server key](../builder/forms.md#give-the-site-its-server-key)
 shows. A site's earlier key keeps working until you delete it on the
 **API keys** screen, so you can deploy the new key first.
