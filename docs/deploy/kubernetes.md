@@ -218,7 +218,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.69.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.69.1   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -378,7 +378,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.34.0   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.35.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
