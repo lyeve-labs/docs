@@ -241,7 +241,7 @@ destination. Only a signed-in session can.
 
 ## What only the API can do
 
-No screen does these on console 0.34.0. Each is walked on the Audit log
+No screen does these on console 0.35.0. Each is walked on the Audit log
 page:
 
 - Check that no entry was changed or removed, as a super admin: [Verify the

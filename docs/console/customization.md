@@ -235,7 +235,7 @@ A link's address is an `https` address or a console path that starts with
 
 The engine checks every block when you save. A refused save names the first
 problem, such as **block 2: a stats block counts from 1 to 12 content
-types**. On console 0.34.0 a refused save also clears the blocks added since
+types**. On console 0.35.0 a refused save also clears the blocks added since
 the last save, so fill each block before you choose **Save**.
 
 ### Edit a page

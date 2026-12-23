@@ -392,10 +392,10 @@ Each group below is folded. Open the one you need.
 | Method | Path | Who | Does |
 |---|---|---|---|
 | `GET` | `/api/admin/users` | `super_admin` | List users, as a bare array. `limit` runs from 1 to 200 and defaults to 25. `q` keeps the accounts whose email address contains it, without regard to case, and `role` the accounts that hold that role, named exactly. Each takes at most 200 characters |
-| `POST` | `/api/admin/users` | `super_admin` | Create a user from `email`, `password` and `roles` |
-| `PUT` | `/api/admin/users/{id}/roles` | `super_admin` | Replace a user's roles |
+| `POST` | `/api/admin/users` | `super_admin` | Create a user from `email`, `password` and `roles`. A user with `super_admin` also takes your `current_password`, or an `mfa_code` with two-factor authentication |
+| `PUT` | `/api/admin/users/{id}/roles` | `super_admin` | Replace a user's roles. Granting `super_admin` to an account that lacks it also takes your `current_password` or an `mfa_code` |
 | `PUT` | `/api/admin/users/{id}/state` | `super_admin` | Disable or enable a user with `disabled` |
-| `PUT` | `/api/admin/users/{id}/password` | `super_admin` | Set a password from `{"password": "..."}`. It must meet the password policy, or the answer is `422`. Every session the user held ends |
+| `PUT` | `/api/admin/users/{id}/password` | `super_admin` | Set a password from `{"password": "...", "current_password": "..."}`, where `current_password` is yours. With two-factor authentication, send `mfa_code` instead. It must meet the password policy, or the answer is `422`. Every session the user held ends |
 | `DELETE` | `/api/admin/users/{id}` | `super_admin` | Delete a user |
 | `GET` | `/api/admin/users/{id}/memberships` | `super_admin`, signed-in session | The tenants a user belongs to, and the roles held in each |
 | `PUT` | `/api/admin/users/{id}/memberships` | `super_admin`, signed-in session | Grant a tenant with `{"tenant_id": "...", "roles": [...]}`. Granting it again replaces the roles |

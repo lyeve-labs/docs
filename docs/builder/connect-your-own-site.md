@@ -74,7 +74,7 @@ Your site uses two keys. Keep each one where it is used.
 | Read key, `LYEVE_API_KEY` | `editor` | `content.lyeve_builder_sites:read`, `content.lyeve_builder_pages:read`, `content.lyeve_builder_sections:read`, `content.lyeve_builder_themes:read`, `builder.sheet:read` | The server and the build. It is a secret, so never send it to a browser |
 | Registry key, `LYEVE_REGISTRY_KEY` | `editor` | `content.lyeve_builder_blocks:update` | The build only, never the server that answers visitors |
 
-The scopes hold each key to its job, so the read key reads and nothing else. On engine v0.68.0
+The scopes hold each key to its job, so the read key reads and nothing else. On engine v0.69.1
 both keys need the `editor` role. A read key with the `viewer` role or no role is refused with
 `403` and "permission denied". The registry key's refusal is in the table under
 [Report the blocks your build renders](#report-the-blocks-your-build-renders).
@@ -88,8 +88,13 @@ curl -X POST https://cms.example.com/api/admin/api-keys \
   -d '{"name": "copperleaf-ceramics-read", "roles": ["editor"],
        "scopes": ["content.lyeve_builder_sites:read", "content.lyeve_builder_pages:read",
                   "content.lyeve_builder_sections:read", "content.lyeve_builder_themes:read",
-                  "builder.sheet:read"]}'
+                  "builder.sheet:read"],
+       "current_password": "<your password>"}'
 ```
+
+`current_password` is your own sign-in password, which confirms it is you. If your account has
+two-factor authentication, send the current code from your authenticator app as `mfa_code`
+instead.
 
 The answer is `201`, and `raw_key` holds the key, which starts with `ly_`. Make the registry key
 the same way with `"scopes": ["content.lyeve_builder_blocks:update"]`. For keys in general, see

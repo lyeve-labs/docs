@@ -87,6 +87,7 @@ The **New user** drawer and the **Edit** drawer share their fields. On
 | **Password** | Their first password. No email is sent, so you give it to them. The password policy applies. By default it needs 12 characters, with upper case, lower case and a digit. |
 | **Tenant** | Shows only on an engine with more than one tenant. The account signs in to this tenant only. |
 | **Roles** | **Viewer**, **Editor**, **Admin** and **Super admin**, then each custom role. **Viewer** starts ticked. A line under each role says what it may do. |
+| **Your password** | Shows once **Super admin** is ticked for an account that does not hold it yet. Your sign-in password, to confirm it is you. An account with two-factor authentication sees **Authentication code** instead. |
 | **Cancel** | Closes the drawer without saving. |
 | **Create** or **Save** | Creates the account, or saves its roles. |
 
@@ -101,12 +102,13 @@ link to upgrade.
 
 ### Set password
 
-![The Set password drawer for ana.reyes@example.org, with a New password typed in and Remove this account's passkeys ticked.](images/console-access-users-set-password.png)
+![The Set password drawer for d41-ana@example.org, with a New password typed in, Remove this account's passkeys ticked and Your password filled in.](images/console-access-users-set-password.png)
 
 | Control | What it does |
 |---|---|
 | **New password** | The password to set. The engine checks it against the password policy. |
 | **Remove this account's passkeys** | Also removes the account's passkeys. It starts ticked. They can add passkeys again after they sign in. |
+| **Your password** | Your own sign-in password, to confirm it is you. An account with two-factor authentication sees **Authentication code** instead. A wrong answer shows its reason under the field, such as **That password is not right.** |
 | **Cancel** | Closes the drawer. |
 | **Set password** | Sets the password and ends every session the account holds. |
 
@@ -300,7 +302,7 @@ To connect a provider, see [SAML SSO](../features/saml-sso.md#in-the-console).
 **Access** > **SCIM provisioning**. A super admin changes it. An admin can
 read it by address.
 
-![SCIM provisioning with the Rotate the token for fernwood-directory drawer open: the warning that the old token stops at once, and New bearer token filled in.](images/console-access-scim-rotate.png)
+![SCIM provisioning with the Rotate the token for d41-directory drawer open: the warning that the old token stops at once, with New bearer token and Your password filled in.](images/console-access-scim-rotate.png)
 
 A directory such as Okta or Microsoft Entra creates and removes accounts here
 through SCIM. **Connections** counts the connections. **Where the directory
@@ -321,8 +323,11 @@ a removed account (**Disabled** or **Deleted**) and when it was created.
 | Bin icon (**Delete** the name) | Asks **Delete SCIM connection** with the name. The directory can no longer create or remove accounts. Accounts it created stay as they are. | Super admin |
 | Pager | Pages through the connections. | Super admin, admin |
 
-On these releases, creating a connection or rotating its token asks for no
-password and no second factor.
+Creating a connection and rotating its token ask you to confirm it is you.
+Enter your sign-in password in **Your password**. An account with two-factor
+authentication sees **Authentication code** instead and enters the current
+code from its authenticator app. A wrong answer shows its reason under the
+field, such as **That password is not right.**
 
 ### New connection
 
@@ -333,8 +338,9 @@ password and no second factor.
 | **SAML provider** | Shows while SAML SSO runs. Sign-in through the chosen provider uses this connection's attribute mapping. The link cannot change later. |
 | **When the directory removes somebody** | **Disable the account** keeps it and its history, and it can no longer sign in. **Delete the account** removes it and its history for good. |
 | **Act on removals** | Always on, and cannot be turned off. Okta and Microsoft Entra mark a person inactive instead of deleting them, which always disables the account. |
+| **Your password** or **Authentication code** | Confirms it is you. |
 | **Cancel** | Closes the drawer. |
-| **Create** | Creates the connection. |
+| **Create** | Creates the connection. It stays off while the confirmation field is empty. The console answers **Created** and the name. |
 
 ### Rotate token
 
@@ -344,8 +350,9 @@ Provisioning then fails until the directory has the new token.
 | Control | What it does |
 |---|---|
 | **New bearer token** | The new token, at least 32 characters. |
+| **Your password** or **Authentication code** | Confirms it is you. |
 | **Cancel** | Closes the drawer and keeps the old token. |
-| **Save** | Replaces the token. The console answers **Rotated the token for** the name. |
+| **Save** | Replaces the token. It stays off while the confirmation field is empty. The console answers **Rotated the token for** the name. |
 
 The steps are in [SCIM provisioning](../features/scim-provisioning.md#rotate-the-token).
 

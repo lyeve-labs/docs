@@ -115,8 +115,12 @@ The answer is `200` with the rule.
 curl -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "site-article-frontend", "roles": ["viewer"], "scopes": ["content.site_article:read"]}'
+  -d '{"name": "site-article-frontend", "roles": ["viewer"], "scopes": ["content.site_article:read"], "current_password": "<your password>"}'
 ```
+
+`current_password` is your own sign-in password, which confirms it is you. If
+your account has two-factor authentication, send the current code from your
+authenticator app as `mfa_code` instead.
 
 The answer is `201`. Its `raw_key` is the key, which starts with `ly_` and
 is shown once. Store it as `LYEVE_API_KEY` in the site's server environment.
@@ -491,7 +495,7 @@ curl -X POST http://localhost:3001/api/admin/permissions \
 curl -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "site-article-preview", "roles": ["editor"], "scopes": ["content.site_article:read", "content.site_article:update"]}'
+  -d '{"name": "site-article-preview", "roles": ["editor"], "scopes": ["content.site_article:read", "content.site_article:update"], "current_password": "<your password>"}'
 ```
 
 In the console, tick **editor** and clear **viewer** under **Roles**, then

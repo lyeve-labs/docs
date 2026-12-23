@@ -122,7 +122,7 @@ tenant that returned a record, and is left out when none did. The tenants are
 never merged flat, because the same address can name two different people in
 two tenants. An install that runs without tenants answers the sweep with
 `400` and `cross-tenant export is not available on this engine`. The sweep is
-API only on console v0.34.0: the console asks of your own tenant.
+API only on console v0.35.0: the console asks of your own tenant.
 
 The export looks for the person under the addresses an erasure reaches (see
 [Right to erasure](#right-to-erasure)). It follows the same rule for tenants:
@@ -542,7 +542,7 @@ instead.
    `action` such as `gdpr.erase`, a `resource_id` equal to the digest and an
    empty `tenant_id`.
 
-This lookup is API only on console v0.34.0. The console's audit log search
+This lookup is API only on console v0.35.0. The console's audit log search
 reads a resource id only when it is a UUID.
 
 Without the `audit` feature, the server logs a warning that the operation
@@ -649,7 +649,7 @@ A super admin prunes the audit log by date with
 preserves, for disclosure to a court or a regulator. It takes a
 `super_admin` and the body `{"legal_hold_id": "...", "format": "json"}`, or
 `"csv"` for a spreadsheet. The answer is a file download named
-`compliance-export-<hold id>-<time>.json`. It is API only on console v0.34.0.
+`compliance-export-<hold id>-<time>.json`. It is API only on console v0.35.0.
 
 ## Retention
 
@@ -772,7 +772,7 @@ from.
 
 The report under **Where tenants are** counts **Regions**, **Tenants**,
 **Replicated** and **Not placed**. It lists each tenant with its region.
-Placing a tenant in a region is API only on console v0.34.0.
+Placing a tenant in a region is API only on console v0.35.0.
 
 </div>
 <div data-path="api">
@@ -911,7 +911,9 @@ API. You see `[redacted-email]` in its place.
 > **Included free** on every install.
 
 `DELETE /api/admin/tenants/{id}` takes a `super_admin` signed in with a
-session, not an API key. See [Tenants](../features/tenants.md).
+session, not an API key. The request carries the super admin's password, or
+the current code from their authenticator app when their account has
+two-factor authentication. See [Tenants](../features/tenants.md).
 
 **Delete a tenant.**
 
@@ -921,7 +923,10 @@ session, not an API key. See [Tenants](../features/tenants.md).
 1. Open **Operations > Tenants**.
 2. On the tenant's row, choose the trash icon, labeled **Delete** and the
    tenant's name.
-3. Choose **Delete** in the dialog.
+3. Type your sign-in password in **Your password**. An account with two-factor
+   authentication types the current code in **Authentication code** instead.
+4. Choose **Delete** in the dialog. It stays off until the field holds a
+   value.
 
 The page confirms with the tenant's name, such as **Northwind Traders
 deleted.**
@@ -933,10 +938,16 @@ Copy the tenant's `id` from `GET /api/admin/tenants` into `TENANT_ID`, then:
 
 ```bash
 curl -X DELETE http://localhost:3001/api/admin/tenants/$TENANT_ID \
-  -H "Authorization: Bearer $TOKEN"
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"current_password": "<your password>"}'
 ```
 
-The answer is `204 No Content`.
+The answer is `204 No Content`. `current_password` is your own sign-in
+password. With two-factor authentication, send the current code as
+`mfa_code` instead. Without `current_password`, an account with no
+two-factor authentication gets `403` and
+`password is required to confirm this change.`
 
 </div>
 </div>
@@ -949,7 +960,7 @@ covering it, so a tenant delete never leaves rows behind.
 The delete also removes the tenant's stored media files: each original, its
 thumbnails and its transformed versions. They go once the delete has
 committed. A file the storage provider refuses is tried again, after a
-restart too, until it is gone. The console's confirmation dialog on v0.34.0
+restart too, until it is gone. The console's confirmation dialog on v0.35.0
 still says the files stay in the storage backend, which the engine no longer
 does.
 

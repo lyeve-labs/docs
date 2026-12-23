@@ -345,9 +345,11 @@ the site that collected the post. Any other key gets the `404` an unknown ticket
 form comes back empty. That includes a key bound to another site or to no site. A site has one
 server key, and a key serves one site. An admin or a super admin binds it.
 
-On console 0.34.0, **Create server key** on the **Server keys** card under **Settings** >
-**Builder connections** makes a key with no role. The engine refuses a key with no role when
-the server reads the site's pages, so create and bind the key with the API.
+On console 0.35.0, **Create server key** on the **Server keys** card under **Settings** >
+**Builder connections** asks you to confirm it is you. You type your password, or the current
+code from your authenticator app when your account has two-factor authentication. It then makes a key with no
+role and binds it to the site. The engine refuses a key with no role when the server reads the
+site's pages, so create and bind the key with the API.
 
 Create an API key with the `editor` role and the scopes a server that draws pages on request
 reads:
@@ -356,17 +358,22 @@ reads:
 curl -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "Server key: my site", "roles": ["editor"], "scopes": ["content.lyeve_builder_sites:read", "content.lyeve_builder_pages:read", "content.lyeve_builder_sections:read", "content.lyeve_builder_themes:read", "builder.form_refusals:read", "builder.sheet:read"]}'
+  -d '{"name": "Server key: my site", "roles": ["editor"], "scopes": ["content.lyeve_builder_sites:read", "content.lyeve_builder_pages:read", "content.lyeve_builder_sections:read", "content.lyeve_builder_themes:read", "builder.form_refusals:read", "builder.sheet:read"], "current_password": "<your password>"}'
 ```
+
+`current_password` is your own sign-in password, which confirms it is you. If your account has
+two-factor authentication, send the current code from your authenticator app as `mfa_code`
+instead. An account with no two-factor authentication that sends no password gets `403` with
+"password is required to confirm this change."
 
 The answer is `201`. These are the fields this step uses:
 
 ```json
-{"id": "913aa784-768c-4b17-87c8-6b5c55cf89e1", "name": "Server key: my site", "enabled": true, "raw_key": "ly_09993..."}
+{"id": "d6fc7c90-c20e-4565-aeb4-ecc15433913c", "name": "Server key: my site", "enabled": true, "raw_key": "ly_f8697..."}
 ```
 
-The answer also carries the key's roles, scopes, content types, tenant, usage limits and
-creation time.
+The answer also carries the key's roles, scopes, content types, tenant, usage limits, creation
+time and the account that created it.
 `raw_key` is the key itself, shown in full only in this answer. Store it now.
 
 Bind the key to the site whose id is in `$SITE`, the value the site builds with as
@@ -377,7 +384,7 @@ token, as [Connect the builder](connect.md) describes:
 curl -X PUT http://localhost:3001/api/admin/builder/sites/$SITE/server-key \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"key_id": "913aa784-768c-4b17-87c8-6b5c55cf89e1"}'
+  -d '{"key_id": "d6fc7c90-c20e-4565-aeb4-ecc15433913c"}'
 ```
 
 The answer is `200` with `site`, `key_id` and `bound_at`. A key that is already another site's

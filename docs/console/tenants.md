@@ -63,8 +63,12 @@ here. A page holds 50 tenants.
 | A tenant's name | Opens the tenant's page. | Super admin |
 | Pencil (**Edit** a tenant) | Opens the **Edit** drawer for that tenant. | Super admin |
 | Power button (**Disable** or **Enable**) | Turns the tenant off or on at once, with no question. The page confirms with a line such as **Tidewater Press disabled.** | Super admin |
-| Trash can (**Delete** a tenant) | Asks **Delete Tidewater Press?**, then deletes the tenant with all of its data and users. Its stored files stay in your storage backend. | Super admin |
+| Trash can (**Delete** a tenant) | Opens the dialog **Delete Tidewater Press?**, which says the tenant's data and users go for good. Confirm it is you in **Your password**, or **Authentication code** with two-factor authentication, and choose **Delete**. The dialog says its stored files stay in your storage backend, but the engine removes them once the delete commits. | Super admin |
 | Pager | Turns the pages of the list. | Super admin |
+
+**Delete** in the dialog stays off while the confirmation field is empty. A
+wrong answer keeps the dialog open with its reason under the field, such as
+**That password is not right.**
 
 A disabled tenant keeps its data. The engine no longer serves it to a
 public request and refuses it as a target for a super admin's request.

@@ -799,6 +799,34 @@ persistent volumes instead.
 Without Redis, refresh tokens live in the pod's memory. Every restart or rollout therefore signs
 everyone out once their access token expires, after `JWT_EXPIRY_SECS`.
 
+## Upgrading to engine 0.69.1 and console 0.35.0
+
+Upgrade the engine to 0.69.0 or later before the console, or with it. From 0.69.0 the engine
+asks the signed-in person to confirm these writes, and console 0.35.0 sends that confirmation:
+
+- creating an API key
+- creating a SCIM connection or rotating its token
+- deleting a tenant
+- creating a super admin or granting the role
+- setting another account's password
+
+An older engine refuses the confirmation on the API key and SCIM writes. A script that makes
+one of these writes adds `current_password` to its request body, or `mfa_code` when its account
+has two-factor authentication. A request made with an API key or an admin token cannot make
+them.
+
+Engine 0.69.0 and later log one warning at start when the database user holds rights beyond its
+own database. [Create a database user](database-user.md#the-warning-at-start) shows how to give
+the engine a user of its own. An install made before the rename names its console Deployment
+and container `lyeve-admin`. Use that name in the commands.
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.69.1
+kubectl -n lyeve rollout status deploy/lyeve-core
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.35.1
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
+
 ## Upgrading to engine 0.68.0 and console 0.34.0
 
 Upgrade the engine first and the console once the engine is ready. Console 0.34.0 sets field
@@ -1092,7 +1120,7 @@ kubectl -n lyeve patch secret lyeve-secrets --type json -p '[{"op":"remove","pat
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`. Every 0.25 release is also
 published under `ghcr.io/lyeve-labs/lyeve-admin` with the same tags and digests. The old name
-has received every release through 0.34.0 so far, and the tags already published there stay.
+has received every release through 0.35.1 so far, and the tags already published there stay.
 Point the console's Deployment at the new name. An install made before the rename names its
 Deployment and container `lyeve-admin`. Use that name in the command.
 

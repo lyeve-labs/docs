@@ -203,7 +203,7 @@ Use that template, or delete it first.
 </div>
 
 **3. Add a French translation.** Only the API holds translations, because the
-template form in console 0.34.0 has no language field. If you followed the
+template form in console 0.35.0 has no language field. If you followed the
 console path, get a token as
 [Sign in](../getting-started/quickstart.md#3-sign-in) shows. Then read the
 template's id into `TEMPLATE_ID`:
@@ -453,7 +453,7 @@ The first SMTP provider is free. To add one:
 7. Choose **Create**.
 
 The provider shows in **Provider pool** with **SMTP** under **Transport**.
-The SMTP form in console 0.34.0 has no field for `webhook_secret`, which the
+The SMTP form in console 0.35.0 has no field for `webhook_secret`, which the
 [delivery webhook](#record-deliveries-and-bounces) checks. Set that one over
 the API.
 
@@ -696,7 +696,7 @@ carries neither, so the dashboard counts no opens or clicks.
 
 ### Read what happened to a message
 
-Only the API reads delivery results, because console 0.34.0 has no screen
+Only the API reads delivery results, because console 0.35.0 has no screen
 for them. Reading them needs `email-pro`, and the suppression check is free.
 These steps follow the `mail-api` provider from
 [Use any HTTP mail API](#use-any-http-mail-api), with its event map.
@@ -985,7 +985,7 @@ trigger on a template that is not active sends nothing.
 
 A bounce is a message the receiving server refused. Bounce classification,
 the bounce list and its stats need `email-pro`. The suppression list is free.
-Only the API manages them, because console 0.34.0 has no page for the
+Only the API manages them, because console 0.35.0 has no page for the
 suppression list or for bounces.
 
 A bounce is classified as `hard` (permanent) or `soft` (temporary). It also

@@ -200,11 +200,11 @@ or allow addresses](../features/rate-limiting.md#block-or-allow-addresses).
 **Settings** > **Rate limits** > **Refusal history**. An admin and a super
 admin can open it. It needs a license with the `rate-limit-pro` feature.
 
-![Refusal history for the last day: the total refused, then one row per rule or entry with what refused it, the route or address, the count and the last time.](images/console-rate-limits-refusals.png)
+![Refusal history for the last day: 14 requests refused, with one row each for a sign-in protection, a deny list entry and a custom rule, giving the route or address, the count and the last time.](images/console-rate-limits-refusals.png)
 
 The window switch offers **Last hour**, **Last day** and **Last week**, and
 the tab opens on **Last day**. The line above the table gives the total,
-such as **634 requests refused.** Each row is one rule or list entry, most
+such as **14 requests refused.** Each row is one rule or list entry, most
 refused first:
 
 - **Refused by** reads **Custom rule**, **Protection**, **Global limit**,

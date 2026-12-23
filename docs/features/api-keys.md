@@ -63,13 +63,20 @@ To create a key:
 4. Under **Access**, choose what the key may reach. The line at the bottom
    of the section lists the scopes the key will get.
 5. Set **Expires** and the **Request limits** if the key needs them.
-6. Choose **Create**. The **API key created** dialog shows the key.
-7. Choose **Copy key** and store the key. It is not shown again.
+6. Enter your own sign-in password in **Your password**, which confirms it
+   is you. If your account has two-factor authentication, the field reads
+   **Authentication code** and takes the current code from your
+   authenticator app. **Create** stays off while the field is empty.
+7. Choose **Create**. The **API key created** dialog shows the key.
+8. Choose **Copy key** and store the key. It is not shown again.
+
+A wrong password or code keeps the drawer open with its reason under the
+field, such as **That password is not right.**
 
 The drawer reminds you that a viewer or editor key uses only the content
 types that a rule on the **Permissions** page allows.
 
-![The New key drawer with website-build in Name, viewer ticked under Roles, and Content set to Every content type with Read ticked.](images/api-keys-new-key.png)
+![The New key drawer scrolled to its end: the scope line 1 scope: content:read, Expires empty, the request limits at 0, and Your password filled in above Create.](images/api-keys-new-key.png)
 
 **Access** has these sections:
 
@@ -301,8 +308,12 @@ You need a super admin token in `TOKEN`. The quickstart shows how to get one.
    curl -X POST http://localhost:3001/api/admin/api-keys \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"name": "website-build", "roles": ["viewer"], "scopes": ["content:read"]}'
+     -d '{"name": "website-build", "roles": ["viewer"], "scopes": ["content:read"], "current_password": "<your password>"}'
    ```
+
+   `current_password` is your own sign-in password, which confirms it is
+   you. If your account has two-factor authentication, send the current
+   code from your authenticator app as `mfa_code` instead.
 
    ```json
    {
@@ -317,6 +328,7 @@ You need a super admin token in `TOKEN`. The quickstart shows how to get one.
      "daily_limit": 0,
      "hourly_limit": 0,
      "created_at": "2026-12-18T04:20:24.992711Z",
+     "created_by": "ce9f260b-ee47-4b4f-8c6c-e1f919dc38e3",
      "raw_key": "ly_73712..."
    }
    ```
@@ -516,7 +528,7 @@ curl -X POST http://localhost:3001/api/admin/permissions \
 Then send this body to `POST /api/admin/api-keys`:
 
 ```json
-{ "name": "catalog-import", "roles": ["editor"], "scopes": ["content.product:read", "content.product:create", "content.product:update"], "schemas": ["product"] }
+{ "name": "catalog-import", "roles": ["editor"], "scopes": ["content.product:read", "content.product:create", "content.product:update"], "schemas": ["product"], "current_password": "<your password>" }
 ```
 
 </div>
@@ -540,7 +552,9 @@ it on every route that reads content.
 
 An `admin` or `super_admin` manages keys from a signed-in session, in the
 console or over the routes below. A request made with an API key or an
-admin token cannot list, create, revoke or delete keys.
+admin token cannot list, create, revoke or delete keys. Creating a key also
+asks you to confirm it is you, with your password or the current code from
+your authenticator app.
 
 Revoking turns a key off and keeps its history. Deleting removes the key and
 its history. To replace a leaked key, create a new one, move the program to
@@ -552,7 +566,7 @@ it, then revoke the old one.
 | Method | Path | Result |
 |---|---|---|
 | `GET` | `/api/admin/api-keys` | Your tenant's keys, paginated with `limit` and `offset`. The secret is never shown. `q` keeps the keys whose name, roles or content types contain it, without regard to case, and `status` is `active` or `revoked`. A `q` over 200 characters, or another status, answers `400`. |
-| `POST` | `/api/admin/api-keys` | Creates a key. `201`. Without `apikey-pro`, a tenant that already holds five active keys gets `402` with `"error": "cap_exceeded"` and `"cap": "apikey.keys"`. Revoke a key to free its place. |
+| `POST` | `/api/admin/api-keys` | Creates a key once `current_password` or `mfa_code` confirms it is you. `201`. Without `apikey-pro`, a tenant that already holds five active keys gets `402` with `"error": "cap_exceeded"` and `"cap": "apikey.keys"`. Revoke a key to free its place. |
 | `POST` | `/api/admin/api-keys/{id}/revoke` | Turns the key off. `204`. |
 | `DELETE` | `/api/admin/api-keys/{id}` | Deletes the key and its history. `204`. |
 | `GET` | `/api/admin/api-keys/{id}/audit` | The key's requests, newest first, with `limit` (default 50) and `offset`. Without `apikey-pro`, the last thirty days. |
@@ -576,6 +590,8 @@ it, then revoke the old one.
 | `hourly_limit` | `0` | Requests per clock hour in UTC. `0` means no limit. |
 | `daily_limit` | `0` | Requests per day in UTC. `0` means no limit. |
 | `monthly_limit` | `0` | Requests per calendar month in UTC. `0` means no limit. |
+| `current_password` | required without two-factor authentication | Your own sign-in password, to confirm it is you. The route also reads it from `password`. |
+| `mfa_code` | required with two-factor authentication | The current code from your authenticator app. A password does not stand in for it. |
 
 Any limit above `0` needs `apikey-pro`. See
 [API key request limits](api-key-request-limits.md).
@@ -616,6 +632,10 @@ See
 | `403` | `insufficient scope`, `insufficient permissions` | Another API key called a key route. |
 | `403` | `This route needs a signed-in session.` | An admin token called a key route. |
 | `403` | `cannot grant roles you do not possess` | The new key asks for a role you lack. |
+| `403` | `password is required to confirm this change.` | The body carries no `current_password` or `password`. |
+| `403` | `The password is not valid.` | The password is not your sign-in password. |
+| `403` | `mfa_code is required: this account has MFA enrolled.` | Your account has two-factor authentication, and the body carries no `mfa_code`. |
+| `403` | `The MFA code is not valid.` | The code is wrong, or it was already used. |
 | `404` | `api key not found` | No key with that id in your tenant. |
 | `422` | `scope "content" must be resource:action, for example content:read` | A scope is not `<resource>:<action>`. |
 | `422` | `hourly_limit (500) is above daily_limit (100), so it can never be reached` | A shorter window's limit is above a longer one's. |

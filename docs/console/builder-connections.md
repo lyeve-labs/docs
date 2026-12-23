@@ -120,7 +120,7 @@ The engine's answers behind these messages are listed in
 **Settings** > **Builder connections** > **Builder settings**. Only an admin
 or a super admin can open it.
 
-![The Builder settings tab with Enabled on, Valid for at 90 days, author and post open to the builder, and 120 writes a minute. Below are Where forms can send with one content type, one flow and one static site, then the Previous form signing key and Server keys cards for two sites.](images/console-builder-connections-settings.png)
+![The Builder settings tab with Enabled on, Valid for at 90 days, author and post open to the builder, and 120 writes a minute. Where forms can send has Newsletter signup ticked, a note that no flow starts from a builder form yet, and one static site. Below are the Previous form signing key card and the Server keys card. Harbor Kite Club has a key created 2026-12-23, and Harbor Kite Shop has none. Harbor Kite Shop is chosen, and Your password is filled in above Create server key.](images/console-builder-connections-settings.png)
 
 The builder is off in every tenant until an admin turns it on. While it is
 off, the page says **The builder is off. Connected browsers cannot save.**
@@ -167,16 +167,23 @@ Club has no previous form signing key to revoke.** See
 A site's server uses its server key to read back a form post the engine
 refused, so the visitor gets their answers back. Each site needs its own.
 The card lists each site with **No server key** or the day its key was
-created.
+created, such as **Created 2026-12-23**.
 
 | Control | What it does | Who can use it |
 |---|---|---|
 | **Site** | The site to create a key for. | Admin, super admin |
-| **Create server key** | Asks, for example, **Create a new server key for Harbor Kite Club?**, then creates an API key named after the site with the read scopes a site's server needs and no role, and binds it to the site. | Admin, super admin |
+| **Your password** or **Authentication code** | Confirms it is you. An account with an authenticator app types its current code. Any other account types its password. | Admin, super admin |
+| **Create server key** | Stays off until the field above holds a value. Asks, for example, **Create a new server key for Harbor Kite Club?**, then creates an API key named after the site with the read scopes a site's server needs and no role, and binds it to the site. | Admin, super admin |
 | **Server key** | Shows the new key once, with **Copy key**. | Admin, super admin |
 
+After a create, the card says, for example, **Server key of Harbor Kite Club
+created.** A wrong password keeps the key from being made, and the field
+says **That password is not right.** With no site chosen, the card says
+**Choose a site first.** When the site already has a key, the question says
+that key keeps working until you delete it on the **API keys** page.
+
 The engine refuses a key with no role when a site's server reads its pages.
-So on console 0.34.0, create and bind the server key with the API, as
+So on console 0.35.0, create and bind the server key with the API, as
 [Give the site its server key](../builder/forms.md#give-the-site-its-server-key)
 shows. A site's earlier key keeps working until you delete it on the
 **API keys** screen, so you can deploy the new key first.

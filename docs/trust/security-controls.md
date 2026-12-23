@@ -208,7 +208,7 @@ as it stands, as described in [Audit log](../features/audit-log.md#verify-the-ch
 
 In the console, **Insight > Audit log** lists the entries, filters them,
 prunes them and exports them as JSON. Checking the chain is API only on
-console v0.34.0.
+console v0.35.0.
 
 **Check it:**
 
@@ -265,6 +265,11 @@ type, and
 `content.<type>:read` covers one. A key with a `schemas` list is refused every
 other content type with `403`, whatever its roles allow.
 
+Creating a key asks the signed-in person to confirm it is them, with their
+password or the current code from their authenticator app. A wrong answer is
+`403` and creates nothing. A request made with an API key or an admin token
+cannot create a key.
+
 Revoke disables the key in place, and the key then answers `401`. Delete removes
 it with its usage history. A disabled or expired key authenticates nothing.
 
@@ -288,24 +293,28 @@ deploy it, revoke the old key. SCIM provisioning tokens do rotate in place
 
 **Check it:**
 
-1. Create a key. In the console, open **Access > API keys** and select
-   **New key**. With the API, send:
+1. Create a key. In the console, open **Access > API keys**, select
+   **New key** and type your password in **Your password** before
+   **Create**. With the API, send:
 
    ```bash
    curl -X POST http://localhost:3001/api/admin/api-keys \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"name": "security-check", "roles": ["viewer"]}'
+     -d '{"name": "security-check", "roles": ["viewer"], "current_password": "<your password>"}'
    ```
 
-   The answer carries the key's `id` and, this one time, its `raw_key`:
+   `current_password` is your own sign-in password. An account with
+   two-factor authentication sends the current code from its authenticator
+   app as `mfa_code` instead. The answer carries the key's `id` and, this one
+   time, its `raw_key`:
 
    ```json
-   {"id": "3ff28736-cf7b-4ad3-b54a-2592645c7834", "name": "security-check", "roles": ["viewer"], "schemas": [], "scopes": [], "raw_key": "ly_886f6..."}
+   {"id": "2cb9ac7d-8871-4360-95d5-3e5498d9cc9b", "name": "security-check", "roles": ["viewer"], "schemas": [], "scopes": [], "raw_key": "ly_..."}
    ```
 
-   It also carries `tenant_id`, `enabled`, the three request limits and
-   `created_at`.
+   It also carries `tenant_id`, `enabled`, the three request limits,
+   `created_at` and `created_by`, the account that made the key.
 
 2. Send one request to the Content API with the key in the `X-API-Key` header.
    Put the `raw_key` from step 1 in place of `<raw-key>`:
@@ -330,12 +339,12 @@ deploy it, revoke the old key. SCIM provisioning tokens do rotate in place
    Each use is a row with its method, path, status and address:
 
    ```json
-   [{"id": "90744633-ea68-4bee-beb3-37e674aa35e4", "api_key_id": "3ff28736-cf7b-4ad3-b54a-2592645c7834", "method": "GET", "path": "/api/v1/content/post", "status": 403, "ip": "10.39.0.4", "ts": "2026-12-18T03:37:03.730632Z"}]
+   [{"id": "831561c3-4129-444e-b51c-726ea98b19e5", "api_key_id": "2cb9ac7d-8871-4360-95d5-3e5498d9cc9b", "method": "GET", "path": "/api/v1/content/post", "status": 403, "ip": "10.41.0.4", "ts": "2026-12-23T01:00:05.430893Z"}]
    ```
 
    The refused request from step 2 is recorded too.
 
-A key's history is API only on console v0.34.0.
+A key's history is API only on console v0.35.0.
 
 ## Rate limits
 
@@ -569,9 +578,11 @@ PATCH and filtering, and accepts bodies sent as `application/scim+json`.
   refresh tokens.
 - A super admin sets the password. In the console, open **Access > Users** and
   select the key icon, labeled **Set password for** and the address, on the
-  account's row. With the API, send
-  `PUT /api/admin/users/{id}/password` with `{"password": "..."}`. The new
-  password is checked against the install's password policy. On success every
+  account's row, then type your own password in **Your password**. With the
+  API, send `PUT /api/admin/users/{id}/password` with
+  `{"password": "...", "current_password": "..."}`, where `password` is the
+  new one and `current_password` is yours. The new password is checked
+  against the install's password policy. On success every
   session the account held ends.
 
 [Magic link sign-in](../features/magic-link-sign-in.md) is the passwordless

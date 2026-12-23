@@ -249,9 +249,9 @@ The answer is `201`. Copy its `id` into `DEF`:
 Open the entry. Its **Review** card shows **Not under review.**
 
 1. Pick **Blog review (blog_post)** in **Definition**.
-2. Pick **reviewer@example.com** in **Assignee**. The field starts on your own account. Change
-   it when you are a super admin, or the start is refused with
-   **assignee_id must name an account of this tenant**.
+2. Pick **reviewer@example.com** in **Assignee**. The list offers only the accounts of the
+   entry's tenant. The first account of an install belongs to no tenant, so for that account
+   the field starts on **Choose a user** and **Start review** stays off until you pick one.
 3. Leave **More assignees** empty. It is for a stage that needs several approvals.
 4. Choose **Start review**.
 
@@ -367,7 +367,7 @@ Legal is the last stage, so the answer is `200` with `"status": "published"`.
 
 The entry is published.
 
-**8. Read the log.** Only the API shows the log. Console 0.34.0 shows the current stage
+**8. Read the log.** Only the API shows the log. Console 0.35.0 shows the current stage
 and status, not the transitions before them.
 
 ```bash
@@ -538,7 +538,7 @@ with less in it than an admin sees:
 
 ![The Assignments tab as Sam, who holds only the copy-desk role. There are no tabs. A line says entries, definitions and stages are shown by ID. Each row shows short ids, Sam's own address on the Spring catalog note row, and its Overdue badge.](images/features-editorial-review-reviewer.png)
 
-On console 0.34.0 this reviewer acts on a review only through the API, with their own session
+On console 0.35.0 this reviewer acts on a review only through the API, with their own session
 token. They read their id from `GET /api/admin/auth/me` and list their reviews with
 `GET /api/admin/review/assignments?assignee_id=<id>`. To approve a stage, they send
 `{"action": "approve", "comment": "Copy is clean."}` to
@@ -792,7 +792,7 @@ does not allow, fails the step.
 ## Events
 
 Three events can start a flow. `review.transitioned` and `review.sla.breached` appear in
-`GET /api/admin/flows/event-types`. `review.escalated` is not listed there in v0.68.0, but a
+`GET /api/admin/flows/event-types`. `review.escalated` is not listed there in v0.69.1, but a
 flow can still name it.
 
 `review.transitioned` fires on every transition, including the node's. It carries these

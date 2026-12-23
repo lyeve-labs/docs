@@ -221,9 +221,14 @@ and relations, and after that each one is an ordinary content type.
 | Control | What it does | Who can use it |
 |---|---|---|
 | **Create** on a preset card | Creates the content types the card lists. | Admin, super admin |
-| **Preset file**, **Import file** | Apply a JSON or YAML preset document once, up to 1 MB, without saving it. | Admin, super admin |
+| **Preset file**, **Or paste the preset**, **Import** | Apply a JSON or YAML preset document once, up to 1 MB, without saving it. Choose a file or paste the document. A chosen file wins over a paste. | Admin, super admin |
 | **Save a preset from a URL or a file** | Folds open **URL**, **Or a file** and **Or paste the document**, and **Save** keeps the preset beside the built-in ones. A private or loopback address is refused. | Admin, super admin, with `schema-pro` |
 | **Delete the preset** (on a saved preset) | Asks first, then deletes the saved preset. Content types it created stay. | Admin, super admin |
+
+When **Import** finds neither a file nor a paste, the drawer says **Paste a preset or choose a
+file.** A document the engine refuses shows its reason under the field it came from, such as
+**neither JSON nor YAML** under **Or paste the preset**. When the engine takes the document,
+the drawer says **Content types created.** and the new content types join the list.
 
 Without `schema-pro`, the save section is replaced by a note, and the built-in presets stay.
 See [Schema presets](../reference/schema-presets.md).

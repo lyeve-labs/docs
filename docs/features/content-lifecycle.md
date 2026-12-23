@@ -330,7 +330,7 @@ curl -X POST http://localhost:3001/api/admin/content/$ENTRY_ID/rollback \
 </div>
 </div>
 
-**7. Schedule it to publish and then archive.** Schedules are API only. Console v0.34.0
+**7. Schedule it to publish and then archive.** Schedules are API only. Console v0.35.0
 has no schedule control.
 
 ```bash
@@ -466,7 +466,7 @@ To create an entry as published, send `"status": "published"` on the create.
 </div>
 </div>
 
-Archiving and change notes are API only. Console v0.34.0 has no archive control, and its
+Archiving and change notes are API only. Console v0.35.0 has no archive control, and its
 saves record no note.
 
 ## Compare and roll back revisions
@@ -508,7 +508,7 @@ back when the license returns.
 
 ## Schedule a publish or an archive
 
-Schedules are API only. Console v0.34.0 has no schedule control.
+Schedules are API only. Console v0.35.0 has no schedule control.
 
 `PUT /api/admin/content/{id}/entry-schedule` sets `scheduled_publish_at`,
 `scheduled_unpublish_at`, or both, with an optional `timezone`:
@@ -533,7 +533,7 @@ and `DELETE /api/admin/content/{id}/schedules/{schedule_id}` cancels one.
 
 ## Link entries to each other
 
-Links are API only. Console v0.34.0 has no control for them.
+Links are API only. Console v0.35.0 has no control for them.
 
 A relationship links two entries directly, without a relation field in the content type. Use
 it for links an editor decides case by case, such as "see also". For links every entry of a

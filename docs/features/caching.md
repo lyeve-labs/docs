@@ -403,7 +403,7 @@ failures** again within 15 seconds.
 ## Move to a new cache server
 
 Copy entries from one provider to another before you switch. This needs a
-super admin and `cache-pro`. Console 0.34.0 has no screen to move entries
+super admin and `cache-pro`. Console 0.35.0 has no screen to move entries
 or to time the providers, so both run over the API. In this example,
 `primary` and `replacement` are the `CACHE_PROVIDER_N_NAME` values of the two
 providers:

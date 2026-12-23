@@ -48,7 +48,7 @@ need the session token from lesson 1's sign-in in `TOKEN`.
 
 The **Dashboard** opens after you sign in. Each panel on it reads the feature it reports on.
 
-![The dashboard with the 24h window chosen: one item under Needs attention, eight tiles under Right now and the start of the traffic charts.](./images/find-your-way-dashboard.png)
+![The dashboard with the 24h window chosen and Go to in the header: one item under Needs attention, eight tiles under Right now and the start of the traffic charts.](./images/find-your-way-dashboard.png)
 
 | Part | What it does |
 |---|---|
@@ -64,9 +64,12 @@ which lesson 3 uses. Once an administrator gives the dashboard a layout of its o
 shows, **Edit dashboard** takes the place of the window choice.
 
 The sidebar holds the daily work at the top: **Content**, **Schema builder**, **Flows**,
-**Reviews**, **Media library** and **Search**. The groups **Delivery**, **Access**,
-**Operations**, **Insight** and **Settings** follow. [LyEve Console](../console/index.md#finding-your-way)
+**Reviews**, **Media library** and, with a license that includes search, **Search**. The groups
+**Delivery**, **Access**, **Operations**, **Insight** and **Settings** follow. [LyEve Console](../console/index.md#finding-your-way)
 says what each group holds and which role sees it.
+
+To open a page without the sidebar, choose **Go to** in the header, or press Ctrl K (Cmd K on a
+Mac). Type part of the page's name and press Enter. With no match, it says **No pages match.**
 
 ## See your account and choose a color scheme
 

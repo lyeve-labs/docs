@@ -78,7 +78,7 @@ In the console, logs are under **Insight** > **Logs**:
 
 The live log is under **Insight** > **Observability**, on the **Live log tail**
 tab. The console shows the levels and the sinks but cannot change them on
-console 0.34.0. Changing levels, shipping records and setting retention go
+console 0.35.0. Changing levels, shipping records and setting retention go
 through the API.
 
 ## Try it
@@ -169,7 +169,7 @@ The fields mean:
 </div>
 
 **3. Turn on debug output for your tenant.** The console cannot change a level
-on console 0.34.0, so this step is an API call. `default` in the path is the tenant:
+on console 0.35.0, so this step is an API call. `default` in the path is the tenant:
 
 ```bash
 curl -X PUT http://localhost:3001/api/admin/logging/levels/tenant/default \

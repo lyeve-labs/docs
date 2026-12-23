@@ -178,7 +178,7 @@ see [Verify a webhook alert](../features/alerts.md#verify-a-webhook-alert).
 ## What only the API can change
 
 The **Logs** tiles show the levels and the sinks, but no screen changes them
-on console 0.34.0. These go through the API, and each is walked on the Logs
+on console 0.35.0. These go through the API, and each is walked on the Logs
 page:
 
 - A tenant's level, a feature's level or the default level: [Change log
