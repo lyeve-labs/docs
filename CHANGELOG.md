@@ -4,6 +4,18 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.25.0] - 2026-12-23
+
+### Added
+
+- The flow templates page covers the `cdn-purge-delivery` template, which purges every cached delivery answer from Cloudflare with one purge, and the count of starter flows reads twenty-five.
+
+### Changed
+
+- The schema changes and schema presets pages quote each refusal of a content type or a preset as the full sentence the engine now answers with.
+- The content type answers on the getting started, schema changes, content lifecycle and tenants pages show `format_version` after the version.
+- The tabs that show which release a task was written for name engine 0.69.1 and console 0.35.0.
+
 ## [0.24.0] - 2026-12-22
 
 ### Added

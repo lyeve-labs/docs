@@ -7,7 +7,7 @@ sidebar:
 
 > **Included free** on every install. Templates that call outside the instance require a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).
 
-Every install ships twenty-four starter flows, called templates. Each is a
+Every install ships twenty-five starter flows, called templates. Each is a
 complete [flow](../features/flows.md): a trigger and the steps it runs. You
 create it as a draft, point it at your own content types and settings, test it
 and publish it. Find yours in the table, set up what it needs, then follow the
@@ -30,6 +30,7 @@ it sends mail, calls an outside API or reads a sheet or a database.
 | `enrich-on-create` | Looks up a new customer's email domain and writes company details back | Filling in company, industry and size without typing | pro | Secret variable `enrichment_api_key`, your provider's URL |
 | `notify-on-failure` | Emails the operator when any flow run fails | Hearing about broken automations | pro | Variable `ops_email`, an email sender |
 | `cdn-purge` | Purges an updated entry's two pages from Cloudflare | A cached site that must show edits at once | pro | An `http` datasource `cloudflare`, variables `cloudflare_zone_id` and `site_url` |
+| `cdn-purge-delivery` | Purges every cached answer under the public delivery path from Cloudflare with one purge | A CDN in front of [content delivery](../features/content-delivery.md) | pro | An `http` datasource `cloudflare`, variables `cloudflare_zone_id` and `api_url` |
 | `chat-notify` | Posts each new article to Slack, Discord or Telegram | Telling a team channel what was published | pro | An `http` datasource `chat`, variable `chat_provider` |
 | `review-workflow` | Moves a `reviews` entry through draft, in review, approved and rejected, and mails the next person | A small approval loop | pro | A `reviews` content type, an email sender |
 | `comment-moderation` | Asks a moderation service whether a new comment is spam and sets its status | Keeping spam off public comments | pro | The `comments` preset, an `http` datasource `moderation` |
@@ -113,6 +114,7 @@ nightly-sheet-export	pro	true
 enrich-on-create	pro	true
 notify-on-failure	pro	true
 cdn-purge	pro	true
+cdn-purge-delivery	pro	true
 bulk-import	free	true
 chat-notify	pro	true
 seo-sitemap	free	true
@@ -416,6 +418,32 @@ trailing slash. The event carries the entry's fields and, when its content type
 has drafts, its publication status as `_status`. To purge only published
 entries, add the filter `trigger.data._status == 'published'`. To purge on a
 `status` field of your own, filter on `trigger.data.status` instead.
+
+### `cdn-purge-delivery`
+
+Purges everything the CDN holds under `/api/v1/delivery/` with one prefix
+purge, so each entry, each list and each populated parent is fetched again.
+Give the `cloudflare` datasource the same `base_url` and auth as for
+`cdn-purge`: `https://api.cloudflare.com/client/v4`, and bearer with an API
+token that has the Zone.Cache Purge permission. `api_url` is the scheme and
+host the CDN serves the API on, with no trailing slash. Cloudflare takes a
+prefix as a host and a path, so the flow drops the scheme.
+
+A trigger takes one content type and one event, so create this flow five
+times:
+
+- Three copies on `*` purge after an entry changes. Keep the shipped event,
+  `after_update`, on the first. Set `after_create` on the second and
+  `after_delete` on the third.
+- Two copies on `sys_schemas` purge after a content type changes. Set
+  `after_create` on one, for a saved definition, such as a changed delivery
+  mark or private field. Set `after_delete` on the other, for a deleted type.
+
+A copy on `*` never hears a content type's definition change. A copy on
+`sys_schemas` hears a type only when the account that published it may read
+that type or holds the `admin` or `super_admin` role. An import of many
+entries sends one purge per write, and each counts against Cloudflare's purge
+rate limit. The template needs engine v0.60.0 or later.
 
 ### `seo-sitemap` and `seo-robots`
 

@@ -551,7 +551,7 @@ send the import as a super admin with `X-Tenant-ID` naming that tenant, as
 
 ## Next
 
-- [Flow templates](flow-templates.md): twenty-four starter flows, among them a
+- [Flow templates](flow-templates.md): twenty-five starter flows, among them a
   larger version of this one. It filters on a `status` field. Change `status`
   to `state` in its `orders` filter to run it on the types from this guide.
 - [Keep the content model and flows in git](schema-and-flows-as-code.md):

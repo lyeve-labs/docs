@@ -298,12 +298,14 @@ The answer is `200` with the stored definition:
     {"name": "title", "field_type": "text", "required": true, "unique": false, "indexed": false},
     {"name": "body", "field_type": "rich_text", "required": false, "unique": false, "indexed": false}
   ],
-  "version": "2ff1988d1852b0aa02fa8132575e00d3"
+  "version": "2ff1988d1852b0aa02fa8132575e00d3",
+  "format_version": 1
 }
 ```
 
 The engine added the `id` field, which holds each entry's generated id. `display_name` is
 empty because the request sent none. `version` changes each time the definition changes.
+`format_version` names the layout the definition is written in, and every answer gives `1`.
 
 A field without `field_type` answers `422`, and the error lists the allowed types. A
 misspelled key, such as `type`, answers `400` with `invalid JSON`.
