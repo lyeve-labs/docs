@@ -423,6 +423,33 @@ Upgrade the engine before the console. A console release can call routes that on
 release beside it serves. A new console in front of an older engine shows errors on those
 pages. Each section below names the releases it covers and what to do before you start.
 
+### Upgrading to engine 0.69.1 and console 0.35.0
+
+Upgrade the engine to 0.69.0 or later before the console, or with it. From 0.69.0 the engine
+asks the signed-in person to confirm these writes, and console 0.35.0 sends that confirmation:
+
+- creating an API key
+- creating a SCIM connection or rotating its token
+- deleting a tenant
+- creating a super admin or granting the role
+- setting another account's password
+
+An older engine refuses the confirmation on the API key and SCIM writes. A script that makes
+one of these writes adds `current_password` to its request body, or `mfa_code` when its account
+has two-factor authentication. A request made with an API key or an admin token cannot make
+them.
+
+Engine 0.69.0 and later log one warning at start when the database user holds rights beyond its
+own database. The `lyeve` user this page's Compose file creates holds them. [Create a database
+user](database-user.md#the-warning-at-start) shows how to give the engine a user of its own. In
+console 0.35.0, the header button and the dialog that Ctrl+K opens read **Go to**. The
+**Search** page keeps its name.
+
+```bash
+docker compose pull engine admin
+docker compose up -d
+```
+
 ### Upgrading to engine 0.68.0 and console 0.34.0
 
 Upgrade the engine first, then the console. Console 0.34.0 sets field keys that only engine
@@ -506,9 +533,10 @@ settings and refuses an audit key that 0.67.0 accepted. Read these before you st
   `RATE_LIMIT_AUTH_WINDOW_MS` or `RATE_LIMIT_AUTH_MAX_ATTEMPTS`, so remove them.
 - **The console screens change.** The schema builder sets the new field keys, and the entry
   form follows them. The content list publishes, unpublishes or deletes many entries at once. A
-  **Search** button in the header, or Ctrl+K, finds any page. A warning or a failure stays until
-  you dismiss it. An editor no longer sees **Publish** on a draft. The AI providers usage row
-  covers the last 30 days, with a choice of 7, 30 or 90.
+  button in the header, or Ctrl+K, finds any page. It reads **Search** on console 0.34.0 and
+  **Go to** from console 0.35.0. A warning or a failure stays until you dismiss it. An editor no
+  longer sees **Publish** on a draft. The AI providers usage row covers the last 30 days, with a
+  choice of 7, 30 or 90.
 - **The console key and the image name still apply.** Engine 0.68.0 and console 0.34.0 still
   read `ADMIN_CONSOLE_KEY`, and console 0.34.0 is also published as
   `ghcr.io/lyeve-labs/lyeve-admin`. Move to `ghcr.io/lyeve-labs/lyeve-console` as the 0.62.0
@@ -810,7 +838,7 @@ accept. Read these before you start:
   characters. Restore such values from a backup taken before the upgrade, or edit them. A value
   written as HTML, which includes everything typed in LyEve Console, was not affected.
 - **Builder sites have a server keys card.** Console 0.29.0 adds a **Server keys** card under
-  **Settings > Builder connections**, on the **Builder settings** tab. On console 0.34.0 its
+  **Settings > Builder connections**, on the **Builder settings** tab. On console 0.35.0 its
   **Create server key** makes a key with no role, which the engine refuses when the site reads
   its pages. Create and bind the key with the API instead, as
   [Give the site its server key](../builder/forms.md#give-the-site-its-server-key) describes.
@@ -1012,7 +1040,7 @@ docker compose up -d admin
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so change the console's
 `image:` line to that name. Every 0.25 release is also published under the old name,
 `ghcr.io/lyeve-labs/lyeve-admin`, with the same tags and the same digests, so a file that still
-names it keeps updating. The old name has received every release through 0.34.0 so far, and
+names it keeps updating. The old name has received every release through 0.35.1 so far, and
 the tags already published under it stay. The
 release changes the console's name and look, and adds no setting:
 

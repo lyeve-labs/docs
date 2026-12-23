@@ -130,7 +130,7 @@ compares `api_calls` with the request limit. The quota itself counts
 than that share shows.
 
 **2. Write this month's snapshot for every tenant.** A snapshot is a stored
-copy of a tenant's usage for one month, kept for billing. Console 0.34.0 has
+copy of a tenant's usage for one month, kept for billing. Console 0.35.0 has
 no button for it, so use the API.
 
 ```bash
@@ -160,7 +160,7 @@ curl "http://localhost:3001/api/admin/usage/snapshots/default" \
 `snapshot_ts` is when the snapshot was written. Add
 `?from=YYYY-MM&to=YYYY-MM` to read a range of months.
 
-**4. Export every tenant's usage as CSV.** Console 0.34.0 has no export, so
+**4. Export every tenant's usage as CSV.** Console 0.35.0 has no export, so
 use the API.
 
 ```bash

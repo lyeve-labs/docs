@@ -450,10 +450,14 @@ This saves the answer in `key.json` and keeps the key in `API_KEY`:
 curl -s -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "orders-frontend", "scopes": ["flows:read"]}' \
+  -d '{"name": "orders-frontend", "scopes": ["flows:read"], "current_password": "<your password>"}' \
   | tee key.json | jq -c '{name, scopes, raw_key}'
 API_KEY=$(jq -r .raw_key key.json)
 ```
+
+`current_password` is your own sign-in password, which confirms it is you. If your
+account has two-factor authentication, send the current code from your authenticator
+app as `mfa_code` instead.
 
 The answer is `201`. It carries the key once, as `raw_key`, and no later call
 shows it again:

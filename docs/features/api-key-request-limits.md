@@ -104,13 +104,17 @@ You need an admin or super admin token in `TOKEN`. The quickstart shows how to g
 curl -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "partner-feed", "roles": ["viewer"], "scopes": ["content:read"], "hourly_limit": 3, "monthly_limit": 1000}'
+  -d '{"name": "partner-feed", "roles": ["viewer"], "scopes": ["content:read"], "hourly_limit": 3, "monthly_limit": 1000, "current_password": "<your password>"}'
 ```
+
+`current_password` is your own sign-in password, which confirms it is you. If your
+account has two-factor authentication, send the current code from your authenticator
+app as `mfa_code` instead.
 
 The answer is `201` with the new key:
 
 ```json
-{"id":"6069cca5-a022-4a7f-b4c0-513dc75db3ad","name":"partner-feed","roles":["viewer"],"schemas":[],"scopes":["content:read"],"tenant_id":"default","enabled":true,"monthly_limit":1000,"daily_limit":0,"hourly_limit":3,"created_at":"2026-12-19T07:32:30.999412Z","raw_key":"ly_9121d..."}
+{"id":"6069cca5-a022-4a7f-b4c0-513dc75db3ad","name":"partner-feed","roles":["viewer"],"schemas":[],"scopes":["content:read"],"tenant_id":"default","enabled":true,"monthly_limit":1000,"daily_limit":0,"hourly_limit":3,"created_at":"2026-12-19T07:32:30.999412Z","created_by":"678e21cb-4e3d-47ee-b88a-2214a76a5740","raw_key":"ly_9121d..."}
 ```
 
 Keep `raw_key` in `KEY` and `id` in `KEY_ID`. `raw_key` is the key itself,

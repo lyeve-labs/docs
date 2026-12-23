@@ -66,7 +66,7 @@ Open **Insight** > **Analytics destinations**. The page has two sections:
 button on a row (**Edit** and the name) edits that destination, and the trash
 button (**Delete** and the name) deletes it.
 
-Some tasks have no page in console 0.34.0, so you do them with the API:
+Some tasks have no page in console 0.35.0, so you do them with the API:
 
 - the daily figures
 - sending and listing events
@@ -79,7 +79,7 @@ For the console steps, sign in to the console as an admin. For the API
 steps, sign in as an admin and put the `token` from the answer in `TOKEN`.
 Step 3 of the [quickstart](../getting-started/quickstart.md) shows how.
 
-**1. Send an event of your own.** This is API only on console 0.34.0.
+**1. Send an event of your own.** This is API only on console 0.35.0.
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/analytics/events \
@@ -99,7 +99,7 @@ The answer is `201` with the saved event:
   on. Send a list such as `["segment"]` to reach only those types.
 - `processed` is `false` until every destination has accepted the event.
 
-**2. List the events in that category.** This is API only on console 0.34.0.
+**2. List the events in that category.** This is API only on console 0.35.0.
 
 ```bash
 curl "http://localhost:3001/api/admin/analytics/events?category=store&limit=10" \
@@ -338,7 +338,7 @@ destination while a required field is empty. Each field sets one key of
   `https://api.segment.io`.
 - Plausible has no default. Set **Endpoint** to `https://plausible.io`, or
   to your own Plausible server. Left empty, nothing is sent, yet the event
-  still counts as delivered. The field's hint in console 0.34.0 says an
+  still counts as delivered. The field's hint in console 0.35.0 says an
   empty **Endpoint** sends to the hosted service. It does not.
 - PostHog defaults to `https://us.i.posthog.com` and Amplitude to
   `https://api2.amplitude.com/2/httpapi`. Point `api_url` at the EU endpoint or

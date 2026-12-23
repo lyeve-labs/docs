@@ -20,7 +20,7 @@ A dump taken on PostgreSQL loads on MySQL or SQL Server, and the other way
 round. These routes cover one tenant's content types and entries only. Back up
 the whole database with your database provider's own tools.
 
-LyEve Console v0.34.0 has no screen for backups, restores or clones, so every
+LyEve Console v0.35.0 has no screen for backups, restores or clones, so every
 step on this page uses the engine API.
 
 ## Before you start

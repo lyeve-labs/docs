@@ -267,6 +267,27 @@ Run these checks on the host after [Run it](#run-it).
 The [quickstart](../getting-started/quickstart.md#2-create-the-first-administrator) continues
 from here with the first account.
 
+## Upgrading to engine 0.69.1 and console 0.35.0
+
+Upgrade the engine image to 0.69.0 or later before the console image, or with it. From 0.69.0
+the engine asks the signed-in person to confirm these writes, and console 0.35.0 sends that
+confirmation:
+
+- creating an API key
+- creating a SCIM connection or rotating its token
+- deleting a tenant
+- creating a super admin or granting the role
+- setting another account's password
+
+An older engine refuses the confirmation on the API key and SCIM writes. A script that makes
+one of these writes adds `current_password` to its request body, or `mfa_code` when its account
+has two-factor authentication. A request made with an API key or an admin token cannot make
+them.
+
+Engine 0.69.0 and later log one warning at start when the database user holds rights beyond its
+own database. [Create a database user](database-user.md#the-warning-at-start) shows how to give
+the engine a user of its own.
+
 ## Upgrading to engine 0.68.0 and console 0.34.0
 
 Upgrade the engine image first, then the console image. Console 0.34.0 sets field keys that
@@ -466,7 +487,7 @@ and a realtime key's content scope.
 
 Console 0.25.0 is published as `ghcr.io/lyeve-labs/lyeve-console`, so run that image from now
 on. Every 0.25 release is also published under `ghcr.io/lyeve-labs/lyeve-admin` with the same
-tags and digests. The old name has received every release through 0.34.0 so far, and the tags
+tags and digests. The old name has received every release through 0.35.1 so far, and the tags
 already published there stay.
 [Docker Compose](docker-compose.md#upgrading-to-console-0250) has the details.
 

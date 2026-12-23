@@ -127,8 +127,15 @@ Create a connection with that token:
 3. Paste the token into **Bearer token**.
 4. Under **When the directory removes somebody**, leave **Disable the
    account**.
-5. Choose **Create**. The page says **Created azure-ad**, and the connection
+5. Enter your own sign-in password in **Your password**, which confirms it
+   is you. With two-factor authentication on your account, the field reads
+   **Authentication code** and takes the current code from your
+   authenticator app. **Create** stays off while the field is empty.
+6. Choose **Create**. The page says **Created azure-ad**, and the connection
    shows in the list.
+
+A wrong answer keeps the panel open with its reason under the field, such as
+**That password is not right.**
 
 </div>
 <div data-path="api">
@@ -142,8 +149,13 @@ You need a super admin token in `TOKEN`. The
    curl -X POST http://localhost:3001/api/admin/scim/providers \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"name": "azure-ad", "bearer_token": "'"$SCIM_TOKEN"'"}'
+     -d '{"name": "azure-ad", "bearer_token": "'"$SCIM_TOKEN"'", "current_password": "<your password>"}'
    ```
+
+   `current_password` is your own sign-in password, which confirms it is
+   you. The route also reads it from `password`. If your account has
+   two-factor authentication, send the current code from your authenticator
+   app as `mfa_code` instead.
 
    The answer is `201`:
 
@@ -348,7 +360,7 @@ its own, because the token is how LyEve tells connections apart.
    curl -X POST http://localhost:3001/api/admin/scim/providers \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"name": "okta-directory", "bearer_token": "'"$OKTA_SCIM_TOKEN"'", "saml_provider_id": "'"$SAML_ID"'"}'
+     -d '{"name": "okta-directory", "bearer_token": "'"$OKTA_SCIM_TOKEN"'", "saml_provider_id": "'"$SAML_ID"'", "current_password": "<your password>"}'
    ```
 
    The answer is `201`, in the same shape as a connection without the link,
@@ -383,7 +395,10 @@ in through that provider. That sign-in creates the account with `editor`.
 1. On **Access > SCIM provisioning**, choose the refresh button on the
    connection. A panel titled **Rotate the token for azure-ad** opens.
 2. Paste a new token of at least 32 characters into **New bearer token**.
-3. Choose **Save**. The page says **Rotated the token for azure-ad**.
+3. Enter your own sign-in password in **Your password**, or the current
+   code in **Authentication code** when your account has two-factor
+   authentication.
+4. Choose **Save**. The page says **Rotated the token for azure-ad**.
 
 </div>
 <div data-path="api">
@@ -400,8 +415,11 @@ in through that provider. That sign-in creates the account with `editor`.
    curl -X POST http://localhost:3001/api/admin/scim/providers/$PROVIDER_ID/rotate \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
-     -d '{"new_token": "'"$NEW_SCIM_TOKEN"'"}'
+     -d '{"new_token": "'"$NEW_SCIM_TOKEN"'", "current_password": "<your password>"}'
    ```
+
+   As for a new connection, `current_password` or `mfa_code` confirms it is
+   you.
 
    The answer is `200` and returns the new token in full:
 
@@ -483,10 +501,10 @@ These routes take a signed-in session. An admin token is refused on them with
 | Method | Path | Role | Purpose |
 |---|---|---|---|
 | `GET` | `/api/admin/scim/providers` | `admin` | List connections, paginated. `q` keeps the connections whose name contains it, without regard to case, as plain text and never as a SCIM filter. One over 200 characters answers `400` |
-| `POST` | `/api/admin/scim/providers` | `super_admin` | Create a connection. `201` |
+| `POST` | `/api/admin/scim/providers` | `super_admin` | Create a connection once `current_password` or `mfa_code` confirms it is you. `201` |
 | `GET` | `/api/admin/scim/providers/{id}` | `admin` | Read a connection |
 | `DELETE` | `/api/admin/scim/providers/{id}` | `super_admin` | Remove a connection. `204` |
-| `POST` | `/api/admin/scim/providers/{id}/rotate` | `super_admin` | Replace the token |
+| `POST` | `/api/admin/scim/providers/{id}/rotate` | `super_admin` | Replace the token once `current_password` or `mfa_code` confirms it is you |
 
 </details>
 
@@ -520,6 +538,9 @@ before SCIM reads the request.
 | `400` | `deprovision_action must be disable or delete` | A connection named another action. |
 | `400` | `q is longer than 200 characters` | The list search is over 200 characters. |
 | `403` | `This route needs a signed-in session.` | The call used an admin token instead of a signed-in session. |
+| `403` | `password is required to confirm this change.` | A create or a rotation without `current_password` or `password`. |
+| `403` | `The password is not valid.` | The password is not your sign-in password. |
+| `403` | `mfa_code is required: this account has MFA enrolled.` | Your account has two-factor authentication, and the body carries no `mfa_code`. |
 | `409` | `failed to create provider` | Another connection on the instance already has that name. |
 | `404` | `provider not found` | No connection with that id in the tenant. |
 | `404` | `The requested endpoint does not exist.` | The instance started without a license that carries `scim`. |

@@ -144,8 +144,12 @@ The agent's key needs:
 curl -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "coding-agent", "roles": ["editor"], "scopes": ["mcp:create", "openapi.json:read", "schemas:read", "content:read"]}'
+  -d '{"name": "coding-agent", "roles": ["editor"], "scopes": ["mcp:create", "openapi.json:read", "schemas:read", "content:read"], "current_password": "<your password>"}'
 ```
+
+`current_password` is your own sign-in password, which confirms it is you. If your
+account has two-factor authentication, send the current code from your authenticator
+app as `mfa_code` instead.
 
 The answer is `201`. These are the fields this guide uses:
 

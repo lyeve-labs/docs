@@ -387,8 +387,11 @@ The key keeps the `viewer` role, which reads `trip` and `trip_stop` by the rules
 curl -X POST http://localhost:3001/api/admin/api-keys \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "trip-agent", "roles": ["viewer"], "scopes": ["content:read", "schemas:read", "mcp:create", "openapi.json:read"]}'
+  -d '{"name": "trip-agent", "roles": ["viewer"], "scopes": ["content:read", "schemas:read", "mcp:create", "openapi.json:read"], "current_password": "<your password>"}'
 ```
+
+`current_password` is your own sign-in password, which confirms it is you. With two-factor
+authentication, send the current code from your authenticator app as `mfa_code` instead.
 
 The answer is `201`. Copy `raw_key` into `KEY`. This answer is the only place it shows.
 

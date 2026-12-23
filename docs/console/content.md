@@ -146,8 +146,12 @@ the page. Once an entry is selected, the toolbar shows the count, such as
 | **Unpublish** | Takes the selected entries back to draft. | Roles the access rules let update, on a type with draft and publish |
 | **Delete** | Asks to confirm, such as **Delete 2 entries?**, then deletes them with their revisions and translations. | Roles the access rules let delete |
 
-An entry that cannot be changed stays selected. A message above the table
-names it with the reason, so you can try again.
+When an entry cannot be changed, a message above the table names it with the
+reason. A failed entry the list still shows stays selected, so you can try
+again. An entry someone deleted in the meantime is no longer in the list, and
+the message says so, such as **1 entry published. Could not publish 1 entry.
+It is no longer in the list.** When no failed entry is left in the list, focus
+moves to the box that selects every entry on the page.
 
 To page, sort and filter step by step, see
 [Page through entries](../guides/user/search-and-organization.md#page-through-entries).
@@ -186,7 +190,7 @@ To walk a first entry, see
 An entry's title in the list. The page title is the entry's title, or
 **Untitled entry**, with the entry's id under it.
 
-![The Ridge Loop above Silver Lake entry, published, with Unpublish and History (4) at the top. The Revision history panel is open on the right with the second revision selected and its Restore button. The page holds the Review panel, the API address, the form with Save, the Release panel, Comments with one open thread and its reply, and Translations with a pt tab.](images/console-content-entry.png)
+![The Ridge Loop above Silver Lake entry, published, with Unpublish and History (4) at the top. The Revision history panel is open on the right with the second revision selected and its Restore button. The Review panel shows Choose a definition, Choose a user and Start review turned off. Below it sit the API address, the form with Save, the Release panel, Comments with one open thread and its reply, and Translations with a pt tab.](images/console-content-entry.png)
 
 The top of the page shows the entry's status on a type with draft and
 publish. Beside it are **Created** and, on a type that records it,
@@ -238,11 +242,15 @@ review. Its controls are walked in
 | Control | What it does | Who can use it |
 |---|---|---|
 | **Definition** | Picks the review workflow to run. | Roles the review permissions allow |
-| **Assignee** | Picks the first reviewer. | Roles the review permissions allow |
-| **More assignees** | Adds reviewers for a stage that needs several approvals. | Roles the review permissions allow |
+| **Assignee** | Picks the first reviewer from the accounts of the entry's tenant. | Roles the review permissions allow |
+| **More assignees** | Adds reviewers for a stage that needs several approvals, from the same accounts. | Roles the review permissions allow |
 | **Start review** | Starts the review. | Roles the review permissions allow |
 | **Comment** | A note saved in the stage log when you move the review. | Roles the review permissions allow |
 | **Approve**, **Request changes**, **Reject**, **Publish**, **Unpublish** | Move the review to its next stage. Each stage offers only its own actions. | Roles the review permissions allow |
+
+The first account of an install belongs to no tenant, so the pickers never
+offer it. For that account **Assignee** starts on **Choose a user**, and
+**Start review** stays off until you pick a reviewer.
 
 A started review shows its **Stage**, **Status**, **Assignee** and **Due**
 date instead of the form.

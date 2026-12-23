@@ -102,10 +102,10 @@ engine refuses the email address, the form marks **Email**.
 | Method | Path | Does |
 |---|---|---|
 | `GET` | `/api/admin/users` | List users. Filter with `q` (part of the email address) and `role`, and page with `limit` (default 25, at most 200) and `offset`. |
-| `POST` | `/api/admin/users` | Create a user: `email`, `password`, `roles`. Answers `201`. `roles` is required and names at least one role. |
-| `PUT` | `/api/admin/users/{id}/roles` | Replace a user's roles: `{"roles": [...]}`. An empty list answers `400`. |
+| `POST` | `/api/admin/users` | Create a user: `email`, `password`, `roles`. Answers `201`. `roles` is required and names at least one role. A user with `super_admin` also needs your own `current_password`, or `mfa_code` with two-factor authentication. |
+| `PUT` | `/api/admin/users/{id}/roles` | Replace a user's roles: `{"roles": [...]}`. An empty list answers `400`. Granting `super_admin` to an account that lacks it also needs your `current_password` or `mfa_code`. |
 | `PUT` | `/api/admin/users/{id}/state` | Disable or enable a user, or set an account expiry: `disabled`, `expires_at`. Only the fields you send change. |
-| `PUT` | `/api/admin/users/{id}/password` | Set a new password: `password`. It has to meet the password policy, and every session the user held ends. The account's passkeys are removed too, unless you send `"remove_passkeys": false`. |
+| `PUT` | `/api/admin/users/{id}/password` | Set a new password: `password`, with your own `current_password` or `mfa_code` to confirm it is you. It has to meet the password policy, and every session the user held ends. The account's passkeys are removed too, unless you send `"remove_passkeys": false`. |
 | `DELETE` | `/api/admin/users/{id}` | Delete a user. Answers `204`. |
 | `GET` | `/api/admin/users/{id}/memberships` | List the tenants a user belongs to, home tenant first. |
 | `PUT` | `/api/admin/users/{id}/memberships` | Give a user membership of a tenant: `tenant_id` (the tenant's slug) and `roles`. |
@@ -249,8 +249,13 @@ A password the policy refuses keeps the drawer open and marks
 curl -X PUT http://localhost:3001/api/admin/users/$ID/password \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"password": "Nora-New-Pass-2026x"}'
+  -d '{"password": "Nora-New-Pass-2026x", "current_password": "<your password>"}'
 ```
+
+`password` is the new password, and `current_password` is your own, which
+confirms it is you. With two-factor authentication, send the current code
+from your authenticator app as `mfa_code` instead. Without either, the answer
+is `403` with `password is required to confirm this change.`
 
 The answer is `200` with the account and `passkeys_removed`, the number of
 passkeys removed:

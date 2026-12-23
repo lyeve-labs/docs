@@ -245,7 +245,7 @@ a header on top.
 | Sidebar sections | Every page your role and the running features allow. A page you cannot use has no row. | Everyone |
 | **Collapse navigation** and **Expand navigation** | Narrow the sidebar to icons, or widen it again. The browser remembers your choice. | Everyone |
 | **Open navigation** | Opens the sidebar on a phone. | Everyone |
-| **Search** (Ctrl K, or Cmd K on a Mac) | Finds any page in the sidebar by its name. | Everyone |
+| **Go to** (Ctrl K, or Cmd K on a Mac) | Lists every page in the sidebar, under its section. Type part of a page's name, or a word it is known by, and press Enter to open it. With no match it reads **No pages match.** | Everyone |
 | **Assistant** | Opens the assistant beside the page. It appears while the AI assistant runs. See [AI assistant](../features/ai-assistant.md). | Everyone |
 | **Database synced** or **N pending** | Shows schema migrations that wait to be applied, and applies them. See [The dashboard](dashboard.md). | Super admin |
 | **What's new** | The release notes that ship inside the console. Hidden under a tenant's own brand. | Everyone |

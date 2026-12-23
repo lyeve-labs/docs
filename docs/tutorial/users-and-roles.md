@@ -108,11 +108,16 @@ The list has these controls:
 1. On the row for `sam@example.com`, choose the pencil. Clear **Editor**, tick **Admin** and
    choose **Save**. The console says "Updated roles for sam@example.com".
 2. Choose the key. Enter `Admin-Account-2026` in **New password** and keep **Remove this
-   account's passkeys** ticked. Choose **Set password**.
-3. The console says "Password set for sam@example.com. Their sessions have ended."
+   account's passkeys** ticked.
+3. Enter your own sign-in password in **Your password**, which confirms it is you. With
+   two-factor authentication on your account, the field reads **Authentication code** and
+   takes the current code from your authenticator app. Choose **Set password**.
+4. The console says "Password set for sam@example.com. Their sessions have ended."
 
 A password the policy refuses stays in the drawer with the reason under **New password**,
-such as "Password must be at least 12 characters."
+such as "Password must be at least 12 characters." A wrong answer in **Your password** shows
+"That password is not right." under that field. Ticking **Super admin** for an account that
+lacks it adds the same field to the roles drawer.
 
 </div>
 <div data-path="api">
@@ -126,8 +131,14 @@ curl -X PUT http://localhost:3001/api/admin/users/$USER_ID/roles \
 curl -X PUT http://localhost:3001/api/admin/users/$USER_ID/password \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"password": "Admin-Account-2026"}'
+  -d '{"password": "Admin-Account-2026", "current_password": "<your password>"}'
 ```
+
+`password` is the new password, and `current_password` is your own, which confirms it is you.
+With two-factor authentication, send the current code from your authenticator app as
+`mfa_code` instead. Without either, the answer is `403` with "password is required to confirm
+this change." Granting `super_admin` to an account that lacks it asks for the same field, and
+the roles call here grants `admin`, so it needs none.
 
 The roles you send replace the account's roles. Both calls answer `200` with the account. The
 password answer also carries `passkeys_removed`, the number of passkeys it removed. Send

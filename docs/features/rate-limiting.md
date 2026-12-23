@@ -668,7 +668,7 @@ The public routes that need no sign-in each run on one of two limits:
   with a burst of 100, and `PUBLIC_RATE_LIMIT_GLOBAL` sets it.
 
 With `rate-limit-pro`, a super admin gives one of those routes a limit of its
-own, higher or lower than the general one. Console 0.34.0 has no screen for
+own, higher or lower than the general one. Console 0.35.0 has no screen for
 these limits, so set, read and reset them with the API:
 
 ```bash

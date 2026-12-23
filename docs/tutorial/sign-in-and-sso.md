@@ -208,9 +208,11 @@ A message says **Created entra**. The row shows what happens to a removed accoun
 curl -X POST http://localhost:3001/api/admin/scim/providers \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"name": "entra", "bearer_token": "'"$SCIM_TOKEN"'"}'
+  -d '{"name": "entra", "bearer_token": "'"$SCIM_TOKEN"'", "current_password": "<your password>"}'
 ```
 
+`current_password` is your own sign-in password, which confirms it is you. With two-factor
+authentication, send the current code from your authenticator app as `mfa_code` instead.
 The answer is `201`, and the only time the token comes back. A removed account is disabled
 unless you send `"deprovision_action": "delete"`. A token under 32 characters answers `400`.
 

@@ -103,8 +103,11 @@ rules.
    types**, then tick **Read** on the `trip` row and on the `trip_stop` row.
 5. Open **Content type catalog** and tick **Discover content types**. The key can then list
    the two content types and their fields.
-6. Leave **Expires** empty and every **Request limits** field at `0`, then choose **Create**.
-7. **API key created** shows the key once. Copy it with **Copy key**, then choose **Close**.
+6. Leave **Expires** empty and every **Request limits** field at `0`.
+7. Enter your own sign-in password in **Your password**, which confirms it is you. With
+   two-factor authentication on your account, the field reads **Authentication code** and takes
+   the current code from your authenticator app. Then choose **Create**.
+8. **API key created** shows the key once. Copy it with **Copy key**, then choose **Close**.
 
 </div>
 <div data-path="api">
@@ -129,11 +132,15 @@ curl -X POST http://localhost:3001/api/admin/api-keys \
     "name": "travel-site",
     "roles": ["viewer"],
     "schemas": ["trip", "trip_stop"],
-    "scopes": ["content.trip:read", "content.trip_stop:read", "schemas:read"]
+    "scopes": ["content.trip:read", "content.trip_stop:read", "schemas:read"],
+    "current_password": "<your password>"
   }'
 ```
 
-The answer is `201` and carries the key once, as `raw_key`. It starts with `ly_`.
+`current_password` confirms it is you. With two-factor authentication, send the current code
+from your authenticator app as `mfa_code` instead. The answer is `201` and carries the key once,
+as `raw_key`. It starts with `ly_`. Without the confirmation the answer is `403` with
+`password is required to confirm this change.`
 
 </div>
 </div>
