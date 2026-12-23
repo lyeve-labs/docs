@@ -416,7 +416,7 @@ docker compose up -d
 ```
 
 `latest` follows every stable release. For a deliberate upgrade, pin both images to a version
-tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.69.1` and `ghcr.io/lyeve-labs/lyeve-console:0.35.0`.
+tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.69.1` and `ghcr.io/lyeve-labs/lyeve-console:0.35.1`.
 Then change the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
