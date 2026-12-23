@@ -4,6 +4,13 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.26.1] - 2026-12-23
+
+### Changed
+
+- The pages that say which image to run, and the tabs that show which release a task was written for, name engine 0.69.2.
+- The deploy pages for Docker, Docker Compose and Kubernetes carry an upgrade note for engine 0.69.2: it moves relay settings saved from the email feature's settings to the names the relay reads, and they apply after the next restart.
+
 ## [0.26.0] - 2026-12-23
 
 ### Changed
