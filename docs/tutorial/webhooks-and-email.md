@@ -86,6 +86,8 @@ host does not resolve, such as `hooks.example.com` itself, answers `400` with `i
 </div>
 </div>
 
+![Opening New webhook, filling in the name, URL and secret, ticking three events, picking trip and creating it.](./media/webhooks-and-email-new-webhook.mp4)
+
 The form has more than the basics:
 
 | Part | What it does |
@@ -321,6 +323,8 @@ password. The engine looks the name up when you save. A name that does not resol
 </div>
 </div>
 
+![Opening New provider, filling in the SMTP server and creating it.](./media/webhooks-and-email-provider.mp4)
+
 The host must be a public address. **Fallback transport**, below the pool, holds the engine
 settings used when the pool is empty or every provider fails. Only a super admin sees it, and
 a change there applies at the next engine restart.
@@ -411,6 +415,8 @@ On a free install the page says that triggers cannot be created or changed, and
 **New trigger** is turned off. A tenant with no active template is told to create one first.
 
 ![The Email triggers page on a free install, with the notice and New trigger turned off.](./images/webhooks-and-email-triggers-free.png)
+
+![Creating the Trip updated trigger on a licensed install.](./media/webhooks-and-email-triggers-licensed.mp4)
 
 ## Next
 

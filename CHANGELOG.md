@@ -4,6 +4,18 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.28.0] - 2026-12-24
+
+### Added
+
+- Each tutorial lesson carries short clips of the steps it teaches, beside its stills. A clip plays muted, starts from a poster frame and has a caption that says what happens in it.
+
+### Changed
+
+- Every tutorial still was taken again on engine 0.69.2 and console 0.35.1, and its alt text describes the new image.
+- The sign-in link lesson signs in the editor account lesson 16 adds. The account made at setup belongs to no tenant, so it signs in with its password.
+- The restore step names the revision the console restored, config sync counts the content types it found unchanged, and the free role ceiling names the lessons that wrote each role's rules.
+
 ## [0.27.0] - 2026-12-23
 
 ### Added

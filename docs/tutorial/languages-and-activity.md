@@ -59,6 +59,8 @@ The answer is `200` with the settings you sent. `GET` on the same route reads th
 
 ![The Locales settings with en as the default locale and pt enabled beside it.](./images/languages-and-activity-locales.png)
 
+![pt is typed in Add locale, added, and saved.](./media/languages-and-activity-locales.mp4)
+
 The **Fallback chain** card sets what a reader gets when their language has no translation.
 The engine tries each locale in the chain in order, then the source fields. With one
 translated language you can leave it empty. A locale in the chain has to be enabled first, or
@@ -109,6 +111,8 @@ so `{"translation_status": "translated"}` marks a draft translated.
 </div>
 
 ![The pt tab of the Translations card, marked Translated, with the Portuguese title and summary filled in.](./images/languages-and-activity-translate.png)
+
+![The pt tab of the Translations card: the title and summary are typed, saved as a draft, then marked translated.](./media/languages-and-activity-translate.mp4)
 
 When someone later changes a translated field of the English source, such as `summary`, the
 tab reads **pt, outdated**. Its status says the source changed after this was translated.
@@ -188,6 +192,8 @@ a plain date answers `400`.
 </div>
 
 ![Content activity narrowed to Trip and to the trip Portugal by train, listing its publishes, edits and restore, and the version where one was made.](./images/languages-and-activity-activity.png)
+
+![Content activity is narrowed to Trip, then to changes by one person, then to one entry.](./media/languages-and-activity-activity.mp4)
 
 A super admin also sees a **Tenant** column and filter, because they read every tenant's
 activity. For the same reason, their **Version** cells do not link to the entry. Through the

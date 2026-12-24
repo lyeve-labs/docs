@@ -83,6 +83,8 @@ export DEF="<the id from the answer>"
 
 ![The New definition panel filled in: Trip review, the trip content type, Publish on approval on, and a Fact check stage for the editor role with a 24 hour SLA.](./images/reviews-and-releases-definition.png)
 
+![A review definition is created: the name and content type are set, a Fact check stage is given the editor role and a 24 hour SLA, and Create adds it to the list.](./media/reviews-and-releases-definition.mp4)
+
 Each stage also holds **Approvals needed**, **Escalate to** and **Condition field**. On a free
 install those fields are turned off and marked **Not included in your license**. Once a tenant
 holds its one definition, the list counts **1 of 1 workflow** and **New definition** turns off.
@@ -166,6 +168,8 @@ grants their role `read` and `activate` on `reviews` or `review:trip-review`.
 
 ![Reviews with the Assignments tab: Portugal by train under Trip review at the Fact check stage, Published, assigned to ines.silva@example.com.](./images/reviews-and-releases-assignments.png)
 
+![A review starts from the trip's review card, the trip appears under Assignments, and Approve with a comment publishes it.](./media/reviews-and-releases-review.mp4)
+
 The status chips above the list, from **Pending review** to **Published**, narrow it. A review
 past its due time reads **Overdue**. [Editorial review](../features/editorial-review.md) covers
 who may act, deadlines, events and reviews in a flow.
@@ -216,6 +220,8 @@ The first answer is `201` with `"status": "draft"` and one item. The second is `
 </div>
 </div>
 
+![A release named Spring trips is created, and two trips are included in it, each to be published.](./media/reviews-and-releases-build-release.mp4)
+
 On a free install, **Releases** opens and lists releases, but **Create** in **New release** is
 refused with a notice that your license does not include it. The entry editor's **Release**
 card then says **No release is open for changes.**
@@ -261,6 +267,8 @@ its `outcome`, `applied` or `unchanged`.
 </div>
 
 ![The Spring trips release after Publish now: Published, the time it went out, and two trips that each publish, one applied and one unchanged.](./images/reviews-and-releases-release.png)
+
+![A publish time is set and Schedule marks the release with when it goes out, then Publish now publishes both trips and each shows its outcome.](./media/reviews-and-releases-publish.mp4)
 
 Two scheduled releases cannot move the same entry. While another scheduled release holds a
 trip, this release's **Conflicts** card lists it as **Blocks**, with **Another scheduled release

@@ -46,9 +46,11 @@ need the session token from lesson 1's sign-in in `TOKEN`.
 
 > **Included free** on every install.
 
-The **Dashboard** opens after you sign in. Each panel on it reads the feature it reports on.
+The **Dashboard** opens after you sign in. On a new install it holds one card, **No content
+types yet**, with **New content type**, which lesson 3 uses. Once a type exists it shows
+**Next steps** until the first entry, then its panels. After lesson 4 it reads like this:
 
-![The dashboard with the 24h window chosen and Go to in the header: one item under Needs attention, eight tiles under Right now and the start of the traffic charts.](./images/find-your-way-dashboard.png)
+![The dashboard with the 24h window chosen and Go to in the header: nothing under Needs attention, eight tiles under Right now and the start of the traffic charts.](./images/find-your-way-dashboard.png)
 
 | Part | What it does |
 |---|---|
@@ -58,10 +60,9 @@ The **Dashboard** opens after you sign in. Each panel on it reads the feature it
 | **Traffic** | **Requests per hour** and the **Busiest endpoints**, each with its error rate |
 | **What changed** | **Recent entries**, **Recent audit entries**, **Dead-lettered deliveries** and **Recent errors** |
 
-A panel appears only while the feature it reads runs on your install, and only for a role that
-may read it. On a new install with no content types, the dashboard offers **New content type**,
-which lesson 3 uses. Once an administrator gives the dashboard a layout of its own, as lesson 26
-shows, **Edit dashboard** takes the place of the window choice.
+Each panel reads the feature it reports on. A panel appears only while that feature runs on
+your install, and only for a role that may read it. Once an administrator gives the dashboard a
+layout of its own, as lesson 26 shows, **Edit dashboard** takes the place of the window choice.
 
 The sidebar holds the daily work at the top: **Content**, **Schema builder**, **Flows**,
 **Reviews**, **Media library** and, with a license that includes search, **Search**. The groups
@@ -149,6 +150,8 @@ code answers 422 with `invalid TOTP code`.
 </div>
 </div>
 
+![Two-factor authentication is turned on: the QR code, the code typed from the app, and the backup codes with Copy all codes.](./media/find-your-way-mfa-on.mp4)
+
 From the next sign-in, the console asks for an **Authenticator code** after your password. The
 API sign-in answers `"mfa_required": true` with a `challenge_token` and no session. Send the
 token and a code to `POST /api/admin/auth/mfa-verify` as `{"challenge_token": "...", "code": "..."}`
@@ -213,6 +216,8 @@ the license, it shows the form and the list.
 
 ![Trusted devices on a free install: a card that says Not included in your license, with How to enable it.](./images/find-your-way-devices-free.png)
 
+![Trusted devices with a license: this browser is named Work laptop and trusted, and it appears in the list.](./media/find-your-way-devices-licensed.mp4)
+
 [Trusted devices](../features/trusted-devices.md) explains the risk scoring, brute-force blocks
 and login history.
 
@@ -275,6 +280,8 @@ seconds.
 </div>
 </div>
 
+![A device sign-in is approved: the Sign-in request card shows the code, the password is entered, Approve is chosen and the page reads Device signed in.](./media/find-your-way-device-approve.mp4)
+
 The engine builds the link from `LYEVE_CONSOLE_URL`, which the Compose file sets.
 
 ## Sign in with an email link
@@ -284,6 +291,10 @@ The engine builds the link from `LYEVE_CONSOLE_URL`, which the Compose file sets
 Magic link sign-in sends a single-use link instead of asking for a password. It needs a way to
 send email. Until lesson 12 sets one up, the request answers the same and no mail leaves.
 
+A link signs in an account someone added after setup, such as the editor you add in
+[lesson 16](users-and-roles.md). On the current release, the super admin from lesson 1 has no
+tenant, so a link for that account is refused when you open it.
+
 <div class="paths">
 <div data-path="console">
 
@@ -292,6 +303,9 @@ send email. Until lesson 12 sets one up, the request answers the same and no mai
    way if an account exists for that address. It works once and expires in a few minutes.
 3. Open the link from the email. On **Sign in with your link**, choose **Continue**. An account
    with a second factor is asked for its **Authenticator code** on the same page.
+
+An account that cannot sign in with a link, such as your super admin, gets **You cannot sign in
+to this account with an emailed link. Sign in with your password instead.** at step 3.
 
 A link that was used or has expired says **This sign-in link no longer works. Request a new
 one.** Choose **Request a new link** to start again.
@@ -314,10 +328,13 @@ curl -X POST http://localhost:3001/api/admin/auth/magic-link/verify \
   -d '{"token": "<token from the link>"}'
 ```
 
-A used or expired token answers 400 with `invalid or expired magic link`.
+A used or expired token answers 400 with `invalid or expired magic link`. An account that cannot
+sign in with a link, such as your super admin, answers 403 with `authentication failed`.
 
 </div>
 </div>
+
+![A sign-in link is requested for sam@example.com, then opened from the email, and Continue signs in.](./media/find-your-way-magic-link.mp4)
 
 [Magic link sign-in](../features/magic-link-sign-in.md) covers sign-up by link and the rate
 limits.
@@ -357,6 +374,8 @@ A password under 12 characters answers 422 with `AUTH_PASSWORD_TOO_SHORT`. Add
 
 </div>
 </div>
+
+![A password reset is requested, the link from the email opens Choose a new password, the new password is saved, and the page offers Sign in.](./media/find-your-way-reset-password.mp4)
 
 Every session the account held ends when the password changes. A request with an old token then
 answers 401 with `session invalidated`. [Password reset](../features/password-reset.md) has the

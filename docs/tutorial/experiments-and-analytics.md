@@ -127,6 +127,8 @@ Each variant and the metric answer `201`. The start answers `200` with
 </div>
 </div>
 
+![Adding the two variants and the metric on the experiment page, then starting it from the list.](./media/experiments-and-analytics-variants.mp4)
+
 ![The Experiments page searched for trip-page-layout, which is running and needs 500 exposures.](./images/experiments-and-analytics-experiments-licensed.png)
 
 ## Show a layout and count a conversion
@@ -227,7 +229,7 @@ the latencies in milliseconds, such as `avg_latency_p95_ms`.
 </div>
 </div>
 
-![The API analytics page over the last 24 hours, with the totals, the responses bar, where the errors are and the top endpoints.](./images/experiments-and-analytics-api-analytics.png)
+![The API analytics page over the last 24 hours, with the totals, the responses bar and the top endpoints.](./images/experiments-and-analytics-api-analytics.png)
 
 ## Forward events to an analytics service
 
@@ -265,6 +267,8 @@ returned. A second destination named `trips-ga4` answers `409`.
 
 </div>
 </div>
+
+![Opening New destination, picking Google Analytics 4, filling in its settings and creating it.](./media/experiments-and-analytics-destination.mp4)
 
 Saving a destination needs `ENCRYPTION_KEY` on the engine, because its secrets are encrypted
 at rest.
@@ -320,6 +324,8 @@ The answer counts what it computed, such as
 
 </div>
 </div>
+
+![Recomputing, then generating one reader's feed from their email address.](./media/experiments-and-analytics-recommendations.mp4)
 
 ## Next
 

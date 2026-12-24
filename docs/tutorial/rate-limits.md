@@ -135,6 +135,8 @@ The answer is `201` with the rule, `"key_by": "ip"` and `"enforced": true`.
 </div>
 </div>
 
+![Opening New rule, choosing the trip route, setting the role, rate and burst, and creating it.](./media/rate-limits-new-rule.mp4)
+
 To see the rule work, call the trip list a dozen times without a token:
 
 ```bash
@@ -182,7 +184,7 @@ address comes back as `[redacted-ip]`.
 Right after the dozen calls, the trip route shows `0 of 10` left, and it resets within
 seconds.
 
-![Right now, with a signed-out caller at the trip rule's limit, and two rows for the sign-in route from the addresses that signed in to the console.](./images/rate-limits-right-now.png)
+![Right now, with a signed-out caller at the trip rule's limit, two rows for the console sign-in route and one row for the token route.](./images/rate-limits-right-now.png)
 
 The counters are a snapshot from one engine process. With more than one node, each node counts
 on its own unless the distributed store is configured.
@@ -260,6 +262,8 @@ with `cidr must be an address or a CIDR range`.
 The deny list never refuses a super admin, so you can always sign in and remove an entry. A
 tenant admin cannot add a deny entry that covers the address they are signed in from, unless
 the allow list covers it. A tenant admin adds their own address to the allow list first.
+
+![Adding a range to the deny list with a note.](./media/rate-limits-deny-address.mp4)
 
 On a free install the page says your license does not include setting a tenant limit or adding
 an address. Saved entries still apply, and you can always clear the limit or remove an entry.

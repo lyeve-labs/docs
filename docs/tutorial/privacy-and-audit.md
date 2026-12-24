@@ -117,6 +117,8 @@ second run erases nothing more.
 </div>
 </div>
 
+![Typing the subject twice, the erase button turning available, and the result.](./media/privacy-and-audit-erase.mp4)
+
 The account stays in **Access** > **Users**, disabled, with no roles and an address of the form
 `erased-<id>@localhost`. Nobody can sign in with it.
 
@@ -229,6 +231,8 @@ RE2 cannot read answers `"valid": false` with the reason. The rule answers `201`
 
 </div>
 </div>
+
+![Writing a rule, testing it on a sample, and creating it with masking on.](./media/privacy-and-audit-pii-rule.mp4)
 
 **Priority** decides which rule wins when two patterns match the same text, and lower runs
 first. It opens at 100, which runs your rule after every preset. A rule named like a preset
@@ -345,7 +349,7 @@ by the address. Search matches whole values only, so try the exact name of an ac
 
 ![The audit log on a free install, with the card that says Not included in your license.](./images/privacy-and-audit-audit-free.png)
 
-![The audit log on a licensed install, searched for gdpr_dsar, with the lesson's export.](./images/privacy-and-audit-audit-licensed.png)
+![The audit log on a licensed install, searched for gdpr_dsar, with the lesson's export and erasure.](./images/privacy-and-audit-audit-licensed.png)
 
 ## Keep entries for a set time, or hold them
 
@@ -408,7 +412,7 @@ the policies deletes anything while it stands.
    **Splunk HEC** or **Datadog logs**.
 3. Enter your collector's address in **URL**.
 4. Leave **Signing secret** empty to have one made for you. Keep **Enabled** on.
-5. Tick **Send the existing log too** to send past entries as well as new ones. Choose
+5. To send past entries as well as new ones, tick **Send the existing log too**. Choose
    **Create**.
 6. The **Signing secret** dialog shows the secret once. Copy it to your collector and choose
    **Close**.
@@ -433,6 +437,8 @@ address that does not resolve, or resolves to one the engine does not allow, ans
 
 Every entry is delivered at least once and in order. The destination type cannot be changed
 afterward, so create a new destination instead.
+
+![Creating an HTTPS destination, copying its signing secret, and sending a test.](./media/privacy-and-audit-streaming.mp4)
 
 ## Next
 
