@@ -3,6 +3,25 @@ title: Build a custom API with flows
 description: "Join three content types into one GET endpoint with a flow. Then test it, cache it, rate limit it, call it with an API key and copy it."
 sidebar:
   order: 10
+covers:
+  console: ["/admin/flows"]
+  api:
+    - "GET /api/admin/flows/{id}"
+    - "GET /api/admin/flows/{id}/export"
+    - "GET /api/v1/flows/{slug}"
+    - "POST /api/admin/api-keys"
+    - "POST /api/admin/auth/login"
+    - "POST /api/admin/flows/import"
+    - "POST /api/admin/flows/{id}/publish"
+    - "POST /api/admin/flows/{id}/test"
+    - "POST /api/admin/permissions"
+    - "POST /api/admin/schemas"
+    - "POST /api/admin/users"
+    - "POST /api/v1/content/{schema}"
+    - "PUT /api/admin/flows/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. A custom path, other protocols and the outbound nodes require a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).
@@ -437,7 +456,10 @@ administrator.
 3. Under **Content**, untick **Read**.
 4. Open the **Flows** section and tick **Read**. The summary below the
    sections reads `1 scope: flows:read`.
-5. Choose **Create**.
+5. Enter your own sign-in password in **Your password**. With two-factor
+   authentication, the field reads **Authentication code** and takes the
+   current code from your authenticator app.
+6. Choose **Create**.
 
 The dialog shows the key once. Copy it into `API_KEY` for the next step.
 

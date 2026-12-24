@@ -3,6 +3,11 @@ title: User guide
 description: "Find the shortest path to working in LyEve Console, and the page for each job an editor or administrator does there."
 sidebar:
   order: 1
+covers:
+  console: ["/login"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This guide is for the people who work in LyEve Console, the web screen for managing content.

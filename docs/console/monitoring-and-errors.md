@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/observability/synthetic", "/admin/observability/errors", "/admin/observability/errors/alerts"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with three probes per tenant, a shortest probe interval of 300 seconds, and alerts by email. More probes and shorter intervals need a license with the `synthetic-monitoring-pro` feature. Slack, Discord, PagerDuty and webhook alerts, a tenant's own spike threshold and error events older than 30 days need `alerts-pro`. See [pricing](https://lyeve.com/pricing/).

@@ -3,6 +3,74 @@ title: Multi-tenancy
 description: Run several customers, brands or sites on one multi-tenant instance, each with its own content, users and settings. Choose which tenant a request reaches.
 sidebar:
   order: 48
+covers:
+  console: ["/admin", "/admin/media", "/admin/pages/[slug]", "/admin/settings/customization", "/admin/settings/customization/dashboard", "/admin/tenants", "/admin/tenants/costs"]
+  api:
+    - "DELETE /api/admin/cost-monitor/budgets/{id}"
+    - "DELETE /api/admin/cost-monitor/entries/{id}"
+    - "DELETE /api/admin/cost-monitor/prices/{resource_type}"
+    - "DELETE /api/admin/customization/dashboard"
+    - "DELETE /api/admin/customization/pages/{slug}"
+    - "DELETE /api/admin/tenant-domains/{id}"
+    - "DELETE /api/admin/tenants/{id}"
+    - "DELETE /api/admin/users/{id}/memberships/{tenant}"
+    - "GET /api/admin/auth/brand"
+    - "GET /api/admin/auth/memberships"
+    - "GET /api/admin/cost-monitor/anomalies"
+    - "GET /api/admin/cost-monitor/anomalies/{id}"
+    - "GET /api/admin/cost-monitor/budgets"
+    - "GET /api/admin/cost-monitor/budgets/alerts"
+    - "GET /api/admin/cost-monitor/budgets/{id}"
+    - "GET /api/admin/cost-monitor/dashboard"
+    - "GET /api/admin/cost-monitor/entries"
+    - "GET /api/admin/cost-monitor/entries/{id}"
+    - "GET /api/admin/cost-monitor/prices"
+    - "GET /api/admin/cost-monitor/recommendations"
+    - "GET /api/admin/cost-monitor/recommendations/{id}"
+    - "GET /api/admin/cost-monitor/summary"
+    - "GET /api/admin/customization"
+    - "GET /api/admin/customization/dashboard"
+    - "GET /api/admin/customization/pages/{slug}"
+    - "GET /api/admin/tenant-domains"
+    - "GET /api/admin/tenant-domains/{id}"
+    - "GET /api/admin/tenant-features/{tenant}"
+    - "GET /api/admin/tenant-members/{tenant}"
+    - "GET /api/admin/tenants"
+    - "GET /api/admin/tenants/provisioning"
+    - "GET /api/admin/tenants/{id}"
+    - "GET /api/admin/tenants/{id}/archives"
+    - "GET /api/admin/users"
+    - "GET /api/admin/users/{id}/memberships"
+    - "GET /api/v1/content/{schema}"
+    - "PATCH /api/admin/cost-monitor/anomalies/{id}"
+    - "PATCH /api/admin/cost-monitor/recommendations/{id}"
+    - "POST /api/admin/auth/login"
+    - "POST /api/admin/cost-monitor/aggregate"
+    - "POST /api/admin/cost-monitor/anomalies/detect"
+    - "POST /api/admin/cost-monitor/budgets"
+    - "POST /api/admin/cost-monitor/entries"
+    - "POST /api/admin/cost-monitor/recommendations/generate"
+    - "POST /api/admin/schemas"
+    - "POST /api/admin/tenant-domains"
+    - "POST /api/admin/tenants"
+    - "POST /api/admin/tenants/{id}/archive"
+    - "POST /api/admin/tenants/{id}/archives/{archiveID}/restore"
+    - "POST /api/admin/tenants/{id}/cold-archive"
+    - "POST /api/admin/tenants/{id}/restore"
+    - "POST /api/v1/auth/token"
+    - "POST /api/v1/content/{schema}"
+    - "PUT /api/admin/cost-monitor/budgets/{id}"
+    - "PUT /api/admin/cost-monitor/prices/{resource_type}"
+    - "PUT /api/admin/customization"
+    - "PUT /api/admin/customization/dashboard"
+    - "PUT /api/admin/customization/pages/{slug}"
+    - "PUT /api/admin/tenant-domains/{id}"
+    - "PUT /api/admin/tenant-features/{tenant}"
+    - "PUT /api/admin/tenants/{id}"
+    - "PUT /api/admin/users/{id}/memberships"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with the `default` tenant, domain mapping, the JSON Lines and dump migrate routes, and the cost ledger. Creating more tenants needs `multitenant-provisioning`, backup, restore and clone need `tenant-backup`, the database migrator needs `migration-toolkit`, and per-tenant admin branding needs `multitenant-customization`. See [pricing](https://lyeve.com/pricing/).
@@ -379,9 +447,9 @@ time.
 1. Open **Operations > Tenants**.
 2. Choose the trash can on the tenant's row (**Delete Acme Inc.**). The dialog
    asks **Delete Acme Inc.?** It says that all of the tenant's data and users
-   are deleted and that this cannot be undone. The dialog on console v0.35.0
-   also says the stored files stay in your storage backend. The engine removes
-   them once the delete commits.
+   are deleted and that this cannot be undone. The dialog also says the stored
+   files stay in your storage backend. The engine removes them once the
+   delete commits.
 3. Enter your own sign-in password in **Your password**, which confirms it is
    you. With two-factor authentication on your account, the field reads
    **Authentication code** and takes the current code from your

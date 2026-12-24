@@ -3,6 +3,23 @@ title: Concurrency tuning
 description: See how busy the instance's background workers are. With a license, resize the worker pool, the parallel width and the async hook queue while it runs.
 sidebar:
   order: 31
+covers:
+  console: ["/admin/observability/goroutines"]
+  api:
+    - "GET /api/admin/debug/goroutines/async-hooks"
+    - "GET /api/admin/debug/goroutines/parallel"
+    - "GET /api/admin/debug/goroutines/pool"
+    - "GET /api/admin/debug/goroutines/status"
+    - "GET /api/admin/debug/goroutines/tuning"
+    - "GET /api/admin/runtime/recommendations"
+    - "GET /api/admin/runtime/settings"
+    - "PUT /api/admin/debug/goroutines/async-hooks"
+    - "PUT /api/admin/debug/goroutines/parallel"
+    - "PUT /api/admin/debug/goroutines/pool"
+    - "PUT /api/admin/runtime/settings"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with every view of the worker pool, the parallel engine, async hooks and task status. Changing them on a running server, and the four settings that set them at start, need a license with the `goroutine-engine-pro` feature. See [pricing](https://lyeve.com/pricing/).

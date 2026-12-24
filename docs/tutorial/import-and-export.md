@@ -24,8 +24,8 @@ covers:
     - "POST /api/admin/config-sync/diff"
     - "POST /api/admin/config-sync/apply"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 In this lesson trips arrive in bulk from a spreadsheet, the guide leaves as a file, and its

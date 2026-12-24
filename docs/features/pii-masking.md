@@ -3,6 +3,12 @@ title: PII masking
 description: "Mask emails, phone numbers, IP addresses, card numbers, SSNs and tokens in API responses and logs. Add your own patterns and see who received them."
 sidebar:
   order: 51
+covers:
+  console: ["/admin/settings/pii", "/admin/settings/pii/reads"]
+  api: ["DELETE /api/admin/pii/rules/{id}", "GET /api/admin/content/activity/all", "GET /api/admin/pii/access-log", "GET /api/admin/pii/rules", "POST /api/admin/pii/rules", "POST /api/admin/pii/rules/test", "POST /api/v1/content/{schema}", "PUT /api/admin/pii/rules/{id}"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `pii-mask` feature. See [pricing](https://lyeve.com/pricing/).

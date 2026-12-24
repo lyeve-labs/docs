@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/gdpr", "/admin/settings/privacy", "/admin/settings/pii", "/admin/settings/pii/reads", "/admin/settings/residency"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These screens handle personal data. Use them to answer a person who asks

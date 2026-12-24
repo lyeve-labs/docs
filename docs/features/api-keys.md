@@ -3,6 +3,24 @@ title: API keys
 description: Give a site, app or service its own Content API key, limited to the content types and endpoints it needs. Cap it by hour, day or month and see each call.
 sidebar:
   order: 5
+covers:
+  console: ["/admin/api-keys"]
+  api:
+    - "DELETE /api/admin/api-keys/{id}"
+    - "GET /api/admin/api-key-scopes"
+    - "GET /api/admin/api-keys"
+    - "GET /api/admin/api-keys/{id}/audit"
+    - "GET /api/admin/usage/api-key/{id}"
+    - "GET /api/admin/usage/api-keys"
+    - "PATCH /api/admin/api-keys/{id}/limits"
+    - "PATCH /api/admin/api-keys/{id}/monthly-limit"
+    - "POST /api/admin/api-keys"
+    - "POST /api/admin/api-keys/{id}/revoke"
+    - "POST /api/admin/permissions"
+    - "POST /api/v1/flows/{slug}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, up to five active keys per tenant and the last thirty days of each key's request history. A license with the `apikey-pro` feature lifts both and lets you set or raise a key's request limits. See [pricing](https://lyeve.com/pricing/).

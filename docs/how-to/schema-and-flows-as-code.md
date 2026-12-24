@@ -3,6 +3,12 @@ title: Keep the content model and flows in Git
 description: "Pull the content model and the flows into your repository and review changes in pull requests. Gate them in CI and promote both on release."
 sidebar:
   order: 12
+covers:
+  console: ["/admin/schema"]
+  api: ["GET /api/admin/flows", "GET /api/admin/flows/{id}/export", "GET /api/admin/schemas/export", "POST /api/admin/auth/login", "POST /api/admin/flows/import", "POST /api/admin/flows/{id}/publish", "POST /api/admin/flows/{id}/rollback", "POST /api/admin/schemas/import"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, up to twenty flows per tenant on the free triggers and nodes. More flows, custom endpoint paths, webhooks, other protocols, outbound nodes and datasources need a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).

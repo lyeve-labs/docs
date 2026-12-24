@@ -4,6 +4,19 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.28.1] - 2026-12-24
+
+### Changed
+
+- Every page that shows a console screen or calls an engine route lists them, with the engine and console release the page was checked on.
+
+### Fixed
+
+- Creating an API key or a server key, setting a password and granting the super admin role ask for your own password or an authentication code, and the steps that do them say so.
+- The plugin status and pool health answers are described as an admin gets them and as a super admin gets them, and a debug trace needs a super admin.
+- SCIM group reads leave out members when the request asks, and the SCIM page lists the two answers a user change can now get.
+- The debug routes table lists the goroutine settings a super admin can change.
+
 ## [0.28.0] - 2026-12-24
 
 ### Added

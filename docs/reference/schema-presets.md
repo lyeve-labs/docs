@@ -3,6 +3,11 @@ title: Schema presets
 description: "Create a ready-made set of content types in one call and save presets of your own. Add the flow templates that act on comments, forms and SEO metadata."
 sidebar:
   order: 3
+covers:
+  api: ["DELETE /api/admin/schemas/presets/{id}", "GET /api/admin/schemas/presets", "POST /api/admin/schemas", "POST /api/admin/schemas/presets", "POST /api/admin/schemas/presets/import", "POST /api/admin/schemas/presets/{id}"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. Saving a preset of your own needs a license with the `schema-pro` feature. See [pricing](https://lyeve.com/pricing/).

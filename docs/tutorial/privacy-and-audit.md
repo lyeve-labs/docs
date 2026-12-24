@@ -28,8 +28,8 @@ covers:
     - "POST /api/admin/legal-holds"
     - "POST /api/admin/audit-log/sinks"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A person who wrote you about a trip can ask what you hold about them, or ask you to erase it.

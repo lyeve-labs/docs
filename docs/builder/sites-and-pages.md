@@ -3,6 +3,12 @@ title: Create sites and pages
 description: "Make a site in LyEve Builder, add and translate its pages, share sections between pages, set the theme and stylesheet, and fill in site settings."
 sidebar:
   order: 3
+covers:
+  console: ["/admin"]
+  api: ["PUT /api/admin/content/history/settings"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 LyEve Builder keeps each site in your engine as a set of entries: the site, its pages, its

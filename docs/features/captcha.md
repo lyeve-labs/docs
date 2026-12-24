@@ -3,6 +3,12 @@ title: Captcha
 description: Ask for a Turnstile, hCaptcha or reCAPTCHA v3 challenge after repeated failed admin sign-ins. Check captcha tokens on your own forms in a flow.
 sidebar:
   order: 12
+covers:
+  console: ["/admin/settings/captcha", "/login"]
+  api: ["DELETE /api/admin/captcha/settings", "GET /api/admin/captcha/settings", "GET /api/admin/captcha/site-key", "POST /api/admin/auth/login", "POST /api/v1/auth/token", "PUT /api/admin/captcha/settings"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one captcha provider for the instance. A provider and keys of a tenant's own need a license with the `multitenant-customization` feature. See [pricing](https://lyeve.com/pricing/).

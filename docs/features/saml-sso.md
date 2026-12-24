@@ -3,6 +3,25 @@ title: SAML single sign-on
 description: Let your team sign in to LyEve Console through Okta, Azure AD, OneLogin or any SAML 2.0 provider. Rotate the signing certificate without downtime.
 sidebar:
   order: 61
+covers:
+  console: ["/admin", "/admin/settings/saml"]
+  api:
+    - "DELETE /api/admin/saml-providers/{id}"
+    - "GET /api/admin/auth/saml-providers"
+    - "GET /api/admin/auth/saml/{provider}"
+    - "GET /api/admin/auth/saml/{provider}/metadata"
+    - "GET /api/admin/saml-providers"
+    - "GET /api/admin/saml-templates"
+    - "GET /api/admin/saml-templates/{key}"
+    - "POST /api/admin/auth/saml/{provider}/acs"
+    - "POST /api/admin/saml-providers"
+    - "POST /api/admin/saml-providers/{id}/prepare-cert"
+    - "POST /api/admin/saml-providers/{id}/rollover-cert"
+    - "POST /api/admin/saml-templates/apply"
+    - "PUT /api/admin/saml-providers/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `saml` feature. See [pricing](https://lyeve.com/pricing/).

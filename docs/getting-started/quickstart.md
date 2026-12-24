@@ -3,6 +3,12 @@ title: Quickstart
 description: "Start LyEve on Docker, create the first administrator and get a token. Write and read your first entry in about ten minutes."
 sidebar:
   order: 4
+covers:
+  console: ["/admin/content/[schema]", "/admin/schema"]
+  api: ["GET /api/admin/setup", "GET /api/v1/content/{schema}", "POST /api/admin/auth/login", "POST /api/admin/schemas", "POST /api/admin/setup", "POST /api/v1/content/{schema}"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This is the shortest path from nothing to your first entry. You start a database and the

@@ -3,6 +3,12 @@ title: Message broker events
 description: "Publish every content create, update and delete to NATS, Kafka or RabbitMQ once. Any number of your services can then consume the changes."
 sidebar:
   order: 43
+covers:
+  console: ["/admin/settings/message-broker"]
+  api: ["GET /api/admin/messagebroker/status", "POST /api/v1/content/{schema}", "PUT /api/admin/config"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `messagebroker` feature. See [pricing](https://lyeve.com/pricing/).

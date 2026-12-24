@@ -3,6 +3,46 @@ title: Security controls
 description: "Check the audit chain, API keys, rate limits, the web application firewall and sign-in controls on a running install. See what the server never sends out."
 sidebar:
   order: 4
+covers:
+  console: ["/admin/settings/security"]
+  api:
+    - "DELETE /api/admin/api-keys/{id}"
+    - "DELETE /api/admin/waf/false-positives/{id}"
+    - "DELETE /api/admin/waf/violations"
+    - "GET /api/admin/api-keys"
+    - "GET /api/admin/api-keys/{id}/audit"
+    - "GET /api/admin/audit-log"
+    - "GET /api/admin/audit-log/verify"
+    - "GET /api/admin/waf/config"
+    - "GET /api/admin/waf/false-positives"
+    - "GET /api/admin/waf/rules"
+    - "GET /api/admin/waf/rules/{id}"
+    - "GET /api/admin/waf/stats"
+    - "GET /api/admin/waf/violations"
+    - "PATCH /api/admin/api-keys/{id}/limits"
+    - "PATCH /api/admin/api-keys/{id}/monthly-limit"
+    - "POST /api/admin/api-keys"
+    - "POST /api/admin/api-keys/{id}/revoke"
+    - "POST /api/admin/audit-log/export"
+    - "POST /api/admin/audit-log/export-all"
+    - "POST /api/admin/audit-log/prune"
+    - "POST /api/admin/audit-log/rehash"
+    - "POST /api/admin/auth/login"
+    - "POST /api/admin/license/renew"
+    - "POST /api/admin/mfa/admin-reset"
+    - "POST /api/admin/saml-providers/{id}/prepare-cert"
+    - "POST /api/admin/saml-providers/{id}/rollover-cert"
+    - "POST /api/admin/scim/providers/{id}/rotate"
+    - "POST /api/admin/setup"
+    - "POST /api/admin/waf/false-positives"
+    - "POST /api/admin/waf/rules"
+    - "POST /api/v1/auth/token"
+    - "PUT /api/admin/users/{id}/password"
+    - "PUT /api/admin/waf/config"
+    - "PUT /api/admin/waf/rules/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This page answers the security section of a vendor questionnaire. Each control

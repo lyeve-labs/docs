@@ -14,8 +14,8 @@ covers:
     - "GET /api/v1/content/{schema}/{id}"
     - "GET /api/admin/content/activity"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 In this lesson the travel guide learns Portuguese, and you read back who changed each entry.

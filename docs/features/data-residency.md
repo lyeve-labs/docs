@@ -3,6 +3,29 @@ title: Data residency
 description: "Define data regions, assign each tenant to one and refuse writes that reach the wrong region. Report where every tenant's data lives."
 sidebar:
   order: 22
+covers:
+  console: ["/admin/settings/residency"]
+  api:
+    - "DELETE /api/admin/regions/{id}"
+    - "DELETE /api/admin/tenants/{id}/replication/{rid}"
+    - "GET /api/admin/regions"
+    - "GET /api/admin/regions/{id}"
+    - "GET /api/admin/residency/report"
+    - "GET /api/admin/tenants/{id}/migrations"
+    - "GET /api/admin/tenants/{id}/migrations/{mid}"
+    - "GET /api/admin/tenants/{id}/region"
+    - "GET /api/admin/tenants/{id}/replication"
+    - "GET /api/v1/regions"
+    - "POST /api/admin/regions"
+    - "POST /api/admin/tenants/{id}/migrate"
+    - "POST /api/admin/tenants/{id}/region"
+    - "POST /api/admin/tenants/{id}/replication"
+    - "POST /api/v1/regions/nearest"
+    - "PUT /api/admin/regions/{id}"
+    - "PUT /api/admin/tenants/{id}/replication/{rid}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `data-residency` feature. See [pricing](https://lyeve.com/pricing/).

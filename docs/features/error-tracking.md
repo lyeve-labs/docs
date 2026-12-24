@@ -3,6 +3,30 @@ title: Error tracking
 description: Record errors from your services and flows, and group repeats into alerts you resolve, ignore or assign. Get told when errors spike.
 sidebar:
   order: 27
+covers:
+  console: ["/admin/observability/errors"]
+  api:
+    - "GET /api/admin/error-tracking/aggregate"
+    - "GET /api/admin/error-tracking/alert-settings"
+    - "GET /api/admin/error-tracking/alerts"
+    - "GET /api/admin/error-tracking/codes"
+    - "GET /api/admin/error-tracking/codes/{code}"
+    - "GET /api/admin/error-tracking/events"
+    - "GET /api/admin/error-tracking/fingerprints"
+    - "GET /api/admin/error-tracking/top"
+    - "GET /api/admin/error-tracking/trend"
+    - "POST /api/admin/error-tracking/alerts/{id}/acknowledge"
+    - "POST /api/admin/error-tracking/alerts/{id}/ignore"
+    - "POST /api/admin/error-tracking/alerts/{id}/reopen"
+    - "POST /api/admin/error-tracking/alerts/{id}/resolve"
+    - "POST /api/admin/error-tracking/codes"
+    - "POST /api/admin/error-tracking/events"
+    - "POST /api/admin/error-tracking/events/stack"
+    - "PUT /api/admin/error-tracking/alert-settings"
+    - "PUT /api/admin/error-tracking/alerts/{id}/assignee"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with spike alerts by email and 30 days of events to read. Slack, Discord, PagerDuty and webhook alerts, a tenant's own spike threshold and older events need a license with the `alerts-pro` feature. See [pricing](https://lyeve.com/pricing/).

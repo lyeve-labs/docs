@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/settings", "/admin/settings/configuration", "/admin/settings/config-sync", "/admin/settings/license", "/admin/settings/email", "/admin/settings/email/templates", "/admin/settings/email/triggers"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 **Settings** is the last group in the sidebar. Choose the word **Settings**

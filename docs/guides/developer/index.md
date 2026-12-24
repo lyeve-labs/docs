@@ -4,8 +4,10 @@ description: "Pick a credential, write and read an entry with curl or the TypeSc
 sidebar:
   order: 1
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
+covers:
+  api: ["GET /api/admin/openapi/public.json", "GET /api/v1/content/{schema}", "GET /api/v1/content/{schema}/{id}", "GET /api/v1/delivery/{schema}", "POST /api/admin/schemas", "POST /api/v1/auth/token", "POST /api/v1/content/{schema}", "POST /api/v1/graphql"]
 ---
 
 This guide is for developers who call LyEve from their own code: a website, a mobile app, a

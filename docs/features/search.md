@@ -3,6 +3,30 @@ title: Search
 description: "Add full-text and instant search to the admin and your public site, on your database or an external engine. Tune it with synonyms and ranking weights."
 sidebar:
   order: 64
+covers:
+  console: ["/admin/search", "/admin/search/settings", "/admin/search/synonyms"]
+  api:
+    - "DELETE /api/admin/search/ranking/{id}"
+    - "DELETE /api/admin/search/synonyms/{id}"
+    - "GET /api/admin/search"
+    - "GET /api/admin/search/analytics"
+    - "GET /api/admin/search/instant"
+    - "GET /api/admin/search/public-schemas"
+    - "GET /api/admin/search/ranking"
+    - "GET /api/admin/search/synonyms"
+    - "GET /api/v1/search/{schema}"
+    - "POST /api/admin/search"
+    - "POST /api/admin/search/analytics/click"
+    - "POST /api/admin/search/analytics/log"
+    - "POST /api/admin/search/reindex"
+    - "POST /api/admin/search/synonyms"
+    - "PUT /api/admin/search/public-schemas"
+    - "PUT /api/admin/search/public-schemas/{schema}/rule"
+    - "PUT /api/admin/search/ranking"
+    - "PUT /api/admin/search/synonyms/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `search` feature. See [pricing](https://lyeve.com/pricing/).

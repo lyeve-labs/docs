@@ -4,6 +4,12 @@ description: "See the CPU threads, memory limit, GC target and database pool the
 sidebar:
   order: 33
 capability_of: goroutine-engine
+covers:
+  console: ["/admin/observability/goroutines"]
+  api: ["GET /api/admin/runtime/recommendations", "GET /api/admin/runtime/settings", "PUT /api/admin/runtime/settings"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with every value in force and where it comes from, for a super admin. Saving a change, the presets and the recommendations need a license with the `goroutine-engine-pro` feature. See [pricing](https://lyeve.com/pricing/).

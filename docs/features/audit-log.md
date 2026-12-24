@@ -3,6 +3,29 @@ title: Audit log
 description: Record who did what in LyEve Console and the Admin API, and search and export the log. Set how long entries stay with retention policies and legal holds.
 sidebar:
   order: 6
+covers:
+  console: ["/admin/audit-log", "/admin/audit-log/retention"]
+  api:
+    - "DELETE /api/admin/legal-holds/{id}"
+    - "DELETE /api/admin/retention-policies/{id}"
+    - "GET /api/admin/audit-log"
+    - "GET /api/admin/audit-log/verify"
+    - "GET /api/admin/legal-holds"
+    - "GET /api/admin/legal-holds/settings"
+    - "GET /api/admin/retention-policies"
+    - "POST /api/admin/audit-log/export"
+    - "POST /api/admin/audit-log/export-all"
+    - "POST /api/admin/audit-log/prune"
+    - "POST /api/admin/audit-log/rehash"
+    - "POST /api/admin/legal-holds"
+    - "POST /api/admin/retention-policies"
+    - "POST /api/admin/retention/compliance-export"
+    - "POST /api/admin/retention/enforce"
+    - "PUT /api/admin/legal-holds/settings"
+    - "PUT /api/admin/retention-policies/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `audit` feature. Streaming the log to an outside sink also needs `audit-pro`, which a license with `audit` does not include. See [pricing](https://lyeve.com/pricing/).

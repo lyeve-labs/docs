@@ -3,6 +3,30 @@ title: Deploy with Docker Compose
 description: "Run the engine, LyEve Console, Postgres and a TLS proxy on one host with one Compose file."
 sidebar:
   order: 14
+covers:
+  api:
+    - "GET /api/admin/content/rich-text-repairs"
+    - "GET /api/admin/openapi.json"
+    - "POST /api/admin/auth/mfa-verify"
+    - "POST /api/admin/debug/gc-config"
+    - "POST /api/admin/gdpr/erase"
+    - "POST /api/admin/gdpr/export"
+    - "POST /api/admin/gdpr/subject-digests"
+    - "POST /api/admin/mcp"
+    - "POST /api/admin/migrate/apply"
+    - "POST /api/admin/schemas/migrate"
+    - "POST /api/admin/schemas/{name}/preview"
+    - "POST /api/admin/schemas/{name}/preview-ddl"
+    - "POST /api/admin/setup"
+    - "POST /api/admin/users"
+    - "POST /api/v1/auth/token"
+    - "POST /api/v1/mcp"
+    - "PUT /api/admin/mcp/settings"
+    - "PUT /api/admin/schemas/form-erasure"
+    - "PUT /api/admin/schemas/{name}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This page gives you the whole stack in two files. The stack has four parts:

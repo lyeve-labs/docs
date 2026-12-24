@@ -3,6 +3,22 @@ title: Data export
 description: "Export content to JSON, NDJSON, YAML, CSV, Markdown, Hugo or your own template. Download it or send it to S3, and run exports on a schedule."
 sidebar:
   order: 21
+covers:
+  console: ["/admin/data-export"]
+  api:
+    - "DELETE /api/admin/data-export/schedules/{id}"
+    - "GET /api/admin/data-export/jobs"
+    - "GET /api/admin/data-export/jobs/{id}"
+    - "GET /api/admin/data-export/jobs/{id}/download"
+    - "GET /api/admin/data-export/schedules"
+    - "GET /api/admin/data-export/schedules/{id}"
+    - "POST /api/admin/data-export/jobs/{id}/cancel"
+    - "POST /api/admin/data-export/schedules"
+    - "POST /api/admin/data-export/start"
+    - "PUT /api/admin/data-export/schedules/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `data-export` feature. See [pricing](https://lyeve.com/pricing/).

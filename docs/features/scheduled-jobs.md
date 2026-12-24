@@ -3,6 +3,21 @@ title: Scheduled jobs
 description: Call an HTTP endpoint of yours on a cron schedule, run a job by hand, and read the outcome of every run.
 sidebar:
   order: 19
+covers:
+  console: ["/admin/jobs"]
+  api:
+    - "DELETE /api/admin/cron/jobs/{id}"
+    - "GET /api/admin/cron/jobs"
+    - "GET /api/admin/cron/jobs/{id}"
+    - "GET /api/admin/cron/jobs/{id}/history"
+    - "POST /api/admin/cron/jobs"
+    - "POST /api/admin/cron/jobs/{id}/disable"
+    - "POST /api/admin/cron/jobs/{id}/enable"
+    - "POST /api/admin/cron/jobs/{id}/trigger"
+    - "PUT /api/admin/cron/jobs/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with email alerts for a failing job. Slack, Discord, PagerDuty and webhook alerts need a license with the `alerts-pro` feature. See [pricing](https://lyeve.com/pricing/).

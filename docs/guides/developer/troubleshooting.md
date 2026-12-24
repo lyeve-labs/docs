@@ -3,6 +3,12 @@ title: Troubleshoot failed requests
 description: "Find out why a request failed by matching the error you got to its cause and fix. Follow its request id into the engine's log."
 sidebar:
   order: 5
+covers:
+  console: ["/admin/logs"]
+  api: ["GET /api/admin/debug/goroutines", "GET /api/admin/debug/latency", "GET /api/admin/entitlements", "GET /api/admin/logs/search", "GET /api/admin/plugins/status", "GET /api/admin/pool/health", "POST /api/admin/auth/refresh", "POST /api/admin/setup"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Start with the table: find the status and message you got. If the message is too vague,

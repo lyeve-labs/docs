@@ -3,6 +3,21 @@ title: API analytics
 description: See request volume, error rates and latency for your API by endpoint, tenant, method and client. Spot the hours that stand out.
 sidebar:
   order: 4
+covers:
+  console: ["/admin/analytics"]
+  api:
+    - "GET /api/admin/apianalytics/config"
+    - "GET /api/admin/apianalytics/metrics/agents"
+    - "GET /api/admin/apianalytics/metrics/anomalies"
+    - "GET /api/admin/apianalytics/metrics/endpoints"
+    - "GET /api/admin/apianalytics/metrics/methods"
+    - "GET /api/admin/apianalytics/metrics/summary"
+    - "GET /api/admin/apianalytics/metrics/tenants"
+    - "GET /api/admin/apianalytics/metrics/trend"
+    - "PUT /api/admin/apianalytics/config"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `apianalytics` feature. See [pricing](https://lyeve.com/pricing/).

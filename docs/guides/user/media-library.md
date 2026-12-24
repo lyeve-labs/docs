@@ -3,6 +3,11 @@ title: Media library
 description: "Upload, organize, find and publish images and files in LyEve Console's media library, and use them in your content."
 sidebar:
   order: 4
+covers:
+  console: ["/admin/media"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, local disk and S3 storage alike, with up to 1,000 generated image variants per tenant. More variants need a license with the `media-pro` feature.

@@ -4,6 +4,22 @@ description: "Hold each tenant to a monthly request, storage and bandwidth limit
 sidebar:
   order: 75
 capability_of: usage
+covers:
+  console: ["/admin/tenants/usage"]
+  api:
+    - "DELETE /api/admin/quotas/{tenantID}"
+    - "DELETE /api/admin/tenants/{id}"
+    - "GET /api/admin/quota-requests"
+    - "GET /api/admin/quotas"
+    - "GET /api/admin/quotas/{tenantID}"
+    - "GET /api/v1/quotas/status"
+    - "POST /api/admin/quota-requests/{id}/review"
+    - "POST /api/admin/tenants"
+    - "POST /api/v1/quota-requests"
+    - "PUT /api/admin/quotas/{tenantID}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with usage metered, every quota enforced and increase requests filed. Setting a limit above 0, turning the hard limit or the block on, and approving an increase that does either need a license with the `usage-pro` feature. See [pricing](https://lyeve.com/pricing/).

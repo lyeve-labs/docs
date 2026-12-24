@@ -3,6 +3,12 @@ title: Harden your instance
 description: Set the secrets, signing, cookies, CORS, hosts, rate limits, API key and password settings a production instance needs. Check each one took effect.
 sidebar:
   order: 8
+covers:
+  console: ["/admin/settings/security"]
+  api: ["GET /api/admin/metrics"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. The web application firewall and trusted devices require a license with the `waf` and `device-fingerprint` features, and passkey enrollment needs `mfa-pro`. See [pricing](https://lyeve.com/pricing/).

@@ -3,6 +3,32 @@ title: SCIM provisioning
 description: Let Azure AD, Okta or another directory create, update and remove LyEve users and groups over SCIM 2.0. Access then follows your directory.
 sidebar:
   order: 63
+covers:
+  console: ["/admin/settings/scim"]
+  api:
+    - "DELETE /api/admin/scim/providers/{id}"
+    - "DELETE /api/v1/scim/v2/Groups/{id}"
+    - "DELETE /api/v1/scim/v2/Users/{id}"
+    - "GET /api/admin/scim/providers"
+    - "GET /api/admin/scim/providers/{id}"
+    - "GET /api/v1/scim/v2/Groups"
+    - "GET /api/v1/scim/v2/Groups/{id}"
+    - "GET /api/v1/scim/v2/ResourceTypes"
+    - "GET /api/v1/scim/v2/Schemas"
+    - "GET /api/v1/scim/v2/ServiceProviderConfig"
+    - "GET /api/v1/scim/v2/Users"
+    - "GET /api/v1/scim/v2/Users/{id}"
+    - "PATCH /api/v1/scim/v2/Groups/{id}"
+    - "PATCH /api/v1/scim/v2/Users/{id}"
+    - "POST /api/admin/scim/providers"
+    - "POST /api/admin/scim/providers/{id}/rotate"
+    - "POST /api/v1/scim/v2/Groups"
+    - "POST /api/v1/scim/v2/Users"
+    - "PUT /api/v1/scim/v2/Groups/{id}"
+    - "PUT /api/v1/scim/v2/Users/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `scim` feature. See [pricing](https://lyeve.com/pricing/).
@@ -488,6 +514,11 @@ and is capped at 200. Filters accept `eq`, `ne`, `co`, `sw`, `ew`, `gt`, `ge`,
 | `PATCH` | `/api/v1/scim/v2/Groups/{id}` | Add or remove members |
 | `DELETE` | `/api/v1/scim/v2/Groups/{id}` | Delete a group |
 
+A group read carries `members` unless the request leaves them out. An
+`attributes` list that does not name `members` leaves them out, and so does
+an `excludedAttributes` list that names it. When a request sends both lists,
+`attributes` decides.
+
 </details>
 
 ## Manage connections
@@ -523,6 +554,8 @@ before SCIM reads the request.
 | `404` | `user not found` | The user does not exist, or another connection created it. |
 | `409` | `user already exists` | Another user holds the same identity, the address belongs to an account that holds `admin` or `super_admin`, or another directory user already links that account. |
 | `409` | `the user's account is one the directory cannot manage` | The change would deactivate, reactivate or delete an account that holds `admin` or `super_admin`. |
+| `409` | `the user's account cannot be reactivated or deleted until its erasure is complete` | The user's LyEve account is being erased. Send the change again once the erasure finishes. |
+| `503` | `the user's account changed during the request` | A sign-in linked the user to a LyEve account while the request ran. Send the request again. |
 | `415` | `unsupported media type, expected application/json or multipart/form-data` | The body is not `application/json`, `multipart/form-data` or `application/scim+json`, such as `text/plain`. |
 
 <details>

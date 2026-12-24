@@ -3,6 +3,12 @@ title: Publish a builder site
 description: "Publish pages, sections, the theme and the stylesheet from LyEve Builder, see when the live site shows them, and rebuild a static site."
 sidebar:
   order: 4
+covers:
+  console: ["/admin"]
+  api: ["POST /api/admin/webhooks"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A publish in LyEve Builder copies drafts into their live entries, so the Content API serves
