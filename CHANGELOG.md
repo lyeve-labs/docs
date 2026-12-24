@@ -4,6 +4,16 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.29.2] - 2026-12-24
+
+### Changed
+
+- The still frame a clip shows before it plays is a WebP image of about 44 KB, where it was a PNG of about 350 KB, so a page loads about 300 KB less for each clip it shows. The frames measure 0.996 SSIM against the PNGs, about the same as the clips themselves.
+
+### Removed
+
+- Four screenshots that no page showed any more.
+
 ## [0.29.1] - 2026-12-24
 
 ### Changed
