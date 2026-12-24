@@ -112,6 +112,8 @@ it. Its address field reads **Console URL**.
 To take the address back, choose **Unpublish**. Anyone who loads it afterward gets
 `404 not found`.
 
+![harbor.png is moved to a folder and saved, then Publish makes it public and Copy URL copies its address.](./media/media-library-describe-publish.mp4)
+
 ## Crop and resize an image
 
 An image's **Preview** has two more parts, **Focal point** and **Transform URL**.
@@ -148,6 +150,8 @@ A media field on an entry stores the file's public path.
 4. Choose the file. The panel closes, and the field holds its public path, such as
    `/api/v1/media/79cc38d9-e1b9-4c11-897f-8a8586d42757/harbor.png`.
 5. Save the entry.
+
+![The library panel opens from a post's Cover field, harbor.png is found and picked, and the post is saved with its path.](./media/media-library-use-in-content.mp4)
 
 The panel lists published files only. If it says **No published files**, publish one first.
 You can also type the full address of a file hosted elsewhere into the field.

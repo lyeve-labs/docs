@@ -133,6 +133,8 @@ is shown once. Store it as `LYEVE_API_KEY` in the site's server environment.
 </div>
 </div>
 
+![A key named site-article-frontend gets read access to site_article alone, the scope line updates, and the key is shown once to copy.](./media/connect-a-frontend-key.mp4)
+
 Check the key before you write any site code:
 
 ```bash

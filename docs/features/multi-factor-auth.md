@@ -99,6 +99,8 @@ on your phone, such as 1Password, Authy or Google Authenticator.
    phone.
 6. Choose **Done**.
 
+![Two-factor authentication is turned on: the QR code, the code typed from the app, and the backup codes with Copy all codes.](../tutorial/media/find-your-way-mfa-on.mp4)
+
 To see that it worked, look at the page after **Done**. It reads **Enabled
 on this account.** and **Two-factor authentication is on**, with **Signing
 in to this account takes a code from the authenticator app.** below it. Your

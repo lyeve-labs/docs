@@ -149,6 +149,8 @@ The answer is the same plan with `"applied": true`.
 </div>
 </div>
 
+![A Strapi definition is checked, the plan shows case_study to be created and the hyphen renamed, and Import creates the content type.](./media/migrate-existing-content-strapi.mp4)
+
 **3. Check the entries against the new content type with a dry run.**
 
 <div class="paths">

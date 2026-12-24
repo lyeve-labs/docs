@@ -216,6 +216,8 @@ Trust a device:
 The page says **Trusted Work laptop**. The form gives way to **This device
 is already trusted, as Work laptop.**
 
+![Trusted devices with a license: this browser is named Work laptop and trusted, and it appears in the list.](../tutorial/media/find-your-way-devices-licensed.mp4)
+
 </div>
 <div data-path="api">
 

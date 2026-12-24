@@ -112,6 +112,8 @@ The page shows the result below the form. For the person above it reads
 **Erasure complete** and **Erased 2 rows for dana.privacy@example.com.** The
 next section names every result.
 
+![Typing the subject twice, the erase button turning available, and the result.](../tutorial/media/privacy-and-audit-erase.mp4)
+
 </div>
 <div data-path="api">
 

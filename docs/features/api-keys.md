@@ -303,6 +303,8 @@ a key with no role reads nothing. Sign in as a super admin first.
 7. In **API key created**, choose **Copy key**, and keep the key in `KEY`.
    It is shown once. Only a hash is kept, so a lost key cannot be recovered.
 
+![A key named website-build is created with the viewer role and read access, the scope line reads two scopes, and the key is shown once to copy.](./media/api-keys-website-build.mp4)
+
 </div>
 <div data-path="api">
 

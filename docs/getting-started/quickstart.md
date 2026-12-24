@@ -319,6 +319,8 @@ misspelled key, such as `type`, answers `400` with `invalid JSON`.
 </div>
 </div>
 
+![A Post content type is built with a required title and a rich text body, and Save shows the Saved badge.](./media/quickstart-define-post.mp4)
+
 The content type is ready to use as soon as it is saved.
 [The data model](../concepts/data-model.md) lists every field type.
 
@@ -373,6 +375,8 @@ The `id` is the entry's generated id, which you use to read or change it later. 
 
 </div>
 </div>
+
+![Content opens Post, a new entry titled Hello, LyEve is written, and after Create it shows in the list.](./media/quickstart-create-entry.mp4)
 
 ## 6. Read it back
 

@@ -244,6 +244,8 @@ PostgreSQL here.
 
 The toolbar reads **Saved**, and the top bar shows **1 pending migration**.
 
+![A boolean field is added to Note and color is removed, the preview marks the drop as queued, and the confirmed save leaves one pending migration.](./media/schema-changes-remove-field.mp4)
+
 </div>
 <div data-path="api">
 
@@ -322,6 +324,8 @@ queued statements, and `limit` is the most entries the answer lists.
 2. Choose **Apply** in the dialog.
 
 The drop of `color` now reads **Applied**, and the top bar reads **Database synced**.
+
+![The History tab of Note shows one queued change, and Apply runs the drop of color so the database reads synced.](./media/schema-changes-apply.mp4)
 
 </div>
 <div data-path="api">

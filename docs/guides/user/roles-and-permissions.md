@@ -157,6 +157,8 @@ An email address that already has an account answers `409` with the code
 </div>
 </div>
 
+![Opening New user, entering the email and password, ticking Editor and creating the account.](../../tutorial/media/users-and-roles-new-user.mp4)
+
 The password must meet the policy. By default it has at least 12 characters,
 an upper-case letter, a lower-case letter and a digit, and it is not a common
 password. A password that is too short answers `422` with
@@ -225,6 +227,8 @@ with `"error":"At least one role is required."` and the code
 
 </div>
 </div>
+
+![The roles drawer for nora.lind@example.com opens, Viewer is replaced by Editor, and the row shows the new role.](./media/roles-and-permissions-edit-roles.mp4)
 
 Giving `admin` or `super_admin` takes an admin seat, so the cap on a free
 install applies here as it does to a new account.

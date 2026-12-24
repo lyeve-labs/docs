@@ -267,12 +267,15 @@ A field you leave out keeps its value.
 
 1. Open **Content** and pick **story**.
 2. Choose the entry's title to open it.
-3. Change **Title** to `Hello again` and choose **Save**.
-4. Choose **History**. The button shows the number of versions, such as **History (2)**.
+3. Change **Title** to `Hello again` and choose **Save**. The list of story entries opens.
+4. Choose `Hello again` to open the entry again, then choose **History**. The button shows the
+   number of versions, such as **History (2)**.
 
 The **Revision history** panel opens beside the entry and lists the new version first.
 Each row shows when it was saved and the fields it holds. Saving the same title again adds
 no version.
+
+![History is kept for Story for 90 days and 20 versions, an entry's title is changed and saved, and its History panel lists the new version.](./media/content-history-keep-story.mp4)
 
 </div>
 <div data-path="api">
@@ -637,6 +640,8 @@ Narrow the log to the changes of one entry, or of one person, to answer who chan
    adds **Changes by** with the start of their id. Both narrowings now apply.
 4. Choose **Version** on a row, such as **Version 3**, to open the entry it changed.
 5. Choose **Clear filters** to see every change again.
+
+![Content activity is narrowed to one entry, then to one person.](./media/content-history-follow.mp4)
 
 ![Content activity narrowed to the Leave policy entry: four rows from Created to Published, each with a Version link.](images/features-content-history-activity.png)
 

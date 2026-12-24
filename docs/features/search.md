@@ -165,6 +165,8 @@ the base term, also match other words.
 5. Choose **Create**. The group shows in the list as `hi`, an arrow, then `hello`.
 6. Open the **Search** tab and search for `hi`. The `Hello` entry is found.
 
+![A synonym group makes hi also match hello, and a search for hi then finds the Hello entry.](./media/search-synonym-hi.mp4)
+
 </div>
 <div data-path="api">
 

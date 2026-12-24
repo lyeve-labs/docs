@@ -301,6 +301,8 @@ flow now appears under **Flows** in the console, drawn on the canvas.
 </div>
 </div>
 
+![A flow definition is imported as a draft, and a test run for open orders succeeds on every step and returns the order with its customer and shipment.](./media/build-a-custom-api-with-flows-import-test.mp4)
+
 ## 5. Test it
 
 A test run executes the draft with a trigger payload you supply. The payload

@@ -284,6 +284,8 @@ The answer is `200` with the stored page. A block the engine refuses answers
 </div>
 </div>
 
+![A callout is added to the Weekend rota page and saved, and the page opens with the callout under its other blocks.](./media/customization-edit-page.mp4)
+
 To create a page and show it above the dashboard, see [Add a page and open
 it above the dashboard](../features/tenants.md#add-a-page-and-open-it-above-the-dashboard).
 

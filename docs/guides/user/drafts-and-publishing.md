@@ -71,6 +71,8 @@ every draft.
 The badge changes to `published`, and the button changes to **Unpublish**. LyEve records the
 time as the entry's publish time, which the API returns as `published_at`.
 
+![The Post list is narrowed to drafts, the draft style guide is opened, and Publish changes its badge to published.](./media/drafts-and-publishing-publish.mp4)
+
 ## Take an entry back to draft
 
 1. Open a published entry.

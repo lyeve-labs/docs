@@ -4,6 +4,17 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.29.0] - 2026-12-24
+
+### Added
+
+- Fifty-two pages outside the tutorial show a short clip of the task they walk through, from defining a first content type to recovering a failed webhook delivery and starting a builder site. Fifteen more places show the tutorial clip of the same task.
+
+### Fixed
+
+- Content history: saving an entry returns to the list of entries, and the steps now open the entry again before choosing History.
+- Media and image transforms: an upload is marked Uploaded in the upload list, as the steps now say.
+
 ## [0.28.1] - 2026-12-24
 
 ### Changed
