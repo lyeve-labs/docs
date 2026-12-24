@@ -78,7 +78,7 @@ Such a reviewer approves through the API. See
 
 **Reviews** > **Definitions**. An admin or a super admin can open it.
 
-![The New definition drawer over the Definitions tab. Name reads Reference desk check and Content type is news_brief. Stage 1, Fact check, is for editor with SLA, hours at 24. Stage 2, Desk sign-off, is for copy-desk with SLA, hours at 0, so its Escalate to is off. New stage, Cancel and Create sit below.](images/console-reviews-and-releases-definition.png)
+![The New definition drawer over the Definitions tab. Name reads Reference desk check and Content type is news_brief. Stage 1, Fact check, is for editor with SLA, hours at 24. Stage 2, Desk sign-off, is for copy-desk with SLA, hours at 0, so its Escalate to is off. Each stage has a drag handle beside its title and a trash icon at its right. Add stage, Cancel and Create sit below.](images/console-reviews-and-releases-definition.png)
 
 A definition names a content type and the stages its entries pass, in order.
 The table lists each one:
