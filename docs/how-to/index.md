@@ -3,6 +3,11 @@ title: How-to guides
 description: "Pick a step-by-step recipe for webhooks, admin tokens, flows, content migration, backups and hardening. Each says what you end up with."
 sidebar:
   order: 1
+covers:
+  api: ["GET /.well-known/jwks.json", "GET /api/admin/schemas"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Each recipe starts from one goal and walks you to a working result. It follows one reasonable

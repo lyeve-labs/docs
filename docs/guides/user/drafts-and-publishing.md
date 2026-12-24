@@ -3,6 +3,11 @@ title: Drafts, publishing and revisions
 description: "Publish and unpublish entries in LyEve Console, look back through an entry's revisions, and restore an earlier version."
 sidebar:
   order: 3
+covers:
+  console: ["/admin/content/[schema]"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A **content type** is a kind of content, such as a post or a product, and an **entry** is one

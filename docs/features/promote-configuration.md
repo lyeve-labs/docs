@@ -4,6 +4,12 @@ description: "Move content types, flows, permission rules, webhooks and settings
 sidebar:
   order: 66
 capability_of: schema
+covers:
+  console: ["/admin/settings/config-sync"]
+  api: ["DELETE /api/admin/webhooks/{id}", "GET /api/admin/webhooks", "POST /api/admin/auth/login", "POST /api/admin/config-sync/apply", "POST /api/admin/config-sync/diff", "POST /api/admin/config-sync/export", "POST /api/admin/webhooks"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `config-sync` feature. See [pricing](https://lyeve.com/pricing/).

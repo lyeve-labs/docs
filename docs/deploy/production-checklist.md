@@ -3,6 +3,11 @@ title: Production checklist
 description: "Tick off the secrets, proxies, database, backups and monitoring of a LyEve deployment before it takes real traffic."
 sidebar:
   order: 13
+covers:
+  api: ["GET /api/admin/metrics", "GET /api/admin/plugins/status"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Work through this list before real users or real data reach a deployment. Each line names one

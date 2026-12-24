@@ -3,6 +3,12 @@ title: Access rules
 description: Decide which role may create, read, update or delete each content type, flow and review. Hide fields a role should not read.
 sidebar:
   order: 77
+covers:
+  console: ["/admin/settings/permissions"]
+  api: ["DELETE /api/admin/permissions/{id}", "GET /api/admin/permissions", "GET /api/admin/permissions/limits", "POST /api/admin/permissions"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with rules for up to three roles. More roles need a license with the `rbac-pro` feature. See [pricing](https://lyeve.com/pricing/).

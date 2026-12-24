@@ -3,6 +3,11 @@ title: Magic link sign-in
 description: Let people sign in to LyEve Console with a single-use link sent to their email. Allow sign-up on first use and add a two-factor step.
 sidebar:
   order: 41
+covers:
+  console: ["/auth/magic-link/verify", "/login/magic-link"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

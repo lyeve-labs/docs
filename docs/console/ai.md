@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/ai/providers", "/admin/ai/providers/[id]", "/admin/ai/prompts", "/admin/ai/prompts/[use_case]", "/admin/ai/prices", "/admin/ai/settings", "/admin/ai/transcripts", "/admin/ai/transcripts/[id]"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. A free tenant connects one AI provider and keeps transcripts for 30 days. A license with the `ai-pro` feature lifts both limits. See [pricing](https://lyeve.com/pricing/).

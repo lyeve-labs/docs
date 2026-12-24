@@ -4,6 +4,12 @@ description: "Cap how many requests an API key may make in an hour, a day and a 
 sidebar:
   order: 5
 capability_of: apikey
+covers:
+  console: ["/admin/api-keys"]
+  api: ["GET /api/admin/usage/api-key/{id}", "GET /api/v1/content/{schema}", "PATCH /api/admin/api-keys/{id}/limits", "PATCH /api/admin/api-keys/{id}/monthly-limit", "POST /api/admin/api-keys"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `apikey-pro` feature. See [pricing](https://lyeve.com/pricing/).
@@ -90,9 +96,13 @@ Create a key that may make three requests an hour:
    ticked. The key can then read every content type its role may read.
 5. Under **Request limits**, enter `3` in **Per hour** and `1000` in
    **Per month**.
-6. Choose **Create**. The **API key created** dialog shows the key, which
+6. Enter your own sign-in password in **Your password**, which confirms it
+   is you. If your account has two-factor authentication, the field reads
+   **Authentication code** and takes the current code from your
+   authenticator app. **Create** stays off while the field is empty.
+7. Choose **Create**. The **API key created** dialog shows the key, which
    starts with `ly_`.
-7. Choose **Copy key** and keep the key in a shell variable named `KEY`. The
+8. Choose **Copy key** and keep the key in a shell variable named `KEY`. The
    console shows it only once.
 
 </div>

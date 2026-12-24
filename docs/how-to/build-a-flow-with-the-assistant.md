@@ -3,6 +3,11 @@ title: Build a flow with the assistant
 description: "Describe a flow in plain words in the console's assistant, then read the validated draft and put it on the canvas. Refine it and ask about any node."
 sidebar:
   order: 11
+covers:
+  api: ["GET /api/admin/ai/transcripts", "GET /api/admin/flows/catalog/llm", "POST /api/admin/ai/assist/flow", "POST /api/admin/ai/assist/flow/explain", "POST /api/admin/flows"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

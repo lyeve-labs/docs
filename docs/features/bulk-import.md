@@ -3,6 +3,26 @@ title: Bulk import
 description: Import CSV, XLSX, JSON, NDJSON or YAML into a content type from an upload or a URL. Check it with a dry run and roll back what an import created.
 sidebar:
   order: 10
+covers:
+  console: ["/admin/imports"]
+  api:
+    - "DELETE /api/admin/imports/templates/{templateID}"
+    - "GET /api/admin/imports"
+    - "GET /api/admin/imports/templates"
+    - "GET /api/admin/imports/templates/{templateID}"
+    - "GET /api/admin/imports/{id}"
+    - "GET /api/admin/imports/{id}/rejected"
+    - "GET /api/admin/imports/{id}/rows"
+    - "POST /api/admin/imports"
+    - "POST /api/admin/imports/preview"
+    - "POST /api/admin/imports/templates"
+    - "POST /api/admin/imports/validate"
+    - "POST /api/admin/imports/{id}/cancel"
+    - "POST /api/admin/imports/{id}/rollback"
+    - "PUT /api/admin/imports/templates/{templateID}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, every format included. Saved mapping templates and the date, split and lookup transforms need a license with the `content-pro` feature. See [pricing](https://lyeve.com/pricing/).

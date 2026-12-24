@@ -4,6 +4,12 @@ description: "Stream the audit log as it is written to Splunk, Datadog or any HT
 sidebar:
   order: 7
 capability_of: audit
+covers:
+  console: ["/admin/audit-log/sinks"]
+  api: ["DELETE /api/admin/audit-log/sinks/{id}", "GET /api/admin/audit-log/sinks", "POST /api/admin/audit-log/sinks", "POST /api/admin/audit-log/sinks/{id}/test", "PUT /api/admin/audit-log/sinks/{id}"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with both the `audit` and `audit-pro` features. A license with `audit` alone does not include streaming. See [pricing](https://lyeve.com/pricing/).

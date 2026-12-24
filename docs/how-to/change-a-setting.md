@@ -3,6 +3,12 @@ title: Change a setting
 description: "Change an engine or LyEve Console setting where your deployment keeps it, and apply it with the right restart. Confirm the value the engine is using."
 sidebar:
   order: 3
+covers:
+  console: ["/admin/settings/configuration", "/admin/settings/license"]
+  api: ["GET /api/admin/config", "POST /api/admin/license/renew", "PUT /api/admin/config"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

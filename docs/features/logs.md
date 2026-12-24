@@ -3,6 +3,39 @@ title: Logs
 description: Search and tail your instance's logs, and change a tenant's log level while it runs. Ship records to Loki or Elasticsearch and set retention.
 sidebar:
   order: 40
+covers:
+  console: ["/admin/logs", "/admin/logs/alerts", "/admin/observability/log-tail"]
+  api:
+    - "DELETE /api/admin/logging/alerts/{id}"
+    - "GET /api/admin/logging/alerts"
+    - "GET /api/admin/logging/alerts/{id}"
+    - "GET /api/admin/logging/config"
+    - "GET /api/admin/logging/dashboard/queries"
+    - "GET /api/admin/logging/levels"
+    - "GET /api/admin/logging/retention"
+    - "GET /api/admin/logging/sinks"
+    - "GET /api/admin/logging/volume"
+    - "GET /api/admin/logs/export"
+    - "GET /api/admin/logs/search"
+    - "GET /api/admin/logs/stats"
+    - "GET /api/admin/logs/stream"
+    - "GET /api/admin/logs/tail"
+    - "GET /api/admin/logs/tail/export"
+    - "GET /api/admin/logs/tail/status"
+    - "POST /api/admin/logging/alerts"
+    - "POST /api/admin/logs/tail/pause"
+    - "POST /api/admin/logs/tail/resume"
+    - "PUT /api/admin/logging/alerts"
+    - "PUT /api/admin/logging/alerts/{id}"
+    - "PUT /api/admin/logging/config"
+    - "PUT /api/admin/logging/levels"
+    - "PUT /api/admin/logging/levels/plugin/{plugin}"
+    - "PUT /api/admin/logging/levels/tenant/{tenant}"
+    - "PUT /api/admin/logging/retention"
+    - "PUT /api/admin/logging/sinks"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, including retention policies and volume alerts by email. Slack, Discord, PagerDuty and webhook channels on a volume alert need a license with the `alerts-pro` feature. See [pricing](https://lyeve.com/pricing/).

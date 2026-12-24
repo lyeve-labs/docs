@@ -3,6 +3,12 @@ title: Sign-in options
 description: "Compare every way people sign in to LyEve Console: passwords, magic links, OAuth, SAML, SCIM, MFA and trusted devices. Pick the one that fits."
 sidebar:
   order: 7
+covers:
+  console: ["/admin/settings/sign-in"]
+  api: ["GET /api/admin/auth/provider-window", "POST /api/admin/auth/login", "PUT /api/admin/auth/provider-window"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `saml`, `scim` or `device-fingerprint` feature for those options. Passwords, magic links, OAuth sign-in, MFA and captcha are free, and OAuth sign-in and MFA have paid parts named in the tables. See [pricing](https://lyeve.com/pricing/).

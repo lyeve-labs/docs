@@ -4,6 +4,24 @@ description: "Get an email, chat message, PagerDuty incident or signed webhook c
 sidebar:
   order: 20
 capability_of: cron
+covers:
+  console: ["/admin/observability/errors/alerts"]
+  api:
+    - "DELETE /api/admin/cron/jobs/{id}"
+    - "DELETE /api/admin/logging/alerts/{id}"
+    - "GET /api/admin/cron/jobs/{id}"
+    - "GET /api/admin/error-tracking/alert-settings"
+    - "GET /api/admin/logging/alerts"
+    - "GET /api/admin/synthetic-monitoring/probes"
+    - "POST /api/admin/cron/jobs"
+    - "POST /api/admin/cron/jobs/{id}/trigger"
+    - "POST /api/admin/logging/alerts"
+    - "PUT /api/admin/error-tracking/alert-settings"
+    - "PUT /api/admin/logging/alerts"
+    - "PUT /api/admin/synthetic-monitoring/probes/{id}/alert-channels"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with alerts by email. Slack, Discord, PagerDuty and signed webhook channels, a tenant's own error spike threshold and error events older than 30 days need a license with the `alerts-pro` feature. See [pricing](https://lyeve.com/pricing/).

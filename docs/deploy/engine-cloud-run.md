@@ -3,6 +3,11 @@ title: Engine on Google Cloud Run
 description: "Deploy the engine image to Google Cloud Run, publish one of its two APIs, and keep its secrets in Secret Manager."
 sidebar:
   order: 8
+covers:
+  api: ["GET /.well-known/jwks.json"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Cloud Run runs the engine image as a request-driven service that can scale to zero. Its free

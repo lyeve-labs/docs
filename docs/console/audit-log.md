@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/audit-log", "/admin/audit-log/retention", "/admin/audit-log/sinks"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `audit` feature. Creating or changing a streaming destination also needs `audit-pro`, which a license with `audit` does not include. See [pricing](https://lyeve.com/pricing/).

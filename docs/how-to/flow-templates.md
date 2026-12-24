@@ -3,6 +3,24 @@ title: Start from a flow template
 description: "Pick a starter flow, see what it needs, create it as a draft, test it and publish it."
 sidebar:
   order: 13
+covers:
+  console: ["/admin/flows"]
+  api:
+    - "DELETE /api/admin/flows/templates/{id}"
+    - "GET /api/admin/flows/templates"
+    - "GET /api/admin/flows/{id}/export"
+    - "GET /api/v1/flows/p/{flow_id}"
+    - "POST /api/admin/auth/login"
+    - "POST /api/admin/flows"
+    - "POST /api/admin/flows/datasources"
+    - "POST /api/admin/flows/datasources/{id}/test"
+    - "POST /api/admin/flows/templates"
+    - "POST /api/admin/flows/{id}/publish"
+    - "POST /api/admin/flows/{id}/test"
+    - "PUT /api/admin/flows/variables"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. Templates that call outside the instance require a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).

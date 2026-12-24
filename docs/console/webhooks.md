@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/webhooks", "/admin/webhooks/incoming"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, up to 25 outbound webhooks per tenant. Delivery options, retrying a delivery, replaying or dismissing a dead letter, and creating or changing incoming webhooks need a license with the `webhook-pro` feature. See [pricing](https://lyeve.com/pricing/).

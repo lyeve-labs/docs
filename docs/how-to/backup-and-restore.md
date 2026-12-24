@@ -3,6 +3,40 @@ title: Back up and restore tenants
 description: "Export, validate, import, restore and clone one tenant, and run backup jobs that write encrypted archives to S3."
 sidebar:
   order: 7
+covers:
+  api:
+    - "DELETE /api/admin/tenant-backup/archives/{id}"
+    - "DELETE /api/admin/tenant-backup/jobs/{id}"
+    - "DELETE /api/admin/tenant-backup/restore-tests/schedules/{id}"
+    - "GET /api/admin/tenant-backup/archives"
+    - "GET /api/admin/tenant-backup/archives/{id}/download"
+    - "GET /api/admin/tenant-backup/jobs"
+    - "GET /api/admin/tenant-backup/jobs/{id}"
+    - "GET /api/admin/tenant-backup/progress"
+    - "GET /api/admin/tenant-backup/replication/status"
+    - "GET /api/admin/tenant-backup/restore-tests/results"
+    - "GET /api/admin/tenant-backup/restore-tests/schedules"
+    - "GET /api/admin/tenant-backup/restore-tests/schedules/{id}"
+    - "GET /api/admin/tenant-backup/runs"
+    - "GET /api/admin/tenant-backup/tables"
+    - "GET /api/admin/tenants"
+    - "POST /api/admin/tenant-backup/export"
+    - "POST /api/admin/tenant-backup/import"
+    - "POST /api/admin/tenant-backup/jobs"
+    - "POST /api/admin/tenant-backup/jobs/{id}/trigger"
+    - "POST /api/admin/tenant-backup/restore"
+    - "POST /api/admin/tenant-backup/restore-tests/schedules"
+    - "POST /api/admin/tenant-backup/restore-tests/schedules/{id}/trigger"
+    - "POST /api/admin/tenant-backup/retention/cleanup"
+    - "POST /api/admin/tenant-backup/validate"
+    - "POST /api/admin/tenant-backup/verify"
+    - "POST /api/admin/tenant-clone/clone"
+    - "POST /api/admin/tenant-clone/validate"
+    - "PUT /api/admin/tenant-backup/jobs/{id}"
+    - "PUT /api/admin/tenant-backup/restore-tests/schedules/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `tenant-backup` feature. See [pricing](https://lyeve.com/pricing/).

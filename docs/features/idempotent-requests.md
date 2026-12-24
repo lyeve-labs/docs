@@ -3,6 +3,12 @@ title: Idempotent requests
 description: Send an Idempotency-Key header so a retried write runs once and the retry gets the original response. Inspect or clear stored keys.
 sidebar:
   order: 34
+covers:
+  console: ["/admin/observability/idempotency"]
+  api: ["DELETE /api/admin/idempotency/{key}", "GET /api/admin/idempotency", "GET /api/admin/idempotency/stats", "GET /api/admin/idempotency/{key}", "POST /api/v1/content/{schema}"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, including keys shared across instances through Redis.

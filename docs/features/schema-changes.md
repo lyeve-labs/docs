@@ -3,6 +3,35 @@ title: Schema changes
 description: "Change a live content type safely: preview the database statements and rename without losing data. Apply field removals when you are ready."
 sidebar:
   order: 65
+covers:
+  api:
+    - "DELETE /api/admin/schemas/{name}"
+    - "DELETE /api/admin/schemas/{name}/rename"
+    - "GET /api/admin/content/rich-text-repairs"
+    - "GET /api/admin/localization/rich-text-repairs"
+    - "GET /api/admin/migrate"
+    - "GET /api/admin/schemas"
+    - "GET /api/admin/schemas/batch-stats"
+    - "GET /api/admin/schemas/canvas-layout"
+    - "GET /api/admin/schemas/json-schema"
+    - "GET /api/admin/schemas/{name}"
+    - "GET /api/admin/schemas/{name}/history"
+    - "GET /api/admin/schemas/{name}/stats"
+    - "GET /api/v1/schemas"
+    - "POST /api/admin/config-sync/export"
+    - "POST /api/admin/migrate/apply"
+    - "POST /api/admin/schemas"
+    - "POST /api/admin/schemas/migrate"
+    - "POST /api/admin/schemas/{name}/apply-pending"
+    - "POST /api/admin/schemas/{name}/preview"
+    - "POST /api/admin/schemas/{name}/preview-ddl"
+    - "PUT /api/admin/schemas/canvas-layout"
+    - "PUT /api/admin/schemas/{name}"
+    - "PUT /api/admin/schemas/{name}/fields/{field}/rename"
+    - "PUT /api/admin/schemas/{name}/rename"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. The schema canvas and saving presets of your own need a license with the `schema-pro` feature, and moving configuration between instances needs `config-sync`. See [pricing](https://lyeve.com/pricing/).

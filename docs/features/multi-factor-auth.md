@@ -3,6 +3,40 @@ title: Multi-factor authentication
 description: Protect admin sign-in with an authenticator app, backup codes and passkeys, and let people sign in with a passkey alone.
 sidebar:
   order: 44
+covers:
+  console: ["/admin", "/login"]
+  api:
+    - "DELETE /api/admin/mfa/webauthn/credentials/{id}"
+    - "GET /api/admin/auth/webauthn/conditional"
+    - "GET /api/admin/auth/webauthn/cross-device/{sessionID}/qr"
+    - "GET /api/admin/auth/webauthn/cross-device/{sessionID}/status"
+    - "GET /api/admin/mfa/status"
+    - "GET /api/admin/mfa/webauthn/credentials"
+    - "GET /api/admin/users"
+    - "POST /api/admin/auth/login"
+    - "POST /api/admin/auth/mfa-verify"
+    - "POST /api/admin/auth/webauthn/cross-device/complete"
+    - "POST /api/admin/auth/webauthn/cross-device/start"
+    - "POST /api/admin/auth/webauthn/login/begin"
+    - "POST /api/admin/auth/webauthn/login/complete"
+    - "POST /api/admin/auth/webauthn/recovery/begin"
+    - "POST /api/admin/auth/webauthn/recovery/complete"
+    - "POST /api/admin/mfa/admin-reset"
+    - "POST /api/admin/mfa/backup-codes/regenerate"
+    - "POST /api/admin/mfa/proof/begin"
+    - "POST /api/admin/mfa/totp/disable"
+    - "POST /api/admin/mfa/totp/setup"
+    - "POST /api/admin/mfa/totp/verify"
+    - "POST /api/admin/mfa/webauthn/auth/begin"
+    - "POST /api/admin/mfa/webauthn/auth/complete"
+    - "POST /api/admin/mfa/webauthn/register/begin"
+    - "POST /api/admin/mfa/webauthn/register/complete"
+    - "POST /api/v1/auth/token"
+    - "PUT /api/admin/mfa/webauthn/credentials/{id}/backup"
+    - "PUT /api/admin/mfa/webauthn/credentials/{id}/name"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with authenticator apps, backup codes and signing in with a passkey already enrolled. Enrolling a passkey and marking one as the backup key need a license with the `mfa-pro` feature. See [pricing](https://lyeve.com/pricing/).

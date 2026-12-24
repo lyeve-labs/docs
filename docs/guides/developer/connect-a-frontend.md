@@ -4,8 +4,10 @@ description: "Read entries into an Astro, Next.js or SvelteKit site, keep the AP
 sidebar:
   order: 2
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
+covers:
+  api: ["GET /api/v1/content/{schema}", "POST /api/admin/api-keys", "POST /api/admin/permissions", "POST /api/admin/webhooks"]
 ---
 
 > **Included free** on every install.
@@ -104,8 +106,11 @@ The answer is `200` with the rule.
 3. Under **Access**, in **Content**, choose **Chosen content types**.
 4. In the `site_article` row, tick **Read**. The line at the bottom of
    **Access** reads **1 scope: content.site_article:read**.
-5. Choose **Create**. The **API key created** dialog shows the key.
-6. Choose **Copy key**, the button at the right of the key. Store the key as
+5. Enter your own sign-in password in **Your password**. With two-factor
+   authentication, the field reads **Authentication code** and takes the
+   current code from your authenticator app.
+6. Choose **Create**. The **API key created** dialog shows the key.
+7. Choose **Copy key**, the button at the right of the key. Store the key as
    `LYEVE_API_KEY` in the site's server environment. It is not shown again.
 
 </div>

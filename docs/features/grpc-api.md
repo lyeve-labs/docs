@@ -3,6 +3,12 @@ title: gRPC API
 description: "Read and write content types and content over gRPC from typed clients on your network, or over the matching JSON routes. Run flows a gRPC call starts."
 sidebar:
   order: 32
+covers:
+  console: ["/admin/api-labs/grpc", "/admin/settings/grpc"]
+  api: ["GET /api/admin/grpc/status", "GET /healthz", "POST /api/admin/grpc/invoke"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `grpc` feature. See [pricing](https://lyeve.com/pricing/).

@@ -3,6 +3,21 @@ title: GraphQL API
 description: "Query and change your content over a GraphQL schema built from your content types. Subscribe to changes and lock clients to approved queries."
 sidebar:
   order: 31
+covers:
+  console: ["/admin/api-labs/graphql", "/admin/settings/graphql", "/admin/settings/graphql/persisted"]
+  api:
+    - "DELETE /api/admin/graphql/persisted-queries/*"
+    - "GET /api/admin/graphql/persisted-queries"
+    - "GET /api/admin/graphql/persisted-queries/*"
+    - "GET /api/v1/graphql"
+    - "GET /api/v1/graphql/ws"
+    - "PATCH /api/admin/graphql/persisted-queries/*"
+    - "POST /api/admin/graphql/persisted-queries"
+    - "POST /api/admin/graphql/persisted-queries/*"
+    - "POST /api/v1/graphql"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `graphql` feature. See [pricing](https://lyeve.com/pricing/).

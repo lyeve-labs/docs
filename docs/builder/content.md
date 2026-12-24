@@ -3,6 +3,12 @@ title: Show content entries
 description: "List a content type's entries on a builder page and give each entry a page of its own. Draw a block's text, links and images from the entry."
 sidebar:
   order: 6
+covers:
+  console: ["/admin/settings/connected-editors/builder"]
+  api: ["GET /api/admin/schemas/{name}", "PUT /api/admin/builder/settings", "PUT /api/admin/schemas/{name}"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 LyEve Builder pages can show the entries of your content types. A page can list entries, and an

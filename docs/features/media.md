@@ -3,6 +3,31 @@ title: Media
 description: Upload files to the media library and get image thumbnails and metadata. Search the library, import from a URL and publish files at a public link.
 sidebar:
   order: 42
+covers:
+  console: ["/admin/media"]
+  api:
+    - "DELETE /api/admin/media/{id}"
+    - "GET /api/admin/media"
+    - "GET /api/admin/media/usage"
+    - "GET /api/admin/media/{id}"
+    - "GET /api/admin/media/{id}/download"
+    - "GET /api/admin/media/{id}/thumbnails"
+    - "GET /api/admin/media/{id}/transform"
+    - "GET /api/v1/media/{id}/transform"
+    - "GET /api/v1/media/{id}/{name}"
+    - "HEAD /api/admin/media/{id}/download"
+    - "HEAD /api/v1/media/{id}/transform"
+    - "HEAD /api/v1/media/{id}/{name}"
+    - "PATCH /api/admin/media/{id}"
+    - "POST /api/admin/media"
+    - "POST /api/admin/media/import"
+    - "POST /api/admin/media/search"
+    - "POST /api/admin/media/transform-key/rotate"
+    - "POST /api/admin/media/{id}/reprocess"
+    - "POST /api/admin/media/{id}/transform-url"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with up to 1,000 generated image variants per tenant. More variants need a license with the `media-pro` feature. See [pricing](https://lyeve.com/pricing/).

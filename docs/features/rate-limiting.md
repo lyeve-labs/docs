@@ -3,6 +3,37 @@ title: Rate limiting
 description: Cap how fast clients can call your instance, block or allow addresses and give each tenant its own limit. See which requests were refused.
 sidebar:
   order: 57
+covers:
+  console: ["/admin/settings/rate-limits", "/admin/settings/rate-limits/live", "/admin/settings/rate-limits/tenant"]
+  api:
+    - "DELETE /api/admin/rate-limits/ip-rules/{id}"
+    - "DELETE /api/admin/rate-limits/tenant-global"
+    - "DELETE /api/admin/rate-limits/{id}"
+    - "GET /api/admin/rate-limits"
+    - "GET /api/admin/rate-limits/history"
+    - "GET /api/admin/rate-limits/ip-rules"
+    - "GET /api/admin/rate-limits/overview"
+    - "GET /api/admin/rate-limits/public-routes"
+    - "GET /api/admin/rate-limits/status"
+    - "GET /api/admin/rate-limits/tenant-global"
+    - "GET /api/admin/rate-limits/{id}"
+    - "GET /api/v1/content/{schema}"
+    - "GET /api/v1/content/{schema}/{id}"
+    - "GET /api/v1/localization/resolve"
+    - "POST /api/admin/auth/login"
+    - "POST /api/admin/rate-limits"
+    - "POST /api/admin/rate-limits/ip-rules"
+    - "POST /api/admin/rate-limits/protections/reset"
+    - "POST /api/admin/rate-limits/public-routes/reset"
+    - "POST /api/v1/auth/token"
+    - "PUT /api/admin/rate-limits/global"
+    - "PUT /api/admin/rate-limits/protections"
+    - "PUT /api/admin/rate-limits/public-routes"
+    - "PUT /api/admin/rate-limits/tenant-global"
+    - "PUT /api/admin/rate-limits/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. The extra controls on this page need a license with the `rate-limit-pro` feature: custom rules, protection changes, tenant and route limits, address lists and the refusal history. See [pricing](https://lyeve.com/pricing/).

@@ -3,6 +3,12 @@ title: Slow query analysis
 description: Find the requests that are slow because of the database and read their query plans. Get index suggestions on PostgreSQL, MySQL and SQL Server.
 sidebar:
   order: 55
+covers:
+  console: ["/admin/observability/queries"]
+  api: ["GET /api/admin/query-log", "GET /api/admin/query-log/analyze-mssql", "GET /api/admin/query-log/analyze-mysql", "GET /api/admin/query-log/analyze-pg", "POST /api/admin/audit-log/sinks/{id}/test"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `query-monitor` feature. See [pricing](https://lyeve.com/pricing/).

@@ -3,6 +3,25 @@ title: Migrate existing content
 description: "Bring content into LyEve from files and other systems, and move it between instances and tenants. You can also move the whole database to another server."
 sidebar:
   order: 9
+covers:
+  console: ["/admin/schema"]
+  api:
+    - "GET /api/admin/imports/{id}"
+    - "GET /api/admin/imports/{id}/rows"
+    - "GET /api/admin/migration/jobs"
+    - "GET /api/admin/migration/jobs/{id}"
+    - "POST /api/admin/imports"
+    - "POST /api/admin/imports/validate"
+    - "POST /api/admin/imports/{id}/rollback"
+    - "POST /api/admin/migrate/sqldump/export"
+    - "POST /api/admin/migrate/sqldump/import"
+    - "POST /api/admin/migrate/sqldump/validate"
+    - "POST /api/admin/migration/jobs/{id}/cancel"
+    - "POST /api/admin/migration/jobs/{id}/rollback"
+    - "POST /api/admin/schemas/import"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. Moving the whole database requires a license with the `migration-toolkit` feature. See [pricing](https://lyeve.com/pricing/).

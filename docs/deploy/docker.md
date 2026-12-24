@@ -3,6 +3,11 @@ title: Docker images
 description: "Run the engine and LyEve Console images on your own hosts: tags, ports, volumes, settings, TLS and health checks."
 sidebar:
   order: 12
+covers:
+  api: ["GET /api/admin/openapi.json", "PUT /api/admin/mcp/settings"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 LyEve ships as two container images. Run them on any host that runs containers. This page

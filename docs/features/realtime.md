@@ -3,6 +3,12 @@ title: Realtime
 description: "Push content changes to browsers and apps over Server-Sent Events or WebSocket. Show who is online, broadcast to a tenant and run flows over a socket."
 sidebar:
   order: 58
+covers:
+  console: ["/admin/api-labs/streams", "/admin/realtime"]
+  api: ["GET /api/admin/realtime/metrics", "GET /api/admin/realtime/metrics/platform", "GET /api/admin/ws/metrics", "GET /api/v1/realtime/events", "GET /api/v1/realtime/presence", "GET /api/v1/ws/connect", "POST /api/v1/realtime/presence/heartbeat", "POST /api/v1/ws/broadcast"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `realtime` feature. See [pricing](https://lyeve.com/pricing/).

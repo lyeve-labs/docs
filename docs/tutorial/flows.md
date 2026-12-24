@@ -17,8 +17,8 @@ covers:
     - "PUT /api/admin/flows/variables"
     - "POST /api/admin/flows/datasources"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A flow is an endpoint or an automation you draw on a canvas. In this lesson you build

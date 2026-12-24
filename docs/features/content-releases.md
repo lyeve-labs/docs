@@ -4,6 +4,26 @@ description: "Group entries into a release and publish or unpublish them togethe
 sidebar:
   order: 17
 capability_of: content
+covers:
+  console: ["/admin/releases"]
+  api:
+    - "DELETE /api/admin/content/releases/{releaseID}"
+    - "DELETE /api/admin/content/releases/{releaseID}/items/{entryID}"
+    - "DELETE /api/admin/content/releases/{releaseID}/schedule"
+    - "GET /api/admin/content/releases"
+    - "GET /api/admin/content/releases/{releaseID}"
+    - "GET /api/admin/content/releases/{releaseID}/conflicts"
+    - "GET /api/admin/content/{id}"
+    - "POST /api/admin/content"
+    - "POST /api/admin/content/releases"
+    - "POST /api/admin/content/releases/{releaseID}/cancel"
+    - "POST /api/admin/content/releases/{releaseID}/items"
+    - "POST /api/admin/content/releases/{releaseID}/publish"
+    - "POST /api/admin/content/releases/{releaseID}/schedule"
+    - "PUT /api/admin/content/releases/{releaseID}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `content-pro` feature. See [pricing](https://lyeve.com/pricing/).

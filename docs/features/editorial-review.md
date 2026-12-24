@@ -3,6 +3,34 @@ title: Editorial review
 description: Send content entries through staged editorial review, with a role per stage. Set deadlines, comment, and publish on final approval.
 sidebar:
   order: 62
+covers:
+  console: ["/admin/reviews", "/admin/reviews/definitions"]
+  api:
+    - "DELETE /api/admin/review/definitions/{id}"
+    - "GET /api/admin/auth/me"
+    - "GET /api/admin/flows/event-types"
+    - "GET /api/admin/review/assignments"
+    - "GET /api/admin/review/assignments/{id}"
+    - "GET /api/admin/review/assignments/{id}/logs"
+    - "GET /api/admin/review/assignments/{id}/sla"
+    - "GET /api/admin/review/definitions"
+    - "GET /api/admin/review/definitions/{id}"
+    - "GET /api/admin/review/entries/{entryID}/assignment"
+    - "GET /api/admin/review/entries/{entryID}/comments"
+    - "POST /api/admin/auth/login"
+    - "POST /api/admin/content"
+    - "POST /api/admin/permissions"
+    - "POST /api/admin/review/assignments"
+    - "POST /api/admin/review/assignments/{id}/reassign"
+    - "POST /api/admin/review/assignments/{id}/transition"
+    - "POST /api/admin/review/definitions"
+    - "POST /api/admin/review/entries/{entryID}/stages/{stageID}/comments"
+    - "POST /api/admin/schemas"
+    - "POST /api/admin/users"
+    - "PUT /api/admin/review/definitions/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one review workflow per tenant. More workflows, escalation, approvals from several reviewers and stages that apply only to some entries need a license with the `review-pro` feature. See [pricing](https://lyeve.com/pricing/).

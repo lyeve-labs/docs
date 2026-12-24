@@ -3,6 +3,12 @@ title: Connect AI agents through MCP
 description: "Let an outside AI agent search and call the engine's API over the Model Context Protocol as a key you choose, and disconnect it when you are done."
 sidebar:
   order: 3
+covers:
+  console: ["/admin/settings/mcp"]
+  api: ["DELETE /api/admin/mcp/settings/agents/{kind}/{credential}", "GET /api/admin/mcp/settings", "GET /api/admin/mcp/settings/agents", "POST /api/admin/api-keys", "POST /api/admin/mcp", "POST /api/admin/mcp/settings/agents/{kind}/{credential}/allow", "POST /api/v1/mcp", "PUT /api/admin/mcp/settings"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one connected agent per tenant. A license with the
@@ -135,7 +141,10 @@ The agent's key needs:
 6. Open **API reference** and tick **Read**.
 7. Open **MCP** and tick **Create**. The summary at the bottom reads
    **4 scopes: content:read, schemas:read, mcp:create, openapi.json:read**.
-8. Choose **Create**. The **API key created** dialog shows the key once. Copy it into `KEY`.
+8. Enter your own sign-in password in **Your password**. With two-factor
+   authentication, the field reads **Authentication code** and takes the
+   current code from your authenticator app.
+9. Choose **Create**. The **API key created** dialog shows the key once. Copy it into `KEY`.
 
 </div>
 <div data-path="api">

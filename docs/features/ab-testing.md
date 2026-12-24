@@ -3,6 +3,31 @@ title: A/B testing
 description: "Run A/B tests with weighted variants and record exposures and conversions from your app. Read per-variant results with significance."
 sidebar:
   order: 1
+covers:
+  console: ["/admin/experiments"]
+  api:
+    - "DELETE /api/admin/ab/experiments/{id}"
+    - "DELETE /api/admin/ab/experiments/{id}/metrics/{mid}"
+    - "DELETE /api/admin/ab/experiments/{id}/variants/{vid}"
+    - "GET /api/admin/ab/experiments"
+    - "GET /api/admin/ab/experiments/{id}"
+    - "GET /api/admin/ab/experiments/{id}/metrics"
+    - "GET /api/admin/ab/experiments/{id}/results"
+    - "GET /api/admin/ab/experiments/{id}/variants"
+    - "POST /api/admin/ab/experiments"
+    - "POST /api/admin/ab/experiments/{id}/metrics"
+    - "POST /api/admin/ab/experiments/{id}/pause"
+    - "POST /api/admin/ab/experiments/{id}/resume"
+    - "POST /api/admin/ab/experiments/{id}/start"
+    - "POST /api/admin/ab/experiments/{id}/stop"
+    - "POST /api/admin/ab/experiments/{id}/variants"
+    - "POST /api/v1/ab/convert"
+    - "POST /api/v1/ab/expose"
+    - "PUT /api/admin/ab/experiments/{id}"
+    - "PUT /api/admin/ab/experiments/{id}/variants/{vid}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `ab-testing` feature. See [pricing](https://lyeve.com/pricing/).

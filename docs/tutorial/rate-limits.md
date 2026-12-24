@@ -18,8 +18,8 @@ covers:
     - "POST /api/admin/rate-limits/ip-rules"
     - "GET /api/admin/rate-limits/history"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Once your API is reachable, a single client can call it faster than you want. In this lesson

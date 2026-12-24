@@ -3,6 +3,25 @@ title: Synthetic monitoring
 description: Check your endpoints on a schedule with health checks, API round trips, login checks and webhook checks. Get an alert after repeated failures.
 sidebar:
   order: 71
+covers:
+  console: ["/admin/observability/synthetic"]
+  api:
+    - "DELETE /api/admin/synthetic-monitoring/probes/{id}"
+    - "GET /api/admin/synthetic-monitoring/alerts"
+    - "GET /api/admin/synthetic-monitoring/limits"
+    - "GET /api/admin/synthetic-monitoring/probes"
+    - "GET /api/admin/synthetic-monitoring/probes/{id}"
+    - "GET /api/admin/synthetic-monitoring/probes/{id}/alert-channels"
+    - "GET /api/admin/synthetic-monitoring/probes/{id}/results"
+    - "GET /api/admin/synthetic-monitoring/probes/{id}/trends"
+    - "POST /api/admin/synthetic-monitoring/alerts/{id}/acknowledge"
+    - "POST /api/admin/synthetic-monitoring/probes"
+    - "POST /api/admin/synthetic-monitoring/probes/{id}/run"
+    - "PUT /api/admin/synthetic-monitoring/probes/{id}"
+    - "PUT /api/admin/synthetic-monitoring/probes/{id}/alert-channels"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with three probes per tenant, each run at most every 300 seconds, and down and recovery notices by email. More probes and shorter intervals need a license with the `synthetic-monitoring-pro` feature, and Slack, Discord, PagerDuty and webhook notices need `alerts-pro`. See [pricing](https://lyeve.com/pricing/).

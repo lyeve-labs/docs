@@ -2,6 +2,12 @@
 title: Public content delivery
 description: Serve published entries of chosen content types to anyone without a credential, in answers a CDN and browser may cache. Purge the CDN when content changes.
 capability_of: content
+covers:
+  console: ["/admin/schema"]
+  api: ["GET /api/admin/schemas/{name}", "GET /api/v1/delivery/{schema}", "GET /api/v1/delivery/{schema}/{id}", "POST /api/admin/schemas", "POST /api/admin/webhooks", "POST /api/v1/content/{schema}", "PUT /api/v1/content/{schema}/{id}/publish"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

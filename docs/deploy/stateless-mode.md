@@ -3,6 +3,21 @@ title: Stateless mode
 description: "Run the engine with no database as a webhook relay. Declare its flows, webhooks and API keys in the configuration file."
 sidebar:
   order: 14
+covers:
+  api:
+    - "GET /api/admin/entitlements"
+    - "GET /api/admin/flows"
+    - "GET /api/admin/flows/runs"
+    - "GET /api/admin/flows/runs/{run_id}"
+    - "GET /api/admin/mode"
+    - "GET /api/admin/plugins/running"
+    - "GET /api/admin/plugins/status"
+    - "GET /api/admin/webhooks"
+    - "GET /api/admin/webhooks/deliveries"
+    - "GET /readyz"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with up to twenty flows and 25 outbound webhooks. A license

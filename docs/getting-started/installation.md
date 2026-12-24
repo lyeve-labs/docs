@@ -3,6 +3,12 @@ title: Install LyEve
 description: "Install the LyEve headless CMS on PostgreSQL, MySQL or SQL Server from the engine and LyEve Console images. See what production requires."
 sidebar:
   order: 3
+covers:
+  console: ["/setup"]
+  api: ["GET /api/admin/setup", "GET /api/admin/setup/status", "GET /healthz", "GET /readyz"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 LyEve runs from two container images, the engine and LyEve Console, against a database

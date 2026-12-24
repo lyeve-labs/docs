@@ -3,6 +3,47 @@ title: Analytics
 description: Collect daily usage per tenant and forward events to GA4, Mixpanel, Plausible, Segment and more with a delivery log. Users can export or erase their data.
 sidebar:
   order: 3
+covers:
+  console: ["/admin/analytics-destinations"]
+  api:
+    - "DELETE /api/admin/analytics/providers/{id}"
+    - "GET /api/admin/analytics/daily"
+    - "GET /api/admin/analytics/daily/{date}"
+    - "GET /api/admin/analytics/dashboard"
+    - "GET /api/admin/analytics/deliveries"
+    - "GET /api/admin/analytics/events"
+    - "GET /api/admin/analytics/events/{id}"
+    - "GET /api/admin/analytics/export"
+    - "GET /api/admin/analytics/gdpr/erasures"
+    - "GET /api/admin/analytics/gdpr/export-roles"
+    - "GET /api/admin/analytics/gdpr/export-sections"
+    - "GET /api/admin/analytics/gdpr/export-step-up"
+    - "GET /api/admin/analytics/providers"
+    - "GET /api/admin/analytics/providers/{id}"
+    - "GET /api/admin/analytics/summary"
+    - "GET /api/admin/analytics/tenants"
+    - "GET /api/admin/analytics/{slug}"
+    - "GET /api/v1/analytics"
+    - "GET /api/v1/gdpr/export/sections"
+    - "POST /api/admin/analytics/aggregate"
+    - "POST /api/admin/analytics/aggregate-all"
+    - "POST /api/admin/analytics/deliveries/{id}/replay"
+    - "POST /api/admin/analytics/events"
+    - "POST /api/admin/analytics/gdpr/erasures/{user_id}/rerun"
+    - "POST /api/admin/analytics/providers"
+    - "POST /api/admin/analytics/refresh"
+    - "POST /api/admin/analytics/{slug}/refresh"
+    - "POST /api/v1/gdpr/erase"
+    - "POST /api/v1/gdpr/erase/step-up/email"
+    - "POST /api/v1/gdpr/export"
+    - "POST /api/v1/gdpr/export/step-up/email"
+    - "PUT /api/admin/analytics/gdpr/export-roles"
+    - "PUT /api/admin/analytics/gdpr/export-sections"
+    - "PUT /api/admin/analytics/gdpr/export-step-up"
+    - "PUT /api/admin/analytics/providers/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with the GA4, Mixpanel, Plausible and Segment destinations and a delivery log on every event. Retries, replaying a failed delivery, and the PostHog, Amplitude and webhook destinations need a license with the `analytics-pro` feature. See [pricing](https://lyeve.com/pricing/).

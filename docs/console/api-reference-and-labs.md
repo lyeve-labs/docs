@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/api-reference", "/admin/api-labs", "/admin/api-labs/graphql", "/admin/api-labs/grpc", "/admin/api-labs/streams"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. The **GraphQL** tab needs a license with the `graphql`

@@ -3,6 +3,29 @@ title: OAuth sign-in
 description: Let your team sign in to LyEve Console with Google, Okta, Azure AD, Keycloak or any OpenID Connect provider.
 sidebar:
   order: 49
+covers:
+  console: ["/admin", "/admin/settings/oauth"]
+  api:
+    - "DELETE /api/admin/account-links/{id}"
+    - "DELETE /api/admin/oauth-providers/{id}"
+    - "GET /api/admin/account-links"
+    - "GET /api/admin/account-links/{id}"
+    - "GET /api/admin/auth/oauth-providers"
+    - "GET /api/admin/auth/oauth/{provider}"
+    - "GET /api/admin/auth/oauth/{provider}/callback"
+    - "GET /api/admin/oauth-providers"
+    - "GET /api/admin/oauth-providers/health"
+    - "GET /api/admin/oauth-templates"
+    - "GET /api/admin/oauth-templates/{key}"
+    - "PATCH /api/admin/account-links/{id}/primary"
+    - "POST /api/admin/account-links/resolve"
+    - "POST /api/admin/oauth-providers"
+    - "POST /api/admin/oauth-providers/{id}/circuit/reset"
+    - "POST /api/admin/oauth-templates/apply"
+    - "PUT /api/admin/oauth-providers/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one sign-in provider per install, added by hand or from the Google, GitHub and Apple templates. More providers, the Okta and Azure AD templates, role mapping and a backup provider need a license with the `oauth-pro` feature. See [pricing](https://lyeve.com/pricing/).
