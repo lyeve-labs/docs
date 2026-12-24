@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/settings/mcp"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one connected agent per tenant. A license with the

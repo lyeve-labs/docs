@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/media", "/admin/imports", "/admin/imports/templates"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 These screens bring files and rows into LyEve. The **Media library** holds

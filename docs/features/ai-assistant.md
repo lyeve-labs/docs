@@ -4,6 +4,12 @@ description: "Ask the assistant in LyEve Console about the page you have open. A
 sidebar:
   order: 2
 capability_of: ai
+covers:
+  console: ["/admin/content", "/admin/content/[schema]/new", "/admin/flows"]
+  api: ["POST /api/admin/ai/assistant", "PUT /api/admin/ai/settings", "PUT /api/v1/content/{schema}/{id}/publish"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

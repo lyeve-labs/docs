@@ -3,6 +3,24 @@ title: Web application firewall
 description: Block SQL injection, cross-site scripting, path traversal and other attacks before they reach the API. Tune the rules and review what was caught.
 sidebar:
   order: 77
+covers:
+  console: ["/admin/settings/security"]
+  api:
+    - "DELETE /api/admin/waf/false-positives/{id}"
+    - "DELETE /api/admin/waf/violations"
+    - "GET /api/admin/waf/config"
+    - "GET /api/admin/waf/false-positives"
+    - "GET /api/admin/waf/rules"
+    - "GET /api/admin/waf/rules/{id}"
+    - "GET /api/admin/waf/stats"
+    - "GET /api/admin/waf/violations"
+    - "POST /api/admin/waf/false-positives"
+    - "POST /api/admin/waf/rules"
+    - "PUT /api/admin/waf/config"
+    - "PUT /api/admin/waf/rules/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `waf` feature. See [pricing](https://lyeve.com/pricing/).

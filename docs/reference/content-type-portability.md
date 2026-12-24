@@ -3,6 +3,12 @@ title: Moving content types between projects
 description: "Export content types as a portable bundle or declare them in configuration. Import them from JSON Schema, OpenAPI, Strapi, Contentful and WordPress."
 sidebar:
   order: 2
+covers:
+  console: ["/admin/schema"]
+  api: ["GET /api/admin/schemas/export", "POST /api/admin/schemas", "POST /api/admin/schemas/import"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

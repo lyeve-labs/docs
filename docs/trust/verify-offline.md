@@ -3,6 +3,11 @@ title: Offline license verification
 description: "Confirm on your own machine that, given a signed license token, the server makes no outbound call to verify a license. Feature checks stay local too."
 sidebar:
   order: 1
+covers:
+  api: ["GET /api/admin/entitlements", "POST /api/admin/license/renew"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 License verification in LyEve is a local Ed25519 signature check. Ed25519 is

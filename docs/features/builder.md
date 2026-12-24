@@ -3,6 +3,11 @@ title: Builder
 description: "Design and publish your site's pages in the builder, with every site kept in your own engine. See what the free tier holds."
 sidebar:
   order: 3
+covers:
+  console: ["/admin/settings/connected-editors"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

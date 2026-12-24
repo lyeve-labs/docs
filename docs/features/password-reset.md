@@ -3,6 +3,12 @@ title: Password reset
 description: Let LyEve Console users reset a forgotten password through a single-use link sent by email. Sign the account out everywhere when they do.
 sidebar:
   order: 50
+covers:
+  console: ["/forgot-password", "/reset-password"]
+  api: ["PUT /api/admin/users/{id}/password"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

@@ -3,6 +3,42 @@ title: Content lifecycle
 description: Move entries through draft, published and archived in LyEve Console or Admin API. Compare and roll back revisions, schedule publishing and link entries.
 sidebar:
   order: 16
+covers:
+  console: ["/admin/content/[schema]"]
+  api:
+    - "DELETE /api/admin/content/{id}"
+    - "DELETE /api/admin/content/{id}/entry-schedule"
+    - "DELETE /api/admin/content/{id}/relationships/{relID}"
+    - "DELETE /api/admin/content/{id}/schedules/{scheduleID}"
+    - "GET /api/admin/content"
+    - "GET /api/admin/content/access"
+    - "GET /api/admin/content/daily-counts"
+    - "GET /api/admin/content/rich-text-repairs"
+    - "GET /api/admin/content/scheduled"
+    - "GET /api/admin/content/slug/{slug}"
+    - "GET /api/admin/content/{id}"
+    - "GET /api/admin/content/{id}/audit"
+    - "GET /api/admin/content/{id}/diff"
+    - "GET /api/admin/content/{id}/graph"
+    - "GET /api/admin/content/{id}/preview"
+    - "GET /api/admin/content/{id}/relationships"
+    - "GET /api/admin/content/{id}/relationships/reverse"
+    - "GET /api/admin/content/{id}/relationships/{relID}"
+    - "GET /api/admin/content/{id}/revisions"
+    - "GET /api/admin/content/{id}/revisions/{revNum}"
+    - "GET /api/admin/content/{id}/schedules"
+    - "POST /api/admin/content"
+    - "POST /api/admin/content/{id}/relationships"
+    - "POST /api/admin/content/{id}/rollback"
+    - "POST /api/admin/content/{id}/schedule"
+    - "POST /api/admin/schemas"
+    - "PUT /api/admin/content/history/settings"
+    - "PUT /api/admin/content/{id}"
+    - "PUT /api/admin/content/{id}/entry-schedule"
+    - "PUT /api/admin/content/{id}/relationships/{relID}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with revisions kept for the content types you choose and the last 30 days of them readable. Older revisions, content releases and editorial comment threads need a license with the `content-pro` feature. See [pricing](https://lyeve.com/pricing/).

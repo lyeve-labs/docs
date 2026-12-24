@@ -21,8 +21,8 @@ covers:
     - "PUT /api/admin/error-tracking/alerts/{id}/assignee"
     - "PUT /api/admin/error-tracking/alert-settings"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with alerts by email. Slack, Discord, PagerDuty and HTTPS webhook alerts, and a tenant's own error spike threshold, need a license with the `alerts-pro` feature. See [pricing](https://lyeve.com/pricing/).

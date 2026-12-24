@@ -3,6 +3,11 @@ title: Search and organization
 description: "Find entries in LyEve Console by browsing content types and paging their lists. Where search is licensed, use full-text search, synonyms and ranking."
 sidebar:
   order: 6
+covers:
+  console: ["/admin/content", "/admin/search"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 There are two ways to find content in LyEve Console. Browsing works on every install:

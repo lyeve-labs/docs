@@ -3,6 +3,23 @@ title: Trusted devices
 description: Score the risk of every admin sign-in, let people mark the devices they trust, block brute force and flagged addresses, and review login history.
 sidebar:
   order: 23
+covers:
+  console: ["/admin"]
+  api:
+    - "DELETE /api/admin/devices/{id}"
+    - "DELETE /api/admin/session-anomaly/bruteforce/blocks"
+    - "DELETE /api/admin/session-anomaly/history"
+    - "GET /api/admin/devices"
+    - "GET /api/admin/session-anomaly/anomalies"
+    - "GET /api/admin/session-anomaly/bruteforce/blocks"
+    - "GET /api/admin/session-anomaly/history"
+    - "GET /api/admin/session-anomaly/iprep/cache"
+    - "POST /api/admin/devices/trust"
+    - "POST /api/admin/devices/{id}/untrust"
+    - "POST /api/admin/session-anomaly/iprep/cache/clear"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `device-fingerprint` feature. See [pricing](https://lyeve.com/pricing/).

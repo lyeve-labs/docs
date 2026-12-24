@@ -3,6 +3,12 @@ title: Create your first content type
 description: "Model a blog with Post and Author content types, then preview and apply the change. Write, publish and read posts with their author."
 sidebar:
   order: 5
+covers:
+  console: ["/admin/schema"]
+  api: ["GET /api/v1/content/{schema}", "GET /api/v1/content/{schema}/{id}", "POST /api/admin/schemas", "POST /api/admin/schemas/{name}/preview-ddl", "POST /api/v1/content/{schema}", "PUT /api/v1/content/{schema}/{id}/publish", "PUT /api/v1/content/{schema}/{id}/relations/{field}", "PUT /api/v1/content/{schema}/{id}/unpublish"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This tutorial grows the `post` content type from the [Quickstart](quickstart.md) into a small

@@ -3,6 +3,12 @@ title: Run the engine and LyEve Console together
 description: "Start the engine, LyEve Console and a database with one Compose file. Then sign in, tour the console and change a setting."
 sidebar:
   order: 6
+covers:
+  console: ["/admin", "/admin/content/[schema]", "/admin/schema", "/admin/settings/configuration", "/login", "/setup"]
+  api: ["GET /api/admin/config", "GET /api/admin/setup", "POST /api/admin/auth/login", "POST /api/admin/schemas", "POST /api/admin/setup", "POST /api/v1/content/{schema}"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This page starts the whole product on your computer: the engine, the console, a

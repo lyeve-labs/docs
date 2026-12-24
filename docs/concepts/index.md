@@ -3,6 +3,11 @@ title: Core concepts
 description: "Learn the ideas the rest of the docs assume: content types and entries, publishing, users and credentials. It covers tenants, licenses and both APIs too."
 sidebar:
   order: 1
+covers:
+  api: ["GET /api/admin/openapi/admin.json", "GET /api/admin/openapi/public.json", "POST /api/admin/auth/login"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 LyEve is a headless CMS you run yourself. Six ideas cover almost everything you do with it,

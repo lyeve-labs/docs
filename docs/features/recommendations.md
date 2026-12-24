@@ -3,6 +3,21 @@ title: Recommendations
 description: "Show readers similar entries, trending entries and a personal feed built from their views, likes, shares and bookmarks."
 sidebar:
   order: 59
+covers:
+  console: ["/admin/settings/recommendations"]
+  api:
+    - "GET /api/admin/content"
+    - "GET /api/admin/recommendations/ab-stats"
+    - "GET /api/v1/recommendations/ab-test"
+    - "GET /api/v1/recommendations/feed"
+    - "GET /api/v1/recommendations/similar"
+    - "GET /api/v1/recommendations/trending"
+    - "POST /api/admin/recommendations/generate-feed/{userID}"
+    - "POST /api/admin/recommendations/refresh"
+    - "POST /api/v1/recommendations/behavior"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `recommendations` feature. See [pricing](https://lyeve.com/pricing/).

@@ -3,6 +3,61 @@ title: AI
 description: "Connect your own AI providers and keys, and set the prompts each call runs under. Use AI for writing, translation, alt text, flows and a support desk."
 sidebar:
   order: 2
+covers:
+  console: ["/admin/ai/prices", "/admin/ai/providers"]
+  api:
+    - "DELETE /api/admin/ai/prices/{kind}/{model}"
+    - "DELETE /api/admin/ai/providers/{id}"
+    - "DELETE /api/admin/support/knowledge/{id}"
+    - "GET /api/admin/ai/cost-log"
+    - "GET /api/admin/ai/dashboard"
+    - "GET /api/admin/ai/prices"
+    - "GET /api/admin/ai/prompts"
+    - "GET /api/admin/ai/prompts/{use_case}"
+    - "GET /api/admin/ai/providers"
+    - "GET /api/admin/ai/providers/{id}"
+    - "GET /api/admin/ai/providers/{id}/capabilities"
+    - "GET /api/admin/ai/providers/{id}/models"
+    - "GET /api/admin/ai/settings"
+    - "GET /api/admin/ai/transcripts"
+    - "GET /api/admin/ai/transcripts/{id}"
+    - "GET /api/admin/ai/transcripts/{id}/export"
+    - "GET /api/admin/content/ai-usage"
+    - "GET /api/admin/media"
+    - "GET /api/admin/support/analytics"
+    - "GET /api/admin/support/conversations"
+    - "GET /api/admin/support/conversations/{id}"
+    - "GET /api/admin/support/knowledge"
+    - "GET /api/admin/support/knowledge/{id}"
+    - "PATCH /api/admin/media/{id}"
+    - "POST /api/admin/ai/assist/flow"
+    - "POST /api/admin/ai/assist/flow/explain"
+    - "POST /api/admin/ai/assistant"
+    - "POST /api/admin/ai/generate"
+    - "POST /api/admin/ai/media/{id}/describe"
+    - "POST /api/admin/ai/prompts/{use_case}"
+    - "POST /api/admin/ai/providers"
+    - "POST /api/admin/ai/suggestions"
+    - "POST /api/admin/ai/summarize"
+    - "POST /api/admin/ai/transcripts/{id}/recap"
+    - "POST /api/admin/ai/translate"
+    - "POST /api/admin/content/ai-assist"
+    - "POST /api/admin/flows"
+    - "POST /api/admin/flows/{id}/test"
+    - "POST /api/admin/support/chat"
+    - "POST /api/admin/support/conversations/{id}/escalate"
+    - "POST /api/admin/support/conversations/{id}/resolve"
+    - "POST /api/admin/support/feedback"
+    - "POST /api/admin/support/knowledge"
+    - "POST /api/admin/support/knowledge/reindex"
+    - "PUT /api/admin/ai/prices/{kind}/{model}"
+    - "PUT /api/admin/ai/providers/{id}"
+    - "PUT /api/admin/ai/settings"
+    - "PUT /api/admin/config"
+    - "PUT /api/admin/support/knowledge/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

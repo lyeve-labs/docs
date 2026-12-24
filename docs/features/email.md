@@ -3,6 +3,51 @@ title: Email
 description: "Send LyEve's mail over an SMTP relay or a pool of providers, and write branded templates per language. Track delivery, bounces and complaints."
 sidebar:
   order: 25
+covers:
+  console: ["/admin/settings/email", "/admin/settings/email/templates", "/admin/settings/email/triggers"]
+  api:
+    - "DELETE /api/admin/email-templates/branding/{tenantID}"
+    - "DELETE /api/admin/email-templates/{id}"
+    - "DELETE /api/admin/email-templates/{id}/translations/{locale}"
+    - "DELETE /api/admin/email/providers/{id}"
+    - "DELETE /api/admin/email/suppressions/{email}"
+    - "DELETE /api/admin/email/triggers/{id}"
+    - "GET /api/admin/email-templates"
+    - "GET /api/admin/email-templates/branding/{tenantID}"
+    - "GET /api/admin/email-templates/key/{key}"
+    - "GET /api/admin/email-templates/limits"
+    - "GET /api/admin/email-templates/starters"
+    - "GET /api/admin/email-templates/{id}"
+    - "GET /api/admin/email/bounces"
+    - "GET /api/admin/email/bounces/stats"
+    - "GET /api/admin/email/dashboard"
+    - "GET /api/admin/email/message/{message_id}"
+    - "GET /api/admin/email/providers"
+    - "GET /api/admin/email/providers/{id}"
+    - "GET /api/admin/email/suppressions"
+    - "GET /api/admin/email/suppressions/check"
+    - "GET /api/admin/email/triggers"
+    - "GET /api/admin/email/webhooks"
+    - "GET /api/v1/email/c/{message_id}/{recipient:[a-zA-Z0-9_-]+}"
+    - "GET /api/v1/email/o/{message_id}/{recipient:[a-zA-Z0-9_-]+}"
+    - "POST /api/admin/email-templates"
+    - "POST /api/admin/email-templates/key/{key}/preview"
+    - "POST /api/admin/email/bounces/classify"
+    - "POST /api/admin/email/providers"
+    - "POST /api/admin/email/suppressions"
+    - "POST /api/admin/email/triggers"
+    - "POST /api/admin/schemas"
+    - "POST /api/v1/email/webhook/api/{provider_id}"
+    - "POST /api/v1/email/webhook/{provider}"
+    - "PUT /api/admin/config"
+    - "PUT /api/admin/email-templates/branding"
+    - "PUT /api/admin/email-templates/{id}"
+    - "PUT /api/admin/email-templates/{id}/translations"
+    - "PUT /api/admin/email/providers/{id}"
+    - "PUT /api/admin/email/triggers/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one SMTP provider and five templates per tenant. More providers, the `api` transport, more than five templates, creating and updating triggers, the delivery dashboard and bounce classification need a license with the `email-pro` feature. See [pricing](https://lyeve.com/pricing/).

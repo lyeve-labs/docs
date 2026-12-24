@@ -3,6 +3,12 @@ title: Metrics export
 description: Send your instance's metrics to Prometheus Pushgateway, an OTLP collector, Datadog or New Relic. Let each tenant scrape its own request metrics.
 sidebar:
   order: 72
+covers:
+  console: ["/admin/observability/telemetry", "/admin/observability/telemetry/export"]
+  api: ["DELETE /api/admin/telemetry/destination", "GET /api/admin/metrics", "GET /api/admin/telemetry/destination", "GET /api/admin/telemetry/exporters", "GET /api/admin/telemetry/metrics", "POST /api/admin/telemetry/exporters/{name}/export", "PUT /api/admin/telemetry/destination"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, scheduled export included. A metrics destination of a tenant's own needs a license with the `multitenant-customization` feature. See [pricing](https://lyeve.com/pricing/).

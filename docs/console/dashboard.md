@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 The **Dashboard** is the first page after you sign in. It shows what needs

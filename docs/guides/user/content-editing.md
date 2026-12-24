@@ -3,6 +3,11 @@ title: Creating and editing content
 description: "Create and edit entries in LyEve Console: choose a content type and fill in each kind of field. Fix what a save refuses and delete what you no longer need."
 sidebar:
   order: 2
+covers:
+  console: ["/admin/content/[schema]"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This guide is for people who write content in LyEve Console. It covers finding a

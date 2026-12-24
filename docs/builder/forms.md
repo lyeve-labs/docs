@@ -3,6 +3,11 @@ title: Add a form to a builder page
 description: "Put a form on a builder page that saves each post in a content type or starts a flow. See what publish refuses and what visitors see."
 sidebar:
   order: 5
+covers:
+  api: ["GET /api/admin/builder/server-keys", "POST /api/admin/api-keys", "POST /api/admin/builder/sites/{site}/form-key/revoke", "PUT /api/admin/builder/settings", "PUT /api/admin/builder/sites/{site}/server-key"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A form block on a LyEve Builder page sends each visitor's post from their browser straight to
@@ -345,7 +350,7 @@ the site that collected the post. Any other key gets the `404` an unknown ticket
 form comes back empty. That includes a key bound to another site or to no site. A site has one
 server key, and a key serves one site. An admin or a super admin binds it.
 
-On console 0.35.0, **Create server key** on the **Server keys** card under **Settings** >
+**Create server key** on the **Server keys** card under **Settings** >
 **Builder connections** asks you to confirm it is you. You type your password, or the current
 code from your authenticator app when your account has two-factor authentication. It then makes a key with no
 role and binds it to the site. The engine refuses a key with no role when the server reads the

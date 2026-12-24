@@ -3,6 +3,12 @@ title: Put a builder site online
 description: "Deploy the builder's starter or upload a downloaded site, fill in the preview and production addresses, and serve the site on your own domain."
 sidebar:
   order: 9
+covers:
+  console: ["/admin"]
+  api: ["POST /api/admin/api-keys"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, within the builder's free ceiling. See
@@ -71,7 +77,7 @@ so these scopes are set through the API only.
 | Registry key | `LYEVE_REGISTRY_KEY` | `editor` | `content.lyeve_builder_blocks:update` |
 
 The read key is a server secret. The registry key belongs where the site builds, never where
-it serves visitors. On engine v0.68.0 both keys need the `editor` role. A read key with the
+it serves visitors. On engine v0.69.2 both keys need the `editor` role. A read key with the
 `viewer` role or no role is refused with `403` and "permission denied". A site that runs in
 request mode with forms needs its server key instead. See
 [Add a form to a builder page](forms.md).

@@ -3,6 +3,12 @@ title: Automate the Admin API with admin tokens
 description: Give a script or CI job its own Admin API credential, limited to chosen grants, one tenant and a list of addresses. It expires within 90 days.
 sidebar:
   order: 14
+covers:
+  console: ["/admin/admin-tokens"]
+  api: ["DELETE /api/admin/admin-tokens/{id}", "GET /api/admin/admin-tokens/grants", "GET /api/admin/admin-tokens/{id}/requests", "GET /api/admin/flows", "GET /api/admin/schemas/export", "POST /api/admin/admin-tokens", "POST /api/admin/admin-tokens/{id}/rotate"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

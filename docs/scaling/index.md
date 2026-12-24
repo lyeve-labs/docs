@@ -1,6 +1,11 @@
 ---
 title: Scale and tune
 description: Decide when one replica is enough and run several behind a load balancer. Tune the connection pool, caching, load shedding, shutdown and tracing.
+covers:
+  api: ["GET /api/admin/cluster/instances", "GET /api/admin/pool/health"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 One replica on a well-sized database serves a lot of traffic. This page helps
@@ -160,7 +165,9 @@ replicas, and can change it without a restart.
 ### Watching the pool
 
 `GET /api/admin/pool/health` answers a snapshot of the pool, taken every 30
-seconds. It needs an admin or super admin account.
+seconds. It needs an admin or super admin account. An admin without
+`super_admin` gets the counts and `healthy` only: `errors`, `slow_queries`
+and `per_tenant` are left out of its answer.
 
 1. Sign in on the Admin API, port 3001, with your admin account. `TOKEN`
    then holds a session token, which lasts 15 minutes by default.

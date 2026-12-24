@@ -3,6 +3,12 @@ title: Licensing and tiers
 description: "See what LyEve runs for free and what a license adds. Apply a license key, and learn what happens when there is none or it expires."
 sidebar:
   order: 5
+covers:
+  console: ["/admin/settings/license"]
+  api: ["DELETE /api/admin/license", "GET /api/admin/entitlements", "GET /api/admin/plugins/running", "GET /api/admin/plugins/status", "POST /api/admin/license/renew"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 LyEve runs the same engine image with or without a license. With no license it
@@ -557,6 +563,11 @@ or `platform`, and `maturity` is `stable` or `beta`. A running feature carries
 `started_at`. One that serves routes lists them under `routes`, each with
 `method`, `pattern` and the `group` that may call it (`public`, `auth`, `admin`
 or `super_admin`).
+
+An `admin` without `super_admin` gets a narrower answer. Its top level holds
+`compiled` and `plugins` only. Each row reads `requested` as `false` and
+carries no `version` and no `last_error`, but keeps its `phase`, `reason` and
+`upgrade_url`.
 
 </details>
 

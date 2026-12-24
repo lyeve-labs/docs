@@ -3,6 +3,11 @@ title: Flow definition format
 description: "Look up any part of a flow definition: top-level keys, settings, graph rules and expressions. Every trigger and node has its settings and limits."
 sidebar:
   order: 5
+covers:
+  api: ["GET /api/admin/flows/catalog", "GET /api/admin/flows/catalog/llm", "GET /api/admin/flows/event-types", "GET /api/admin/flows/{id}/export", "GET /api/v1/flows/{slug}", "POST /api/admin/flows/import", "POST /api/admin/flows/{id}/validate"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install. The types and options marked `Tier: pro` need a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).

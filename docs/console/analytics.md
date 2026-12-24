@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/analytics", "/admin/analytics-destinations"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **API analytics requires** a license with the `apianalytics` feature. **Analytics destinations are included free** on every install, with the Google Analytics 4, Mixpanel, Plausible and Segment types. The PostHog, Amplitude and Signed webhook types, retries and sending a delivery again need a license with the `analytics-pro` feature. See [pricing](https://lyeve.com/pricing/).

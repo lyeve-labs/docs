@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/observability/cache", "/admin/observability/cache/rules", "/admin/observability/cache/stored", "/admin/observability/captures", "/admin/observability/captures/rules", "/admin/observability/captures/sets", "/admin/observability/idempotency"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one cache provider, up to 10 response cache rules per tenant and every request captured for a day. Several cache providers and more rules need a license with the `cache-pro` feature. Capture rules and saved replay sets need `request-capture-pro`. See [pricing](https://lyeve.com/pricing/).

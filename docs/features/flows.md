@@ -3,6 +3,49 @@ title: Flows
 description: Build automations and custom API endpoints on a canvas. Start them over HTTP, on a schedule or from events, and test every step before you publish.
 sidebar:
   order: 29
+covers:
+  console: ["/admin/flows"]
+  api:
+    - "DELETE /api/admin/flows/datasources/{id}"
+    - "DELETE /api/admin/flows/templates/{id}"
+    - "DELETE /api/admin/flows/variables/{key}"
+    - "DELETE /api/admin/flows/{id}"
+    - "GET /api/admin/flows"
+    - "GET /api/admin/flows/catalog"
+    - "GET /api/admin/flows/catalog/llm"
+    - "GET /api/admin/flows/datasources"
+    - "GET /api/admin/flows/datasources/{id}"
+    - "GET /api/admin/flows/datasources/{id}/introspect"
+    - "GET /api/admin/flows/event-types"
+    - "GET /api/admin/flows/runs/{run_id}"
+    - "GET /api/admin/flows/templates"
+    - "GET /api/admin/flows/variables"
+    - "GET /api/admin/flows/{id}"
+    - "GET /api/admin/flows/{id}/export"
+    - "GET /api/admin/flows/{id}/runs"
+    - "GET /api/admin/flows/{id}/versions"
+    - "GET /api/admin/flows/{id}/versions/{n}"
+    - "GET /api/v1/flows/{slug}"
+    - "POST /api/admin/flows"
+    - "POST /api/admin/flows/datasources"
+    - "POST /api/admin/flows/datasources/{id}/test"
+    - "POST /api/admin/flows/import"
+    - "POST /api/admin/flows/runs/{run_id}/cancel"
+    - "POST /api/admin/flows/templates"
+    - "POST /api/admin/flows/{id}/disable"
+    - "POST /api/admin/flows/{id}/publish"
+    - "POST /api/admin/flows/{id}/rollback"
+    - "POST /api/admin/flows/{id}/run"
+    - "POST /api/admin/flows/{id}/test"
+    - "POST /api/admin/flows/{id}/validate"
+    - "POST /api/v1/flows/hooks/{flow_id}"
+    - "PUT /api/admin/config"
+    - "PUT /api/admin/flows/datasources/{id}"
+    - "PUT /api/admin/flows/variables"
+    - "PUT /api/admin/flows/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, up to twenty flows per tenant on the free triggers and nodes. More flows, custom endpoint paths, webhooks, other protocols, outbound nodes and datasources need a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).

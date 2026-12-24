@@ -6,8 +6,8 @@ sidebar:
 covers:
   console: ["/admin/settings/content-history", "/admin/settings/storage"]
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Two settings screens decide what the instance keeps. **Content history** sets

@@ -3,6 +3,37 @@ title: Webhooks
 description: "Call your HTTP endpoint with a signed request when content changes, and retry what fails. Turn payloads from other services into entries."
 sidebar:
   order: 78
+covers:
+  console: ["/admin/webhooks", "/admin/webhooks/incoming"]
+  api:
+    - "DELETE /api/admin/incoming-webhooks/{id}"
+    - "DELETE /api/admin/webhook-dead-letters/{id}"
+    - "DELETE /api/admin/webhooks/{id}"
+    - "GET /api/admin/incoming-webhooks"
+    - "GET /api/admin/webhook-dead-letters"
+    - "GET /api/admin/webhooks"
+    - "GET /api/admin/webhooks/health"
+    - "GET /api/admin/webhooks/{id}/attempts"
+    - "GET /api/admin/webhooks/{id}/deliveries"
+    - "GET /api/admin/webhooks/{id}/deliveries/search"
+    - "GET /api/admin/webhooks/{id}/deliveries/stats"
+    - "GET /api/admin/webhooks/{id}/health"
+    - "GET /api/admin/webhooks/{id}/retry-config"
+    - "POST /api/admin/incoming-webhooks"
+    - "POST /api/admin/webhook-dead-letters/{id}/dismiss"
+    - "POST /api/admin/webhook-dead-letters/{id}/replay"
+    - "POST /api/admin/webhooks"
+    - "POST /api/admin/webhooks/{id}/deliveries/{delivery_id}/retry"
+    - "POST /api/admin/webhooks/{id}/preview"
+    - "POST /api/admin/webhooks/{id}/rotate-secret"
+    - "POST /api/admin/webhooks/{id}/test"
+    - "POST /api/v1/webhooks/in/{id}"
+    - "PUT /api/admin/incoming-webhooks/{id}"
+    - "PUT /api/admin/webhooks/{id}"
+    - "PUT /api/admin/webhooks/{id}/retry-config"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, up to 25 outbound webhooks per tenant with signed delivery and the default retry policy. More webhooks, payload templates, filters, retry policies, dead-letter replay, delivery search and incoming webhooks need a license with the `webhook-pro` feature. See [pricing](https://lyeve.com/pricing/).

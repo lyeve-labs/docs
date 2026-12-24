@@ -3,6 +3,12 @@ title: Event replay
 description: "Keep a log of every content change and publish a past window again. Webhooks, flows and other listeners catch up after an outage."
 sidebar:
   order: 28
+covers:
+  console: ["/admin/events"]
+  api: ["GET /api/admin/events", "GET /api/admin/events/replay", "GET /api/admin/events/replay/{id}", "POST /api/admin/events/prune", "POST /api/admin/events/replay"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `events` feature. See [pricing](https://lyeve.com/pricing/).

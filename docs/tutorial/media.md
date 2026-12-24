@@ -19,8 +19,8 @@ covers:
     - "POST /api/admin/storage/providers"
     - "POST /api/admin/storage/providers/{id}/test"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 In this lesson you give the trip from [lesson 4](write-and-publish.md) a cover photo. You

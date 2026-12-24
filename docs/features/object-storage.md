@@ -3,6 +3,26 @@ title: Object storage
 description: Keep media and files on local disk, Amazon S3, an S3-compatible store, Google Cloud Storage or Azure Blob. Let clients upload straight to a bucket.
 sidebar:
   order: 69
+covers:
+  console: ["/admin/settings/storage"]
+  api:
+    - "DELETE /api/admin/storage/providers/{id}"
+    - "GET /api/admin/storage/health"
+    - "GET /api/admin/storage/providers"
+    - "GET /api/admin/storage/providers/{id}"
+    - "GET /api/v1/storage/local/{provider}"
+    - "HEAD /api/v1/storage/local/{provider}"
+    - "POST /api/admin/storage/multipart/abort"
+    - "POST /api/admin/storage/multipart/complete"
+    - "POST /api/admin/storage/multipart/init"
+    - "POST /api/admin/storage/multipart/part"
+    - "POST /api/admin/storage/presign-upload"
+    - "POST /api/admin/storage/providers"
+    - "POST /api/admin/storage/providers/{id}/test"
+    - "PUT /api/admin/storage/providers/{id}"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

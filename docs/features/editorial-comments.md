@@ -4,6 +4,12 @@ description: "Discuss an entry in comment threads beside it, with replies, resol
 sidebar:
   order: 18
 capability_of: content
+covers:
+  console: ["/admin/content/[schema]"]
+  api: ["GET /api/admin/content/entries/{id}/comments", "GET /api/admin/users", "POST /api/admin/content/entries/{id}/comments", "POST /api/admin/content/entries/{id}/comments/{commentID}/reopen", "POST /api/admin/content/entries/{id}/comments/{commentID}/resolve"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Requires** a license with the `content-pro` feature. See [pricing](https://lyeve.com/pricing/).

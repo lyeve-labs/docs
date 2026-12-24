@@ -3,6 +3,11 @@ title: Operator guide
 description: "Find the shortest path to deploying and running LyEve, and the page that holds each operating job. Pick the right tool for watching a running instance."
 sidebar:
   order: 1
+covers:
+  console: ["/admin/settings"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This guide is for whoever deploys LyEve and keeps it running, from a trial on a laptop to a

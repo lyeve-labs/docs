@@ -23,8 +23,8 @@ covers:
     - "POST /api/admin/email-templates"
     - "POST /api/admin/email/triggers"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A change to a trip can reach other services on its own. In this lesson you send each trip

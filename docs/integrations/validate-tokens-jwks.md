@@ -3,6 +3,12 @@ title: Validate LyEve tokens (JWKS)
 description: Verify LyEve session tokens in your own services with the public key the instance publishes. It needs no shared secret and no call back to LyEve.
 sidebar:
   order: 11
+covers:
+  console: ["/admin/api-access"]
+  api: ["GET /.well-known/jwks.json"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

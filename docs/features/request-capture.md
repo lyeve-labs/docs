@@ -3,6 +3,28 @@ title: Request capture
 description: Record API requests and responses, inspect and compare them, and replay one or a saved set. Choose which routes to keep and for how long.
 sidebar:
   order: 60
+covers:
+  console: ["/admin/observability/captures", "/admin/observability/captures/rules", "/admin/observability/captures/sets"]
+  api:
+    - "DELETE /api/admin/request-captures/rules/{id}"
+    - "DELETE /api/admin/request-captures/sets/{id}"
+    - "DELETE /api/admin/request-captures/{id}"
+    - "GET /api/admin/logging/levels"
+    - "GET /api/admin/request-captures"
+    - "GET /api/admin/request-captures/rules"
+    - "GET /api/admin/request-captures/sets"
+    - "GET /api/admin/request-captures/sets/{id}"
+    - "GET /api/admin/request-captures/{id1}/diff/{id2}"
+    - "GET /api/admin/request-captures/{id}"
+    - "PATCH /api/admin/request-captures/rules/{id}"
+    - "POST /api/admin/request-captures/prune"
+    - "POST /api/admin/request-captures/rules"
+    - "POST /api/admin/request-captures/sets"
+    - "POST /api/admin/request-captures/sets/{id}/replay"
+    - "POST /api/admin/request-captures/{id}/replay"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, replay and diff included, with every request kept for 24 hours. Capture rules, retention up to 30 days and saved replay sets need a license with the `request-capture-pro` feature. See [pricing](https://lyeve.com/pricing/).

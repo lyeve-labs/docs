@@ -3,6 +3,50 @@ title: Request profiling
 description: Check the connection pool, find the slowest endpoints and watch heap growth. Download CPU, heap and goroutine profiles and tune garbage collection.
 sidebar:
   order: 53
+covers:
+  console: ["/admin/observability", "/admin/observability/profiler", "/admin/observability/profiler/capture", "/admin/observability/profiler/memory"]
+  api:
+    - "GET /api/admin/auth/me"
+    - "GET /api/admin/debug/gc-config"
+    - "GET /api/admin/debug/goroutines"
+    - "GET /api/admin/debug/goroutines/async-hooks"
+    - "GET /api/admin/debug/goroutines/parallel"
+    - "GET /api/admin/debug/goroutines/pool"
+    - "GET /api/admin/debug/goroutines/status"
+    - "GET /api/admin/debug/latency"
+    - "GET /api/admin/debug/pprof/"
+    - "GET /api/admin/debug/pprof/allocs"
+    - "GET /api/admin/debug/pprof/block"
+    - "GET /api/admin/debug/pprof/cmdline"
+    - "GET /api/admin/debug/pprof/goroutine"
+    - "GET /api/admin/debug/pprof/goroutineleak"
+    - "GET /api/admin/debug/pprof/heap"
+    - "GET /api/admin/debug/pprof/mutex"
+    - "GET /api/admin/debug/pprof/profile"
+    - "GET /api/admin/debug/pprof/symbol"
+    - "GET /api/admin/debug/pprof/threadcreate"
+    - "GET /api/admin/debug/pprof/trace"
+    - "GET /api/admin/debug/profiler/endpoint/*"
+    - "GET /api/admin/debug/profiler/endpoint/{endpoint}"
+    - "GET /api/admin/debug/profiler/endpoints"
+    - "GET /api/admin/debug/profiler/memory"
+    - "GET /api/admin/debug/profiler/plugins"
+    - "GET /api/admin/debug/profiler/slowest"
+    - "GET /api/admin/pool/health"
+    - "POST /api/admin/debug/gc-config"
+    - "POST /api/admin/debug/profiler/flamegraph/*"
+    - "POST /api/admin/debug/profiler/flamegraph/{endpoint}"
+    - "POST /api/admin/debug/profiler/profile/allocs"
+    - "POST /api/admin/debug/profiler/profile/cpu"
+    - "POST /api/admin/debug/profiler/profile/goroutine"
+    - "POST /api/admin/debug/profiler/profile/heap"
+    - "POST /api/admin/debug/profiler/reset"
+    - "PUT /api/admin/debug/goroutines/async-hooks"
+    - "PUT /api/admin/debug/goroutines/parallel"
+    - "PUT /api/admin/debug/goroutines/pool"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.
@@ -409,8 +453,8 @@ curl http://localhost:3001/api/admin/pool/health \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-Read `healthy`, and `errors` when it is present. This is the start of a
-run's answer:
+Read `healthy`, and `errors` when it is present. Only a super admin's answer
+carries `errors`. This is the start of a run's answer:
 
 ```json
 {
@@ -727,7 +771,8 @@ counts, garbage collection and the standard pprof URLs are always served. See
 | `POST` | `/api/admin/debug/gc-config` | Super admin | Set `{"gogc": <n>}` on the running process. |
 | `GET` | `/api/admin/debug/pprof/` | Super admin | The index of standard profiles. |
 | `GET` | `/api/admin/debug/pprof/{heap,goroutine,goroutineleak,allocs,block,mutex,threadcreate,profile,trace,cmdline,symbol}` | Super admin | One standard profile. |
-| `GET`, `PUT` | `/api/admin/debug/goroutines/{status,pool,parallel,async-hooks}` | Admin reads, super admin writes | See [concurrency tuning](concurrency-tuning.md). |
+| `GET` | `/api/admin/debug/goroutines/{status,pool,parallel,async-hooks}` | Admin | See [concurrency tuning](concurrency-tuning.md). |
+| `PUT` | `/api/admin/debug/goroutines/{pool,parallel,async-hooks}` | Super admin | See [concurrency tuning](concurrency-tuning.md). |
 
 </details>
 

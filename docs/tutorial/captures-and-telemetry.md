@@ -22,8 +22,8 @@ covers:
     - "GET /api/admin/telemetry/metrics"
     - "PUT /api/admin/telemetry/destination"
 verified:
-  engine: v0.68.0
-  console: v0.34.0
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 In this lesson you keep a record of real requests and replay them after a change. Then you

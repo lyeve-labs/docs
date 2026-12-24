@@ -3,6 +3,12 @@ title: Configuration reference
 description: "Look up every engine setting with its default, and set it through an environment variable, a YAML file or LyEve Console."
 sidebar:
   order: 1
+covers:
+  console: ["/admin/settings/configuration"]
+  api: ["GET /api/admin/config", "GET /api/admin/metrics", "GET /api/admin/pool/health", "POST /api/admin/gdpr/erase", "PUT /api/admin/config"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 The engine reads its settings from environment variables. A setting is one named value, such as
@@ -331,7 +337,7 @@ rest. Submitting an empty value clears it.
 | `DB_CONN_MAX_IDLE_TIME` | The idle timeout used when `DB_POOL_HEALTH_CHECK_PERIOD` is `0`. | `5m` |
 | `MIGRATIONS_PATH` | Directory of the database migrations the engine applies at startup. The image sets it. | `./migrations` (`/app/migrations` in the image) |
 | `DATABASE_DRIVER` | Overrides the database type read from `DATABASE_URL`: `postgres`, `mysql` or `mssql`. Leave it unset. | read from the URL |
-| `CONNECTION_POOLER` | `pgbouncer` or `proxysql` when an external pooler sits in front of the database, so the pool health report at `GET /api/admin/pool/health` includes its sizing. The engine does not configure the pooler. | `none` |
+| `CONNECTION_POOLER` | `pgbouncer` or `proxysql` when an external pooler sits in front of the database, so the pool health report at `GET /api/admin/pool/health` includes its sizing for a super admin. The engine does not configure the pooler. | `none` |
 | `POOL_MAX_CLIENT_CONN` | The pooler's client connection limit, for that report. Environment only. | `100` |
 | `POOL_DEFAULT_POOL_SIZE` | The pooler's default pool size, for that report. Environment only. | `20` |
 | `POOL_RESERVE_POOL_SIZE` | The pooler's reserve pool size, for that report. Environment only. | `5` |
@@ -557,7 +563,7 @@ See [Idempotent requests](../features/idempotent-requests.md).
 | `OTEL_EXPORTER_OTLP_INSECURE` | `true` sends to the collector without TLS. | `false` |
 | `TRACING_SAMPLING_RATE` | Share of traces kept, `0.0` to `1.0`. A value outside that range stops the boot. | `1.0` |
 | `TRACING_TENANT_SAMPLING_RATES` | Per-tenant rates as comma-separated `tenant=rate` pairs. A malformed pair stops the boot. | unset |
-| `LYEVE_DEBUG_TRACER_ENABLED` | `true` lets an admin send `X-Debug: true` and get a trace of the request instead of the normal answer. | `false` |
+| `LYEVE_DEBUG_TRACER_ENABLED` | `true` lets a super admin send `X-Debug: true` and get a trace of the request instead of the normal answer. | `false` |
 | `COMPRESS_GZIP_JSON_LEVEL` | gzip level for JSON responses. Environment only. | `4` |
 | `COMPRESS_BROTLI_JSON_LEVEL` | Brotli level for JSON responses. Environment only. | `2` |
 | `COMPRESS_GZIP_TEXT_LEVEL` | gzip level for text and HTML responses. Environment only. | `6` |

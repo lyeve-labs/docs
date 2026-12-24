@@ -4,6 +4,25 @@ description: Choose which content types keep earlier versions of their entries a
 sidebar:
   order: 15
 capability_of: content
+covers:
+  console: ["/admin/content-activity", "/admin/settings/content-history"]
+  api:
+    - "DELETE /api/admin/content/history"
+    - "GET /api/admin/content/activity"
+    - "GET /api/admin/content/activity/all"
+    - "GET /api/admin/content/history/settings"
+    - "GET /api/admin/content/history/usage"
+    - "GET /api/admin/content/{id}/diff"
+    - "GET /api/admin/content/{id}/revisions"
+    - "GET /api/v1/content/{schema}/{id}/revisions"
+    - "POST /api/admin/content/history/prune"
+    - "POST /api/admin/content/{id}/rollback"
+    - "PUT /api/admin/content/history/settings"
+    - "PUT /api/admin/content/{id}"
+    - "PUT /api/v1/content/{schema}/{id}/revisions/{rev_id}/restore"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install.

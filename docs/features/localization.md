@@ -3,6 +3,31 @@ title: Localization
 description: "Translate entries into other locales and serve each read in the reader's language with a fallback chain. Track translations that fall out of date."
 sidebar:
   order: 39
+covers:
+  console: ["/admin/content/[schema]", "/admin/settings/localization"]
+  api:
+    - "DELETE /api/admin/content/{id}/translations/{locale}"
+    - "GET /api/admin/content"
+    - "GET /api/admin/content/{id}/translations"
+    - "GET /api/admin/content/{id}/translations/{locale}"
+    - "GET /api/admin/content/{id}/translations/{locale}/resolved"
+    - "GET /api/admin/localization/locales"
+    - "GET /api/admin/localization/rich-text-repairs"
+    - "GET /api/v1/content/{schema}"
+    - "GET /api/v1/content/{schema}/{id}"
+    - "GET /api/v1/localization/resolve"
+    - "POST /api/admin/content"
+    - "POST /api/admin/content/{id}/translations"
+    - "POST /api/admin/permissions"
+    - "POST /api/admin/schemas"
+    - "POST /api/admin/translations/bulk-export"
+    - "POST /api/admin/translations/bulk-import"
+    - "POST /api/v1/localization/resolve"
+    - "PUT /api/admin/content/{id}/translations/{locale}"
+    - "PUT /api/admin/localization/locales"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with two locales per tenant, your default locale included. More locales need a license with the `localization-pro` feature. See [pricing](https://lyeve.com/pricing/).

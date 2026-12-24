@@ -3,6 +3,32 @@ title: Caching
 description: Cache reads in memory or in Redis, Valkey or KeyDB, and serve public routes from cached responses. Fail over between cache servers and flush the cache.
 sidebar:
   order: 11
+covers:
+  console: ["/admin/observability/cache", "/admin/observability/cache/rules", "/admin/observability/cache/stored"]
+  api:
+    - "DELETE /api/admin/cache/entries/{key}"
+    - "DELETE /api/admin/cache/rules/{id}"
+    - "GET /api/admin/cache/benchmark"
+    - "GET /api/admin/cache/entries"
+    - "GET /api/admin/cache/providers"
+    - "GET /api/admin/cache/providers/{name}"
+    - "GET /api/admin/cache/rules"
+    - "GET /api/admin/cache/rules/{id}"
+    - "GET /api/admin/cache/stats"
+    - "GET /api/admin/cache/tags/{tag}"
+    - "GET /api/v1/delivery/{schema}"
+    - "POST /api/admin/cache/flush"
+    - "POST /api/admin/cache/flush/{tag}"
+    - "POST /api/admin/cache/migrate"
+    - "POST /api/admin/cache/providers/{name}/reset-circuit"
+    - "POST /api/admin/cache/rules"
+    - "POST /api/admin/cache/rules/purge"
+    - "POST /api/admin/cache/rules/{id}/purge"
+    - "PUT /api/admin/cache/rules/{id}"
+    - "PUT /api/v1/content/{schema}/{id}/publish"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 > **Included free** on every install, with one cache provider of any kind and up to 10 response cache rules per tenant. Several providers with failover, moving entries between providers, the provider benchmark and more rules need a license with the `cache-pro` feature. See [pricing](https://lyeve.com/pricing/).

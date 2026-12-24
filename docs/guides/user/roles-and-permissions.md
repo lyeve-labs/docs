@@ -3,6 +3,22 @@ title: Users, roles and permissions
 description: Create accounts, choose each person's role and see what every role may do. Choose the right credential for a person, an app, a script or a service.
 sidebar:
   order: 5
+covers:
+  console: ["/admin/settings/permissions", "/admin/users"]
+  api:
+    - "DELETE /api/admin/users/{id}"
+    - "DELETE /api/admin/users/{id}/memberships/{tenant}"
+    - "GET /.well-known/jwks.json"
+    - "GET /api/admin/users"
+    - "GET /api/admin/users/{id}/memberships"
+    - "POST /api/admin/users"
+    - "PUT /api/admin/users/{id}/memberships"
+    - "PUT /api/admin/users/{id}/password"
+    - "PUT /api/admin/users/{id}/roles"
+    - "PUT /api/admin/users/{id}/state"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 Every request LyEve receives answers one question first: may this caller do
@@ -179,6 +195,11 @@ the account holds, so saving never drops one you did not see.
 With every role unticked, the drawer stays open with
 **At least one role is required.** and nothing changes.
 
+Ticking **Super admin** for an account that does not hold it adds
+**Your password** to the drawer, and the same holds for a new user. Enter
+your own sign-in password there, or the current code in
+**Authentication code** when your account has two-factor authentication.
+
 </div>
 <div data-path="api">
 
@@ -231,7 +252,11 @@ Saving does two more things:
 3. Enter the password in **New password**. The password policy above applies.
 4. Leave **Remove this account's passkeys** ticked, as the console
    recommends. Untick it only to keep the passkeys the account has.
-5. Choose **Set password**.
+5. Enter your own sign-in password in **Your password**, which confirms it
+   is you. With two-factor authentication on your account, the field reads
+   **Authentication code** and takes the current code from your
+   authenticator app.
+6. Choose **Set password**.
 
 The console confirms with
 **Password set for nora.lind@example.com. Their sessions have ended.** When

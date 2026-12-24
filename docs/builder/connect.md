@@ -3,6 +3,12 @@ title: Connect the builder
 description: "Turn LyEve Builder on for a tenant and approve a builder connection with your password or authenticator code. End one or all of them."
 sidebar:
   order: 2
+covers:
+  console: ["/admin/settings/connected-editors"]
+  api: ["GET /api/admin/builder/settings", "POST /api/admin/builder/connections/requests/{code}/decline", "POST /api/admin/builder/connections/revoke-all", "PUT /api/admin/builder/settings"]
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 A browser reaches your engine through a builder connection. A builder connection is a key the

@@ -3,6 +3,33 @@ title: Data protection
 description: "Check what LyEve does for data subject requests, legal holds, retention, residency, masked data and tenant deletion. Each runs through routes you can call."
 sidebar:
   order: 3
+covers:
+  api:
+    - "DELETE /api/admin/legal-holds/{id}"
+    - "DELETE /api/admin/retention-policies/{id}"
+    - "DELETE /api/admin/tenants/{id}"
+    - "GET /api/admin/legal-holds"
+    - "GET /api/admin/residency/report"
+    - "GET /api/admin/retention-policies"
+    - "GET /api/admin/security/controls"
+    - "GET /api/admin/tenants"
+    - "POST /api/admin/audit-log/prune"
+    - "POST /api/admin/auth/login"
+    - "POST /api/admin/gdpr/erase"
+    - "POST /api/admin/gdpr/export"
+    - "POST /api/admin/legal-holds"
+    - "POST /api/admin/regions"
+    - "POST /api/admin/retention-policies"
+    - "POST /api/admin/retention/compliance-export"
+    - "POST /api/admin/retention/enforce"
+    - "POST /api/admin/tenants/{id}/archive"
+    - "POST /api/admin/tenants/{id}/region"
+    - "POST /api/admin/tenants/{id}/restore"
+    - "PUT /api/admin/retention-policies/{id}"
+    - "PUT /api/admin/schemas/form-erasure"
+verified:
+  engine: v0.69.2
+  console: v0.35.1
 ---
 
 This page answers the data-protection section of a vendor questionnaire.
