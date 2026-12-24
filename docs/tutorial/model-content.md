@@ -118,6 +118,8 @@ the code `SCHEMA_EXISTS`, and nothing is replaced.
 </div>
 </div>
 
+![A new Trip content type is built: the display and machine names are typed, five fields are added with their types and flags, and Save turns the badge to Saved.](./media/model-content-create-trip.mp4)
+
 [The data model](../concepts/data-model.md) lists every field type and flag.
 
 ## Preview a change before you save it
@@ -166,6 +168,8 @@ the same body to `POST /api/admin/schemas`.
 
 </div>
 </div>
+
+![Preview DDL opens a dialog with the add column statement for country and its down SQL, then Close returns to the editor.](./media/model-content-preview-ddl.mp4)
 
 A save that removes a field or changes a type that holds data asks first, in a dialog titled
 **This save changes columns that hold data**. A removal is queued rather than run. The column
@@ -228,6 +232,8 @@ Entries carry it as `trip_id` under `data`, as lesson 4 shows.
 </div>
 
 ![Trip stop open in the schema builder: the trip relation row and its panel, with Belongs to one chosen, Trip as the target, and what saving creates.](./images/model-content-relation-panel.png)
+
+![A relation is added to Trip stop: Add relation makes a row named trip, Belongs to one stays selected, Trip is picked as the target, and the panel shows the key and what saving creates.](./media/model-content-relation.mp4)
 
 **How relations work**, folded under the fields, compares the four kinds: **Belongs to one**,
 **Has one**, **Has many** and **Has and belongs to many**.
@@ -346,6 +352,10 @@ same route saves the positions, and
 On a free install, **Canvas** shows a **Schema canvas** notice: what the canvas does, and that
 your license does not include it. The list editor works as before. With the license, it draws
 the diagram.
+
+![Choosing Canvas on a free install shows a notice about the schema canvas in place of the diagram.](./media/model-content-canvas-free.mp4)
+
+![Choosing Canvas with a license draws Trip and Trip stop joined by a line, and the Trip stop box is dragged below Trip.](./media/model-content-canvas-licensed.mp4)
 
 ## Next
 

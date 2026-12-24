@@ -69,6 +69,8 @@ The answer is `200` with an array of trips. Each one carries `id`, `data`, `crea
 </div>
 </div>
 
+![Searching the endpoint list in API labs, selecting the content list route, entering trip and sending it.](./media/graphql-and-streams-rest-send.mp4)
+
 The list comes from the engine's own API document, so a route a feature adds appears here
 while that feature runs. When that document cannot be read, the page says so in red and falls
 back to the catalog built into the console.
@@ -162,6 +164,8 @@ description, so a field you leave out is cleared.
 </div>
 </div>
 
+![Opening New persisted query, entering the trip query and its operation name, and creating it.](./media/graphql-and-streams-persisted-query.mp4)
+
 To see it work, send the hash in place of the query:
 
 ```bash
@@ -250,6 +254,8 @@ id and the content type.
 
 </div>
 </div>
+
+![Connecting a stream on content:trip, and the event a trip save sends arriving in the list.](./media/graphql-and-streams-stream.mp4)
 
 A browser page whose origin is not the engine's own host, or one of its allowed origins, is
 refused with `403` and `origin not allowed`. A refused stream can also mean the feature is not

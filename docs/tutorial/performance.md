@@ -128,7 +128,7 @@ nanoseconds such as `p95_duration_ns`.
 </div>
 </div>
 
-![The trip reads opened on the Timings tab, with the GET row and the recent GET requests.](./images/performance-endpoint.png)
+![The trip route opened on the Timings tab, with its POST and GET rows and the recent requests for each.](./images/performance-endpoint.png)
 
 ## Capture a flame graph
 
@@ -164,6 +164,8 @@ graph in `svg`. The command saves the graph to `trip-flamegraph.svg`. Open it in
 
 </div>
 </div>
+
+![Entering the trip endpoint and a five second window on the Profiles tab, choosing Capture and the flame graph appearing.](./media/performance-flamegraph.mp4)
 
 ## Check the heap for a leak
 
@@ -357,6 +359,8 @@ curl -s -o /dev/null -D - http://localhost:3002/api/v1/delivery/trip | grep -i x
 The first read answers `X-Cache: MISS` and the second `X-Cache: HIT`. A rule takes up to 10
 seconds to reach every request. **Hit rate** on the **Overview** tab counts the hit. Turn
 public delivery off again afterward if your trips should not be read without a credential.
+
+![Opening New rule on Response cache rules, entering the trip delivery route, a time to live and the trip tag, and creating it.](./media/performance-cache-rule.mp4)
 
 A request that carries a token, an API key or a cookie is never served from the cache.
 [What is never cached](../features/caching.md#what-is-never-cached) lists the rest.

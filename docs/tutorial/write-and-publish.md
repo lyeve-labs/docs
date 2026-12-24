@@ -139,6 +139,8 @@ export TRIP_ID="<the id from the answer>"
 </div>
 </div>
 
+![A new trip is written: the title, slug, summary, start date and country are filled in, and after Create the trip is listed as a draft.](./media/write-and-publish-new-trip.mp4)
+
 The form says that a new entry starts as a draft, which you publish from its page. Where
 locales are set up, **New entry** also asks for the **Locale** of the entry. Lesson 8 adds a
 second one.
@@ -182,6 +184,8 @@ Each answer is `201` and carries the link as `trip_id` under `data`.
 </div>
 </div>
 
+![A stop is written: the name, day and notes are filled in, and typing in the Trip field offers Portugal by train, which is picked before Create.](./media/write-and-publish-stop-relation.mp4)
+
 ## Publish and unpublish
 
 > **Included free** on every install.
@@ -217,6 +221,8 @@ answers `[]` again. Publish it again before you go on. To list drafts, add
 </div>
 </div>
 
+![Publish is chosen on a draft trip, the status changes to published, and the trip shows as published in the list.](./media/write-and-publish-publish.mp4)
+
 In the console only an admin or a super admin can publish. Over the Content API an editor can
 publish too. **Publish** sends what is saved, so save your changes first. [Content lifecycle](../features/content-lifecycle.md) covers archiving,
 scheduled publishing and publishing many entries at once.
@@ -235,8 +241,9 @@ scheduled publishing and publishing many entries at once.
    kept. Creating, publishing, unpublishing and saving each keep one.
 3. **Revision history** lists the versions, newest first. Each row shows when it was kept and
    the fields it holds. The top row is your save, so choose the row below it.
-4. Choose **Restore**. The console says **Revision 4 restored.**, and the title reads
-   `Portugal by train` again. The restore is itself a new version.
+4. Choose **Restore**. The console names the revision it restored, as in
+   **Revision 6 restored.**, and the title reads `Portugal by train` again. The restore is
+   itself a new version.
 
 </div>
 <div data-path="api">
@@ -271,10 +278,12 @@ the `Portugal by rail` version the restore replaced.
 </div>
 </div>
 
-![The trip after the restore: the title reads Portugal by train again, History counts six versions, and Revision history lists them newest first.](./images/write-and-publish-entry-history.png)
+![The trip's history panel opens, an earlier revision is picked, and Restore brings back the old title.](./media/write-and-publish-restore.mp4)
 
-In the console a restore also brings back the status the version held, so restoring revision
-4 leaves the trip published. Over the Content API a restore keeps the trip's status. If the form
+![The trip after the restore: the title reads Portugal by train again, History counts eight versions, and Revision history lists them newest first.](./images/write-and-publish-entry-history.png)
+
+In the console a restore also brings back the status the version held, so restoring the
+version before your save leaves the trip published. Over the Content API a restore keeps the trip's status. If the form
 holds changes you have not saved, the console asks before it restores. A content type with
 history off says **History is off for this type.** at the top of the entry, with **Turn it on
 in settings**.
@@ -298,6 +307,8 @@ routes behind it.
 
 Without the license the card still lists the threads, and resolving and reopening still work.
 Starting a thread or a reply is refused with a notice and a **View the license** button.
+
+![A trip with the license: a new thread is written, a colleague is mentioned, and a reply follows.](./media/write-and-publish-comments-licensed.mp4)
 
 The same editor holds three more cards that later lessons use: **Translations** in lesson 8,
 and **Review** and **Release** in lesson 6.
