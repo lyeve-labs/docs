@@ -132,6 +132,8 @@ A wrong password answers `401` with **Invalid email or password.**
 </div>
 </div>
 
+![API access: the role capabilities table, then an email and password exchanged for a bearer token with Generate token.](../tutorial/media/api-access-bearer-token.mp4)
+
 To check such a token in your own service, see
 [Validate tokens with JWKS](../integrations/validate-tokens-jwks.md).
 

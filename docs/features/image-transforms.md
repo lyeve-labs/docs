@@ -81,7 +81,7 @@ a token. Any PNG or JPEG works as the image. This example calls it `desk.png`.
 <div data-path="console">
 
 1. Open **Media library** and choose **Upload files**.
-2. Pick `desk.png`. The page confirms **Uploaded 1 file**.
+2. Pick `desk.png`. The upload list marks it **Uploaded**.
 3. Choose the file. Its **Preview** opens, with the file name under the title.
 
 </div>
@@ -133,6 +133,8 @@ its `id`.
 **Expires 2026-12-18 04:24 UTC.** The URL starts with the address you opened the
 console at. Copy it with the button at its end. Step 3 loads it from a shell,
 so set `URL` to it there, in single quotes: `URL='<the signed URL>'`.
+
+![An 800 by 450 WebP crop of desk.png is set up, and Build URL shows its signed address and when it expires.](./media/image-transforms-build-url.mp4)
 
 ![The Transform URL section for desk.png, set to Cover, 800 by 450 and WebP, with the signed URL it built and its expiry time.](images/image-transforms.png)
 

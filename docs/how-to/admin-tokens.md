@@ -132,6 +132,8 @@ the `display_prefix`. Store `token` as `ADMIN_TOKEN` and `id` as `TOKEN_ID`.
 </div>
 </div>
 
+![An admin token named ci-schema-pull gets one grant and a 30 day expiry, and the token is shown once with a command to try it.](./media/admin-tokens-create.mp4)
+
 The instance keeps only a hash of the token and its short display prefix. A
 lost token cannot be shown again: rotate it or create a new one.
 

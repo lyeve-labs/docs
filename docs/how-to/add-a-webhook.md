@@ -495,6 +495,8 @@ deliveries LyEve gave up on, where you can send each one again.
 </div>
 </div>
 
+![A failed delivery to My receiver is retried from its history, then its dead letter is replayed and reads delivered.](./media/add-a-webhook-retry.mp4)
+
 The retry and the replay send the same delivery, so the receiver gets it
 twice. Use one of them for a given delivery.
 [Replay or dismiss a dead letter](../features/webhooks.md#replay-or-dismiss-a-dead-letter)
@@ -567,6 +569,8 @@ a dry run that counts what would be sent and sends nothing.
 
 </div>
 </div>
+
+![A rehearsal counts the events of a missed window without sending them, then a replay under the same run name sends them again.](./media/add-a-webhook-replay.mp4)
 
 Each event is published again, and the webhook matches it as it matched the
 original. The receiver gets it with a fresh timestamp and nonce. A rehearsal

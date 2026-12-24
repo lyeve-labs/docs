@@ -176,6 +176,8 @@ same draft as YAML.
 </div>
 </div>
 
+![A description of a ticket routing flow is sent to the assistant, which answers with a five node draft that has no problems.](./media/build-a-flow-with-the-assistant-draft.mp4)
+
 ## 3. Read the draft
 
 The draft is a flow definition. Yours will differ in names and layout, but

@@ -155,6 +155,8 @@ A wrong password or code keeps the request open, and you can try again.
 The field says **That password is not right.** or **That code is not
 right. Enter the current code from your authenticator app.**
 
+![A device sign-in is approved: the Sign-in request card shows the code, the password is entered, Approve is chosen and the page reads Device signed in.](../tutorial/media/find-your-way-device-approve.mp4)
+
 </div>
 <div data-path="api">
 

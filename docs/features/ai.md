@@ -424,6 +424,8 @@ admin token in `TOKEN`.
 
 ![The New provider drawer with OpenAI-compatible chosen, Ollama in Preset, http://localhost:11434/v1 in Base URL, llama3.2 in Default model, and Allow a private address on with its warning.](images/features-ai-local-provider.png)
 
+![OpenAI-compatible is chosen for ollama-local, the Ollama preset fills in the base URL, a private address is allowed, and Create opens the provider's page.](./media/ai-local-server.mp4)
+
 To check that the engine reaches the server, choose **List models** on the
 provider's page. The list shows the server's models, such as `llama3.2`.
 Under **Capabilities**, enter `llama3.2` in **Model** and choose **Check**.

@@ -214,6 +214,8 @@ shows what every step did. Nothing is published yet.
 The run reads **Succeeded**, and it lists one row per step. Choose the
 **Response** row. Its **OUTPUT** shows `message: "Hello Ada"`.
 
+![A flow named Hello gets a Response node, a test run with the name Ada succeeds, and the Response step answers Hello Ada.](./media/flows-hello.mp4)
+
 </div>
 <div data-path="api">
 
@@ -417,6 +419,8 @@ time. It uses free nodes only.
 5. In **Message**, enter `Morning digest ran for {{ trigger.scheduled_at }}`.
    Under **Fields**, choose **Remove customer** to drop the example field.
 6. Choose **Save**, then **Publish**. The badge reads **Published v1**.
+
+![A flow named Morning digest is set to run at 07:00 on weekdays in Amsterdam, a Log node is added, and it is saved and published.](./media/flows-schedule.mp4)
 
 </div>
 <div data-path="api">

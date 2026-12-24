@@ -195,6 +195,8 @@ The answer also carries who created the release and when, and lists each entry u
 The page reads **Release published.** The status badge reads **Published**, and the
 **Outcome** column reads `applied` for both entries.
 
+![A release named Spring launch takes in Page A and Page B, Publish now publishes it, and both entries read applied.](./media/content-releases-publish.mp4)
+
 </div>
 <div data-path="api">
 
@@ -225,6 +227,8 @@ Both entries now read `"status": "published"` on `GET /api/admin/content/{id}`.
 3. Choose **Unpublish it** under **When the release publishes**, then choose **Include**.
    The **Does** column reads **Unpublishes**.
 4. Choose **Publish now**, then **Publish now** in the dialog.
+
+![A release named Retire page A is set to unpublish Page A and published at once, which takes the page down.](./media/content-releases-retire.mp4)
 
 </div>
 <div data-path="api">

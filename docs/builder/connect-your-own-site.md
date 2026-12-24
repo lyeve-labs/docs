@@ -46,6 +46,8 @@ The builder app does this. LyEve Console has no screen for it.
 The builder opens **Site settings** for the new site. On **Sites**, the row shows **Source**
 **Connected**.
 
+![A site named Copperleaf Ceramics is created to connect to a site of its own, and its settings open on the Renderer and Preview cards.](./media/connect-your-own-site-create.mp4)
+
 ## Install the renderer
 
 The renderer is the package that turns a stored page into your components. There is one for

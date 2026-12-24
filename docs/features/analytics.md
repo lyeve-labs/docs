@@ -173,6 +173,8 @@ The event is now `processed`, because no destination was owed it.
 
 The drawer closes, and **Destinations** lists `main-ga4`.
 
+![Opening New destination, picking Google Analytics 4, filling in its settings and creating it.](../tutorial/media/experiments-and-analytics-destination.mp4)
+
 </div>
 <div data-path="api">
 

@@ -163,6 +163,8 @@ Choose **Resolve** beside the thread.
 The thread leaves the **Open** view, which now reads `No open threads`. The card's title
 drops its count and reads **Comments**.
 
+![A thread is opened on a story entry, a reply follows under it, and Resolve leaves no open threads.](./media/editorial-comments-thread.mp4)
+
 </div>
 <div data-path="api">
 

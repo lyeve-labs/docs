@@ -242,6 +242,8 @@ the node **Pick a destination**.
 </div>
 </div>
 
+![A Geo redirect flow starts from a template, gets example.com as a redirect host, and a test from Germany picks the de page.](./media/flow-templates-geo-redirect.mp4)
+
 A test is a dry run. A step that sends mail, writes or posts reports what it
 would do instead of doing it. An outside `GET` request runs for real. To let
 writes and calls take effect, turn on **Allow side effects** in the **Test**

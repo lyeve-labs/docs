@@ -291,6 +291,8 @@ answers `402` with `payment_required`.
 The page confirms **GET /api/v1/\* created.** The **Custom rules** table lists
 the rule for **Every tenant** and **Signed-out callers, per address**.
 
+![A rule holds signed-out callers to 2 requests a second with a burst of 10 on every read route, and it joins Custom rules.](./media/rate-limiting-new-rule.mp4)
+
 </div>
 <div data-path="api">
 
@@ -748,6 +750,8 @@ an address or a CIDR range, and a tenant holds up to 500.
 
 The page confirms **Added 203.0.113.0/24 to the deny list**, and the range
 appears in the **Deny list** card.
+
+![Adding a range to the deny list with a note.](../tutorial/media/rate-limits-deny-address.mp4)
 
 ![Tenant rate limits with no limit of the tenant's own, an office range on the allow list and a scraper range on the deny list, at 2 of 500 entries.](images/rate-limiting-tenant.png)
 

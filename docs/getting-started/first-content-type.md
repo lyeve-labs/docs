@@ -143,6 +143,8 @@ explains them.
 </div>
 </div>
 
+![A slug field with an index is added to Post, then an author relation that belongs to one Author shows the column and key that saving creates.](./media/first-content-type-post-relation.mp4)
+
 [The data model](../concepts/data-model.md) lists every field type, every flag such as
 `unique` and `default`, the validation rules and the other kinds of relation.
 
@@ -360,6 +362,8 @@ export POST_ID="<the id from the answer>"
 
 </div>
 </div>
+
+![A post gets a title, a slug and a body, Ada Lovelace is picked as its author, and it is listed as a draft.](./media/first-content-type-author-and-post.mp4)
 
 ## 7. Take it back to draft, then publish it
 

@@ -80,7 +80,7 @@ steps, you need an admin token in the `TOKEN` shell variable. The
 1. Open **Media library** and choose **Upload files**.
 2. Pick `hero.png`.
 
-The page confirms **Uploaded 1 file**, and the file appears first in the grid. The console
+The upload list marks `hero.png` **Uploaded**, and the file appears first in the grid. The console
 puts the file in the `/` folder with no alt text. Step 3 sets both.
 
 </div>
@@ -191,6 +191,8 @@ from step 1 and a freshly signed `url`.
 
 The preview shows the **Published** badge beside **Unpublish**. The **Public path** field
 shows the file's address, and **Markdown** and **HTML** show it ready to paste into a page.
+
+![hero.png is uploaded, given alt text, a tag and a folder, and Publish turns its badge from Private to Published.](./media/media-upload-describe.mp4)
 
 ![The preview of a published image, harbor.png, with its details, the Published badge beside Unpublish, and its public path as a URL, Markdown and HTML.](images/media.png)
 

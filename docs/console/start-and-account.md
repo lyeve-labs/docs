@@ -297,6 +297,8 @@ The choice is stored in this browser only, so another browser keeps its own.
 The theme button in the header changes the same setting, and this page
 follows it.
 
+![Account and appearance shows the account's roles, and choosing Dark and then Light changes the whole console at once.](./media/start-and-account-appearance.mp4)
+
 ## Two-factor authentication
 
 Account menu > **Two-factor authentication**, or **Settings** > **Two-factor
