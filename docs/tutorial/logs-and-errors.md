@@ -107,6 +107,8 @@ only the lines that hold that word.
 </div>
 </div>
 
+![The live log tail connecting, filtering on a keyword, and a new line arriving when a trip is read.](./media/logs-and-errors-live-tail.mp4)
+
 ## Get an alert when log volume climbs
 
 A volume rule watches one level, or every level, and counts its entries over a window. Every rule
@@ -151,6 +153,8 @@ Copy each `id` from the answer to the `GET`. A rule you leave out of the `PUT` i
 
 </div>
 </div>
+
+![Opening New rule on Volume alerts, setting the level, ceiling and window, adding an email channel and creating the rule.](./media/logs-and-errors-volume-rule.mp4)
 
 ![Volume alerts with the two rules a fresh install has and the WARN rule with one email channel.](./images/logs-and-errors-volume-alerts.png)
 
@@ -222,6 +226,8 @@ The first answers `{"assigned_to":"Dana"}` and the second `{"status":"resolved"}
 data, an address shows as `[redacted-email]`, so a name reads better there.
 
 ![Failures filtered to Open, with the trip import failure still happening and assigned to Dana.](./images/logs-and-errors-failures.png)
+
+![Filtering Failures to Open, assigning the trip import failure and resolving it.](./media/logs-and-errors-triage.mp4)
 
 The next matching event opens a resolved failure again. Send the event once more, and the
 failure is back under **Open** with **Seen** at 2.

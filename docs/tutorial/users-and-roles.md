@@ -78,6 +78,8 @@ accounts that hold that role.
 </div>
 </div>
 
+![Opening New user, entering the email and password, ticking Editor and creating the account.](./media/users-and-roles-new-user.mp4)
+
 Each role under **Roles** carries a line that says what it allows:
 
 - **Viewer** reads entries through the API, only where a permission rule allows it.
@@ -197,11 +199,13 @@ action belongs to flows.
 </div>
 </div>
 
+![Creating the trip-reader role, adding a rule on trip and ticking Read.](./media/users-and-roles-rule.mp4)
+
 A rule with no action and no field mask changes nothing, and the form warns "This rule would
 do nothing", because it still counts toward the role ceiling. **Show resources with no rule**
 lists the content types and flows a role reaches only through its wildcard rule.
 
-On a free install, `editor` and `viewer` already hold rules from lessons 10 and 15. So
+On a free install, `viewer` and `editor` already hold rules from lessons 10 and 15. So
 `trip-reader` is the third role, and the page now says **3 of 3 roles** and offers no
 **New role**. Your existing roles keep working. With `rbac-pro` there is no ceiling.
 

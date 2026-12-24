@@ -108,6 +108,8 @@ The start answers `201` with the job, its `status` at `pending`. Read its progre
 
 ![The Map step of New import: trips.csv is read, its first two rows are shown, and each field has the column the console guessed for it.](./images/import-and-export-map.png)
 
+![A new import of trips.csv: the file and content type are chosen, the columns are mapped onto the fields, the dry run says 2 rows would import, and Import 2 rows starts it.](./media/import-and-export-import.mp4)
+
 The two trips are now in **Content** > **Trip** as drafts, because the file has no status
 column. A row's **Entry status** stays **Not imported** unless you map a column to it.
 
@@ -174,6 +176,8 @@ It answers `201` with the template and its `id`. A second template with the same
 
 ![The Mapping templates tab with one template: Trips from a spreadsheet maps four columns onto trip and updates an entry the slug finds.](./images/import-and-export-templates.png)
 
+![Templates with a license: a template for trips is created with its columns, key field and mode.](./media/import-and-export-templates-licensed.mp4)
+
 To use it, save this file as `trips-update.csv`. It moves the Alps trip by two days:
 
 ```text
@@ -234,6 +238,8 @@ jobs list shows it `completed` with `"rows_written": 4`, and the download saves 
 
 The file has a column per field, after the entry's own `status`, `published_at`, `created_at`,
 `updated_at` and `id`. It imports back as it is.
+
+![A new export of the trips as CSV is started, its row moves to finished, and the file is downloaded.](./media/import-and-export-export.mp4)
 
 To run it every night, choose **New schedule** under **Schedules**:
 
@@ -333,10 +339,12 @@ elsewhere.
 </div>
 
 To see what a bundle holds before you move it, compare it on the engine it came from. The plan
-says **This engine already matches the bundle.**, with `author`, `post`, `trip` and `trip_stop`
-under **Content types** as **4 unchanged**.
+says **This engine already matches the bundle.**, with `trip` and `trip_stop` under
+**Content types** as **2 unchanged**.
 
-![Config sync with a bundle exported and loaded on the same engine: Compare says this engine already matches the bundle, with four content types unchanged.](./images/import-and-export-config-sync.png)
+![Config sync with a bundle exported and loaded on the same engine: Compare says this engine already matches the bundle, with two content types unchanged.](./images/import-and-export-config-sync.png)
+
+![A bundle is applied on a second engine: the file and passphrase are given, Compare lists the content types to create, the dry run passes, and Apply finishes.](./media/import-and-export-config-sync.mp4)
 
 [Promote configuration](../features/promote-configuration.md) lists what a bundle carries and
 leaves out, how secrets travel, and how an apply runs.

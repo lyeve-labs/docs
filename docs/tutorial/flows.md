@@ -112,6 +112,8 @@ so without the arrow **Response** answers with the request instead of the trips.
 comes with a `Cache-Control` header of `private, max-age=30`, which lets a caller keep the
 answer for 30 seconds. **More actions** > **Auto layout** sets the three nodes in a row.
 
+![Choosing Query content in the palette, picking trip, keeping only published trips with a limit of 5, adding Response, joining the two nodes and saving.](./media/flows-draw.mp4)
+
 The editor has these parts:
 
 | Part | What it does |
@@ -159,6 +161,8 @@ The answer is `200` with the run. Its `status` is `succeeded` and `is_test` is `
 </div>
 </div>
 
+![Running the test and reading the trips in the Response step.](./media/flows-test.mp4)
+
 ## Publish it and call it
 
 <div class="paths">
@@ -202,7 +206,7 @@ Each call is listed in the editor under **Runs** as **Live**, and each test as *
 [Flows](../features/flows.md#test-publish-and-roll-back) shows how to roll back to an earlier
 version.
 
-![The Latest trips editor, published as v1, with the trigger, Query content and Response in a row and the Runs tab listing a live call and a test run.](./images/flows-runs.png)
+![The Latest trips editor, published as v1, with the trigger, Query content and Response in a row and the Runs tab listing one live call and two test runs.](./images/flows-runs.png)
 
 ## Store a value every flow can read
 

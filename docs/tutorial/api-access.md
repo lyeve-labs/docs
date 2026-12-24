@@ -78,6 +78,8 @@ The answer carries `token` and `expires_in`, in seconds. On a default install `e
 
 ![API access after Generate token: the Role capabilities table, the Example request, and the Bearer token field filled in and masked.](./images/api-access-token.png)
 
+![API access: the role capabilities table, then an email and password exchanged for a bearer token with Generate token.](./media/api-access-bearer-token.mp4)
+
 Give an app that signs in its own account with the `viewer` or `editor` role, never a person's.
 Lesson 16 creates accounts.
 
@@ -147,6 +149,8 @@ as `raw_key`. It starts with `ly_`. Without the confirmation the answer is `403`
 
 ![The New key drawer for travel-site: Chosen content types with Read ticked on trip and trip_stop, and Discover content types ticked under Content type catalog.](./images/api-access-new-key.png)
 
+![A new API key named travel-site is created with the viewer role and read access to Trip and Trip stop, and the key is shown once to copy.](./media/api-access-new-key.mp4)
+
 Read the published trips with it, the way the website will:
 
 ```bash
@@ -210,6 +214,10 @@ UTC. The body names the window, such as `{"error":"hourly request limit (1) exce
 
 ![The API keys list narrowed to travel-site: viewer, its three scopes, trip and trip_stop, Active, and its usage with the hourly and daily limits under it.](./images/api-access-keys.png)
 
+![Request limits on a free install: Save is refused with a notice that the license does not include it.](./media/api-access-limits-free.mp4)
+
+![Request limits with a license: an hourly, daily and monthly limit are saved and show on the key's row.](./media/api-access-limits-licensed.mp4)
+
 [API keys](../features/api-keys.md) and [API key request limits](../features/api-key-request-limits.md)
 cover scopes, writing keys and each key's request history.
 
@@ -267,6 +275,8 @@ On a server, add `"allowed_ips"` with the addresses the script runs from, such a
 </div>
 
 ![The New admin token drawer: schemas:read ticked in the Schemas group, with its five routes listed under Routes.](./images/api-access-admin-token.png)
+
+![A new admin token named deploy-content-types gets one grant, an expiry and an address range, the password confirms it, and the token is shown once with a request to try it.](./media/api-access-admin-token.mp4)
 
 The script sends the token like a session token:
 
@@ -333,6 +343,8 @@ The answer is the OpenAPI 3.1 document of every route your roles may call.
 </div>
 
 ![The API reference with GET /api/v1/content/{schema} open: its Gate, and Try it sent for trip with a 200 answer listing the trips.](./images/api-access-reference.png)
+
+![The API reference is filtered to content routes, the list route for a content type is opened, trip is filled in, and Send shows the answer.](./media/api-access-reference.mp4)
 
 Only a super admin can send a request other than `GET` from the page, and only after ticking
 that it changes data on this engine. For anyone else, the page shows the complete `curl` line

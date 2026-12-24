@@ -108,6 +108,8 @@ Without `LYEVE_BASE_URL`, the call answers `422` and says `base_url is required`
 </div>
 </div>
 
+![Opening New provider, filling in Google's issuer and client, and enabling it.](./media/sign-in-and-sso-oauth.mp4)
+
 Sign out and open the sign-in page. Under **or continue with**, it now offers **Sign in with
 Google**. [OAuth sign-in](../features/oauth-sign-in.md) covers role mapping and what happens
 when an email already has an account.
@@ -225,6 +227,8 @@ unless you send `"deprovision_action": "delete"`. A token under 32 characters an
 
 Okta and Microsoft Entra mark a person inactive rather than deleting them. That always
 disables the account, whatever you chose.
+
+![Opening New connection, pasting the token, choosing what a removal does and creating it.](./media/sign-in-and-sso-scim.mp4)
 
 **Where the directory sends its requests** gives the base path the directory calls,
 `/api/v1/scim/v2`, with the token as its only credential. Check that it answers:
