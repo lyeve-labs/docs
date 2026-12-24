@@ -19,7 +19,7 @@ covers:
     - "PUT /api/admin/runtime/settings"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, with every view of the worker pool, the parallel engine, async hooks and task status. Changing them on a running server, and the four settings that set them at start, need a license with the `goroutine-engine-pro` feature. See [pricing](https://lyeve.com/pricing/).

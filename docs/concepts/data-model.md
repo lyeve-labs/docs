@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/schemas/json-schema", "GET /api/v1/content/{schema}", "GET /api/v1/content/{schema}/{id}/relations/{field}", "GET /api/v1/content/{schema}/{id}/revisions", "POST /api/admin/schemas", "PUT /api/v1/content/{schema}/{id}/revisions/{rev_id}/restore"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Everything you store in LyEve is an **entry** of a **content type**. The content type is the

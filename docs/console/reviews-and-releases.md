@@ -7,7 +7,7 @@ covers:
   console: ["/admin/reviews", "/admin/reviews/definitions", "/admin/releases", "/admin/releases/[id]"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Two groups of screens decide when content goes live. **Reviews** sends an
@@ -108,7 +108,8 @@ and **No more workflows** shows. Deleting the definition frees its place.
 | **Content type** | The content type whose entries it reviews. A text field takes its place when the list cannot be read. | Admin, super admin |
 | **Publish on approval** | On by default. The last approval then publishes the entry. Off, you publish it separately. | Admin, super admin |
 | **Stage name** | Names the stage. Required. | Admin, super admin |
-| Up, down and **X** icons on a stage | Move the stage up or down, or remove it. A single stage cannot be removed. | Admin, super admin |
+| Handle beside a stage | Drag it to move the stage, or choose **Move up** or **Move down** from its menu. Alt with an arrow key moves the stage too. | Admin, super admin |
+| Trash icon on a stage | Removes the stage. A single stage cannot be removed. | Admin, super admin |
 | **Required role** | The role that may act on the stage. Empty allows anyone the access rules allow. An admin can always act. | Admin, super admin |
 | **SLA, hours** | The stage's deadline, from 0 to 240 hours. 0 means none. | Admin, super admin |
 | **Approvals needed** | How many assignees must approve, from 1 to 100. | `review-pro` |
@@ -117,7 +118,7 @@ and **No more workflows** shows. Deleting the definition frees its place.
 | **Condition field** | An entry field that decides whether the stage runs. Empty runs it for every entry. | `review-pro` |
 | **Compares** | **Is**, **Is not**, **One of** or **Is set**. Shows once **Condition field** has a value. | `review-pro` |
 | **Value** or **Values** | What the field is compared with. **One of** takes up to 100 values, separated by commas. | `review-pro` |
-| **New stage** | Adds a stage at the end. | Admin, super admin |
+| **Add stage** | Adds a stage at the end. | Admin, super admin |
 | **Cancel** | Closes the drawer. | Admin, super admin |
 | **Create** | Saves the definition. The page says **Definition created.** | Admin, super admin. A second definition needs `review-pro`. |
 

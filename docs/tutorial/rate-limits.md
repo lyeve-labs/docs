@@ -19,7 +19,7 @@ covers:
     - "GET /api/admin/rate-limits/history"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Once your API is reachable, a single client can call it faster than you want. In this lesson

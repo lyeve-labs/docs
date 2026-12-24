@@ -21,7 +21,7 @@ covers:
     - "PUT /api/admin/saml-providers/{id}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `saml` feature. See [pricing](https://lyeve.com/pricing/).

@@ -7,7 +7,7 @@ covers:
   api: ["GET /api/admin/builder/server-keys", "POST /api/admin/api-keys", "POST /api/admin/builder/sites/{site}/form-key/revoke", "PUT /api/admin/builder/settings", "PUT /api/admin/builder/sites/{site}/server-key"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 A form block on a LyEve Builder page sends each visitor's post from their browser straight to

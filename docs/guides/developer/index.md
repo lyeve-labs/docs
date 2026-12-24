@@ -5,7 +5,7 @@ sidebar:
   order: 1
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 covers:
   api: ["GET /api/admin/openapi/public.json", "GET /api/v1/content/{schema}", "GET /api/v1/content/{schema}/{id}", "GET /api/v1/delivery/{schema}", "POST /api/admin/schemas", "POST /api/v1/auth/token", "POST /api/v1/content/{schema}", "POST /api/v1/graphql"]
 ---

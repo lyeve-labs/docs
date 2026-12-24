@@ -30,7 +30,7 @@ covers:
     - "PUT /api/admin/review/definitions/{id}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, with one review workflow per tenant. More workflows, escalation, approvals from several reviewers and stages that apply only to some entries need a license with the `review-pro` feature. See [pricing](https://lyeve.com/pricing/).
@@ -224,7 +224,7 @@ The second stage, Legal, has none.
 3. Pick **blog_post** in **Content type**. Leave **Publish on approval** on.
 4. Under **Stages, in order**, enter `Copy edit` in **Stage name**, `editor` in
    **Required role** and `24` in **SLA, hours**.
-5. Choose **New stage**. Enter `Legal` in its **Stage name** and `legal` in its
+5. Choose **Add stage**. Enter `Legal` in its **Stage name** and `legal` in its
    **Required role**.
 6. Choose **Create**.
 

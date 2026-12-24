@@ -7,7 +7,7 @@ covers:
   api: ["DELETE /api/admin/schemas/presets/{id}", "GET /api/admin/schemas/presets", "POST /api/admin/schemas", "POST /api/admin/schemas/presets", "POST /api/admin/schemas/presets/import", "POST /api/admin/schemas/presets/{id}"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install. Saving a preset of your own needs a license with the `schema-pro` feature. See [pricing](https://lyeve.com/pricing/).

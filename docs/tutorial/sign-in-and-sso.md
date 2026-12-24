@@ -20,7 +20,7 @@ covers:
     - "PUT /api/admin/captcha/settings"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 The accounts you made in [lesson 16](users-and-roles.md) sign in with a password. In this

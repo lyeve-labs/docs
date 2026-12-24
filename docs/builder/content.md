@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/schemas/{name}", "PUT /api/admin/builder/settings", "PUT /api/admin/schemas/{name}"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 LyEve Builder pages can show the entries of your content types. A page can list entries, and an

@@ -5,7 +5,7 @@ sidebar:
   order: 2
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 covers:
   api: ["GET /api/v1/content/{schema}", "POST /api/admin/api-keys", "POST /api/admin/permissions", "POST /api/admin/webhooks"]
 ---

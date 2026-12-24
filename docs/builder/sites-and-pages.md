@@ -8,7 +8,7 @@ covers:
   api: ["PUT /api/admin/content/history/settings"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 LyEve Builder keeps each site in your engine as a set of entries: the site, its pages, its

@@ -29,7 +29,7 @@ covers:
     - "POST /api/admin/audit-log/sinks"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 A person who wrote you about a trip can ask what you hold about them, or ask you to erase it.

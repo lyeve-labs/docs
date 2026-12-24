@@ -9,7 +9,7 @@ covers:
   api: ["DELETE /api/admin/audit-log/sinks/{id}", "GET /api/admin/audit-log/sinks", "POST /api/admin/audit-log/sinks", "POST /api/admin/audit-log/sinks/{id}/test", "PUT /api/admin/audit-log/sinks/{id}"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with both the `audit` and `audit-pro` features. A license with `audit` alone does not include streaming. See [pricing](https://lyeve.com/pricing/).

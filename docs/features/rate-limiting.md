@@ -33,7 +33,7 @@ covers:
     - "PUT /api/admin/rate-limits/{id}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install. The extra controls on this page need a license with the `rate-limit-pro` feature: custom rules, protection changes, tenant and route limits, address lists and the refusal history. See [pricing](https://lyeve.com/pricing/).

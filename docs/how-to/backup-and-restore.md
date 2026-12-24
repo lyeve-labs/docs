@@ -36,7 +36,7 @@ covers:
     - "PUT /api/admin/tenant-backup/restore-tests/schedules/{id}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `tenant-backup` feature. See [pricing](https://lyeve.com/pricing/).

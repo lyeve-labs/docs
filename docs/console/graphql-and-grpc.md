@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/graphql", "/admin/settings/graphql/persisted", "/admin/settings/grpc"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `graphql` feature for the GraphQL screens, and the `grpc`

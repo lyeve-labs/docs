@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 This guide is for whoever deploys LyEve and keeps it running, from a trial on a laptop to a

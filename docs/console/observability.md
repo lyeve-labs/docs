@@ -7,7 +7,7 @@ covers:
   console: ["/admin/observability", "/admin/observability/goroutines", "/admin/observability/log-tail", "/admin/observability/profiler", "/admin/observability/profiler/memory", "/admin/observability/profiler/capture", "/admin/observability/queries", "/admin/observability/telemetry", "/admin/observability/telemetry/export"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install. Changing the goroutine engine and the runtime settings needs a license with the `goroutine-engine-pro` feature. **Slow queries** needs the `query-monitor` feature. A tenant's own metrics destination needs `multitenant-customization`. See [pricing](https://lyeve.com/pricing/).

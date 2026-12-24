@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/usage/api-key/{id}", "GET /api/admin/usage/api-keys", "GET /api/admin/usage/export", "GET /api/admin/usage/snapshots/{id}", "GET /api/admin/usage/tenant/{id}", "GET /api/admin/usage/tenants", "POST /api/admin/usage/snapshot"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install. Setting a tenant's quota limits, or turning a hard limit or blocking on, needs a license with the `usage-pro` feature. See [pricing](https://lyeve.com/pricing/).

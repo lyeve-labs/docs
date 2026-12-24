@@ -7,7 +7,7 @@ covers:
   console: ["/admin/content/[schema]"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 This guide is for people who write content in LyEve Console. It covers finding a

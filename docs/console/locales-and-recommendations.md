@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/localization", "/admin/settings/recommendations"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Locales** is **included free** on every install, with two locales per tenant, your default

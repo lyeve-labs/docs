@@ -42,7 +42,7 @@ covers:
     - "PUT /api/admin/waf/rules/{id}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 This page answers the security section of a vendor questionnaire. Each control

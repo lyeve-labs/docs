@@ -25,7 +25,7 @@ covers:
     - "POST /api/admin/config-sync/apply"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 In this lesson trips arrive in bulk from a spreadsheet, the guide leaves as a file, and its

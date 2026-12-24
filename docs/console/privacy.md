@@ -7,7 +7,7 @@ covers:
   console: ["/admin/gdpr", "/admin/settings/privacy", "/admin/settings/pii", "/admin/settings/pii/reads", "/admin/settings/residency"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 These screens handle personal data. Use them to answer a person who asks

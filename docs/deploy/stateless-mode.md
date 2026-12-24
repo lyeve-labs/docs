@@ -17,7 +17,7 @@ covers:
     - "GET /readyz"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, with up to twenty flows and 25 outbound webhooks. A license

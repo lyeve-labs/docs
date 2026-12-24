@@ -197,7 +197,7 @@ covers:
     - "PUT /api/v1/content/{schema}/{id}/unpublish"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 This page lists the routes LyEve serves, grouped by what you do with them. A route that no

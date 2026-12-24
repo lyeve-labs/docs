@@ -17,7 +17,7 @@ covers:
     - "POST /api/v1/recommendations/behavior"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `recommendations` feature. See [pricing](https://lyeve.com/pricing/).

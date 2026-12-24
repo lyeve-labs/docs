@@ -8,7 +8,7 @@ covers:
   api: ["DELETE /api/admin/telemetry/destination", "GET /api/admin/metrics", "GET /api/admin/telemetry/destination", "GET /api/admin/telemetry/exporters", "GET /api/admin/telemetry/metrics", "POST /api/admin/telemetry/exporters/{name}/export", "PUT /api/admin/telemetry/destination"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, scheduled export included. A metrics destination of a tenant's own needs a license with the `multitenant-customization` feature. See [pricing](https://lyeve.com/pricing/).

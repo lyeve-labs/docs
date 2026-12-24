@@ -7,7 +7,7 @@ covers:
   console: ["/admin/jobs", "/admin/events", "/admin/realtime", "/admin/settings/message-broker"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Scheduled jobs** are **included free** on every install, with email alerts. Slack, Discord, webhook and PagerDuty alerts need a license with the `alerts-pro` feature. **Events** needs the `events` feature, **Realtime** the `realtime` feature and **Message broker** the `messagebroker` feature. See [pricing](https://lyeve.com/pricing/).

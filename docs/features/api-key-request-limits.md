@@ -9,7 +9,7 @@ covers:
   api: ["GET /api/admin/usage/api-key/{id}", "GET /api/v1/content/{schema}", "PATCH /api/admin/api-keys/{id}/limits", "PATCH /api/admin/api-keys/{id}/monthly-limit", "POST /api/admin/api-keys"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `apikey-pro` feature. See [pricing](https://lyeve.com/pricing/).
