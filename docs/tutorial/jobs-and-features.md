@@ -16,7 +16,7 @@ covers:
     - "GET /api/admin/plugins/running"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Some work has to happen on a clock, such as rebuilding the trip pages of your site every

@@ -23,7 +23,7 @@ covers:
     - "GET /api/admin/content/releases/{id}/conflicts"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 In this lesson a trip waits for a second pair of eyes before it goes live, and then several
@@ -48,7 +48,7 @@ Each stage can name the role that may act on it and a deadline.
 3. Pick `trip` in **Content type**. The list shows each type by its machine name.
 4. Leave **Publish on approval** on. The last approval then publishes the trip.
 5. Under **Stages, in order**, enter `Fact check` in **Stage name**, `editor` in **Required
-   role** and `24` in **SLA, hours**. **New stage** adds another stage.
+   role** and `24` in **SLA, hours**. **Add stage** adds another stage.
 6. Choose **Create**. The page says **Definition created.**, and the list shows the name, the
    slug, the stage with its role and its 24 hours, and **Publishes** under **On approval**.
 

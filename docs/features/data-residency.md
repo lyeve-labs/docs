@@ -25,7 +25,7 @@ covers:
     - "PUT /api/admin/tenants/{id}/replication/{rid}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `data-residency` feature. See [pricing](https://lyeve.com/pricing/).

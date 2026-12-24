@@ -7,7 +7,7 @@ covers:
   console: ["/admin/gdpr", "/admin/settings/privacy"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install. Legal holds need a license with the `audit-retention` feature. See [pricing](https://lyeve.com/pricing/).

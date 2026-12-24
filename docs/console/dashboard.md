@@ -7,7 +7,7 @@ covers:
   console: ["/admin"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 The **Dashboard** is the first page after you sign in. It shows what needs

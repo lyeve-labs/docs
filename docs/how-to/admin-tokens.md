@@ -8,7 +8,7 @@ covers:
   api: ["DELETE /api/admin/admin-tokens/{id}", "GET /api/admin/admin-tokens/grants", "GET /api/admin/admin-tokens/{id}/requests", "GET /api/admin/flows", "GET /api/admin/schemas/export", "POST /api/admin/admin-tokens", "POST /api/admin/admin-tokens/{id}/rotate"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install.

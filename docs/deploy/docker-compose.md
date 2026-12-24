@@ -26,7 +26,7 @@ covers:
     - "PUT /api/admin/schemas/{name}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 This page gives you the whole stack in two files. The stack has four parts:

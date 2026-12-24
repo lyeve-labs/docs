@@ -7,7 +7,7 @@ covers:
   console: ["/admin/users", "/admin/settings/permissions", "/admin/settings/oauth", "/admin/settings/saml", "/admin/settings/scim", "/admin/settings/sign-in", "/admin/settings/captcha", "/admin/settings/security"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 These screens decide who can sign in, how they sign in and what each role

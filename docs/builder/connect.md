@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/builder/settings", "POST /api/admin/builder/connections/requests/{code}/decline", "POST /api/admin/builder/connections/revoke-all", "PUT /api/admin/builder/settings"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 A browser reaches your engine through a builder connection. A builder connection is a key the

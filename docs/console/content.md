@@ -7,7 +7,7 @@ covers:
   console: ["/admin/content", "/admin/content/[schema]", "/admin/content/[schema]/new", "/admin/content/[schema]/[id]", "/admin/content-activity"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 These screens are where you write entries. You open a content type, filter

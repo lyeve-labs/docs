@@ -7,7 +7,7 @@ covers:
   api: ["GET /.well-known/jwks.json", "GET /api/admin/setup"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Railway runs the engine as a service built from a Docker image. One service can publish both

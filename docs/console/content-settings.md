@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/content-history", "/admin/settings/storage"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Two settings screens decide what the instance keeps. **Content history** sets

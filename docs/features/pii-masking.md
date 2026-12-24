@@ -8,7 +8,7 @@ covers:
   api: ["DELETE /api/admin/pii/rules/{id}", "GET /api/admin/content/activity/all", "GET /api/admin/pii/access-log", "GET /api/admin/pii/rules", "POST /api/admin/pii/rules", "POST /api/admin/pii/rules/test", "POST /api/v1/content/{schema}", "PUT /api/admin/pii/rules/{id}"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `pii-mask` feature. See [pricing](https://lyeve.com/pricing/).

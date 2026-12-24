@@ -17,7 +17,7 @@ covers:
     - "POST /api/admin/permissions"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 So far you have worked mostly alone as a super admin. In this lesson you add a colleague and

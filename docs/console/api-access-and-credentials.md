@@ -7,7 +7,7 @@ covers:
   console: ["/admin/api-access", "/admin/api-keys", "/admin/admin-tokens"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 These three screens give a program a way to call LyEve without a person at

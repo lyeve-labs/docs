@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/v1/builder/preview/page", "GET /api/v1/builder/sheets/{site}", "GET /api/v1/builder/sites/{site}/registry", "POST /api/admin/api-keys", "POST /api/v1/builder/preview/verify", "POST /api/v1/builder/sites/{site}/pages/{page}/preview-token", "POST /api/v1/builder/sites/{site}/preview-key/rotate", "PUT /api/v1/builder/registry"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, up to 2 sites and 20 pages per tenant. More sites and pages need a license with the `builder-pro` feature. See [pricing](https://lyeve.com/pricing/).

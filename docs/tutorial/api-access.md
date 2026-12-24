@@ -24,7 +24,7 @@ covers:
     - "GET /api/admin/openapi.json"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 So far every API step used your own session token. In this lesson each caller gets the

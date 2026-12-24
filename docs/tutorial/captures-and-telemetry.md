@@ -23,7 +23,7 @@ covers:
     - "PUT /api/admin/telemetry/destination"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 In this lesson you keep a record of real requests and replay them after a change. Then you

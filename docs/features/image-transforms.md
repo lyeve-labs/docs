@@ -9,7 +9,7 @@ covers:
   api: ["GET /api/admin/media/{id}/transform", "GET /api/v1/media/{id}/transform", "HEAD /api/v1/media/{id}/transform", "PATCH /api/admin/media/{id}", "POST /api/admin/media", "POST /api/admin/media/transform-key/rotate", "POST /api/admin/media/{id}/transform-url"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, up to 1,000 stored variants per tenant. A license with the `media-pro` feature lifts that ceiling. See [pricing](https://lyeve.com/pricing/).

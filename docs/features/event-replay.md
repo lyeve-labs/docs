@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/events", "GET /api/admin/events/replay", "GET /api/admin/events/replay/{id}", "POST /api/admin/events/prune", "POST /api/admin/events/replay"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `events` feature. See [pricing](https://lyeve.com/pricing/).

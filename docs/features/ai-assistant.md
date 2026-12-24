@@ -9,7 +9,7 @@ covers:
   api: ["POST /api/admin/ai/assistant", "PUT /api/admin/ai/settings", "PUT /api/v1/content/{schema}/{id}/publish"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install.

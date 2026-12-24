@@ -28,7 +28,7 @@ covers:
     - "PUT /api/v1/scim/v2/Users/{id}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `scim` feature. See [pricing](https://lyeve.com/pricing/).

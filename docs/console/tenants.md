@@ -7,7 +7,7 @@ covers:
   console: ["/admin/tenants", "/admin/tenants/[id]", "/admin/tenants/usage", "/admin/tenants/costs", "/admin/tenants/costs/budgets", "/admin/tenants/costs/prices"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 These screens manage the tenants on one install. Use them to create a

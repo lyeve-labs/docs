@@ -15,7 +15,7 @@ covers:
     - "POST /api/admin/builder/connections/{id}/revoke"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install.

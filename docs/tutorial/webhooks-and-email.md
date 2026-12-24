@@ -24,7 +24,7 @@ covers:
     - "POST /api/admin/email/triggers"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 A change to a trip can reach other services on its own. In this lesson you send each trip
