@@ -20,7 +20,7 @@ covers:
     - "POST /api/v1/flows/{slug}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, up to five active keys per tenant and the last thirty days of each key's request history. A license with the `apikey-pro` feature lifts both and lets you set or raise a key's request limits. See [pricing](https://lyeve.com/pricing/).

@@ -20,7 +20,7 @@ covers:
     - "PUT /api/admin/flows/variables"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install. Templates that call outside the instance require a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).

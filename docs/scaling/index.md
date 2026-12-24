@@ -5,7 +5,7 @@ covers:
   api: ["GET /api/admin/cluster/instances", "GET /api/admin/pool/health"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 One replica on a well-sized database serves a lot of traffic. This page helps

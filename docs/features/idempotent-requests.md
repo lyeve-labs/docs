@@ -8,7 +8,7 @@ covers:
   api: ["DELETE /api/admin/idempotency/{key}", "GET /api/admin/idempotency", "GET /api/admin/idempotency/stats", "GET /api/admin/idempotency/{key}", "POST /api/v1/content/{schema}"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, including keys shared across instances through Redis.

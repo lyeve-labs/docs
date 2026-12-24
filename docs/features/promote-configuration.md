@@ -9,7 +9,7 @@ covers:
   api: ["DELETE /api/admin/webhooks/{id}", "GET /api/admin/webhooks", "POST /api/admin/auth/login", "POST /api/admin/config-sync/apply", "POST /api/admin/config-sync/diff", "POST /api/admin/config-sync/export", "POST /api/admin/webhooks"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `config-sync` feature. See [pricing](https://lyeve.com/pricing/).

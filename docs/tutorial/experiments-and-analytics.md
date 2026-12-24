@@ -24,7 +24,7 @@ covers:
     - "POST /api/admin/recommendations/refresh"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 In this lesson you split the readers of a trip page between two layouts. Then you see which

@@ -25,7 +25,7 @@ covers:
     - "GET /api/admin/messagebroker/status"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 The REST Content API is one way to read your content. In this lesson you send requests from

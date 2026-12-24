@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/debug/goroutines", "GET /api/admin/debug/latency", "GET /api/admin/entitlements", "GET /api/admin/logs/search", "GET /api/admin/plugins/status", "GET /api/admin/pool/health", "POST /api/admin/auth/refresh", "POST /api/admin/setup"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Start with the table: find the status and message you got. If the message is too vague,

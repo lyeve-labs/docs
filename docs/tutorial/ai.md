@@ -31,7 +31,7 @@ covers:
     - "POST /api/v1/mcp"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, with one AI provider per tenant and transcripts kept for

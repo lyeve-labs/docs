@@ -7,7 +7,7 @@ covers:
   api: ["GET /.well-known/jwks.json", "GET /api/admin/schemas"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Each recipe starts from one goal and walks you to a working result. It follows one reasonable

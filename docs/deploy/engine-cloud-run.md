@@ -7,7 +7,7 @@ covers:
   api: ["GET /.well-known/jwks.json"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Cloud Run runs the engine image as a request-driven service that can scale to zero. Its free

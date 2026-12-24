@@ -7,7 +7,7 @@ covers:
   console: ["/admin/content", "/admin/search"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 There are two ways to find content in LyEve Console. Browsing works on every install:

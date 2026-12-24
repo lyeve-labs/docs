@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/flows/catalog/llm", "POST /api/admin/flows/import"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install. The types marked `Tier: pro` need a license with the `flow-pro` feature. See [pricing](https://lyeve.com/pricing/).

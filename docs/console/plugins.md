@@ -7,7 +7,7 @@ covers:
   console: ["/admin/plugins", "/admin/plugins/[name]", "/admin/settings/configuration"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 The Plugins screens show which features run on this engine and why one is

@@ -8,7 +8,7 @@ covers:
   api: ["DELETE /api/admin/mcp/settings/agents/{kind}/{credential}", "GET /api/admin/mcp/settings", "GET /api/admin/mcp/settings/agents", "POST /api/admin/api-keys", "POST /api/admin/mcp", "POST /api/admin/mcp/settings/agents/{kind}/{credential}/allow", "POST /api/v1/mcp", "PUT /api/admin/mcp/settings"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, with one connected agent per tenant. A license with the

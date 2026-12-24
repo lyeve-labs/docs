@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/config", "GET /api/admin/metrics", "GET /api/admin/pool/health", "POST /api/admin/gdpr/erase", "PUT /api/admin/config"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 The engine reads its settings from environment variables. A setting is one named value, such as

@@ -7,7 +7,7 @@ covers:
   console: ["/admin/schema"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 The **Schema builder** is where you define content types: their names, their fields, their

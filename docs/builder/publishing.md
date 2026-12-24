@@ -8,7 +8,7 @@ covers:
   api: ["POST /api/admin/webhooks"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 A publish in LyEve Builder copies drafts into their live entries, so the Content API serves

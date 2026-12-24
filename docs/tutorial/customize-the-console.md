@@ -24,7 +24,7 @@ covers:
     - "PUT /api/admin/customization/pages/{slug}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 This is the last lesson in the console. You find the settings and change one of the engine's

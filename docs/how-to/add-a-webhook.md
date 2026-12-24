@@ -7,7 +7,7 @@ covers:
   api: ["GET /api/admin/webhooks/{id}/attempts", "GET /api/admin/webhooks/{id}/deliveries", "POST /api/admin/webhooks", "POST /api/admin/webhooks/{id}/test", "POST /api/v1/content/{schema}"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, up to 25 webhooks per tenant. Step 6 sets retry settings and resends a delivery, which need a license with the `webhook-pro` feature, and step 7 needs `events`. See [pricing](https://lyeve.com/pricing/).

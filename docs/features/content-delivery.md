@@ -7,7 +7,7 @@ covers:
   api: ["GET /api/admin/schemas/{name}", "GET /api/v1/delivery/{schema}", "GET /api/v1/delivery/{schema}/{id}", "POST /api/admin/schemas", "POST /api/admin/webhooks", "POST /api/v1/content/{schema}", "PUT /api/v1/content/{schema}/{id}/publish"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install.

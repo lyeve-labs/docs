@@ -23,7 +23,7 @@ covers:
     - "PUT /api/v1/content/{schema}/{id}/revisions/{rev_id}/restore"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 In this lesson you write the first trip of the travel guide and its stops, publish it, and

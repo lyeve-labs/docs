@@ -18,7 +18,7 @@ covers:
     - "PUT /api/admin/users/{id}/state"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 Every request LyEve receives answers one question first: may this caller do

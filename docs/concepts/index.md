@@ -7,7 +7,7 @@ covers:
   api: ["GET /api/admin/openapi/admin.json", "GET /api/admin/openapi/public.json", "POST /api/admin/auth/login"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 LyEve is a headless CMS you run yourself. Six ideas cover almost everything you do with it,

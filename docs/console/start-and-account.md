@@ -7,7 +7,7 @@ covers:
   console: ["/", "/setup", "/login", "/login/magic-link", "/auth/magic-link/verify", "/forgot-password", "/reset-password", "/logout", "/admin/settings/account", "/admin/settings/mfa", "/admin/settings/devices", "/admin/device"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 These are the screens around your own session. Some come before you sign in:

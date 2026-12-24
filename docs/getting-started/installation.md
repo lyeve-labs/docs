@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/setup", "GET /api/admin/setup/status", "GET /healthz", "GET /readyz"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 LyEve runs from two container images, the engine and LyEve Console, against a database

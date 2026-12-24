@@ -7,7 +7,7 @@ covers:
   console: ["/admin/media"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install, local disk and S3 storage alike, with up to 1,000 generated image variants per tenant. More variants need a license with the `media-pro` feature.

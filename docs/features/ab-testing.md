@@ -27,7 +27,7 @@ covers:
     - "PUT /api/admin/ab/experiments/{id}/variants/{vid}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `ab-testing` feature. See [pricing](https://lyeve.com/pricing/).

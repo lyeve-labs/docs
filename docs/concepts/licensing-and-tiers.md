@@ -8,7 +8,7 @@ covers:
   api: ["DELETE /api/admin/license", "GET /api/admin/entitlements", "GET /api/admin/plugins/running", "GET /api/admin/plugins/status", "POST /api/admin/license/renew"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 LyEve runs the same engine image with or without a license. With no license it

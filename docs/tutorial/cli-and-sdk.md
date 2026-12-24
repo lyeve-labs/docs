@@ -9,7 +9,7 @@ covers:
     - "GET /api/v1/content/{schema}"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Included free** on every install. The GraphQL, gRPC and realtime clients call features that need a license.

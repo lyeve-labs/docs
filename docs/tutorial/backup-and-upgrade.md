@@ -11,7 +11,7 @@ covers:
     - "GET /api/admin/pool/health"
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 A running install needs three habits: a backup you have restored once, upgrades taken in the

@@ -4,6 +4,16 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.29.1] - 2026-12-24
+
+### Changed
+
+- The console and API tabs on each page name console v0.35.2, the newest console release.
+
+### Fixed
+
+- The pages on review definitions describe the stage controls of console v0.35.2: a stage moves by its handle, its menu or Alt with an arrow key, a trash icon removes it, and Add stage adds one. They described up, down and X icons and a New stage button.
+
 ## [0.29.0] - 2026-12-24
 
 ### Added

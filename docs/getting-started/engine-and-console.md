@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/config", "GET /api/admin/setup", "POST /api/admin/auth/login", "POST /api/admin/schemas", "POST /api/admin/setup", "POST /api/v1/content/{schema}"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 This page starts the whole product on your computer: the engine, the console, a

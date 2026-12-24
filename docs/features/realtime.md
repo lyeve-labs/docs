@@ -8,7 +8,7 @@ covers:
   api: ["GET /api/admin/realtime/metrics", "GET /api/admin/realtime/metrics/platform", "GET /api/admin/ws/metrics", "GET /api/v1/realtime/events", "GET /api/v1/realtime/presence", "GET /api/v1/ws/connect", "POST /api/v1/realtime/presence/heartbeat", "POST /api/v1/ws/broadcast"]
 verified:
   engine: v0.69.2
-  console: v0.35.1
+  console: v0.35.2
 ---
 
 > **Requires** a license with the `realtime` feature. See [pricing](https://lyeve.com/pricing/).
