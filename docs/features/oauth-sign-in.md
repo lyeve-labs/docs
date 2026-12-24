@@ -263,6 +263,13 @@ Two optional fields limit who can sign in:
 - `org` on `github` admits only active members of that GitHub organization.
   Sign-in then also asks GitHub for the `read:org` scope.
 
+:::caution
+Set one of these limits on every Google or GitHub provider. Without a limit,
+anyone with a Google account or a GitHub account can sign in. Their first
+sign-in creates an account for them with the provider's default roles, which
+is `editor` on the free tier.
+:::
+
 A `github` provider leaves out `client_secret` when it is a GitHub App,
 which signs in with PKCE alone.
 
