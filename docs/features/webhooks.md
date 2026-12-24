@@ -191,6 +191,8 @@ On the webhook's row, choose **Test webhook**, the flask icon. The result
 appears under the row's buttons. A success reads like `HTTP 200: OK`. An
 endpoint that refuses the request reads like `HTTP 405: webhook test failed`.
 
+![A webhook named Rebuild site is created for post changes, and a test delivery answers HTTP 200.](./media/webhooks-new-webhook.mp4)
+
 </div>
 <div data-path="api">
 

@@ -189,6 +189,8 @@ Create the first administrator in the console:
 
 ![The console's setup page asks for the setup token, an email address and a password for the first super admin.](images/setup-first-admin.png)
 
+![The setup form is filled in with the token, an email address and the password twice, then submitted, and the console opens the dashboard.](../tutorial/media/run-lyeve-first-admin.mp4)
+
 [Run the engine and the console together](engine-and-console.md) does all of this on your
 computer with one Compose file, then walks through the console's screens.
 

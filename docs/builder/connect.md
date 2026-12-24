@@ -178,6 +178,8 @@ Each browser can still check and end its own connection.
 </div>
 </div>
 
+![Entering the code from the builder, checking the key, confirming and approving.](../tutorial/media/connected-editors-approve.mp4)
+
 An account with an authenticator app has to confirm with its current code. A password alone is
 refused for it. An account without one confirms with its password. A wrong code or password
 counts toward the account's lockout, the same way a failed sign-in does.

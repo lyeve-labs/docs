@@ -88,6 +88,8 @@ answer, as [turn the assistant off](#turn-the-assistant-off) describes.
 
 ![The Content page with the assistant panel docked on the right. The question "Which posts are published?" is answered with three post titles, and the line example-model, 4645 tokens, $0.00 sits under the answer, above Message and Send.](images/features-ai-assistant-answer.png)
 
+![The assistant panel opens beside Content, a question about published posts is sent, and the answer names three posts with the model and token line under it.](./media/ai-assistant-ask.mp4)
+
 The words of an answer come from your model, so yours will differ.
 
 **Stop** ends an answer while it runs. Anything the assistant had not

@@ -150,6 +150,8 @@ This adds Google as the install's provider. Before you start:
 5. Turn on **Enabled** and choose **Create**. The table shows `google` with
    an **Enabled** badge.
 
+![Opening New provider, filling in Google's issuer and client, and enabling it.](../tutorial/media/sign-in-and-sso-oauth.mp4)
+
 </div>
 <div data-path="api">
 

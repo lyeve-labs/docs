@@ -205,6 +205,8 @@ locale other than the default.
 3. Choose **Save**. The status turns to **Draft**.
 4. Choose **Mark translated**. The status turns to **Translated**.
 
+![The fr tab of a news entry is filled in with Bonjour and Premier article, saved as a draft, then marked translated.](./media/localization-translate.mp4)
+
 Under an empty field, a note says what a reader of that locale gets instead. Before the first
 save it names the locale the fallback chain reaches. Once the locale has a translation, a field
 it leaves empty is served from the source.

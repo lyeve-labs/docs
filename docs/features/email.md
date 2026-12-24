@@ -217,6 +217,8 @@ The preview fills in sample values, so its subject reads
 `Welcome to LyEve, Ada!`. `LyEve` is the company name until you set your
 tenant's [branding](#write-templates).
 
+![A blank welcome template is given a subject and an MJML body, Create adds it, and its preview fills in the sample name.](./media/email-new-template.mp4)
+
 </div>
 <div data-path="api">
 
@@ -969,6 +971,8 @@ The trigger joins the list. **When** reads
 and **To** reads **team@example.com, the record's email**.
 
 ![Email triggers with the Welcome new subscribers trigger saved: a record is created in newsletter_signup, the welcome template, sent to team@example.com and the record's email.](images/features-email-trigger.png)
+
+![A trigger named Welcome new subscribers is set to mail the welcome template when a newsletter signup is created, and it joins the list.](./media/email-new-trigger.mp4)
 
 </div>
 <div data-path="api">

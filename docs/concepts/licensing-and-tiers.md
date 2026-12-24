@@ -302,6 +302,8 @@ or an API key cannot call it.
 </div>
 </div>
 
+![A license token is pasted on a free install, and Activate license changes the Status card to the new plan.](./media/licensing-and-tiers-apply.mp4)
+
 The instance stores what you enter, so a restart and every replica pick it up.
 A key is stored encrypted with `ENCRYPTION_KEY`.
 

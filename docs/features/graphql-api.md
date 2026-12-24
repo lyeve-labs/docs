@@ -274,6 +274,8 @@ curl -X POST http://localhost:3002/api/v1/graphql \
 **Response** lists the entry from step 2 under `data.post`. Each time you ran
 step 2 added one more entry with that slug.
 
+![A createPost mutation is confirmed and sent from API labs, then a query filtered on its slug returns the new entry.](./media/graphql-api-mutation.mp4)
+
 </div>
 <div data-path="api">
 

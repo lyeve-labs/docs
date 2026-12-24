@@ -231,6 +231,8 @@ The second stage, Legal, has none.
 The page says **Definition created.** The table lists **Blog review** with its content type,
 its stages in order and **Publishes** under **On approval**.
 
+![A review named Blog review is defined for blog posts with a Copy edit stage due in a day and a Legal stage, and it joins the list.](./media/editorial-review-definition.mp4)
+
 </div>
 <div data-path="api">
 
@@ -375,6 +377,8 @@ because Legal has no deadline:
 
 Choose **Approve** again. **Status** reads **Published**, and the card offers only
 **Unpublish**. The status at the top of the entry's page reads `published`.
+
+![A draft blog post is put into review, the Copy edit stage is approved with a comment, and approving Legal publishes it.](./media/editorial-review-approve.mp4)
 
 </div>
 <div data-path="api">

@@ -523,6 +523,8 @@ Add the key to the `post` definition and send the whole definition again to
 </div>
 </div>
 
+![A unique index over author and published_on is added to Post, its fields are dragged to show the order, and the content type is saved.](./media/data-model-index.mp4)
+
 Name each field once, spelled as the content type spells it. Name a `belongs_to` relation by
 its field, such as `author`, and the index keys its key column. Its column name, such as
 `author_id`, is not a field of the type and answers `422`. A save answers `422` for a field the

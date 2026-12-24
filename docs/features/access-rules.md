@@ -214,6 +214,9 @@ offers. Sign in as a super admin first.
 4. In **Resource**, pick `post`. Under the actions, tick **Read**.
 5. Enter `body` in **Field mask** and choose **Create**. The `viewer` row now
    says **2 rules**.
+
+   ![A viewer role is created and given a rule that reads post with the body field masked.](./media/access-rules-field-mask.mp4)
+
 6. Open **Access > Users** and choose **New user**. Enter
    `viewer@example.com` in **Email** and `Viewer-Account-2026` in
    **Password**.

@@ -206,6 +206,8 @@ JOB=$(jq -r .id import.json)
 **History** lists the import with its outcome, here **Every row imported**. Its line counts the
 rows it created, updated, skipped and rejected. **Refresh** reads the list again.
 
+![posts.csv is read for post, its columns map onto title and body, the dry run passes, and Import 1 row finishes with every row imported.](./media/bulk-import-posts.mp4)
+
 The rows button on the line opens the import's details: its counts, and each rejected or skipped
 row with its reason. For an import that rejected rows, a download button gives them as CSV.
 [Read the rejected and skipped rows](#read-the-rejected-and-skipped-rows) walks the drawer.
@@ -382,6 +384,8 @@ so it reads `the row has neither a title nor a slug; map a column to the entry t
 Choose **Import 2 rows**. In **History**, the outcome reads **Finished with rows rejected**,
 with 2 created and 1 rejected. Under the rejected count, **33.3% of the 3 rows read** gives
 the share.
+
+![A workbook is read for country, the sheet changes from Europe to Americas, the dry run rejects the row with no name, and the import creates two entries.](./media/bulk-import-excel-sheet.mp4)
 
 </div>
 <div data-path="api">

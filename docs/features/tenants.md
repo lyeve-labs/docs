@@ -312,6 +312,8 @@ The second answers `404`, because the `ticket` content type exists only in
 **6. Open the tenant in the console.** In **Operations > Tenants**, `acme` is in
 the list. Choose **Acme Inc.** to see its features and members.
 
+![A tenant with the slug acme and the name Acme Inc. is created, and its page opens on its features and members.](./media/tenants-new-tenant.mp4)
+
 ## Run more than one tenant
 
 Set `MULTI_TENANT=true` before you add a second tenant. An account or API key

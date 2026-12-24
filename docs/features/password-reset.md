@@ -59,6 +59,8 @@ it too, and then has a password it can sign in with, both within the tenant's
 6. Choose **Save**. The page title changes to **Password changed**, and a
    **Sign in** button takes you back to the sign-in page.
 
+![A password reset is requested, the link from the email opens Choose a new password, the new password is saved, and the page offers Sign in.](../tutorial/media/find-your-way-reset-password.mp4)
+
 If your organization's identity provider created the account, the request
 may need your organization. When the console's address does not already
 name it, enter its short name in **Organization (optional)** in step 2. The

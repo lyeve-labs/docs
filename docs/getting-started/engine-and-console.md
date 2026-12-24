@@ -297,6 +297,8 @@ give.
 </div>
 </div>
 
+![The setup form is filled in with the token, an email address and the password twice, then submitted, and the console opens the dashboard.](../tutorial/media/run-lyeve-first-admin.mp4)
+
 ## 5. Find your way around
 
 ![The dashboard: what needs attention, counts of content types, entries, failed jobs, logged errors and failing webhooks, the license, and recent changes.](images/dashboard.png)
@@ -410,6 +412,8 @@ The engine answers `201` with the entry and the id it gave it:
 
 </div>
 </div>
+
+![A Post content type is built with a required title and a rich text body, and Save shows the Saved badge.](./media/quickstart-define-post.mp4)
 
 Your entry is now readable over the Content API at `http://localhost:8080/api/v1/content/post`
 with a token or an API key. [Your first content type](first-content-type.md) builds a blog with

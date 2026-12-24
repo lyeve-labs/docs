@@ -114,6 +114,8 @@ A synonym group makes a search for one term also find other words.
    `lookbook, collection`.
 4. Choose **Create**. The group appears in the list with its term and its other words.
 
+![A synonym group for catalog is created with lookbook and collection, and it joins the list.](./media/search-and-organization-synonym.mp4)
+
 A search for exactly the term now finds the other words too, but a search for one of the other
 words does not find the term. A search uses at most seven of the other words. Enter the term in
 lower case: a lower-case term matches a search typed in any case.

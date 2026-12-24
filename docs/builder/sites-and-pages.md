@@ -54,6 +54,8 @@ To create a site:
 
 ![The New site drawer with Start from the starter chosen and the preset gallery](images/builder-sites-and-pages-new-site.png)
 
+![A site named Lantern Bay Press starts from the Translator preset, and Create opens its four draft pages.](./media/sites-and-pages-new-site.mp4)
+
 How you see that it worked:
 
 - A blank site or a connected site opens on **Site settings**, ready for its addresses.
@@ -140,6 +142,8 @@ Each page has a title and a path. To add one:
    **Cookie policy** start the page from a draft policy text, with a note that it is not legal
    advice. A template fills an empty title and path, such as "Privacy policy" at `/privacy`.
 4. Choose **Create**. The page opens in the editor.
+
+![A page titled Opening hours gets the path /opening-hours from its title and opens in the editor.](./media/sites-and-pages-new-page.mp4)
 
 The engine checks the path when you choose **Create**. A refused path is named on the field,
 such as "A path cannot hold two slashes in a row." The editor draws a page only once the site has

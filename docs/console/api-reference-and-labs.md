@@ -195,6 +195,8 @@ Choose **Send it** to send, or **Cancel** to send nothing.
 - a few response headers, such as `content-type`, `cache-control` and `x-request-id`
 - **JSON** or **Not JSON**, then the body
 
+![The content list route is found and selected in API labs, lab_city and a limit of 2 are filled in, and Send shows the two entries.](./media/api-reference-and-labs-rest.mp4)
+
 For example, `GET /api/v1/content/lab_city?limit=2` on a content type named `lab_city` answered
 **200 OK** with a list of two entries. Each entry carries its `id` (shortened here), its fields
 under `data`, and its `created_at` and `updated_at`:
