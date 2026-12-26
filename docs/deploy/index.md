@@ -32,7 +32,7 @@ Workers and Netlify Functions are such platforms.
 | Google Cloud Run | An engine that scales to zero and bills per request | One API per service, cold starts, and a new signing key per instance | [Cloud Run](engine-cloud-run.md) |
 | Fly.io | Both APIs public from one small Machine | Usage is billed, and the Admin API answers on port 8443. A Machine start signs everyone out unless a volume keeps the signing key and a Redis keeps the sessions | [Fly.io](engine-fly.md) |
 | Railway | Both APIs from one service, with a volume for the signing key | No lasting free plan, usage is billed | [Railway](engine-railway.md) |
-| Render | A free engine for a demo or staging | One API per service, and a free service spins down and signs everyone out | [Render](engine-render.md) |
+| Render | The engine, the console and Postgres from one Blueprint, or a free engine for a demo | The Blueprint's resources are all paid, and a free engine publishes one API and spins down | [Render](engine-render.md) |
 | Free-tier stack | An engine and a database at $0 a month | Cold starts, tight connection limits, and no free host for the console | [Free-tier stack](free-tier-overview.md) |
 | Stateless mode | A webhook relay in one container, with no database | No console, one tenant, and nothing kept across a restart | [Stateless mode](stateless-mode.md) |
 
@@ -138,6 +138,10 @@ console's own public address. Two guides set this up:
 - [Docker Compose](docker-compose.md): the engine, the console, Postgres and a TLS proxy on one
   host.
 - [Kubernetes](kubernetes.md): the same images on a cluster, routed with the Gateway API.
+
+On Render the console needs no server of your own. One Blueprint creates the engine, the
+console, Postgres and the routing between them, so you set none of this by hand. See
+[LyEve on Render](engine-render.md).
 
 [The console image](docker.md#the-console-image) lists the console's settings.
 
