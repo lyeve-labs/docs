@@ -7,7 +7,7 @@ covers:
   api: ["GET /api/admin/entitlements", "POST /api/admin/license/renew"]
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 License verification in LyEve is a local Ed25519 signature check. Ed25519 is

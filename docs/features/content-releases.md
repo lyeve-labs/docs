@@ -23,7 +23,7 @@ covers:
     - "PUT /api/admin/content/releases/{releaseID}"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 > **Requires** a license with the `content-pro` feature. See [pricing](https://lyeve.com/pricing/).

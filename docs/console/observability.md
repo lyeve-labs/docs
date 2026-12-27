@@ -7,7 +7,7 @@ covers:
   console: ["/admin/observability", "/admin/observability/goroutines", "/admin/observability/log-tail", "/admin/observability/profiler", "/admin/observability/profiler/memory", "/admin/observability/profiler/capture", "/admin/observability/queries", "/admin/observability/telemetry", "/admin/observability/telemetry/export"]
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 > **Included free** on every install. Changing the goroutine engine and the runtime settings needs a license with the `goroutine-engine-pro` feature. **Slow queries** needs the `query-monitor` feature. A tenant's own metrics destination needs `multitenant-customization`. See [pricing](https://lyeve.com/pricing/).
@@ -164,9 +164,11 @@ The badge beside the heading says where the stream stands:
 - **Not running**: logging is not running on this engine.
 
 The tab shows only lines written while it is open. It keeps the newest 200,
-newest first. Each row shows **Time**, **Level**, **Message** and **Source**.
-**Source** names the tenant and the feature that wrote the line. Until a line
-arrives, the tab reads **Waiting for log entries**.
+with the newest at the bottom. The list follows new lines until you scroll up,
+and follows them again once you scroll back down. Each row shows **Time**,
+**Level**, **Message** and **Source**. **Source** names the tenant and the
+feature that wrote the line. Until a line arrives, the tab reads **Waiting for
+log entries**.
 
 | Control | What it does | Who can use it |
 |---|---|---|

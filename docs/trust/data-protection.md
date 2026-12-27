@@ -29,7 +29,7 @@ covers:
     - "PUT /api/admin/schemas/form-erasure"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 This page answers the data-protection section of a vendor questionnaire.

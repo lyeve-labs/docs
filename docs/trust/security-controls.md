@@ -42,7 +42,7 @@ covers:
     - "PUT /api/admin/waf/rules/{id}"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 This page answers the security section of a vendor questionnaire. Each control
@@ -95,7 +95,7 @@ restart. Only a super admin can read it.
 2. Read the top row. It counts the controls that are **Enforcing**,
    **Not enforcing**, **Not configured** and **Not active**.
 3. Read the **Controls** list below it. Each row shows the control's name, its
-   state, what it protects against and the engine's own detail line.
+   state and what it protects against.
 4. A row that is not enforcing ends with **To turn it on:** and the one thing
    to do.
 

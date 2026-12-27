@@ -35,7 +35,7 @@ covers:
     - "PUT /api/admin/logging/sinks"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 > **Included free** on every install, including retention policies and volume alerts by email. Slack, Discord, PagerDuty and webhook channels on a volume alert need a license with the `alerts-pro` feature. See [pricing](https://lyeve.com/pricing/).
@@ -228,9 +228,11 @@ curl -X PUT http://localhost:3001/api/admin/logging/levels/tenant/default \
    also applies on its own once you stop typing.
 
 The tab shows only lines written while it is open, so it starts empty with
-**Waiting for log entries**. New lines appear at the top as they are written,
-and the count beside the badge reads **4 entries** after four lines. The list
-keeps the newest 200. A new level or keyword reconnects and empties the list.
+**Waiting for log entries**. New lines appear at the bottom as they are
+written, and the list scrolls to keep the newest in view. Scroll up to read an
+earlier line, and the list stays there until you scroll back down. The count
+beside the badge reads **4 entries** after four lines. The list keeps the
+newest 200. A new level or keyword reconnects and empties the list.
 
 ![The Live log tail tab, Connected, with WARN chosen in the level picker and four WARN entries that read waf: request blocked.](images/features-logs-live-tail.png)
 

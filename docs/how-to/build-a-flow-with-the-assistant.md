@@ -7,7 +7,7 @@ covers:
   api: ["GET /api/admin/ai/transcripts", "GET /api/admin/flows/catalog/llm", "POST /api/admin/ai/assist/flow", "POST /api/admin/ai/assist/flow/explain", "POST /api/admin/flows"]
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 > **Included free** on every install.
@@ -57,8 +57,11 @@ canvas, then save, test and publish it, as with a flow you drew by hand.
 
 1. Choose **Flows** in the sidebar.
 2. Open a flow by its name, or choose **New flow** to create one. The flow
-   editor opens, with the canvas in the middle.
-3. Choose **Assistant** in the header at the top of the console. The
+   editor opens, with the canvas in the middle. On a window 768 pixels wide
+   or more it fills the screen, with the console's header hidden.
+3. Choose **Exit focus mode** in the editor's toolbar if the header is hidden.
+   The console remembers that choice in this browser.
+4. Choose **Assistant** in the header at the top of the console. The
    **Assistant** panel opens on the right, beside the canvas.
 
 Each message you send from this page carries the flow on the canvas, saved

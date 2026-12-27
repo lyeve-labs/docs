@@ -7,7 +7,7 @@ covers:
   api: ["GET /api/admin/metrics", "GET /api/admin/plugins/status"]
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 Work through this list before real users or real data reach a deployment. Each line names one
