@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings", "/admin/settings/configuration", "/admin/settings/config-sync", "/admin/settings/license", "/admin/settings/email", "/admin/settings/email/templates", "/admin/settings/email/triggers"]
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 **Settings** is the last group in the sidebar. Choose the word **Settings**
@@ -127,7 +127,7 @@ bundle with this engine and applies it.
 | **Passphrase** (Export this engine) | Encrypts every webhook secret and header in the bundle. It needs at least 12 characters. Keep it apart from the file. | Super admin |
 | **Export** | Builds the bundle. It reads **The bundle is ready.** | Super admin |
 | **Download lyeve-config-*date*.json** | Saves the bundle file. Anyone with the file and the passphrase can read every secret in it. | Super admin |
-| **Bundle file** | Loads a bundle. The screen shows its **File**, **Exported from**, **Exported** date and **Sections**. | Super admin |
+| **Bundle file** | Loads a bundle. The field shows the file, with **Remove**. The screen shows its **Exported from**, **Exported** date and **Sections**. | Super admin |
 | **Passphrase** (Apply a bundle) | The passphrase the bundle was exported with. | Super admin |
 | **Delete items not in the bundle** | Also deletes flows, permission rules and webhooks that exist only on this engine. Content types are never deleted. | Super admin |
 | **Compare** | Shows the plan under **What applying does**. Nothing is written. | Super admin |

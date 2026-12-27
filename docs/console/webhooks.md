@@ -7,7 +7,7 @@ covers:
   console: ["/admin/webhooks", "/admin/webhooks/incoming"]
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 > **Included free** on every install, up to 25 outbound webhooks per tenant. Delivery options, retrying a delivery, replaying or dismissing a dead letter, and creating or changing incoming webhooks need a license with the `webhook-pro` feature. See [pricing](https://lyeve.com/pricing/).
@@ -110,15 +110,15 @@ More on the history is in
 
 **Dead letters** at the top of the page.
 
-![The Dead letter queue with one entry for Beacon status relay: a test event, content type *, 1 attempt, no last error, pending and its Dead at time. The table runs on past the drawer's right edge.](images/console-webhooks-dead-letters.png)
+![The Dead letter queue with one entry for Beacon status relay: a test event, content type *, no last error, pending with 1 attempt under it, its Dead at time and the replay, dismiss and delete buttons.](images/console-webhooks-dead-letters.png)
 
 A delivery that fails on its last attempt lands here. The queue lists every
-webhook's entries, newest first. The columns are **Webhook**,
-**Event**, **Content type**, **Attempts**, **Last error**, **Status** and
-**Dead at**. **Status** is **pending**, **replayed** or **dismissed**. The
-table is wider than the drawer, so scroll it sideways to reach **Actions**.
-A pending entry has three buttons there, in the order below. Point at one to
-read its name. An entry that is replayed or dismissed has none.
+webhook's entries, newest first. The columns are **Webhook**, **Event**,
+**Content type**, **Last error**, **Status**, **Dead at** and **Actions**.
+**Status** is **pending**, **replayed** or **dismissed**, with the number of
+attempts under it. A pending entry has three buttons under **Actions**, in the
+order below. Point at one to read its name. An entry that is replayed or
+dismissed has none.
 
 | Control | What it does | Who can use it |
 |---|---|---|

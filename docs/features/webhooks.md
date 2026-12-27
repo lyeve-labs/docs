@@ -33,7 +33,7 @@ covers:
     - "PUT /api/admin/webhooks/{id}/retry-config"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 > **Included free** on every install, up to 25 outbound webhooks per tenant with signed delivery and the default retry policy. More webhooks, payload templates, filters, retry policies, dead-letter replay, delivery search and incoming webhooks need a license with the `webhook-pro` feature. See [pricing](https://lyeve.com/pricing/).
@@ -598,8 +598,8 @@ see the queue:
 
 On **Delivery > Webhooks**, choose **Dead letters**. The **Dead letter queue**
 panel lists each entry with its **Webhook**, **Event**, **Content type**,
-**Attempts**, **Last error**, **Status** and **Dead at** time. An empty queue
-reads **No dead letters**.
+**Last error**, **Status** and **Dead at** time. The number of attempts is
+under the status. An empty queue reads **No dead letters**.
 
 </div>
 <div data-path="api">

@@ -20,7 +20,7 @@ covers:
     - "POST /api/admin/storage/providers/{id}/test"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 In this lesson you give the trip from [lesson 4](write-and-publish.md) a cover photo. You
@@ -37,14 +37,14 @@ API steps, and a photo on your computer, here `lisbon.jpg`.
 
 1. Open **Media library** in the sidebar. The line under the title counts the files. A library
    with no files says **No files yet**.
-2. Choose **Upload files** beside the title and pick `lisbon.jpg`. You can also drop files on
-   **Choose files or drop them here**. Either way you can send several files at once.
+2. Choose **Upload files** beside the title and pick `lisbon.jpg`. You can also drag files
+   onto the library. Either way you can send several files at once.
 3. Each file gets a row with its size and its state: **Waiting**, **Uploading**, **Uploaded** or
    **Failed**. A file the engine refused says why and offers **Retry**.
 4. The photo appears in the library. **Grid** shows thumbnails, and **List** shows a table with
    the name, type, size and upload time.
 
-The note above the drop area gives the limits: by default a file can be up to 10.0 MB, and SVG
+The note under the title gives the limits: by default a file can be up to 10.0 MB, and SVG
 files are not accepted.
 
 </div>

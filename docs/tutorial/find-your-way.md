@@ -35,7 +35,7 @@ covers:
     - "POST /api/admin/auth/logout"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 In this lesson you learn where things are in LyEve Console, then protect the account you

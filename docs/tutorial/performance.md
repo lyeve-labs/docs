@@ -33,7 +33,7 @@ covers:
     - "DELETE /api/admin/idempotency/{key}"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 In this lesson you look for what makes the engine slow: the database pool, the slowest
