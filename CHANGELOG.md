@@ -4,6 +4,26 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.30.0] - 2026-12-27
+
+### Added
+
+- PII masking: a clip shows a masking rule tested on sample text before it is saved.
+
+### Changed
+
+- The console and API tabs on each page name console v0.36.0, the newest console release, and the pages its release changed were read again on it. Their screenshots and clips were taken again.
+- Flows: the editor opens full screen on a window 768 pixels wide or more. The page says how to leave it, that the console remembers the choice, and that Ctrl+K still opens Go to.
+- Media library: files are dragged onto the library itself. The separate drop zone is gone.
+- Webhooks: the dead letter queue lists the number of attempts under the status, and its table fits the drawer.
+- Logs: the live tail lists the newest line at the bottom and follows new lines until you scroll up.
+- Dashboard: each row under Needs attention is a link that names the page it opens.
+
+### Fixed
+
+- Sign-in providers: the pages say that the provider's drawer does not show its default roles, that a new provider saved with the field empty grants the editor role, and that a save keeps the stored roles unless you enter others.
+- Users: the page describes the Disabled badge and who can approve a disabled account.
+
 ## [0.29.2] - 2026-12-24
 
 ### Changed
