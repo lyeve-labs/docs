@@ -23,7 +23,7 @@ covers:
     - "GET /api/admin/content/releases/{id}/conflicts"
 verified:
   engine: v0.69.2
-  console: v0.35.2
+  console: v0.36.0
 ---
 
 In this lesson a trip waits for a second pair of eyes before it goes live, and then several
