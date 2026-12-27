@@ -99,6 +99,12 @@ To create, import or export a flow step by step, see
 
 ![The flow editor for Orchard harvest log, Published v2 and Saved, with More actions open on Auto layout, Use a template, Import, Export, Shortcuts and Guide. The toolbar ends with Run, Test, Save and Publish.](images/console-flows-menu.png)
 
+On a window 768 pixels wide or more, the editor opens full screen, with the
+console's sidebar and header hidden. **Exit focus mode** in the toolbar brings
+them back, and the console remembers that choice in this browser. While they
+are hidden, press Ctrl+K, or Cmd+K on a Mac, to open **Go to** and move to
+another page. **Flows**, at the start of the toolbar, goes back to the list.
+
 The editor has a toolbar across the top. Below it, the **Palette** is on the
 left, the canvas is in the middle and the **Inspector** is on the right. A
 drawer under the canvas holds the **Test**, **Runs** and **Guide** tabs.
@@ -117,7 +123,7 @@ The toolbar shows a button only to an account that may use it.
 | **Ask the assistant about this problem** | Sends the problem to the console assistant. | `update`, with the [AI assistant](../features/ai-assistant.md) on |
 | **Node palette** / **Inspector** | On a narrow screen, show or hide the two side panels. | Anyone who can open the flow |
 | **Undo** / **Redo** | Undo or redo the last change on the canvas. Ctrl+Z and Ctrl+Shift+Z do the same. | Anyone who can open the flow |
-| **Focus mode** | Hides the console around the editor so the canvas gets the screen. Ctrl+Shift+F toggles it. | Anyone who can open the flow |
+| **Focus mode** / **Exit focus mode** | Hides the console's sidebar and header so the editor fills the window, or brings them back. Ctrl+Shift+F does the same. | Anyone who can open the flow |
 | **Disable flow** | The circle with a line. Stops the published flow at once, with no question. Shown on a published flow. | `activate` |
 | **Delete flow** | The trash button. Asks, then deletes the flow, its versions and its runs. | `delete` |
 | **Run** | Asks **Run the published flow?**, then runs the published version for real, with the input from the **Test** tab. Shown on a published flow. | `activate` |
@@ -187,7 +193,7 @@ The fields of each trigger and node are in the
 The drawer under the canvas has three tabs. **Collapse drawer** folds it
 away, and the bar above it resizes it.
 
-![The Runs tab's live run of Orchard harvest log opened on the Test tab: Succeeded, Live run, 1.0 ms, the trigger and Log steps, and the Log step's INPUT and OUTPUT with copy buttons.](images/console-flows-run.png)
+![The Runs tab's live run of Orchard harvest log opened on the Test tab: Succeeded, Live run, 9.0 ms, the trigger and Log steps, and the Log step's INPUT and OUTPUT with copy buttons.](images/console-flows-run.png)
 
 | Control | What it does | Who can use it |
 |---|---|---|

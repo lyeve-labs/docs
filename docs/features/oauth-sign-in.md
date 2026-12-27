@@ -69,9 +69,10 @@ and an **Enabled** or **Disabled** badge.
 2. Fill in **Provider name**, **Issuer URL**, **Client ID** and **Client
    secret**. Your identity provider gives you the client ID and secret when
    you register LyEve with it.
-3. Leave **Scopes**, **Roles claim** and **Default roles** as they open:
-   `openid, email, profile`, `roles` and `editor`. Changing the roles claim
-   or the default roles needs `oauth-pro`.
+3. Leave **Scopes** and **Roles claim** as they open: `openid, email, profile`
+   and `roles`. **Default roles** opens empty, and left empty it gives a new
+   account the `editor` role. Changing the roles claim or the default roles
+   needs `oauth-pro`.
 4. Turn on **Enabled**. It is off when the panel opens, and a disabled
    provider gets no button on the login page.
 5. Choose **Create**. The panel closes, and the table shows the new provider
@@ -79,13 +80,14 @@ and an **Enabled** or **Disabled** badge.
 
 To change a provider, choose the pencil on its row. The **Edit** panel
 names the provider, and its secret field is **New client secret**. Leave it
-blank to keep the stored secret, then choose **Save**. The trash icon
-deletes a provider after you confirm. Templates and the backup provider are
-set over the API below.
+blank to keep the stored secret, then choose **Save**. **Default roles** opens
+empty here too, and a save keeps the stored roles unless you enter others.
+The trash icon deletes a provider after you confirm. Templates and the backup
+provider are set over the API below.
 
 ![Access > OAuth providers listing google and keycloak, both disabled, with their issuers, scopes and roles.](images/oauth-sign-in.png)
 
-![The New provider panel with Provider name, Issuer URL, Client ID and Client secret, Scopes prefilled with openid, email, profile, Roles claim roles, Default roles editor, and the Enabled switch off.](images/oauth-sign-in-new-provider.png)
+![The New provider panel with Provider name, Issuer URL, Client ID and Client secret, Scopes prefilled with openid, email, profile, Roles claim roles, Default roles empty, and the Enabled switch off.](images/oauth-sign-in-new-provider.png)
 
 ## How it works
 

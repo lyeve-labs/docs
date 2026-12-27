@@ -33,12 +33,12 @@ more:
 
 **Media library** in the sidebar. An admin or a super admin can open it.
 
-![The Media library in the List view, searched for png. The table lists tidewell-bench.png, team.png, desk.png and harbor.png, each an Image with its size and upload time. Grid and List sit beside the search box.](images/console-media-and-imports-media.png)
+![The Media library in the List view, searched for png. The table lists team.png, desk.png and harbor.png, each an Image with its size and upload time. Grid and List sit beside the search box.](images/console-media-and-imports-media.png)
 
 The title shows how many files the library holds, such as **4 files**. A
 line under it gives the upload limit: **By default a file can be up to 10.0
-MB. SVG files are not accepted.** Below it sit a drop zone, the search box
-and the view switch.
+MB. SVG files are not accepted.** Below it sit the search box and the view
+switch.
 
 The **Grid** view shows a thumbnail of each file with its name and size. The
 **List** view shows a table with these columns:
@@ -55,7 +55,7 @@ remembers the view you chose in this browser.
 | Control | What it does | Who can use it |
 |---|---|---|
 | **Upload files** | Opens the file picker. Each file you pick uploads in turn, and a list shows each one as **Waiting**, **Uploading**, **Uploaded** or **Failed**. | Admin, super admin |
-| Drop zone (**Choose files or drop them here**) | Takes files you drop or pick, the same way as **Upload files**. | Admin, super admin |
+| The library itself | Takes files you drag onto it, the same way as **Upload files**. While you drag, an outline reads **Drop files to upload**. | Admin, super admin |
 | **Retry** | Shows beside a file the engine refused. It sends the file again. | Admin, super admin |
 | **Import from URL** | Opens the **Import from URL** drawer. | Admin, super admin |
 | Search box (**File name**) | Finds files as you type. It matches file names, alt text and tags. | Admin, super admin |
@@ -241,7 +241,7 @@ To read the rows step by step, see
 | Control | What it does | Who can use it |
 |---|---|---|
 | **Source**: **Upload a file**, **From a web address** | Picks where the file comes from. **Upload a file** is the default. | Admin, super admin |
-| **File** | The file to import: CSV with a header row, XLSX, JSON, NDJSON or YAML, up to 50 MB. A LyEve data export imports as it is. | Admin, super admin |
+| **File** | The file to import: CSV with a header row, XLSX, JSON, NDJSON or YAML, up to 50 MB. A LyEve data export imports as it is. The field shows the file you chose, with **Remove**. | Admin, super admin |
 | **Address** | An `http` or `https` link the engine fetches the file from. The engine refuses private and internal addresses. | Admin, super admin |
 | **Content type** | The content type each row becomes an entry of. | Admin, super admin |
 | **Format** | **Read it from the file**, the default, or a fixed format. | Admin, super admin |

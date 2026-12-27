@@ -26,7 +26,8 @@ The same tasks over the Admin API, with every setting, are on [Media](../../feat
 1. In the sidebar, open **Media library**. The line under the title counts your files, such as
    **9 files**. Below it the page states the default limit: **By default a file can be up to
    10.0 MB. SVG files are not accepted.**
-2. Choose **Upload files**. Your system's file picker opens.
+2. Choose **Upload files**. Your system's file picker opens. You can also drag files from your
+   computer onto the library, which skips the next step.
 3. Choose one or more files. The picker offers images, PDFs, video, audio and text files. It
    leaves out SVG files.
 4. A message confirms how many arrived, such as **Uploaded 2 files**. The new files are first

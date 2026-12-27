@@ -265,6 +265,8 @@ RULE_ID=$(jq -r .id rule.json)
 </div>
 </div>
 
+![A rule for staff numbers is tested on a sample, which masks one match, then saved with masking on.](./media/pii-masking-test-rule.mp4)
+
 ### 3. Write an entry that carries a staff number
 
 This is the same on both paths. It uses the token in `TOKEN`:

@@ -60,7 +60,9 @@ What each screen needs from the license:
 The list shows each account's email, its roles as badges and the day it was
 created. An account that your identity provider created carries the badge
 **Signs in through your identity provider**. Such an account belongs to one
-tenant, so the same address can appear on two rows.
+tenant, so the same address can appear on two rows. An account that is
+switched off, such as one your identity provider deactivated, carries the
+badge **Disabled** and cannot sign in.
 
 | Control | What it does | Who can use it |
 |---|---|---|
@@ -69,6 +71,7 @@ tenant, so the same address can appear on two rows.
 | **Role** | Chips that show **All** or one built-in role: `viewer`, `editor`, `admin`, `super_admin`. | Super admin |
 | **Clear filters** | Shows when nothing matches. It clears the search and the role. | Super admin |
 | Pencil icon (**Edit roles for** the address) | Opens the drawer with the account's roles. | Super admin |
+| Person icon (**Approve** the address) | Shows on a disabled account that holds a role. It asks you to confirm, and **Approve** lets the person sign in again. | Super admin |
 | Key icon (**Set password for** the address) | Opens the **Set password** drawer. | Super admin |
 | Bin icon (**Delete** the address) | Asks **Delete user** with the address, then deletes the account. | Super admin |
 | Pager | Pages through the accounts. | Super admin |
@@ -212,7 +215,8 @@ To write rules step by step, see [Access rules](../features/access-rules.md#in-t
 Two counts sit at the top: **Providers** and **Enabled**. Each row shows the
 provider's name and an **Enabled** or **Disabled** badge. Under the name is
 its sign-in address, `/api/admin/auth/oauth/` followed by the name. The row
-also shows the issuer, the scopes, the roles claim and the default roles.
+also shows the issuer, the scopes and the roles claim. It does not show the
+default roles. Read those from [the API](../features/oauth-sign-in.md#routes).
 
 | Control | What it does | Who can use it |
 |---|---|---|
@@ -231,7 +235,7 @@ also shows the issuer, the scopes, the roles claim and the default roles.
 | **Client secret** | The secret from the provider. On **Edit** it reads **New client secret**, and a blank field keeps the stored one. | Empty |
 | **Scopes** | Scopes, comma separated. | `openid, email, profile` |
 | **Roles claim** | The claim that carries the person's roles. Another claim needs `oauth-pro`. | `roles` |
-| **Default roles** | Roles a new account gets when the claim has none. Other roles need `oauth-pro`. | `editor` |
+| **Default roles** | Roles a new account gets when the claim has none. A new provider saved with this field empty gives `editor`. Other roles need `oauth-pro`. On **Edit** it opens empty, and a save keeps the stored roles unless you enter others. | Empty |
 | **Enabled** | Puts the provider's button on the sign-in page. | Off |
 | **Cancel** | Closes the drawer. | |
 | **Create** or **Save** | Saves the provider. | |
@@ -421,10 +425,9 @@ A red banner, **Configured but not enforcing**, appears when any control is
 
 **Controls** lists **Not enforcing** first, then **Not configured**, then
 **Enforcing**, then **Not active**. Each row names the control, shows its
-badge and says what it protects against. A gray line below gives the
-engine's own detail. A control that needs a setting says what to do after
-**To turn it on:**. For example, **Data residency** reads **Set
-INSTANCE_REGION to the region this engine serves.**
+badge and says what it protects against. A control that needs a setting says
+what to do below that, after **To turn it on:**. For example, **Data
+residency** reads **Set INSTANCE_REGION to the region this engine serves.**
 
 The controls are **PII masking**, **Data residency**, **Rate limiting**,
 **Quotas**, **Web application firewall**, **Multi-factor authentication**

@@ -41,8 +41,8 @@ when a call answers `401`.
 
 Open **Settings** > **Security**. Four counts sit at the top: **Enforcing**, **Not
 enforcing**, **Not configured** and **Not active**. Under **Controls**, each control has a
-row with its state, what it protects against and what the engine reported. A row that is not
-enforcing says **To turn it on:** and what to do.
+row with its state and what it protects against. A row that is not enforcing says **To turn it
+on:** and what to do.
 
 </div>
 <div data-path="api">
@@ -86,8 +86,8 @@ address is built from it. Then create an OAuth client at Google and register
    `/api/admin/auth/oauth/google`.
 3. Enter `https://accounts.google.com` in **Issuer URL**.
 4. Enter your client's **Client ID** and **Client secret**.
-5. Leave **Scopes** (`openid, email, profile`), **Roles claim** (`roles`) and **Default
-   roles** (`editor`) as they are filled in.
+5. Leave **Scopes** (`openid, email, profile`) and **Roles claim** (`roles`) as they are
+   filled in. Leave **Default roles** empty, which gives a new account the `editor` role.
 6. Turn **Enabled** on and choose **Create**.
 
 A message says **google created.**, and the row shows **Enabled**.

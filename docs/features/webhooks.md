@@ -598,8 +598,8 @@ see the queue:
 
 On **Delivery > Webhooks**, choose **Dead letters**. The **Dead letter queue**
 panel lists each entry with its **Webhook**, **Event**, **Content type**,
-**Attempts**, **Last error**, **Status** and **Dead at** time. An empty queue
-reads **No dead letters**.
+**Last error**, **Status** and **Dead at** time. The number of attempts is
+under the status. An empty queue reads **No dead letters**.
 
 </div>
 <div data-path="api">

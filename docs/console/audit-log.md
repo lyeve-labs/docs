@@ -40,7 +40,7 @@ an entry holds, see [Audit log](../features/audit-log.md#how-it-works).
 ![The Entries tab with the Delete older audit entries? dialog open. Delete entries older than reads Dec 1, 2026, and the dialog offers Cancel and Delete.](images/console-audit-log-prune.png)
 
 The page title shows the count of entries that match the filters, such as
-**12578 entries**. **Entries** lists them newest first, 50 to a page. Each
+**12,578 entries**. **Entries** lists them newest first, 50 to a page. Each
 row shows the **Time** in UTC, the **Action**, the **Resource** as its type
 and id, the **User** id and the **IP** address.
 

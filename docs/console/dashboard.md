@@ -20,7 +20,7 @@ need a license with the `multitenant-customization` feature.
 
 ## What each role sees
 
-![The dashboard for a super admin: the 24h window selected, one row under Needs attention with a Logs button, and eight tiles under Right now.](images/console-dashboard-super-admin.png)
+![The dashboard for a super admin: the 24h window selected, one row under Needs attention that links to Webhooks, and eight tiles under Right now.](images/console-dashboard-super-admin.png)
 
 | Part | Viewer or editor | Admin | Super admin |
 |---|---|---|---|
@@ -49,11 +49,11 @@ other counts and the license state only for an admin or a super admin.
 
 ## Needs attention
 
-This list says which problem to fix and links to the page that fixes it. The
-tiles below it say how many. A row with a red octagon is failing. A row with
-a yellow triangle is a warning.
+This list says which problem to fix. Each row is a link to the page that fixes
+it, and names that page at its end. The tiles below it say how many. A row
+with a red octagon is failing. A row with a yellow triangle is a warning.
 
-| Row | Button | Opens | Who sees it |
+| Row | Ends with | Opens | Who sees it |
 |---|---|---|---|
 | The license has expired. Licensed plugins are off. | **Renew** | The license page | Admin, super admin |
 | The license is in its grace period. | **Renew** | The license page | Admin, super admin |
