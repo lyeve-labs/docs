@@ -211,8 +211,7 @@ What is recorded includes:
 
 Engine v0.56.1 and earlier recorded none of the last three items.
 [Find an account change or a sign-in](../features/audit-log.md#find-an-account-change-or-a-sign-in)
-says what each account and sign-in entry holds. An account that single sign-on,
-a magic link or a SCIM directory creates gets no `user.create` entry.
+says what each account and sign-in entry holds, and which events write none.
 
 How entries change or leave, so a reviewer knows what the chain can and cannot
 show:

@@ -71,8 +71,8 @@ kept.
 - A tenant admin sees only their own tenant. IP addresses and user agents are
   masked, and so is every text value in an entry's before and after state. A
   super admin sees full values and every tenant.
-- Creating, cloning, restoring, moving or deleting a tenant other than your
-  own is filed under no tenant. Only a super admin sees those entries.
+- Creating, changing, cloning, archiving, restoring, moving or deleting a
+  tenant other than your own is filed under no tenant. Only a super admin sees those entries.
 - A super admin's change to an account is filed under the account's tenant, and
   a grant or removal of access under the tenant it names. That tenant's admins
   see it. A change to an account with no tenant is filed under none.
@@ -330,7 +330,7 @@ is the account the entry is about.
 | `user.state.update` | A super admin disables or enables an account, or changes its end date. | `disabled` and `expires_at` |
 | `user.password.set` | A super admin sets an account's password. | `remove_passkeys`, only when the account's passkeys were kept |
 | `user.passkeys.remove` | Setting a password removed the account's passkeys. | `count` |
-| `user.passkeys.remove_failed` | A password was set, and a passkey added during the change could not be removed. | Nothing |
+| `user.passkeys.remove_failed` | A password was set, but the removal of passkeys added during the change failed. | Nothing |
 | `user.delete` | A super admin deletes an account. | `roles` it held before |
 | `multitenant.membership.grant` | An account gets access to a tenant, or other roles in it. | `tenant_id`, and `roles` before and after |
 | `multitenant.membership.revoke` | An account loses access to a tenant. | `tenant_id`, and the `roles` it held before |
@@ -338,8 +338,9 @@ is the account the entry is about.
 | `auth.login.mfa_required` | The password is right and a second factor is due. | `method`, `step` and `status` |
 | `auth.login.refused` | A sign-in with a password, a second factor or a provider does not succeed. | `method` and `status` |
 
-An account that single sign-on, a magic link or a SCIM directory creates gets
-no `user.create` entry. A SCIM directory's changes to an account, such as
+Only an account a super admin creates gets a `user.create` entry. One made by
+the first-run setup, single sign-on, a trusted token issuer, a magic link or a
+SCIM directory does not. A SCIM directory's changes to an account, such as
 disabling it, write no `user.*` entry either.
 
 How to read a sign-in entry:
@@ -358,11 +359,15 @@ How to read a sign-in entry:
   `subject_digest` then holds a digest of the address, if one was given.
 - An attempt the sign-in rate limit stops with `429` is not recorded. A `429`
   for too many wrong codes is.
+- A sign-in canceled or denied at an OAuth provider is not recorded. Neither is
+  a second factor sent after the sign-in expired or was already completed.
 
 Magic links use the resource type `magic_link`, with the actions
 `magic_link.request`, `magic_link.verify` and `magic_link.verify.mfa_required`.
 Their resource id is a digest of the address, and a refused link is not
-recorded. For command line sign-ins, see
+recorded. When a magic link needs a second factor, that step is recorded as
+`auth.login` or `auth.login.refused`, with the `method` `password` and the
+`step` `second_factor`. For command line sign-ins, see
 [Sign in from a command line tool](sign-in-from-a-command-line-tool.md). The
 list of [what is recorded](../trust/security-controls.md#audit-trail) also names password
 resets and changes to a second factor.
@@ -372,11 +377,14 @@ Find the refused sign-ins of one account:
 <div class="paths">
 <div data-path="console">
 
-1. Type `auth.login.refused` in the search box, or pick it under
-   **All actions** when the page lists it.
+1. Type `auth.login.refused` in the search box.
+2. Pick **auth.login.refused** under **All actions**, which lists the actions
+   on the page.
+3. Replace the text in the search box with the account's id.
 
-The list shows every refused sign-in. The **Resource** column names the
-account.
+The list shows that account's refused sign-ins. If the account was itself
+signed in during a refused attempt on another account, the list shows those
+entries instead, because the search matches `user_id` first.
 
 </div>
 <div data-path="api">
