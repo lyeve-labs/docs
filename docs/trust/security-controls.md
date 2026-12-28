@@ -200,8 +200,9 @@ What is recorded includes:
 - rate-limit and WAF rule changes
 - data export jobs
 - subject export and erasure
-- account changes: `user.create`, `user.roles.update`, `user.state.update`,
-  `user.password.set` and `user.delete`, with the roles before and after
+- account changes a super admin makes: `user.create`, `user.roles.update`,
+  `user.state.update`, `user.password.set` and `user.delete`, with the roles
+  before and after
 - password, passkey, OAuth and SAML sign-ins, as `auth.login`,
   `auth.login.mfa_required` or `auth.login.refused`
 - archiving and restoring a tenant, granting or revoking an account's access to
@@ -210,7 +211,8 @@ What is recorded includes:
 
 Engine v0.56.1 and earlier recorded none of the last three items.
 [Find an account change or a sign-in](../features/audit-log.md#find-an-account-change-or-a-sign-in)
-says what each account and sign-in entry holds.
+says what each account and sign-in entry holds. An account that single sign-on,
+a magic link or a SCIM directory creates gets no `user.create` entry.
 
 How entries change or leave, so a reviewer knows what the chain can and cannot
 show:
