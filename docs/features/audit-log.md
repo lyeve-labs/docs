@@ -74,6 +74,9 @@ kept.
 - A super admin's work on a tenant other than their own is filed under no
   tenant. Creating, cloning, restoring, moving or deleting a tenant are such
   actions. Only a super admin sees those entries.
+- A change to an account is filed under the account's tenant, and a grant or
+  removal of access under the tenant it names. That tenant's admins see it,
+  whoever made it.
 
 A prune, a retention pass and an erasure leave a signed seal for each entry
 they remove or anonymize. A seal keeps the chain verifiable across the gap.
@@ -315,6 +318,43 @@ when it holds the `audit:read` grant.
 The list writes out pending entries before it reads, so an action you just
 took is in the result. If some were still queued, the answer carries
 `"pending_writes": true` and `total` is short.
+
+### Find an account change or a sign-in
+
+These entries have the resource type `user`, and their resource id is the
+account the entry is about.
+
+| Action | Recorded when | What the state holds |
+|---|---|---|
+| `user.create` | An account is created. | `roles` |
+| `user.roles.update` | An account's roles change. | `roles`, before and after |
+| `user.state.update` | An account is disabled, enabled or given an end date. | `disabled` and `expires_at` |
+| `user.password.set` | A super admin sets an account's password. | `remove_passkeys`, only when the account's passkeys were kept |
+| `user.delete` | An account is deleted. | `roles` it held before |
+| `multitenant.membership.grant` | An account gets access to a tenant, or other roles in it. | `tenant_id`, and `roles` before and after |
+| `multitenant.membership.revoke` | An account loses access to a tenant. | `tenant_id`, and the `roles` it held before |
+| `auth.login` | A sign-in succeeds. | `method` and `status` |
+| `auth.login.mfa_required` | The password is right and a second factor is due. | `method`, `step` and `status` |
+| `auth.login.refused` | A password, code, passkey or provider sign-in is refused. | `method` and `status` |
+
+- `method` is `password`, `oauth` or `saml`. OAuth and SAML entries also carry
+  the `provider`.
+- For a password sign-in, `step` is `password` or `second_factor`. When the
+  second factor was a passkey, `factor` is `webauthn`.
+- A refused sign-in has no `user_id`, because nobody proved who they are. When
+  the address matches no account, the resource id is empty too, and
+  `subject_digest` holds a digest of the address.
+- An attempt the sign-in rate limit answers with `429` is not recorded.
+- Magic links and command line sign-ins use names of their own:
+  `magic_link.verify` and `auth.device_login.exchange`.
+
+In the console, type the action in the search box. With the API, add the
+account's id to read one account's refused sign-ins:
+
+```bash
+curl "http://localhost:3001/api/admin/audit-log?action=auth.login.refused&resource_id=<user-id>" \
+  -H "Authorization: Bearer $TOKEN"
+```
 
 ## Export the log
 
