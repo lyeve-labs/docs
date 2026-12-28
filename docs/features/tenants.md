@@ -748,7 +748,8 @@ the `cost.budget.exceeded` event fires once per budget, period and threshold.
 A [flow](flows.md) can listen for it and notify someone. Its data carries
 `tenant_id`, `budget_id`, `budget_name`, `resource_type`, `period`,
 `period_start`, `period_end`, `amount`, `budget_amount`, `threshold` and
-`currency`.
+`currency`. `period_end` is exclusive: it is the first instant after the
+budget's window, so a budget for December 2026 carries `2027-01-01T00:00:00Z`.
 
 Every cost route needs the `admin` role and works on the caller's tenant.
 
@@ -788,7 +789,8 @@ curl -X POST http://localhost:3001/api/admin/cost-monitor/aggregate \
 
 Then create the budget. `amount` is a decimal, sent as a string or a JSON
 number, and a number keeps the digits you sent. `period_start` and
-`period_end` are RFC 3339 times:
+`period_end` are RFC 3339 times. The window stops just before `period_end`, so
+a budget for a whole month ends at the first instant of the next month:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/cost-monitor/budgets \
