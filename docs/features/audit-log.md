@@ -72,7 +72,8 @@ kept.
   masked, and so is every text value in an entry's before and after state. A
   super admin sees full values and every tenant.
 - Creating, changing, cloning, archiving, restoring, moving or deleting a
-  tenant other than your own is filed under no tenant. Only a super admin sees those entries.
+  tenant other than the one your request acts in is filed under no tenant. Only
+  a super admin sees those entries.
 - A super admin's change to an account is filed under the account's tenant, and
   a grant or removal of access under the tenant it names. That tenant's admins
   see it. A change to an account with no tenant is filed under none.
@@ -360,7 +361,9 @@ How to read a sign-in entry:
 - An attempt the sign-in rate limit stops with `429` is not recorded. A `429`
   for too many wrong codes is.
 - A sign-in canceled or denied at an OAuth provider is not recorded. Neither is
-  a second factor sent after the sign-in expired or was already completed.
+  a second factor sent after the sign-in expired or was already completed, a
+  return from an OAuth provider after its sign-in expired, or a provider sign-in
+  refused because the browser is signed in to another tenant.
 
 Magic links use the resource type `magic_link`, with the actions
 `magic_link.request`, `magic_link.verify` and `magic_link.verify.mfa_required`.
@@ -383,8 +386,8 @@ Find the refused sign-ins of one account:
 3. Replace the text in the search box with the account's id.
 
 The list shows that account's refused sign-ins. If the account was itself
-signed in during a refused attempt on another account, the list shows those
-entries instead, because the search matches `user_id` first.
+signed in during any refused attempt, the list shows only those entries,
+because the search matches `user_id` first. The API request finds them all.
 
 </div>
 <div data-path="api">
