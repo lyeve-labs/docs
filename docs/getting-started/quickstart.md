@@ -193,6 +193,7 @@ Setup can also refuse:
 |---|---|
 | `401` | The token is wrong or missing. Once the account exists the token stops working, so a second setup call also answers `401` |
 | `409` | The account already exists and the engine restarted with `LYEVE_SETUP_TOKEN` still set |
+| `422` | The address is not one plain email address, for example because it carries a display name or a space. The `code` is `VALIDATION_EMAIL` |
 | `422` | The password breaks the policy. The `error` field names the rule, such as `Password must be at least 12 characters.` |
 
 </div>

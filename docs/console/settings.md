@@ -216,7 +216,7 @@ The provider drawer holds these fields:
 | **Transport** | **SMTP** for a mail server, or **Provider API** for an HTTPS mail API with a key. |
 | **From address** | The sender address. |
 | **Host**, **Port**, **Username**, **Password** | The SMTP server and its sign-in. The port starts at 587. A stored password is never shown. Leave it blank to keep it. |
-| **Implicit TLS** | Encrypts from the first byte, for port 465. When off, the connection switches to STARTTLS if the server offers it. |
+| **Implicit TLS** | Encrypts from the first byte, for port 465. When off, the connection switches to STARTTLS, and a send through a server that does not offer it fails. |
 | **API key**, **API base URL**, **Method**, **Path**, **Headers**, **Body template**, **Message id path** | Where and how the send request goes. Shown for **Provider API**. |
 | **Webhook secret**, **Event path**, **Recipient path**, **Message id path**, **Reason path**, **Event map** | How the engine reads the provider's delivery reports. Shown for **Provider API**. |
 | **Priority** | The send order. 0 sends first. |
