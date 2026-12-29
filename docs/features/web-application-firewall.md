@@ -303,9 +303,8 @@ The answer is `201` with the rule, now carrying your tenant in `tenant_id`.
 From then on, a request to a path such as `/api/v1/legacy-export` gets
 `403` with `waf_blocked` and a `score` of `3`.
 
-A custom rule applies to requests of the tenant that created it. A tenant
-can hold up to 500. A custom rule whose `id` matches a built-in one replaces
-it for the tenant.
+A custom rule applies to requests of the tenant that created it. A custom
+rule whose `id` matches a built-in one replaces it for the tenant.
 
 | Field | Values |
 |---|---|
@@ -316,8 +315,23 @@ it for the tenant.
 | `pattern` | A Go regular expression |
 | `targets` | Any of `path`, `query_string`, `body`, `headers` and `cookie` |
 
-A pattern that does not compile is saved but never matches, so test it before
-you rely on it.
+A pattern that does not compile is refused with `422`.
+
+### How many rules fit
+
+Your patterns run on every request to your tenant, so their size is limited.
+The engine compiles each pattern into instructions and counts them. A plain
+character takes about one, and a counted repeat such as `\d{4}` counts once
+for each repetition.
+
+- All custom rules of a tenant share a budget of 80 instructions. The rule
+  above takes 16, so five of that size fill it. `/wp-admin` takes 11, and
+  `sqlmap` takes 8.
+- Turning a built-in rule off, or changing its action, spends nothing.
+
+A rule that would pass the budget is refused with `422`, and the message
+names the total. A custom rule cannot be deleted, and one you turn off still
+counts. Test a pattern in a Go regular expression tester before you save it.
 
 ## Add an exception
 
@@ -520,7 +534,11 @@ blocking go on with the rules already loaded.
 | Status | Message | Cause |
 |---|---|---|
 | `400` | `rule.id is required` | A custom rule had no id. |
-| `409` | `maximum custom rules (500) reached` | The tenant has 500 custom rules. |
+| `422` | `the custom rules' patterns would compile to 96 instructions, over the tenant's budget of 80` | The new rule does not fit beside the tenant's other custom rules. |
+| `422` | `pattern costs too much to run: it compiles to 102 instructions, over the limit of 80` | One pattern is larger than the whole budget. |
+| `422` | `pattern costs too much to run: a repeat of 101 passes the limit of 100` | A counted repeat in the pattern is over 100. |
+| `422` | `invalid pattern: ...` | The pattern is not a valid Go regular expression. |
+| `409` | `maximum custom rules (500) reached` | The tenant stores 500 rules, most of them saved before engine v0.68.0 set the budget. |
 | `404` | `rule not found` | No rule with that id. |
 | `400` | `rule_id is required` | An exception named no rule. |
 | `403` | `only a super admin may scope a false positive outside its own tenant` | An admin set another tenant on an exception. |
