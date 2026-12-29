@@ -165,7 +165,7 @@ and magic link stay open.
 
 Every install also limits password sign-in, with no setup:
 
-- Each client network address gets 5 sign-in attempts every 15 minutes.
+- Each client network address gets 5 failed sign-ins every 15 minutes.
 - An account's password sign-in locks after 5 failures from one network
   address within 15 minutes, or after 50 failures from every address
   together.
