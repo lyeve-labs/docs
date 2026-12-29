@@ -33,8 +33,8 @@ the password. A successful sign-in resets the count.
 
 :::note[Use something else when]
 - You want a hard limit on attempts. The [rate limiting](rate-limiting.md)
-  protections allow 5 sign-ins per address every 15 minutes. Every install
-  also refuses an account's password sign-in after 5 failures from one
+  protections allow 5 failed sign-ins per address every 15 minutes. Every
+  install also refuses an account's password sign-in after 5 failures from one
   network within 15 minutes. Captcha raises the cost of an attack and does
   not replace those limits.
 - You want to block an address and account on every sign-in route, not only

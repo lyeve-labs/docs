@@ -52,7 +52,7 @@ A client can send up to the burst at once, and then as many requests per
 second as the rate.
 
 :::tip[Best for]
-- **Slowing password guessing.** Five sign-in attempts per address every 15
+- **Slowing password guessing.** Five failed sign-ins per address every 15
   minutes, on every install, with no setup.
 - **A fair share for every client.** One global per-address limit across every
   request.
@@ -437,10 +437,11 @@ when you are done, as [Delete a rule](#delete-a-rule) shows.
 
 ## The sign-in protections
 
-The two sign-in routes allow 5 attempts per client address. A right password
-counts the same as a wrong one. The allowance comes back one attempt every 3
-minutes, so all 5 are back after 15 minutes without an attempt. The two
-routes are:
+The two sign-in routes allow 5 failed attempts per client address. A
+successful sign-in uses none of them, and it gives back none of the failures
+before it. The allowance comes back one attempt every 3 minutes, so all 5 are
+back after 15 minutes without a failure. Before engine 0.70.0, a successful
+sign-in counted too. The two routes are:
 
 - `POST /api/v1/auth/token`
 - `POST /api/admin/auth/login`
