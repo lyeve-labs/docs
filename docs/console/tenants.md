@@ -256,7 +256,7 @@ The **New budget** drawer holds these fields:
 | **Currency** | A currency code. Starts at `USD`. |
 | **Period** | **Monthly**, **Quarterly** or **Annual**. Starts at **Monthly**. |
 | **Resource** | **Every resource**, or one of **Database**, **Storage**, **Bandwidth**, **Compute** and **AI**. |
-| **First day**, **Last day** | The budget's window. They start at the first and last day of this month. |
+| **First day**, **Last day** | The budget's window. They start at the first and last day of this month, and choosing **Quarterly** or **Annual** does not change them, so set both days yourself. |
 | **Alert thresholds** | Percentages of the amount, comma separated. Starts at `50, 80, 100`. Each one publishes the `cost.budget.exceeded` event once per window. |
 | **Cancel** | Closes the drawer. |
 | **Create** | Saves the budget. The page confirms **Budgets saved.** |

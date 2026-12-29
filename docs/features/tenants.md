@@ -732,6 +732,11 @@ previous month, and updates those lines rather than adding new ones:
 - The monthly usage snapshot becomes `storage`.
 - AI usage becomes `ai`, at the cost recorded per model.
 
+The ledger never writes that snapshot itself. Until you write one for a month,
+that month has no `storage` line, and a budget on storage stays at zero unless
+you post entries by hand. [Usage and quotas](usage-and-quotas.md#try-it) shows
+the call, in step 2.
+
 You can also post entries by hand. Until you set a tenant's own price on the
 `prices` routes, these defaults apply, in USD:
 
@@ -745,7 +750,9 @@ You can also post entries by hand. Until you set a tenant's own price on the
 A budget names a resource type (or all), a period (`monthly`, `quarterly` or
 `annual`), an amount and percentage thresholds. When spend crosses a threshold,
 the `cost.budget.exceeded` event fires once per budget, period and threshold.
-A [flow](flows.md) can listen for it and notify someone. Its data carries
+Thresholds are checked each time the meters are read, which is every hour or
+when you choose **Update costs**. A budget whose window has ended fires nothing.
+A [flow](flows.md) can listen for the event and notify someone. Its data carries
 `tenant_id`, `budget_id`, `budget_name`, `resource_type`, `period`,
 `period_start`, `period_end`, `amount`, `budget_amount`, `threshold` and
 `currency`.
