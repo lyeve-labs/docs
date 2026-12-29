@@ -4,6 +4,12 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [Unreleased]
+
+### Fixed
+
+- Access: the attribute mapping of a SAML provider is written as `field=claim`. The page gave the reverse order.
+
 ## [0.30.0] - 2026-12-27
 
 ### Added

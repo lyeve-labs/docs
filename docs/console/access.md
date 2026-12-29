@@ -290,7 +290,7 @@ steps are in [Rotate the signing certificate](../features/saml-sso.md#rotate-the
 | **Sign-out URL** | Optional. Leave it empty when the provider has no single logout. | Empty |
 | **Their signing certificate** | The provider's certificate, as PEM. Every assertion is checked against it. On **Edit**, an empty field keeps the stored one. | Empty |
 | **NameID format** | The identifier the assertion carries. | The email address format, `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress` |
-| **Attribute mapping** | One `claim=field` pair per line. A line with no equals sign is ignored. | `email=email` and `roles=groups` |
+| **Attribute mapping** | One `field=claim` pair per line, with LyEve's field first. With `email=mail`, the email comes from the provider's `mail` claim. A line with no equals sign is ignored. | `email=email` and `roles=groups` |
 | **Require signed assertions** | Refuses an assertion that is not signed. | On. You can turn it off only on **Edit**. |
 | **Require a signed response** | Refuses a response that is not signed. | On. You can turn it off only on **Edit**. |
 | **Sign requests to the provider** | Signs each sign-in request we send. | On. You can turn it off only on **Edit**. |
