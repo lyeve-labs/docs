@@ -327,7 +327,9 @@ for each repetition.
 - All custom rules of a tenant share a budget of 80 instructions. The rule
   above takes 16, so five of that size fill it. `/wp-admin` takes 11, and
   `sqlmap` takes 8.
-- Turning a built-in rule off, or changing its action, spends nothing.
+- Turning a built-in rule off, or changing its action, spends nothing. Your
+  change keeps the pattern the rule had then, so it counts once an upgrade
+  changes that rule's pattern.
 
 A rule that would pass the budget is refused with `422`, and the message
 names the total. A custom rule cannot be deleted, and one you turn off still
