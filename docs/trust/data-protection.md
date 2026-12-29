@@ -189,7 +189,8 @@ A signed-in person can export their own data without an admin, as
 describes. It runs the same features, in the tenant the request is made in,
 and answers one NDJSON file. The tenant chooses which features' sections it
 offers and which roles may export. A super admin chooses what a person proves
-before exporting.
+before exporting. The same roles and the same proofs hold when a person
+erases their own account.
 
 Two things in it differ from the export above. They keep it from showing
 anything about someone else who held or used the person's address:

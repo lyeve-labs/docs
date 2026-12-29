@@ -130,7 +130,8 @@ admin. The page has these parts:
 The **Implicit TLS** switch on an SMTP provider starts off. Turn it on for a
 server that expects TLS from the first byte, usually on port 465. Leave it off
 for a server on port 587. When it is off, the connection upgrades with
-STARTTLS if the server offers it. A provider's server must be on a public
+STARTTLS, and a send through a server that does not offer it fails. A
+provider's server must be on a public
 address, so a mail catcher on your own machine goes in the
 [relay](#send-through-one-relay) instead. If you turn it on
 for a server that starts in plain text, the send fails with

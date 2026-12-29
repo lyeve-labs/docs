@@ -134,8 +134,8 @@ People who are signed in can also download a copy of their own data. **Before a 
 exports their own data**, lower on the page, sets what they confirm first. Tick any of
 **Their password**, **A code from their authenticator app** and **A code sent to their email
 address** under **Required checks**, then choose **Save**. The page says "Export requirements
-saved. They apply to the next export on every tenant." With nothing ticked, being signed in is
-enough.
+saved. They apply to the next export on every tenant." The same checks apply when a person
+erases their own account. With nothing ticked, being signed in is enough.
 
 ## Choose what erasure and export cover
 
