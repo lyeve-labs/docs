@@ -4,6 +4,12 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [Unreleased]
+
+### Fixed
+
+- OAuth sign-in: the provider fields say how to remove a backup provider: send an empty `backup_provider_id` in an update.
+
 ## [0.31.0] - 2026-12-30
 
 ### Added
