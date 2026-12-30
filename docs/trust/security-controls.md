@@ -473,6 +473,13 @@ a block rule matches, or when the summed anomaly score exceeds
 `anomaly_threshold` (default 5). The answer is `403` with the header
 `X-WAF-Block: true`, and the violation is stored.
 
+A path and query string over 16 KiB answers `414`, and headers over 32 KiB
+together answer `431`, before any rule runs. The whole request is refused, so
+padding cannot push an attack past the part the rules read. A tenant's custom
+rules run only on that tenant's requests and share
+[a budget](../features/web-application-firewall.md#how-many-rules-fit), which
+limits the work they add to each request.
+
 Deliberate exemptions a reviewer should know:
 
 - Body inspection stops at `max_inspect_body_bytes` (default 131072, which is
