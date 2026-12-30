@@ -82,6 +82,18 @@ These are not inspected:
 - The part of a body beyond `max_inspect_body_bytes`, 128 KiB by default. The
   whole body still reaches the API.
 
+A request with an oversized address or headers is refused before any rule
+runs:
+
+| Part of the request | Limit | Answer |
+|---|---|---|
+| The path and query string together | 16 KiB | `414` with `request URI too long` |
+| All headers together, names and values | 32 KiB | `431` with `request header fields too large` |
+
+The firewall refuses the whole request instead of reading part of it, so
+padding cannot carry an attack past the rules. The sign-in, firewall and setup
+routes above are exempt from these two limits as well.
+
 There is no switch that turns inspection off. To stop a rule from blocking,
 set it to log only.
 
@@ -335,6 +347,13 @@ A rule that would pass the budget is refused with `422`, and the message
 names the total. A custom rule cannot be deleted, and one you turn off still
 counts. Test a pattern in a Go regular expression tester before you save it.
 
+A rule saved before engine v0.68.0 can be over these limits. The engine skips
+a rule whose own pattern is over a limit. It goes through the others in the
+order they were saved and keeps each one that still fits the budget. It logs a
+warning with the id of each skipped rule whenever it loads the rules.
+A rule whose own pattern is over a limit cannot be changed or turned off
+either, so create a replacement with a smaller pattern.
+
 ## Add an exception
 
 When a rule matches traffic it should not, exempt that rule on a path:
@@ -540,6 +559,9 @@ blocking go on with the rules already loaded.
 | `422` | `pattern costs too much to run: it compiles to 102 instructions, over the limit of 80` | One pattern is larger than the whole budget. |
 | `422` | `pattern costs too much to run: a repeat of 101 passes the limit of 100` | A counted repeat in the pattern is over 100. |
 | `422` | `invalid pattern: ...` | The pattern is not a valid Go regular expression. |
+| `422` | `this rule cannot be saved because its pattern costs too much to run: ...` | You changed a rule whose stored pattern is over a limit. Create a replacement with a smaller pattern. |
+| `414` | `request URI too long` | The path and query string are over 16 KiB together. |
+| `431` | `request header fields too large` | The headers are over 32 KiB together. |
 | `409` | `maximum custom rules (500) reached` | The tenant stores 500 rules, most of them saved before engine v0.68.0 set the budget. |
 | `404` | `rule not found` | No rule with that id. |
 | `400` | `rule_id is required` | An exception named no rule. |

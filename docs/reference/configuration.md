@@ -27,7 +27,7 @@ Seven settings decide whether the engine starts. Set these first.
 | `JWT_SECRET` | Fallback token signing secret, at least 16 characters. The engine signs sessions with an Ed25519 key it creates at `JWT_KEY_PATH`. It still refuses to start without this value. | required |
 | `ENCRYPTION_KEY` | Encrypts stored credentials with AES-256-GCM. At least 32 characters and different from `JWT_SECRET`. A new value makes the stored credentials unreadable, so generate it once. | required |
 | `APP_ENV` | `production` or `development`. Production refuses a weak configuration, as listed [below](#what-production-refuses). | `production` |
-| `LYEVE_AUDIT_HMAC_KEY` | Key for the audit log's tamper-evident chain. Exactly 64 characters, the length `openssl rand -hex 32` prints. | required in production |
+| `LYEVE_AUDIT_HMAC_KEY` | Key for the audit log's tamper-evident chain. Exactly 64 hexadecimal characters, which `openssl rand -hex 32` prints. | required in production |
 | `RATE_LIMIT_RPS` | Requests per second per client address for the global limiter. A tenant's own [rate limit](../features/rate-limiting.md#give-a-tenant-its-own-limit) replaces it for that tenant's requests and is never higher. Unset or `0` turns the limiter off, which production refuses. | unset |
 | `SECURE_COOKIE` | `true` marks cookies `Secure`, sends HSTS and redirects plain HTTP to HTTPS. Production refuses any other value. | `false` |
 
@@ -57,7 +57,8 @@ With `APP_ENV` unset or `production`, the engine does not start when:
 
 - `SECURE_COOKIE` is not `true`.
 - `RATE_LIMIT_RPS` is unset or `0`.
-- `LYEVE_AUDIT_HMAC_KEY` is unset or is not exactly 64 characters.
+- `LYEVE_AUDIT_HMAC_KEY` is unset or is not exactly 64 hexadecimal characters. A base64 key is
+  refused.
 - `JWT_EXPIRY_SECS` is above `3600`.
 - `DATABASE_URL` or `DATABASE_REPLICA_URL` signs in as the database's default superuser:
   `postgres` on PostgreSQL, `root` on MySQL, `sa` on SQL Server.
@@ -417,6 +418,12 @@ names a pooler. The `POOL_HEALTH_*` thresholds are read on every install.
 | `RATE_LIMIT_BURST` | Requests a client address may send at once above the steady rate. | twice `RATE_LIMIT_RPS`, at least `1` |
 | `MAX_BODY_BYTES` | Largest request body on a route that sets no limit of its own, in bytes. Sized for uploads. A route that sets its own limit keeps it whatever this is, such as [bulk import](../features/bulk-import.md#a-file-over-50-mib) at 70,953,644 bytes. | `10485760` (10 MiB) |
 | `MAX_JSON_BODY_BYTES` | Largest body on JSON routes. A request without `Content-Length`, such as a chunked one, is cut off once it passes the same size. A multipart upload is held to `MAX_BODY_BYTES` instead. | `1048576` (1 MiB) |
+
+The request line and headers together are capped at 64 KiB on both APIs and in stateless mode. A
+larger request answers `431`, and no setting changes the cap. A proxy in front with a smaller
+limit refuses the request first. With the
+[web application firewall](../features/web-application-firewall.md#how-it-works), headers are
+held to 32 KiB.
 
 <details>
 <summary>Public route limits and load shedding</summary>
