@@ -71,9 +71,12 @@ kept.
 - A tenant admin sees only their own tenant. IP addresses and user agents are
   masked, and so is every text value in an entry's before and after state. A
   super admin sees full values and every tenant.
-- A super admin's work on a tenant other than their own is filed under no
-  tenant. Creating, cloning, restoring, moving or deleting a tenant are such
-  actions. Only a super admin sees those entries.
+- Creating, changing, cloning, archiving, restoring, moving or deleting a
+  tenant other than the one your request acts in is filed under no tenant. Only
+  a super admin sees those entries.
+- A super admin's change to an account is filed under the account's tenant, and
+  a grant or removal of access under the tenant it names. That tenant's admins
+  see it. A change to an account with no tenant is filed under none.
 
 A prune, a retention pass and an erasure leave a signed seal for each entry
 they remove or anonymize. A seal keeps the chain verifiable across the gap.
@@ -316,6 +319,93 @@ The list writes out pending entries before it reads, so an action you just
 took is in the result. If some were still queued, the answer carries
 `"pending_writes": true` and `total` is short.
 
+### Find an account change or a sign-in
+
+The entries in this table have the resource type `user`, and their resource id
+is the account the entry is about.
+
+| Action | Recorded when | What the state holds |
+|---|---|---|
+| `user.create` | A super admin creates an account. | `roles` |
+| `user.roles.update` | A super admin changes an account's roles. | `roles`, before and after |
+| `user.state.update` | A super admin disables or enables an account, or changes its end date. | `disabled` and `expires_at` |
+| `user.password.set` | A super admin sets an account's password. | `remove_passkeys`, only when the account's passkeys were kept |
+| `user.passkeys.remove` | Setting a password removed the account's passkeys. | `count` |
+| `user.passkeys.remove_failed` | A password was set, but the removal of passkeys added during the change failed. | Nothing |
+| `user.delete` | A super admin deletes an account. | `roles` it held before |
+| `multitenant.membership.grant` | An account gets access to a tenant, or other roles in it. | `tenant_id`, and `roles` before and after |
+| `multitenant.membership.revoke` | An account loses access to a tenant. | `tenant_id`, and the `roles` it held before |
+| `auth.login` | A sign-in succeeds. | `method` and `status` |
+| `auth.login.mfa_required` | The password is right and a second factor is due. | `method`, `step` and `status` |
+| `auth.login.refused` | A sign-in with a password, a second factor or a provider does not succeed. | `method` and `status` |
+
+Only an account a super admin creates gets a `user.create` entry. One made by
+the first-run setup, single sign-on, a trusted token issuer, a magic link or a
+SCIM directory does not. A SCIM directory's changes to an account, such as
+disabling it, write no `user.*` entry either.
+
+How to read a sign-in entry:
+
+- `method` is `password`, `oauth` or `saml`. OAuth and SAML entries also carry
+  the `provider`.
+- For a password sign-in, `step` is `password` or `second_factor`. When the
+  second factor was a passkey, `factor` is `webauthn`.
+- `status` is the HTTP status the sign-in answered. A refused entry with a
+  status of 500 or more is a failure, such as a provider that did not answer,
+  and not a wrong password.
+- On a refused sign-in, read the account from the resource id, never from
+  `user_id`. `user_id` is empty, or it is the account the browser was already
+  signed in with.
+- When the attempt was not matched to an account, the resource id is empty.
+  `subject_digest` then holds a digest of the address, if one was given.
+- An attempt the sign-in rate limit stops with `429` is not recorded. A `429`
+  for too many wrong codes is.
+- A sign-in canceled or denied at an OAuth provider is not recorded. Neither is
+  a second factor sent after the sign-in expired or was already completed, a
+  return from an OAuth provider after its sign-in expired, or a provider sign-in
+  refused because the browser is signed in to another tenant.
+
+Magic links use the resource type `magic_link`, with the actions
+`magic_link.request`, `magic_link.verify` and `magic_link.verify.mfa_required`.
+Their resource id is a digest of the address, and a refused link is not
+recorded. When a magic link needs a second factor, that step is recorded as
+`auth.login` or `auth.login.refused`, with the `method` `password` and the
+`step` `second_factor`. For command line sign-ins, see
+[Sign in from a command line tool](sign-in-from-a-command-line-tool.md). The
+list of [what is recorded](../trust/security-controls.md#audit-trail) also names password
+resets and changes to a second factor.
+
+Find the refused sign-ins of one account:
+
+<div class="paths">
+<div data-path="console">
+
+1. Type `auth.login.refused` in the search box.
+2. Pick **auth.login.refused** under **All actions**, which lists the actions
+   on the page.
+3. Replace the text in the search box with the account's id.
+
+The list shows that account's refused sign-ins. If the account was itself
+signed in during any refused attempt, the list shows only those entries,
+because the search matches `user_id` first. The API request finds them all.
+
+</div>
+<div data-path="api">
+
+1. Filter by the action and the account's id:
+
+   ```bash
+   curl "http://localhost:3001/api/admin/audit-log?action=auth.login.refused&resource_id=<user-id>" \
+     -H "Authorization: Bearer $TOKEN"
+   ```
+
+The answer holds that account's refused sign-ins, newest first.
+
+</div>
+</div>
+
+Neither finds an attempt that was not matched to the account.
+
 ## Export the log
 
 | Request | Who |
@@ -489,8 +579,8 @@ whatever the license says. A hold set in any tenant counts.
 Enforcement runs once at start and then every 24 hours. Set
 `RETENTION_ENFORCE_INTERVAL` to a duration such as `6h` to change that.
 
-Create a policy that keeps sign-in entries for 180 days and archives them
-before it deletes them. A super admin creates policies and holds:
+Create a policy that keeps successful sign-in entries for 180 days and archives
+them before it deletes them. A super admin creates policies and holds:
 
 <div class="paths">
 <div data-path="console">
@@ -538,8 +628,9 @@ The answer is `201` with the policy:
 </div>
 </div>
 
-- `event_type` is the action. An empty `event_type` or `resource_type`
-  matches everything.
+- `event_type` is one whole action. A policy on `auth.login` does not cover
+  `auth.login.refused` or `auth.login.mfa_required`, so give each its own. An
+  empty `event_type` or `resource_type` matches everything.
 - Both are stored in lower case.
 - A tenant has one policy per event type and resource type. A second one
   answers `409`.
