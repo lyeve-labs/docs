@@ -22,10 +22,17 @@ the key that signs sign-in tokens. It also updates its database tables each time
 A platform that starts a process per request cannot host it. Vercel Functions, Cloudflare
 Workers and Netlify Functions are such platforms.
 
+## Start from a template
+
+[Deploy from a template](templates.md) starts the engine, LyEve Console and a database with a
+button on Render, DigitalOcean, Google Cloud Run or Azure, one command on AWS, or one script on
+any Ubuntu server. The guides below wire the images by hand.
+
 ## Compare the hosts
 
 | Host | Best for | What you give up | Guide |
 |---|---|---|---|
+| A template | A running LyEve in a few minutes, on ten hosts | One replica | [Templates](templates.md) |
 | Docker | Trying LyEve, or one server you manage yourself | You wire the database, the proxy and TLS | [Docker images](docker.md) |
 | Docker Compose | The whole stack on one server: engine, console, Postgres and TLS | One machine, so no failover | [Docker Compose](docker-compose.md) |
 | Kubernetes | Several replicas, rolling deploys and a cluster you already run | More than one replica needs Redis, an S3 bucket and a shared signing key | [Kubernetes](kubernetes.md) |

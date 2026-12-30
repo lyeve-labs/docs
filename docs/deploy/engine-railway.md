@@ -16,6 +16,11 @@ Railway charges a monthly plan fee plus the resources the service uses. A servic
 unless you turn on Railway's Serverless setting, which lets it sleep. Check Railway's current
 pricing before you leave it unattended.
 
+:::tip[Faster]
+[A template](templates.md) starts the engine and LyEve Console on Railway with five short steps. This page
+wires the engine image alone, by hand.
+:::
+
 :::tip[Best for]
 - **Both APIs public from one service**, each on its own domain.
 - **An engine that stays warm**, with a Railway volume for the signing key.
