@@ -14,7 +14,7 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 
 ### Changed
 
-- Rate limiting: since engine 0.70.0 only a failed sign-in uses one of the five attempts an address gets.
+- Rate limiting, the developer guide and Secure your instance: since engine 0.70.0 only a failed sign-in uses one of the five attempts an address gets.
 - Email, first-run setup and privacy pages match engine 0.70.0: a send through a server without STARTTLS fails when implicit TLS is off, setup refuses an address that is not a plain one, and a person's own erasure has the checks of their own export. The endpoint reference lists the erasure routes.
 
 ### Fixed
