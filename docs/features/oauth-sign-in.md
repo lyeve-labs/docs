@@ -368,7 +368,7 @@ resolve, with `400`.
 | `hosted_domain` | `oidc` only: admit only accounts whose ID token carries this domain | none |
 | `org` | `github` only: admit only active members of this organization | none |
 | `enabled` | Whether the login page offers it | `false` |
-| `backup_provider_id` | Another provider to send sign-ins to while this one is failing. Needs `oauth-pro` | none |
+| `backup_provider_id` | Another provider to send sign-ins to while this one is failing. Needs `oauth-pro`. Send `""` in a `PUT` to remove the backup, which needs no license | none |
 
 A `PUT` changes only the fields you send, so the stored secret stays unless
 you send a new one.
