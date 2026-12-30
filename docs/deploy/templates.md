@@ -47,7 +47,8 @@ Each template reads one setting, `LYEVE_RUN`:
 | `content` | The Content API alone | Only your sites should reach the engine from the internet |
 
 With `content`, the Admin API answers `404` on the public address. Create the first administrator
-before you switch to it, because the setup uses the Admin API.
+before you switch to it, because the setup uses the Admin API. The Content API keeps its own sign-in,
+`POST /api/v1/auth/token`, so administrators still need strong passwords.
 
 On a server, `content` keeps the console and the Admin API within reach of an SSH tunnel:
 
@@ -55,7 +56,8 @@ On a server, `content` keeps the console and the Admin API within reach of an SS
 ssh -L 8080:127.0.0.1:8080 you@your-server
 ```
 
-Then open `http://localhost:8080` and sign in.
+Then open `http://localhost:8080` and sign in. On AWS the `PrivateConsole` output holds a command
+that does the same with no SSH port.
 
 ## Any Ubuntu server
 
@@ -79,7 +81,8 @@ cd /opt/lyeve/vm
 ```
 
 The script writes the secrets to `/opt/lyeve/vm/.env`, starts PostgreSQL, the engine, the console
-and a proxy, and prints the address. Run it again after any change. It keeps the secrets it wrote.
+and a proxy, and prints the address. Run it again after any change. It keeps every value in `.env`
+that no option replaces, and leaves the file from before as `.env.bak`.
 
 | Option | What it does |
 |---|---|
@@ -125,9 +128,9 @@ aws cloudformation deploy --template-file vm.yaml --stack-name lyeve --capabilit
 instance in.
 
 :::caution
-Change settings later with `setup.sh` on the instance, not with a stack update. An update can find
-a newer Ubuntu image and start an empty instance in place of yours. The old instance and its disk
-are kept when that happens.
+Change settings later with `setup.sh` on the instance, and grow the disk on its EBS volume. A stack
+update with another `DiskSize`, or one that finds a newer Ubuntu image, starts an empty instance in
+place of yours. The old instance and its disk are kept when that happens.
 :::
 
 ## Create the first administrator
@@ -152,12 +155,17 @@ On a host without a server, every key LyEve uses is made from one value, `LYEVE_
 from the host's settings to a password manager. With another value the engine cannot read what it
 encrypted, and everyone signs in again.
 
-To rotate one key by itself, set it by its own name, such as `JWT_SECRET`. It is then used in
-place of the one made from `LYEVE_SECRET`.
+If the value leaks, change it, and set `ENCRYPTION_KEY` by its own name to the old key. A key set by
+its own name is used in place of the one made from `LYEVE_SECRET`, so stored secrets stay readable.
+Print the old key in the container first:
+
+```bash
+node -e 'console.log(Buffer.from(crypto.hkdfSync("sha256", process.env.LYEVE_SECRET, "lyeve-template-deployment", "ENCRYPTION_KEY", 32)).toString("hex"))'
+```
 
 ## Upgrade
 
-- **A server:** run `git pull` in `/opt/lyeve`, then `vm/setup.sh`.
+- **A server:** run `git pull` in `/opt/lyeve`, then `./setup.sh` in `/opt/lyeve/vm`.
 - **Render:** choose **Manual Deploy**, then **Deploy latest commit**.
 - **Other hosts:** deploy the repository again. Nothing upgrades on its own.
 

@@ -118,8 +118,9 @@ Three things to know about timed runs:
 - In a private repository every check uses at least one of your plan's Actions minutes, about
   2,880 a month. Change the `cron` line to check less often.
 
-To add a check of your own, put a step before **Deploy**. When it fails, the live site stays as it
-is.
+Each workflow builds in one job and deploys in a second one, so the host's token never sits beside
+the site's packages. To add a check of your own, put a step after **Build**. When it fails, the live
+site stays as it is.
 
 ## Upload the downloaded site
 
