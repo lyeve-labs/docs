@@ -469,7 +469,8 @@ To reach a database on a private network, your operator lists that network in
 
 With the [web application firewall](../features/web-application-firewall.md) on, a
 connection string that names an internal IP address is refused before the migrator reads it.
-The answer is `403` with `"code": "waf_blocked"`, so name the database by its host name.
+The answer is `403` with `"code": "waf_blocked"`. Name the database by its host name, or
+[list its network in `WAF_ALLOWED_PRIVATE_NETWORKS`](../features/web-application-firewall.md#let-a-private-network-through) too.
 
 Passwords in connection strings show as `***` in every answer and never come back over the
 API.
