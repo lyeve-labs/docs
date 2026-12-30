@@ -24,9 +24,9 @@ Workers and Netlify Functions are such platforms.
 
 ## Start from a template
 
-[Deploy from a template](templates.md) starts the engine, LyEve Console and a database with a
-button on Render, DigitalOcean, Google Cloud Run or Azure, one command on AWS, or one script on
-any Ubuntu server. The guides below wire the images by hand.
+[Deploy from a template](templates.md) starts the engine and LyEve Console with a button on Render,
+DigitalOcean, Google Cloud Run or Azure, one command on AWS, or one script on any Ubuntu server.
+Most templates bring a database too. The guides below wire the images by hand.
 
 ## Compare the hosts
 
