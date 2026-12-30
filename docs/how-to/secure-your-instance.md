@@ -280,8 +280,8 @@ entries and admin token address lists see.
    `RateLimit-Reset`.
 
 A tenant's own limit takes the place of this ceiling for that tenant's
-requests, and is never higher. Every install also limits sign-in to 5
-attempts per address every 15 minutes. See
+requests, and is never higher. Every install also allows only 5 failed
+sign-ins per address every 15 minutes. See
 [rate limiting](../features/rate-limiting.md).
 
 ## 8. Harden API keys
