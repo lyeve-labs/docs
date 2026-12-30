@@ -4,6 +4,12 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [Unreleased]
+
+### Fixed
+
+- Audit log and Answer privacy requests: a legal hold stops an erasure that names the person the way the hold does. The pages now say to place one hold on the person's user id and one on each address.
+
 ## [0.30.0] - 2026-12-27
 
 ### Added

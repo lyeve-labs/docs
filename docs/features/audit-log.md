@@ -572,9 +572,11 @@ instance runs, policies, enforcement, placing a hold and the compliance export
 answer `402`, and nothing is enforced. Listing and releasing holds still
 work. A license change applies without a restart.
 
-An active hold can name a person in `filter_resource_id` or `filter_actor`.
-A privacy erasure of that person then erases nothing and reports the hold,
-whatever the license says. A hold set in any tenant counts.
+An active hold can name a person by address in `filter_resource_id` or by
+user id in `filter_actor`. A privacy erasure that names the person the same way
+then erases nothing and reports the hold, whatever the license says. A hold
+set in any tenant counts. A request can use either name, so place one hold on
+the person's user id and one on each address they use.
 
 Enforcement runs once at start and then every 24 hours. Set
 `RETENTION_ENFORCE_INTERVAL` to a duration such as `6h` to change that.
