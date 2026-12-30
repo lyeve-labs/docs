@@ -745,8 +745,9 @@ of this.
 ### Limits on an export
 
 - Only a signed-in session exports, with the token from signing in. An
-  [API key](api-keys.md) or an [admin token](../how-to/admin-tokens.md) gets
-  `403`.
+  [API key](api-keys.md) gets `403`. An
+  [admin token](../how-to/admin-tokens.md) gets `401`, as on every Content
+  API route.
 - One export of an account runs at a time, and one is delivered an hour.
 - A second request answers `429` with `Retry-After` in seconds. That happens
   while an export runs, and for an hour after the last delivered one started.
@@ -978,7 +979,7 @@ features start, include `analytics` in it. See
 | `400` | `a role must be 1 to 64 characters`, `two roles differ only by case`, `at most 64 roles may be listed` |
 | `402` | `payment_required`, naming `feature:analytics-pro` |
 | `403` | `super_admin required` |
-| `403` | `this route needs a signed-in session` on an export route, a code route or an export settings route, for an API key or an admin token |
+| `403` | `this route needs a signed-in session` on an export route, a code route or an export settings route, for an API key. An admin token gets the same on an export settings route |
 | `403` | `your role may not export its data`, `your role may not erase its account` |
 | `403` | `step_up_required`, `step_up_password_unavailable`, `step_up_code_unavailable`, `step_up_email_unavailable`, `step_up_failed`, as [listed above](#ask-the-person-to-prove-it-is-them) |
 | `404` | `daily metric not found`, `provider not found`, `event not found`, `tenant not found`, `delivery not found` |

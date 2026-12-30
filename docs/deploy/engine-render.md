@@ -8,6 +8,11 @@ sidebar:
 Render runs the engine image as a web service. The free instance type works for a demo or a
 staging engine.
 
+:::tip[Faster]
+[A template](templates.md) starts the engine and LyEve Console on Render with one button. This page
+wires the engine image alone, by hand.
+:::
+
 :::tip[Best for]
 - **A free engine for evaluation, staging or a low-traffic internal tool.**
 :::

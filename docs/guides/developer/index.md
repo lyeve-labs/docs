@@ -70,8 +70,8 @@ Keep the token in `TOKEN`. `expires_in` counts the seconds it stays valid, 15 mi
 </div>
 </div>
 
-The route allows five attempts per address in 15 minutes. Its answers say so in
-`RateLimit-Policy: 5;w=900`. Sign in once and reuse the token until it expires.
+The route allows five failed attempts per address in 15 minutes. Its answers say
+so in `RateLimit-Policy: 5;w=900`. Sign in once and reuse the token until it expires.
 
 ## Write and read an entry
 

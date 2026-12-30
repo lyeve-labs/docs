@@ -13,6 +13,11 @@ verified:
 Cloud Run runs the engine image as a request-driven service that can scale to zero. Its free
 monthly allotment of requests, CPU and memory covers a low-traffic engine.
 
+:::tip[Faster]
+[A template](templates.md) starts the engine and LyEve Console on Cloud Run with one button. This page
+wires the engine image alone, by hand.
+:::
+
 :::tip[Best for]
 - **A staging or demo engine** that costs nothing while nobody uses it.
 - **An engine inside Google Cloud**, next to a Cloud SQL database.

@@ -728,9 +728,15 @@ The cost ledger records what each tenant consumes, priced, by resource type:
 instance's own meters. It writes one line per meter for the current and the
 previous month, and updates those lines rather than adding new ones:
 
-- API requests become `compute`, and bytes sent become `bandwidth`.
+- Requests made with an API key become `compute`, and the bytes they receive
+  and send become `bandwidth`. A signed-in session is not counted.
 - The monthly usage snapshot becomes `storage`.
 - AI usage becomes `ai`, at the cost recorded per model.
+
+The ledger never writes that snapshot itself. Until you write one for a month,
+that month has no `storage` line, and a budget on storage stays at zero unless
+you post entries by hand. [Usage and quotas](usage-and-quotas.md#try-it) shows
+the call, in step 2.
 
 You can also post entries by hand. Until you set a tenant's own price on the
 `prices` routes, these defaults apply, in USD:
@@ -745,10 +751,19 @@ You can also post entries by hand. Until you set a tenant's own price on the
 A budget names a resource type (or all), a period (`monthly`, `quarterly` or
 `annual`), an amount and percentage thresholds. When spend crosses a threshold,
 the `cost.budget.exceeded` event fires once per budget, period and threshold.
-A [flow](flows.md) can listen for it and notify someone. Its data carries
+Thresholds are checked each time the meters are read, which is every hour or
+when you choose **Update costs**. A budget whose window has ended fires nothing.
+A [flow](flows.md) can listen for the event and notify someone. Its data carries
 `tenant_id`, `budget_id`, `budget_name`, `resource_type`, `period`,
 `period_start`, `period_end`, `amount`, `budget_amount`, `threshold` and
-`currency`.
+`currency`. `period_end` is exclusive: it is the first instant after the
+budget's window, so a budget for December 2026 carries `2027-01-01T00:00:00Z`.
+
+A budget covers one window and does not renew, so create the next one when it
+ends. A cost line counts toward a budget only when its whole period falls
+inside the window. A line read from the meters covers a whole calendar month in
+UTC, so start a budget on the first day of a month and end it on the last day
+of one.
 
 Every cost route needs the `admin` role and works on the caller's tenant.
 
@@ -788,7 +803,9 @@ curl -X POST http://localhost:3001/api/admin/cost-monitor/aggregate \
 
 Then create the budget. `amount` is a decimal, sent as a string or a JSON
 number, and a number keeps the digits you sent. `period_start` and
-`period_end` are RFC 3339 times:
+`period_end` are RFC 3339 times. Leave both out for the current month, quarter
+or year in UTC. The window stops just before `period_end`, so a budget for a
+whole month ends at the first instant of the next month:
 
 ```bash
 curl -X POST http://localhost:3001/api/admin/cost-monitor/budgets \
@@ -797,8 +814,8 @@ curl -X POST http://localhost:3001/api/admin/cost-monitor/budgets \
   -d '{"name": "Monthly cap", "period": "monthly", "amount": "25.00", "currency": "USD", "alert_thresholds": [50, 80, 100], "period_start": "2026-12-01T00:00:00Z", "period_end": "2027-01-01T00:00:00Z"}'
 ```
 
-The answer is `201` with the budget. `current_spend` is what the tenant spent
-in the budget's window so far:
+The answer is `201` with the budget. `current_spend` adds up the cost lines
+that count toward it so far:
 
 ```json
 {

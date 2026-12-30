@@ -192,6 +192,9 @@ To build the static site:
    `pnpm build` and the folder to serve is `dist/client`. Set the keys as build secrets and the
    other variables as build variables.
 
+[Deploy a builder site](deploy-a-site.md) has the steps for Vercel, Netlify, Cloudflare Workers
+and GitHub Pages, from Git or from GitHub Actions.
+
 The report in step 2 is what lets you publish. The engine checks every page against the blocks
 the production build reported. Before the first production build, a publish is refused with
 "The production site has not reported its blocks yet. Build and deploy it once, then publish."

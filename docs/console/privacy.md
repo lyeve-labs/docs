@@ -59,7 +59,8 @@ The page has three parts:
 - **Erase subject data** erases that data, or anonymizes it where a row
   has to stay. A red notice says **This cannot be undone**.
 - **Before a person exports their own data** sets what people must prove
-  before they download their own data. It applies to every tenant.
+  before they download their own data or erase their own account. It applies
+  to every tenant.
 
 The subject is an email address or a user ID. An export and an erasure
 both cover the tenant you are signed in to.
@@ -111,7 +112,8 @@ The page has two parts:
 - **Form submissions on erasure** chooses what an erasure does to a form
   submission that holds the person's address.
 - **Exporting their own data** chooses what people may put in their own
-  export, and which roles may export.
+  export, and which roles may export. The same roles may erase their own
+  account.
 
 Each card saves on its own **Save**.
 

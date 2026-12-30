@@ -4,6 +4,26 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.31.0] - 2026-12-30
+
+### Added
+
+- Deploy from a template: a new page starts the engine and LyEve Console on ten hosts, with a button on Render, DigitalOcean, Google Cloud Run and Azure, one command on AWS, and one script on any Ubuntu server. It says what each choice makes public, where the setup token is, how to keep and change the secret, and how to upgrade. The host pages point at it first.
+- Deploy a builder site: a new page puts a site on Vercel, Netlify, Cloudflare Workers or GitHub Pages, from Git with a deploy hook, from GitHub Actions, or by uploading the downloaded site.
+- Audit log: the page lists every account and sign-in entry with what it holds, names the events that write no entry, and shows the lookup in the console and with the API.
+
+### Changed
+
+- Rate limiting, the developer guide and Secure your instance: since engine 0.70.0 only a failed sign-in uses one of the five attempts an address gets.
+- Email, first-run setup and privacy pages match engine 0.70.0: a send through a server without STARTTLS fails when implicit TLS is off, setup refuses an address that is not a plain one, and a person's own erasure has the checks of their own export. The endpoint reference lists the erasure routes.
+
+### Fixed
+
+- Web application firewall: a tenant's custom rules share a budget that about five short rules fill. The page promised 500 rules. It also says when a changed built-in rule spends from that budget.
+- Tenants: the page says what a budget and the meters count, that a budget does not renew, that `period_end` is exclusive, and when storage costs and alerts update.
+- Migrate existing content: a private database can be allowed by listing its network in `WAF_ALLOWED_PRIVATE_NETWORKS`.
+- Audit log and Answer privacy requests: a legal hold stops an erasure that names the person the way the hold does. The pages now say to place one hold on the person's user id and one on each address.
+
 ## [0.30.0] - 2026-12-27
 
 ### Added

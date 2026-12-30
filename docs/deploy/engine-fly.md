@@ -9,6 +9,11 @@ Fly.io runs the engine image as a long-lived container, which Fly calls a Machin
 for the resources you use, and its pricing page lists the free allowance. A Machine with
 `auto_stop_machines` set stops when idle and starts again on the next request.
 
+:::tip[Faster]
+[A template](templates.md) starts the engine and LyEve Console on Fly.io with two commands. This page
+wires the engine image alone, by hand.
+:::
+
 :::tip[Best for]
 - **Both APIs public from one app**, the Content API on port 443 and the Admin API on 8443.
 - **A small engine close to your users**, in the region you pick.

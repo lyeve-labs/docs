@@ -387,7 +387,9 @@ refusal the person can meet.
 A legal hold keeps records while a dispute or an inquiry is open. An erasure
 looks for an active hold, in any tenant, whose **Resource id** or actor
 equals the identifier you erase. Letter case does not matter. While one
-exists, the erasure erases nothing.
+exists, the erasure erases nothing. A request can name the person by user id or
+by address, so place one hold on their user id and one on each address they
+use.
 
 1. Place a hold on the person. In the console, open **Insight** > **Audit
    log**, choose the **Retention and holds** tab, then **New hold**. Enter a
