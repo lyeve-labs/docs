@@ -138,9 +138,10 @@ visitor's address from the `CF-Connecting-IP` header and passes it on. With
 LyEve Console. The template's resources on Render are paid, and it creates its own database and
 keys.
 
-Check the result from two networks, such as your computer and a phone on mobile data. Send six
-sign-ins from one of them with an email address that has no account. The sixth gets `429`, and a
-sign-in from the other network still works.
+Check the result from two networks, such as your computer and a phone on mobile data. Within three
+minutes, send six sign-ins from one of them with an email address that has no account. The sixth
+gets `429`, which LyEve Console shows as a wait. A sign-in to your own account from the other
+network still works. If it gets `429` too, visitors still share one limit.
 
 ## Database
 
