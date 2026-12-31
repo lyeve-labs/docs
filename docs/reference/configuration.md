@@ -255,9 +255,9 @@ curl -X PUT http://localhost:3001/api/admin/config \
 
 ## The YAML file
 
-Every variable that is not marked "environment only" below has a place in `lyeve.yaml`. A
-nested key is the variable name with the path joined by underscores, so `storage.s3.bucket` is
-`STORAGE_S3_BUCKET`:
+Every variable that is not marked "environment only", below or on its feature's page, has a
+place in `lyeve.yaml`. A nested key is the variable name with the path joined by underscores, so
+`storage.s3.bucket` is `STORAGE_S3_BUCKET`:
 
 ```yaml
 database:
