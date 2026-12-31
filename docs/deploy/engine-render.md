@@ -26,6 +26,7 @@ wires the engine image alone, by hand.
   sign in again. Refresh tokens also live in the engine's memory unless `CACHE_DRIVER=redis` and
   `REDIS_URL` point at a Redis. Without Redis, a new instance cannot renew a session, so users
   sign in again.
+- All visitors share one rate limit. [Rate limits](#rate-limits) says why, and what to use instead.
 :::
 
 ## Before you start
@@ -87,7 +88,7 @@ What each value is and where it comes from:
 | `JWT_SECRET` | The output of `openssl rand -hex 32`, run on your own machine |
 | `ENCRYPTION_KEY` | A second run of the same command. It must differ from `JWT_SECRET` |
 | `LYEVE_AUDIT_HMAC_KEY` | A third run of the same command, exactly 64 hex characters |
-| `RATE_LIMIT_RPS` | The most requests per second the engine accepts from one IP address |
+| `RATE_LIMIT_RPS` | The most requests per second the engine accepts from one IP address. On this setup [all visitors count as one](#rate-limits) |
 | `SECURE_COOKIE` | `true` marks cookies secure and sends browsers to HTTPS, which Render serves |
 | `CORS_ORIGINS` | The web addresses of your browser apps that call the engine, separated by commas |
 | `PORT` | `3001` for the Admin API or `3002` for the Content API |
@@ -103,6 +104,24 @@ refuses to start in these cases, among others:
 - `CORS_ORIGINS` contains `*`.
 
 [Configuration](../reference/configuration.md#what-production-refuses) lists every check.
+
+## Rate limits
+
+Render's proxy passes each request to your service, so the engine sees the proxy's address and
+not the visitor's. All visitors then share the limits that count by address:
+
+- `RATE_LIMIT_RPS=100` allows 100 requests per second for everyone together.
+- The [sign-in protections](../features/rate-limiting.md#the-sign-in-protections) allow five
+  failed attempts for everyone together. After five wrong passwords from one person, the next
+  person to sign in gets `429` until an attempt comes back, which takes up to 3 minutes.
+
+Leave `TRUSTED_PROXIES` unset. It takes the address ranges of a proxy, and Render's documentation
+names none for its own.
+
+To give each visitor a limit of their own, deploy [the Render template](templates.md) instead. It
+puts a proxy in front of the engine that reads the visitor's address from the `CF-Connecting-IP`
+header and passes it on. With [`LYEVE_RUN`](templates.md#choose-what-is-public) set to `engine` or
+`content`, it runs without LyEve Console. The template's resources on Render are paid.
 
 ## Database
 

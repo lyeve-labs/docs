@@ -4,6 +4,12 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [Unreleased]
+
+### Fixed
+
+- Engine on Render: the page says that all visitors of an engine wired by hand share one rate limit and one set of sign-in attempts, and points at the template, which passes on each visitor's address.
+
 ## [0.32.0] - 2026-12-31
 
 ### Fixed
