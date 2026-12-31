@@ -776,14 +776,18 @@ The answer is `201` with the entry. Keep its `id` to delete it later:
 </div>
 
 - A deny entry answers `403` with `requests from this address are not allowed`
-  to the tenant's requests from that range. A super admin's requests are
-  never refused.
+  to the tenant's requests from that range. It spares a super admin until
+  their session token expires, 15 minutes after it was issued by default. It
+  then refuses the renewal and the next sign-in, a super admin's included.
+- With several tenants, a sign-in or a renewal meets a tenant's lists only on a
+  domain mapped to that tenant.
 - An allow entry wins over a deny entry. It also exempts the address from the
   tenant's own rules and its tenant limit. It never exempts the address from
   `RATE_LIMIT_RPS`, the global limit or the sign-in protections.
 - An entry that would deny the address you are calling from answers `409`, so
-  you cannot lock yourself out. A super admin's entry is saved anyway,
-  because a deny entry never refuses a super admin.
+  an admin cannot lock themselves out. A super admin's entry is saved without
+  this check. Add your own address to the allow list before you deny a range
+  around it, or you lose access from there when your session token expires.
 
 The three `409` refusals carry a `code` beside the message, so a client can
 tell them apart without reading the text. The codes are
