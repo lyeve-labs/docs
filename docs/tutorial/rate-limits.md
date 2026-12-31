@@ -259,9 +259,10 @@ with `cidr must be an address or a CIDR range`.
 </div>
 </div>
 
-The deny list never refuses a super admin, so you can always sign in and remove an entry. A
-tenant admin cannot add a deny entry that covers the address they are signed in from, unless
-the allow list covers it. A tenant admin adds their own address to the allow list first.
+The deny list never refuses a super admin who is signed in, so you can still remove an entry.
+It does refuse a sign-in from a denied address, whoever signs in. Before you deny a range that
+holds your own address, add that address to the allow list. A tenant admin cannot save such an
+entry until they do, and a super admin's entry is saved without that check.
 
 ![Adding a range to the deny list with a note.](./media/rate-limits-deny-address.mp4)
 

@@ -184,10 +184,12 @@ The **New address** drawer holds these controls:
 
 An admin cannot deny the address they are signed in from unless the allow
 list covers it. The drawer then shows **That entry would lock you out** and
-asks you to allow your own address first. A deny list never refuses a super
-admin, so a super admin's entry is saved without this check. Check the range
-before you save: `0.0.0.0/0` refuses every IPv4 request to the tenant that
-does not come from a super admin or an allowed address.
+asks you to allow your own address first. A super admin's entry is saved
+without this check. A deny list never refuses a super admin who is signed in,
+but it does refuse their next sign-in from a denied address, so allow your own
+address first. Check the range before you save: `0.0.0.0/0` refuses every IPv4
+request to the tenant that does not come from a signed-in super admin or an
+allowed address.
 
 Without the license, **Set a limit** and **New address** are disabled.
 Saved entries still apply, and you can still clear the limit and remove
