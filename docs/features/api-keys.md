@@ -623,7 +623,7 @@ Any limit above `0` needs `apikey-pro`. See
 | Variable | What it does | Default |
 |---|---|---|
 | `APIKEY_RETENTION_DAYS` | Days a history entry, with its client address, is kept. `0` or less keeps it forever. A value that is not a whole number uses the default. | `365` |
-| `API_KEY_PEPPER` | A server secret mixed into every stored key hash, so a copy of the database alone cannot check or forge keys. | unset |
+| `API_KEY_PEPPER` | A server secret mixed into every stored key hash, so a copy of the database alone cannot check or forge keys. Read from the environment only. | unset |
 | `ENFORCE_API_KEY_PEPPER` | `true` stops the instance from starting unless `API_KEY_PEPPER` is set. | `false` |
 
 API keys run on every install. If you set `LYEVE_PLUGINS`, include `apikey`,

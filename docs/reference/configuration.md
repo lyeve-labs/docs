@@ -404,7 +404,7 @@ names a pooler. The `POOL_HEALTH_*` thresholds are read on every install.
 | `PASSWORD_CHECK_COMMON` | Refuses passwords on a list of common ones. | `true` |
 | `TRUSTED_ISSUERS` | Comma-separated base URLs of outside OpenID Connect issuers whose tokens the Content API accepts. Keys are fetched from `{issuer}/.well-known/jwks.json`. See [Scaling](../scaling/index.md#tokens-from-other-issuers). | unset |
 | `TRUSTED_ISSUER_POLICIES` | A JSON array giving each trusted issuer its tenant and the roles its users map to. An issuer with no policy has its tokens ignored, and a policy for an unlisted issuer stops the boot. | unset |
-| `API_KEY_PEPPER` | A server secret mixed into every stored API key hash. See [API keys](../features/api-keys.md). | unset |
+| `API_KEY_PEPPER` | A server secret mixed into every stored API key hash. Environment only. See [API keys](../features/api-keys.md). | unset |
 | `ENFORCE_API_KEY_PEPPER` | `true` stops the boot when no `API_KEY_PEPPER` is found. | `false` |
 | `LYEVE_SETUP_MODE` | `true` lets the engine start without `DATABASE_URL`, `JWT_SECRET` or `ENCRYPTION_KEY`. It then serves only the probes and the setup routes, and the console shows what to set. See [Installation](../getting-started/installation.md). | unset |
 

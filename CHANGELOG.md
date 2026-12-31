@@ -8,7 +8,7 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 
 ### Fixed
 
-- Realtime, OAuth sign-in and synthetic monitoring: five variables are now marked as read from the environment only. The configuration page said that every unmarked variable has a place in `lyeve.yaml`, and these did nothing there.
+- API keys, realtime, OAuth sign-in, synthetic monitoring and scaling: nine variables, `API_KEY_PEPPER` among them, are now marked as read from the environment only. The configuration page said that every unmarked variable has a place in `lyeve.yaml`, and these did nothing there.
 - Engine on Render: the page says that all visitors of an engine wired by hand share one rate limit and one set of sign-in attempts, so a stranger's wrong passwords can keep everyone out. It says to leave `TRUSTED_PROXIES` unset there, and points at the template, which passes on each visitor's address.
 
 ## [0.32.0] - 2026-12-31
