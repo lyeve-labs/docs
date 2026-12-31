@@ -120,19 +120,27 @@ not the visitor's. Every limit that counts by address then counts all visitors t
 - Five wrong passwords for one account lock it for everyone for up to 15 minutes. Its correct
   password then gets the same `401` as a wrong one.
 
-Audit entries show the proxy's address too, and a rule that denies that address denies everyone.
+Audit entries show the proxy's address too, and a rule that denies that address denies everyone
+in the tenant.
 
 If you stay on this setup, set `RATE_LIMIT_RPS` and `PUBLIC_RATE_LIMIT_GLOBAL` for the traffic of
-all your visitors together. Leave `TRUSTED_PROXIES` unset, even where another page suggests a
-private range. Render's documentation names no range for its proxy, and with a wrong one the
-engine answers every request with a redirect.
+all your visitors together. `PUBLIC_RATE_LIMIT_GLOBAL` takes a rate and a burst, such as
+`200:400`. Neither changes the sign-in limits above.
 
-To give each visitor a limit of their own, deploy [the Render template](templates.md) instead. It
-puts a proxy in front of the engine that reads the visitor's address from the `CF-Connecting-IP`
-header and passes it on. With [`LYEVE_RUN`](templates.md#choose-what-is-public) set to `engine` or
-`content`, it runs without LyEve Console. The template's resources on Render are paid, and it
-starts with a new database and new keys. To keep an existing install, give its service your own
-`DATABASE_URL` and the three secrets from this page.
+Leave `TRUSTED_PROXIES` unset, even where another page suggests a private range. Render's
+documentation names no range for its proxy. With a range that misses it, the engine redirects
+every request except the health checks, so Render still shows the service as healthy.
+
+To give each visitor a limit of their own, start a new install from
+[the Render template](templates.md) instead. It puts a proxy in front of the engine that reads the
+visitor's address from the `CF-Connecting-IP` header and passes it on. With
+[`LYEVE_RUN`](templates.md#choose-what-is-public) set to `engine` or `content`, it runs without
+LyEve Console. The template's resources on Render are paid, and it creates its own database and
+keys.
+
+Check the result from two networks, such as your computer and a phone on mobile data. Send six
+sign-ins from one of them with an email address that has no account. The sixth gets `429`, and a
+sign-in from the other network still works.
 
 ## Database
 
