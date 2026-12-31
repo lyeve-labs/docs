@@ -12,7 +12,7 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 - Web application firewall and Security controls: a request whose path and query are over 16 KiB, or whose headers are over 32 KiB, is refused before any rule runs. The firewall page also says what happens to a rule saved before the size limits.
 - Email: a template cannot use `range`, `template` or `block`, and one mail renders to at most 2 MiB. The provider webhook reads at most 256 KiB, and with several tenants it belongs on the tenant's own host.
 - Configuration reference: the request line and headers are capped at 64 KiB, and production refuses an audit key that is not hexadecimal.
-- Rate limiting, the console rate limits page and the rate limit tutorial: a denied address cannot sign in, a super admin included, so allow your own address before you deny a range around it. The pages said a super admin could always sign in.
+- Rate limiting, the console rate limits page and the rate limit tutorial: a deny entry spares a super admin only until their session token expires, and then refuses the renewal and the sign-in, so allow your own address before you deny a range around it. The pages said a super admin is never refused.
 
 ## [0.31.0] - 2026-12-30
 
