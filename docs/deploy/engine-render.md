@@ -26,7 +26,8 @@ wires the engine image alone, by hand.
   sign in again. Refresh tokens also live in the engine's memory unless `CACHE_DRIVER=redis` and
   `REDIS_URL` point at a Redis. Without Redis, a new instance cannot renew a session, so users
   sign in again.
-- All visitors share one rate limit. [Rate limits](#rate-limits) says why, and what to use instead.
+- All visitors share one rate limit, and a stranger's wrong passwords can keep everyone from
+  signing in. [Rate limits](#rate-limits) says why, and what to use instead.
 :::
 
 ## Before you start
@@ -108,20 +109,30 @@ refuses to start in these cases, among others:
 ## Rate limits
 
 Render's proxy passes each request to your service, so the engine sees the proxy's address and
-not the visitor's. All visitors then share the limits that count by address:
+not the visitor's. Every limit that counts by address then counts all visitors together:
 
-- `RATE_LIMIT_RPS=100` allows 100 requests per second for everyone together.
+- `RATE_LIMIT_RPS=100` allows 100 requests per second for everyone together. Most public routes,
+  such as search and media reads, stop at
+  [50 per second](../features/rate-limiting.md#give-a-public-route-its-own-limit).
 - The [sign-in protections](../features/rate-limiting.md#the-sign-in-protections) allow five
-  failed attempts for everyone together. After five wrong passwords from one person, the next
-  person to sign in gets `429` until an attempt comes back, which takes up to 3 minutes.
+  failed attempts for everyone together. After that everyone gets `429`, and one attempt comes
+  back every 3 minutes. A stranger who keeps sending wrong passwords can keep everyone out.
+- Five wrong passwords for one account lock it for everyone for up to 15 minutes. Its correct
+  password then gets the same `401` as a wrong one.
 
-Leave `TRUSTED_PROXIES` unset. It takes the address ranges of a proxy, and Render's documentation
-names none for its own.
+Audit entries show the proxy's address too, and a rule that denies that address denies everyone.
+
+If you stay on this setup, set `RATE_LIMIT_RPS` and `PUBLIC_RATE_LIMIT_GLOBAL` for the traffic of
+all your visitors together. Leave `TRUSTED_PROXIES` unset, even where another page suggests a
+private range. Render's documentation names no range for its proxy, and with a wrong one the
+engine answers every request with a redirect.
 
 To give each visitor a limit of their own, deploy [the Render template](templates.md) instead. It
 puts a proxy in front of the engine that reads the visitor's address from the `CF-Connecting-IP`
 header and passes it on. With [`LYEVE_RUN`](templates.md#choose-what-is-public) set to `engine` or
-`content`, it runs without LyEve Console. The template's resources on Render are paid.
+`content`, it runs without LyEve Console. The template's resources on Render are paid, and it
+starts with a new database and new keys. To keep an existing install, give its service your own
+`DATABASE_URL` and the three secrets from this page.
 
 ## Database
 
