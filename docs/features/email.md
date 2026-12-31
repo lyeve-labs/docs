@@ -692,8 +692,10 @@ goes through the relay, and with no relay it is not sent.
 Give your provider one of these webhook addresses, so LyEve records each
 `delivery`, `bounce`, `complaint`, `block` and `deferred` event. Both are on
 the Content API and need no token. Each allows 50 requests a second per
-address, with bursts of 100. The event is stored for the provider's tenant,
-whatever the request says.
+address, with bursts of 100. Each reads a body of at most 256 KiB. A
+larger one answers `400` with `failed to read request body`, or `413` when its
+`Content-Length` is over `MAX_JSON_BODY_BYTES`. The event is stored for the
+provider's tenant, whatever the request says.
 
 - `POST /api/v1/email/webhook/{provider}` for SMTP providers, where
   `{provider}` is the provider's `name`. The body is JSON with `event_type`
@@ -714,6 +716,13 @@ whatever the request says.
   `{provider_id}` is the provider's `id`. Send the provider's
   `webhook_secret` as an `X-Webhook-Token` header or a `?token=` parameter. A
   wrong one answers `401` with `webhook authentication failed`.
+
+On an install with several tenants, use a host that
+[belongs to the tenant](tenants.md#serve-a-tenant-on-its-own-domain). The SMTP
+address checks the signature only against the providers of the host's tenant,
+so an event sent to another tenant's host answers `401`. With
+`MULTI_TENANT=true`, a host that belongs to no tenant answers `404` on both
+addresses. Without it, such a host is served as the `default` tenant.
 
 To try the SMTP webhook, sign and send an event for the `primary` provider
 from the previous section, with the secret you gave it:
@@ -878,8 +887,22 @@ fragment, or come from a variable.
   with `400`. The HTML it compiles to holds up to 60,000 bytes, and a body
   that compiles larger is refused with `422`. A subject with a line break is
   refused with `400`.
+- A subject or a body cannot use `range`, `template` or `block`, and a save
+  that does is refused with `422`. Use `if` and `with` for conditions. To send
+  a list, pass it as the text of one variable. A translation saved with a
+  subject and no body is not checked, and a send skips it when its subject uses
+  one of the three.
+- One mail renders to at most 2 MiB. A larger one is not sent, and its preview
+  answers `template render failed`. A password reset or magic link mail goes out
+  in its [built-in version](#required-templates) instead.
 - A send picks the requested locale, then its language (`fr` for `fr-CA`),
   then `en`, then the base template.
+
+A template saved before engine v0.68.0 can still hold `range`, `template` or
+`block`. A send skips that version and tries the next one in the order above,
+and last the built-in body when the key has one. With none left, the mail is
+not sent. The engine logs a warning with the template's key. Rewrite the
+subject and body without them, so your own wording is sent again.
 
 To set the tenant's branding, send `PUT /api/admin/email-templates/branding`
 with `tenant_id`, `company_name`, `logo_url`, `primary_color`,
@@ -1176,6 +1199,7 @@ All admin routes are on the Admin API and need the `admin` role.
 | `402` | `cap_exceeded` | A second provider, or a sixth template, without `email-pro`. |
 | `402` | `payment_required` | A route or option that needs `email-pro`. |
 | `422` | a message naming the field | A trigger with no name, an unknown event, no template, no recipient, more than 50 fixed addresses or an address that does not parse. |
+| `422` | `An email template cannot use range, template or block.` | A template, or a translation with its own body, uses one of the three in its subject or body. |
 | `422` | a sentence naming what is wrong | A body that compiles to more than 60,000 bytes of HTML, or a [required template](#required-templates) saved without its link, with an empty subject, with a status other than `active`, or with a body that does not render. |
 
 <details>
