@@ -779,8 +779,8 @@ The answer is `201` with the entry. Keep its `id` to delete it later:
   to the tenant's requests from that range. It spares a super admin until
   their session token expires, 15 minutes after it was issued by default. It
   then refuses the renewal and the next sign-in, a super admin's included.
-- With several tenants, a sign-in meets a tenant's lists only on a domain
-  mapped to that tenant.
+- With several tenants, a sign-in or a renewal meets a tenant's lists only on a
+  domain mapped to that tenant.
 - An allow entry wins over a deny entry. It also exempts the address from the
   tenant's own rules and its tenant limit. It never exempts the address from
   `RATE_LIMIT_RPS`, the global limit or the sign-in protections.
