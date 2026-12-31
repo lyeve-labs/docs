@@ -26,6 +26,8 @@ wires the engine image alone, by hand.
   sign in again. Refresh tokens also live in the engine's memory unless `CACHE_DRIVER=redis` and
   `REDIS_URL` point at a Redis. Without Redis, a new instance cannot renew a session, so users
   sign in again.
+- All visitors share one rate limit, and a stranger's wrong passwords can keep everyone from
+  signing in. [Rate limits](#rate-limits) says why, and what to use instead.
 :::
 
 ## Before you start
@@ -87,7 +89,7 @@ What each value is and where it comes from:
 | `JWT_SECRET` | The output of `openssl rand -hex 32`, run on your own machine |
 | `ENCRYPTION_KEY` | A second run of the same command. It must differ from `JWT_SECRET` |
 | `LYEVE_AUDIT_HMAC_KEY` | A third run of the same command, exactly 64 hex characters |
-| `RATE_LIMIT_RPS` | The most requests per second the engine accepts from one IP address |
+| `RATE_LIMIT_RPS` | The most requests per second the engine accepts from one IP address. On this setup [all visitors count as one](#rate-limits) |
 | `SECURE_COOKIE` | `true` marks cookies secure and sends browsers to HTTPS, which Render serves |
 | `CORS_ORIGINS` | The web addresses of your browser apps that call the engine, separated by commas |
 | `PORT` | `3001` for the Admin API or `3002` for the Content API |
@@ -103,6 +105,43 @@ refuses to start in these cases, among others:
 - `CORS_ORIGINS` contains `*`.
 
 [Configuration](../reference/configuration.md#what-production-refuses) lists every check.
+
+## Rate limits
+
+Render's proxy passes each request to your service, so the engine sees the proxy's address and
+not the visitor's. Every limit that counts by address then counts all visitors together:
+
+- `RATE_LIMIT_RPS=100` allows 100 requests per second for everyone together. Most public routes,
+  such as search and media reads, stop at
+  [50 per second](../features/rate-limiting.md#give-a-public-route-its-own-limit).
+- The [sign-in protections](../features/rate-limiting.md#the-sign-in-protections) allow five
+  failed attempts for everyone together. After that everyone gets `429`, and one attempt comes
+  back every 3 minutes. A stranger who keeps sending wrong passwords can keep everyone out.
+- Five wrong passwords for one account lock it for everyone for up to 15 minutes. Its correct
+  password then gets the same `401` as a wrong one.
+
+Audit entries show the proxy's address too, and a rule that denies that address denies everyone
+in the tenant.
+
+If you stay on this setup, set `RATE_LIMIT_RPS` and `PUBLIC_RATE_LIMIT_GLOBAL` for the traffic of
+all your visitors together. `PUBLIC_RATE_LIMIT_GLOBAL` takes a rate and a burst, such as
+`200:400`. Neither changes the sign-in limits above.
+
+Leave `TRUSTED_PROXIES` unset, even where another page suggests a private range. Render's
+documentation names no range for its proxy. With a range that misses it, the engine redirects
+every request except the health checks, so Render still shows the service as healthy.
+
+To give each visitor a limit of their own, start a new install from
+[the Render template](templates.md) instead. It puts a proxy in front of the engine that reads the
+visitor's address from the `CF-Connecting-IP` header and passes it on. With
+[`LYEVE_RUN`](templates.md#choose-what-is-public) set to `engine` or `content`, it runs without
+LyEve Console. The template's resources on Render are paid, and it creates its own database and
+keys.
+
+Check the result from two networks, such as your computer and a phone on mobile data. Within three
+minutes, send six sign-ins from one of them with an email address that has no account. The sixth
+gets `429`, which LyEve Console shows as a wait. A sign-in to your own account from the other
+network still works. If it gets `429` too, visitors still share one limit.
 
 ## Database
 
