@@ -571,7 +571,7 @@ with their password alone and enrolls again.
 | `WEBAUTHN_RP_DISPLAY_NAME` | The name an authenticator shows for your instance. | `LyEve` |
 | `WEBAUTHN_RP_ORIGINS` | Comma-separated origins allowed to use passkeys. List a console development server's origin here. | `https://<rpid>` |
 | `MFA_TOTP_ISSUER` | The name shown against the entry in an authenticator app. | the value of `WEBAUTHN_RP_DISPLAY_NAME` |
-| `MFA_RECENT_SIGN_IN_SECS` | How long after signing in a session may add its first factor without the password. Whole seconds from 60 to 3600. Any other value is logged and the default applies. Only the environment sets it. | `900` |
+| `MFA_RECENT_SIGN_IN_SECS` | How long after signing in a session may add its first factor without the password. Whole seconds from 60 to 3600. Any other value is logged and the default applies. Set it in the environment or in `lyeve.yaml`. The console cannot change it. | `900` |
 | `PUBLIC_URL` | Base URL for the cross-device QR code when the request has no `Origin` header. | `https://localhost` |
 
 Changing `WEBAUTHN_RPID` makes every passkey already registered unusable. The

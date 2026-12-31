@@ -411,7 +411,7 @@ test run publishes nothing. See [Flows](flows.md).
 |---|---|---|
 | `CORS_ORIGINS` | Origins a browser may connect from, comma-separated | `http://localhost:5173` |
 | `REALTIME_BACKEND` | Set `redis` so an event reaches clients on every instance behind a load balancer. Read from the environment only. | unset, so events stay on one instance |
-| `REALTIME_REDIS_URL` | The Redis for realtime | `REDIS_URL` |
+| `REALTIME_REDIS_URL` | The Redis for realtime. Read from the environment only. | `REDIS_URL` |
 | `REDIS_URL` | The Redis the instances already share | `redis://localhost:6379/0` |
 
 When the Redis cannot be reached, each instance keeps delivering its own events

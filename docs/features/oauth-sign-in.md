@@ -472,7 +472,7 @@ provider is never checked.
 | `LYEVE_BASE_URL` | Public address the callback is built from. Required. | unset |
 | `SECURE_COOKIE` | Marks the sign-in and session cookies `Secure`. Set `true` behind HTTPS. | `false` |
 | `JWT_EXPIRY_SECS` | Lifetime of the session a sign-in creates. | `900` |
-| `OAUTH_HEALTH_CHECK_TIMEOUT` | Whole seconds the health check waits for a provider. | `5` |
+| `OAUTH_HEALTH_CHECK_TIMEOUT` | Whole seconds the health check waits for a provider. Read from the environment only. | `5` |
 
 If you set `LYEVE_PLUGINS`, include `oauth` in it.
 

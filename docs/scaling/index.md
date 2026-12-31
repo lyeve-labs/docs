@@ -208,9 +208,9 @@ Three thresholds decide when it reports the pool as unhealthy:
 
 | Variable | What it does | Default |
 |---|---|---|
-| `POOL_HEALTH_MAX_LATENCY` | Slowest ping still counted as healthy. | `1s` |
-| `POOL_HEALTH_MIN_IDLE` | Idle connections below which the pool is unhealthy. | `1` |
-| `POOL_HEALTH_MAX_UTIL` | Utilization above which the pool is unhealthy, greater than `0` and at most `1`. | `0.9` |
+| `POOL_HEALTH_MAX_LATENCY` | Slowest ping still counted as healthy. Read from the environment only. | `1s` |
+| `POOL_HEALTH_MIN_IDLE` | Idle connections below which the pool is unhealthy. Read from the environment only. | `1` |
+| `POOL_HEALTH_MAX_UTIL` | Utilization above which the pool is unhealthy, greater than `0` and at most `1`. Read from the environment only. | `0.9` |
 
 An out-of-range value is discarded and the default applies, with no message.
 `POOL_HEALTH_MAX_UTIL` takes a ratio such as `0.8`, not a percentage.
