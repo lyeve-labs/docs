@@ -6,7 +6,7 @@ sidebar:
 covers:
   api: ["GET /api/admin/openapi.json", "PUT /api/admin/mcp/settings"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -37,7 +37,7 @@ Each release publishes three tags per image:
 | `0.68` | To the latest patch of that minor release |
 | `latest` | To every new release |
 
-Tags carry no `v` prefix: release `v0.69.2` is the image tag `0.69.2`. Pin an exact version in
+Tags carry no `v` prefix: release `v0.70.1` is the image tag `0.70.1`. Pin an exact version in
 production and upgrade on purpose.
 
 ### Release candidates
@@ -114,7 +114,7 @@ its tables on first start.
      -v lyeve-state:/var/lib/lyeve \
      -v lyeve-uploads:/app/uploads \
      -p 3001:3001 -p 3002:3002 \
-     ghcr.io/lyeve-labs/lyeve-core:0.69.2
+     ghcr.io/lyeve-labs/lyeve-core:0.70.1
    ```
 
    Docker prints the new container's id. After about 15 seconds, `docker ps` shows the

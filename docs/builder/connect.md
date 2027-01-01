@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/connected-editors"]
   api: ["GET /api/admin/builder/settings", "POST /api/admin/builder/connections/requests/{code}/decline", "POST /api/admin/builder/connections/revoke-all", "PUT /api/admin/builder/settings"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -7,7 +7,7 @@ covers:
   console: ["/admin/events"]
   api: ["GET /api/admin/events", "GET /api/admin/events/replay", "GET /api/admin/events/replay/{id}", "POST /api/admin/events/prune", "POST /api/admin/events/replay"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

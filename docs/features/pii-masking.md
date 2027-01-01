@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/pii", "/admin/settings/pii/reads"]
   api: ["DELETE /api/admin/pii/rules/{id}", "GET /api/admin/content/activity/all", "GET /api/admin/pii/access-log", "GET /api/admin/pii/rules", "POST /api/admin/pii/rules", "POST /api/admin/pii/rules/test", "POST /api/v1/content/{schema}", "PUT /api/admin/pii/rules/{id}"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

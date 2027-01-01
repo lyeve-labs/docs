@@ -7,7 +7,7 @@ covers:
   console: ["/admin/observability/telemetry", "/admin/observability/telemetry/export"]
   api: ["DELETE /api/admin/telemetry/destination", "GET /api/admin/metrics", "GET /api/admin/telemetry/destination", "GET /api/admin/telemetry/exporters", "GET /api/admin/telemetry/metrics", "POST /api/admin/telemetry/exporters/{name}/export", "PUT /api/admin/telemetry/destination"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

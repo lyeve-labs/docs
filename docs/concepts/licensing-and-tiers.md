@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/license"]
   api: ["DELETE /api/admin/license", "GET /api/admin/entitlements", "GET /api/admin/plugins/running", "GET /api/admin/plugins/status", "POST /api/admin/license/renew"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

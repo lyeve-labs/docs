@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/observability", "/admin/observability/goroutines", "/admin/observability/log-tail", "/admin/observability/profiler", "/admin/observability/profiler/memory", "/admin/observability/profiler/capture", "/admin/observability/queries", "/admin/observability/telemetry", "/admin/observability/telemetry/export"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -19,7 +19,7 @@ covers:
     - "POST /api/admin/permissions"
     - "POST /api/v1/flows/{slug}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

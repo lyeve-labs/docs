@@ -8,7 +8,7 @@ covers:
   console: ["/admin/content/[schema]"]
   api: ["GET /api/admin/content/entries/{id}/comments", "GET /api/admin/users", "POST /api/admin/content/entries/{id}/comments", "POST /api/admin/content/entries/{id}/comments/{commentID}/reopen", "POST /api/admin/content/entries/{id}/comments/{commentID}/resolve"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

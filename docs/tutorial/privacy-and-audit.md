@@ -28,7 +28,7 @@ covers:
     - "POST /api/admin/legal-holds"
     - "POST /api/admin/audit-log/sinks"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

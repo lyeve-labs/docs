@@ -14,7 +14,7 @@ covers:
     - "GET /api/v1/content/{schema}/{id}"
     - "GET /api/admin/content/activity"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

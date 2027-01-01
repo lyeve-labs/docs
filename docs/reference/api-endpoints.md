@@ -198,7 +198,7 @@ covers:
     - "PUT /api/v1/content/{schema}/{id}/revisions/{rev_id}/restore"
     - "PUT /api/v1/content/{schema}/{id}/unpublish"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

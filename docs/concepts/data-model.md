@@ -7,7 +7,7 @@ covers:
   console: ["/admin/schema"]
   api: ["GET /api/admin/schemas/json-schema", "GET /api/v1/content/{schema}", "GET /api/v1/content/{schema}/{id}/relations/{field}", "GET /api/v1/content/{schema}/{id}/revisions", "POST /api/admin/schemas", "PUT /api/v1/content/{schema}/{id}/revisions/{rev_id}/restore"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

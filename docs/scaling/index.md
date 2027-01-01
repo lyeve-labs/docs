@@ -4,7 +4,7 @@ description: Decide when one replica is enough and run several behind a load bal
 covers:
   api: ["GET /api/admin/cluster/instances", "GET /api/admin/pool/health"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -29,7 +29,7 @@ covers:
     - "POST /api/admin/users"
     - "PUT /api/admin/review/definitions/{id}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -824,7 +824,7 @@ does not allow, fails the step.
 ## Events
 
 Three events can start a flow. `review.transitioned` and `review.sla.breached` appear in
-`GET /api/admin/flows/event-types`. `review.escalated` is not listed there in v0.69.2, but a
+`GET /api/admin/flows/event-types`. `review.escalated` is not listed there in v0.70.1, but a
 flow can still name it.
 
 `review.transitioned` fires on every transition, including the node's. It carries these

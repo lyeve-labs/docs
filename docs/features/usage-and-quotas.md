@@ -7,7 +7,7 @@ covers:
   console: ["/admin/tenants/usage"]
   api: ["GET /api/admin/usage/api-key/{id}", "GET /api/admin/usage/api-keys", "GET /api/admin/usage/export", "GET /api/admin/usage/snapshots/{id}", "GET /api/admin/usage/tenant/{id}", "GET /api/admin/usage/tenants", "POST /api/admin/usage/snapshot"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/configuration"]
   api: ["GET /api/admin/config", "GET /api/admin/metrics", "GET /api/admin/pool/health", "POST /api/admin/gdpr/erase", "PUT /api/admin/config"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

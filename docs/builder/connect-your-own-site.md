@@ -7,7 +7,7 @@ covers:
   console: ["/admin"]
   api: ["GET /api/v1/builder/preview/page", "GET /api/v1/builder/sheets/{site}", "GET /api/v1/builder/sites/{site}/registry", "POST /api/admin/api-keys", "POST /api/v1/builder/preview/verify", "POST /api/v1/builder/sites/{site}/pages/{page}/preview-token", "POST /api/v1/builder/sites/{site}/preview-key/rotate", "PUT /api/v1/builder/registry"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -82,7 +82,7 @@ Your site uses two keys. Keep each one where it is used.
 | Read key, `LYEVE_API_KEY` | `editor` | `content.lyeve_builder_sites:read`, `content.lyeve_builder_pages:read`, `content.lyeve_builder_sections:read`, `content.lyeve_builder_themes:read`, `builder.sheet:read` | The server and the build. It is a secret, so never send it to a browser |
 | Registry key, `LYEVE_REGISTRY_KEY` | `editor` | `content.lyeve_builder_blocks:update` | The build only, never the server that answers visitors |
 
-The scopes hold each key to its job, so the read key reads and nothing else. On engine v0.69.2
+The scopes hold each key to its job, so the read key reads and nothing else. On engine v0.70.1
 both keys need the `editor` role. A read key with the `viewer` role or no role is refused with
 `403` and "permission denied". The registry key's refusal is in the table under
 [Report the blocks your build renders](#report-the-blocks-your-build-renders).

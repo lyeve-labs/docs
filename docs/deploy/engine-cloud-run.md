@@ -6,7 +6,7 @@ sidebar:
 covers:
   api: ["GET /.well-known/jwks.json"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -90,7 +90,7 @@ visible configuration:
 
    ```bash
    gcloud run deploy lyeve-engine \
-     --image=<region>-docker.pkg.dev/<project>/<remote-repo>/lyeve-labs/lyeve-core:0.69.2 \
+     --image=<region>-docker.pkg.dev/<project>/<remote-repo>/lyeve-labs/lyeve-core:0.70.1 \
      --port=3001 \
      --allow-unauthenticated \
      --min-instances=0 \
@@ -116,7 +116,7 @@ Cloud Run starts an instance, then the engine starts. The engine logs its part o
 `boot_ms` on its `serving` line. `--min-instances=1` removes cold starts but keeps an instance
 running, which is billed.
 
-The command pins release `0.69.2`. Pin a release tag rather than `latest` in production. See
+The command pins release `0.70.1`. Pin a release tag rather than `latest` in production. See
 [Docker images](docker.md#images-and-tags).
 
 ## Database

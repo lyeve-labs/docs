@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/plugins", "/admin/plugins/[name]", "/admin/settings/configuration"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

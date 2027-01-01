@@ -7,7 +7,7 @@ covers:
   console: ["/admin/logs"]
   api: ["GET /api/admin/debug/goroutines", "GET /api/admin/debug/latency", "GET /api/admin/entitlements", "GET /api/admin/logs/search", "GET /api/admin/plugins/status", "GET /api/admin/pool/health", "POST /api/admin/auth/refresh", "POST /api/admin/setup"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

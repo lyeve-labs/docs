@@ -4,7 +4,7 @@ description: "Read entries into an Astro, Next.js or SvelteKit site, keep the AP
 sidebar:
   order: 2
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 covers:
   api: ["GET /api/v1/content/{schema}", "POST /api/admin/api-keys", "POST /api/admin/permissions", "POST /api/admin/webhooks"]

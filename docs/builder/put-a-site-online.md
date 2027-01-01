@@ -7,7 +7,7 @@ covers:
   console: ["/admin"]
   api: ["POST /api/admin/api-keys"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -77,7 +77,7 @@ so these scopes are set through the API only.
 | Registry key | `LYEVE_REGISTRY_KEY` | `editor` | `content.lyeve_builder_blocks:update` |
 
 The read key is a server secret. The registry key belongs where the site builds, never where
-it serves visitors. On engine v0.69.2 both keys need the `editor` role. A read key with the
+it serves visitors. On engine v0.70.1 both keys need the `editor` role. A read key with the
 `viewer` role or no role is refused with `403` and "permission denied". A site that runs in
 request mode with forms needs its server key instead. See
 [Add a form to a builder page](forms.md).

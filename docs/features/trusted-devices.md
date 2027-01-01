@@ -18,7 +18,7 @@ covers:
     - "POST /api/admin/devices/{id}/untrust"
     - "POST /api/admin/session-anomaly/iprep/cache/clear"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

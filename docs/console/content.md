@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/content", "/admin/content/[schema]", "/admin/content/[schema]/new", "/admin/content/[schema]/[id]", "/admin/content-activity"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

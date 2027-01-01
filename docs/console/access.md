@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/users", "/admin/settings/permissions", "/admin/settings/oauth", "/admin/settings/saml", "/admin/settings/scim", "/admin/settings/sign-in", "/admin/settings/captcha", "/admin/settings/security"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

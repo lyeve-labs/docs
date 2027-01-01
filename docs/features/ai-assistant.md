@@ -8,7 +8,7 @@ covers:
   console: ["/admin/content", "/admin/content/[schema]/new", "/admin/flows"]
   api: ["POST /api/admin/ai/assistant", "PUT /api/admin/ai/settings", "PUT /api/v1/content/{schema}/{id}/publish"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -23,7 +23,7 @@ covers:
     - "DELETE /api/admin/admin-tokens/{id}"
     - "GET /api/admin/openapi.json"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

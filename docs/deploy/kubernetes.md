@@ -218,7 +218,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.69.2   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.70.1   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -378,7 +378,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.35.1   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.36.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -834,9 +834,9 @@ the engine a user of its own. An install made before the rename names its consol
 and container `lyeve-admin`. Use that name in the commands.
 
 ```bash
-kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.69.2
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.69.1
 kubectl -n lyeve rollout status deploy/lyeve-core
-kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.35.1
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.35.0
 kubectl -n lyeve rollout status deploy/lyeve-console
 ```
 

@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/captcha", "/login"]
   api: ["DELETE /api/admin/captcha/settings", "GET /api/admin/captcha/settings", "GET /api/admin/captcha/site-key", "POST /api/admin/auth/login", "POST /api/v1/auth/token", "PUT /api/admin/captcha/settings"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

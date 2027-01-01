@@ -30,7 +30,7 @@ covers:
     - "POST /api/admin/api-keys"
     - "POST /api/v1/mcp"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

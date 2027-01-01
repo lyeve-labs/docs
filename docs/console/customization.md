@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/settings/customization", "/admin/settings/customization/menu", "/admin/settings/customization/dashboard", "/admin/settings/customization/pages", "/admin/settings/customization/pages/[slug]", "/admin/pages/[slug]"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

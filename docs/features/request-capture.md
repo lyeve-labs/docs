@@ -23,7 +23,7 @@ covers:
     - "POST /api/admin/request-captures/sets/{id}/replay"
     - "POST /api/admin/request-captures/{id}/replay"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

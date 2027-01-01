@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/settings/content-history", "/admin/settings/storage"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

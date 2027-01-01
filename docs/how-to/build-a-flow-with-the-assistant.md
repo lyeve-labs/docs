@@ -6,7 +6,7 @@ sidebar:
 covers:
   api: ["GET /api/admin/ai/transcripts", "GET /api/admin/flows/catalog/llm", "POST /api/admin/ai/assist/flow", "POST /api/admin/ai/assist/flow/explain", "POST /api/admin/flows"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

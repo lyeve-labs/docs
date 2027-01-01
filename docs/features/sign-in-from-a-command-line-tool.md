@@ -7,7 +7,7 @@ covers:
   console: ["/admin/device"]
   api: ["GET /api/admin/auth/device/{user_code}", "GET /api/admin/auth/me", "POST /api/admin/auth/device", "POST /api/admin/auth/device/token", "POST /api/admin/auth/device/{user_code}/approve", "POST /api/admin/auth/device/{user_code}/deny"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
