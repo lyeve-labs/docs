@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/observability/cache", "/admin/observability/cache/rules", "/admin/observability/cache/stored", "/admin/observability/captures", "/admin/observability/captures/rules", "/admin/observability/captures/sets", "/admin/observability/idempotency"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

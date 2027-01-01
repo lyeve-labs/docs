@@ -45,7 +45,7 @@ covers:
     - "PUT /api/admin/debug/goroutines/parallel"
     - "PUT /api/admin/debug/goroutines/pool"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

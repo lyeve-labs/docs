@@ -7,7 +7,7 @@ covers:
   console: ["/admin"]
   api: ["GET /api/v1/builder/preview/page", "GET /api/v1/builder/sheets/{site}", "GET /api/v1/builder/sites/{site}/registry", "POST /api/admin/api-keys", "POST /api/v1/builder/preview/verify", "POST /api/v1/builder/sites/{site}/pages/{page}/preview-token", "POST /api/v1/builder/sites/{site}/preview-key/rotate", "PUT /api/v1/builder/registry"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -82,7 +82,7 @@ Your site uses two keys. Keep each one where it is used.
 | Read key, `LYEVE_API_KEY` | `editor` | `content.lyeve_builder_sites:read`, `content.lyeve_builder_pages:read`, `content.lyeve_builder_sections:read`, `content.lyeve_builder_themes:read`, `builder.sheet:read` | The server and the build. It is a secret, so never send it to a browser |
 | Registry key, `LYEVE_REGISTRY_KEY` | `editor` | `content.lyeve_builder_blocks:update` | The build only, never the server that answers visitors |
 
-The scopes hold each key to its job, so the read key reads and nothing else. On engine v0.69.2
+The scopes hold each key to its job, so the read key reads and nothing else. On engine v0.70.1
 both keys need the `editor` role. A read key with the `viewer` role or no role is refused with
 `403` and "permission denied". The registry key's refusal is in the table under
 [Report the blocks your build renders](#report-the-blocks-your-build-renders).
@@ -105,7 +105,8 @@ two-factor authentication, send the current code from your authenticator app as 
 instead.
 
 The answer is `201`, and `raw_key` holds the key, which starts with `ly_`. Make the registry key
-the same way with `"scopes": ["content.lyeve_builder_blocks:update"]`. For keys in general, see
+the same way with `"scopes": ["content.lyeve_builder_blocks:update"]`. Make one registry key for
+each site, because its first report ties the key to the site it names. For keys in general, see
 [API keys](../features/api-keys.md).
 
 Your site reads these settings from its environment:
@@ -192,6 +193,7 @@ prints one line that says what happened:
 | `LYEVE_SITE_ENV is not set, so this build reports no block registry.` | A local build. Nothing is sent |
 | `The engine refused the block registry (403). Pages still build. insufficient scope` | The key lacks `content.lyeve_builder_blocks:update` |
 | `The engine refused the block registry (403). Pages still build. This API key cannot update the block registry. ...` | The key has the scope but not the `editor` role |
+| `The engine refused the block registry (404). Pages still build. ...` | `LYEVE_SITE_ID` names no site of your tenant, or the key already reported for another site. Use a registry key of this site's own |
 
 Deploy a preview build with `LYEVE_SITE_ENV=preview` and the live site with
 `LYEVE_SITE_ENV=production`. Each one reports for its own environment. The canvas reads the
@@ -333,6 +335,10 @@ after you confirm with **Rotate**. Use it when a token may have leaked.
 
 ## Point the builder at your preview
 
+Only an admin or a super admin can change these two addresses, because every draft is sent to
+them. A builder connection an editor approved gets `403` with "Only an admin or a super admin
+can change a site's preview address or allowed origin."
+
 1. In **Site settings**, fill in the **Preview** card. **Preview address** is your preview route,
    such as `https://acme.com/__lyeve/preview`. **Allowed origin** is your site's origin, such as
    `https://acme.com`. While you develop, `http://localhost` addresses work too.
@@ -375,7 +381,7 @@ Each route is on your engine. The packages above call them for you.
 | Route | Called by | Credential |
 |---|---|---|
 | `PUT /api/v1/builder/registry` | `runPushRegistry`, from your build | The registry key in `X-API-Key` |
-| `GET /api/v1/builder/sites/{site}/registry` | The builder, to read what a build reported | The builder connection |
+| `GET /api/v1/builder/sites/{site}/registry` | The builder, to read what a build reported | The builder connection, or the registry key |
 | `POST /api/v1/builder/sites/{site}/pages/{page}/preview-token` | The builder, to make a preview token | The builder connection |
 | `POST /api/v1/builder/preview/verify` | `verifyPreviewToken`, from your render path | None. The token names its site |
 | `GET /api/v1/builder/preview/page`, `/preview/theme`, `/preview/sheet` | A render path that reads the draft, theme or stylesheet from the engine | The token in `Lyeve-Preview-Token` |

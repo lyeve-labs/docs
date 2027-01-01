@@ -7,7 +7,7 @@ covers:
   console: ["/admin/observability/queries"]
   api: ["GET /api/admin/query-log", "GET /api/admin/query-log/analyze-mssql", "GET /api/admin/query-log/analyze-mysql", "GET /api/admin/query-log/analyze-pg", "POST /api/admin/audit-log/sinks/{id}/test"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

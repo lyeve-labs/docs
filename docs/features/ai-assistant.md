@@ -8,7 +8,7 @@ covers:
   console: ["/admin/content", "/admin/content/[schema]/new", "/admin/flows"]
   api: ["POST /api/admin/ai/assistant", "PUT /api/admin/ai/settings", "PUT /api/v1/content/{schema}/{id}/publish"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -225,6 +225,7 @@ The answer is the tenant's settings, with `assistant_enabled` now `false`:
   "enabled": true,
   "transcripts_enabled": true,
   "assistant_enabled": false,
+  "transcribe_provider_id": "",
   "updated_by": "59086821-48e8-48e8-bc9b-ed367570f029",
   "updated_at": "2026-12-19T06:15:35.808807574Z",
   "transcript_retention": {"value": "720h", "source": "config", "editable": true}
@@ -297,6 +298,9 @@ event: done
 data: {"conversation_id":"6be784a4-0d75-40ef-b434-8db5156f1bf7"}
 ```
 
+While the model writes, `delta` events carry the answer in pieces. The
+example leaves them out, because the `message` event holds the whole text.
+
 The step ids come from the model, and the `message` text is the model's own
 words, so both differ with your provider. Send `conversation_id` from `done`
 with your next question to continue the conversation.
@@ -326,6 +330,7 @@ The body is at most 1 MB, and a form at most 200 fields.
 
 | Event | Carries |
 |---|---|
+| `delta` | `text`, the next piece of an answer while the model writes it. The `message` that follows carries the whole text |
 | `message` | `text`, the assistant's words |
 | `step` | `id`, `title`, `status` (`running`, `done` or `failed`) and, for an engine call, `operation_id` and `effect` |
 | `plan` | `entries`, each with `status` (`now`, `next` or `done`), `title` and `detail` |

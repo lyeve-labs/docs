@@ -7,7 +7,7 @@ covers:
   console: ["/admin/api-labs/streams", "/admin/realtime"]
   api: ["GET /api/admin/realtime/metrics", "GET /api/admin/realtime/metrics/platform", "GET /api/admin/ws/metrics", "GET /api/v1/realtime/events", "GET /api/v1/realtime/presence", "GET /api/v1/ws/connect", "POST /api/v1/realtime/presence/heartbeat", "POST /api/v1/ws/broadcast"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -411,7 +411,7 @@ test run publishes nothing. See [Flows](flows.md).
 |---|---|---|
 | `CORS_ORIGINS` | Origins a browser may connect from, comma-separated | `http://localhost:5173` |
 | `REALTIME_BACKEND` | Set `redis` so an event reaches clients on every instance behind a load balancer. Read from the environment only. | unset, so events stay on one instance |
-| `REALTIME_REDIS_URL` | The Redis for realtime | `REDIS_URL` |
+| `REALTIME_REDIS_URL` | The Redis for realtime. Read from the environment only. | `REDIS_URL` |
 | `REDIS_URL` | The Redis the instances already share | `redis://localhost:6379/0` |
 
 When the Redis cannot be reached, each instance keeps delivering its own events

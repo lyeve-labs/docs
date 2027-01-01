@@ -7,7 +7,7 @@ covers:
   console: ["/admin/api-labs/grpc", "/admin/settings/grpc"]
   api: ["GET /api/admin/grpc/status", "GET /healthz", "POST /api/admin/grpc/invoke"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -236,7 +236,7 @@ Each field in `definition` also carries its settings, such as `required` and
 | `lyeve.core.v1.ContentService` | `List`, `Get` | `viewer`, `editor` or `admin` |
 | `lyeve.core.v1.ContentService` | `Create`, `Update`, `Delete` | `editor` or `admin` |
 | `lyeve.core.v1.FlowService` | `Run`, `List` | any signed-in user, and the flow's own `auth` setting |
-| `grpc.health.v1.Health` | `Check`, `Watch` | none |
+| `grpc.health.v1.Health` | `Check`, `List`, `Watch` | none |
 | `grpc.reflection.v1.ServerReflection` | | a token, and `APP_ENV` set to `development`. It lists and describes each service. |
 
 A super admin may call every method. The services belong to the package
@@ -360,10 +360,10 @@ factor. Only the health service and `/healthz` answer without a token.
 The token's `tenant_id` claim decides the tenant, never a header the client
 sends. See [Tenants](tenants.md).
 
-Every gRPC call is rate limited, authenticated, scoped to its tenant and
-checked for data residency before it runs. The JSON routes are authenticated
-and scoped to the tenant the same way. Their writes and flow runs are checked
-for data residency. The rate limit does not apply to them.
+Every gRPC call to a `lyeve.core.v1` service is rate limited, authenticated and
+scoped to its tenant before it runs. The JSON routes are authenticated and
+scoped to the tenant the same way, but the rate limit does not apply to them.
+On both, only writes and flow runs are checked for data residency.
 
 ## Use the JSON routes
 

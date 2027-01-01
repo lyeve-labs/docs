@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/message-broker"]
   api: ["GET /api/admin/messagebroker/status", "POST /api/v1/content/{schema}", "PUT /api/admin/config"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

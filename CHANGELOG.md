@@ -4,6 +4,31 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the repository is versioned as
 [VERSIONING.md](VERSIONING.md) describes.
 
+## [0.33.0] - 2027-01-01
+
+### Added
+
+- Docker Compose, Docker and Kubernetes: a section on upgrading to engine 0.70. It says to set `LYEVE_CONSOLE_KEY` before the upgrade, because the engine no longer reads `ADMIN_CONSOLE_KEY`, and to go straight to 0.70.1.
+- API endpoints: counting the entries of a content type, as a whole or for each value of one field. The AI page lists the two routes that write down a recording.
+
+### Changed
+
+- The console and API tabs on each page name engine v0.70.1, the newest engine release, and the run commands pull its image.
+- Build a flow with the assistant: the API steps use the assistant's own route, because engine 0.70.0 removed the two flow routes.
+- Scaling, configuration and troubleshooting: what the engine answers when a request waits too long for a database connection, and the reasons load shedding gives. `BACKPRESSURE_POOL_PRESSURE_THRESHOLD` has no effect, and the old names of the console key are not read.
+- Data model, API keys and API endpoints: setting a relation needs read access to the content type it points at. An empty value in an optional unique field is stored as `null`, and a filter on a text field with options matches the exact value.
+- Roles and permissions, access rules and the console's access page: changing an account's roles ends its sessions. The role name `site_member` is reserved.
+- PII masking: the assistants' answers are masked while they stream, and a placeholder is refused in every write, not only in an entry.
+- Builder pages: only an admin or a super admin can change a site's preview address and allowed origin, and a registry key reports for one site. The New site drawer offers 41 presets.
+- Content delivery, OAuth sign-in and multi-factor authentication: the `404` for a `locale`, the `409` for an account whose erasure is not complete, and the two refusals when the account cannot be read at the second factor.
+
+### Fixed
+
+- gRPC API: the services table names `List` among the methods of the health service, which answers it without a token like `Check` and `Watch`. The page no longer says that a health check is authenticated and scoped to a tenant. It says that only writes and flow runs are checked for data residency, and no longer that reads are.
+- GraphQL and gRPC in the console: reflection lists the services only to a client with a valid session token. The page said that anyone who can reach the port can list them.
+- API keys, realtime, OAuth sign-in, synthetic monitoring and scaling: nine variables, `API_KEY_PEPPER` among them, are now marked as read from the environment only. The configuration page said that every unmarked variable has a place in `lyeve.yaml`, and these did nothing there. The multi-factor page now says that `lyeve.yaml` can set `MFA_RECENT_SIGN_IN_SECS` too.
+- Engine on Render: the page says that all visitors of an engine wired by hand share one rate limit and one set of sign-in attempts, so a stranger's wrong passwords can keep everyone out. It says to leave `TRUSTED_PROXIES` unset there, and points at the template, which passes on each visitor's address.
+
 ## [0.32.0] - 2026-12-31
 
 ### Fixed

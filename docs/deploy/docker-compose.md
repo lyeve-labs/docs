@@ -25,7 +25,7 @@ covers:
     - "PUT /api/admin/schemas/form-erasure"
     - "PUT /api/admin/schemas/{name}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -440,12 +440,58 @@ docker compose up -d
 ```
 
 `latest` follows every stable release. For a deliberate upgrade, pin both images to a version
-tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.69.2` and `ghcr.io/lyeve-labs/lyeve-console:0.35.1`.
+tag, such as `ghcr.io/lyeve-labs/lyeve-core:0.70.1` and `ghcr.io/lyeve-labs/lyeve-console:0.36.0`.
 Then change the tags when you choose to.
 
 Upgrade the engine before the console. A console release can call routes that only the engine
 release beside it serves. A new console in front of an older engine shows errors on those
 pages. Each section below names the releases it covers and what to do before you start.
+
+### Upgrading to engine 0.70
+
+Go straight to 0.70.1. It is 0.70.0 with one fix, for text made of links inside links, which could
+hold a processor for seconds. It adds no step of its own. Read these before you start:
+
+- **Set `LYEVE_CONSOLE_KEY` first.** The engine no longer reads `ADMIN_CONSOLE_KEY` or
+  `ADMIN_CONSOLE_KEY_PREVIOUS`. An engine that holds only an old name starts with no console key
+  and logs a warning. Sign-in limits then count everyone who uses the console as one client, so
+  one person's failed attempts can lock out the rest. Rename the variables in `.env` and in the
+  `environment` block of both `engine` and `admin`, and keep their values. Console 0.26.0 and
+  later reads the new name.
+- **Rename a custom role called `site_member`.** The engine now reserves that name. An account
+  that holds it and no other role cannot sign in.
+- **Give API keys read access to related types.** Every caller below admin now needs read access
+  to a content type to set a relation to it, or the write answers `422`. A key needs a scope such
+  as `content.category:read`, the type in its `schemas` list when it has one, and a role that may
+  read the type. [Let a key write content](../features/api-keys.md#let-a-key-write-content) shows
+  the steps.
+- **Check clients that filter on a text field with options.** On MySQL and SQL Server such a
+  filter now matches the exact value, as on PostgreSQL. A client that sends `Open` for the option
+  `open` gets fewer entries from equality and `in`, and more from `ne` and `nin`.
+- **Check your AI server.** An OpenAI-compatible provider has to accept the `stream_options`
+  field, because the assistant asks for a streamed answer.
+- **Move scripts off two AI routes.** `POST /api/admin/ai/assist/flow` and
+  `POST /api/admin/ai/assist/flow/explain` are removed and answer `404`. The assistant route
+  drafts and explains flows, as [Build a flow with the
+  assistant](../how-to/build-a-flow-with-the-assistant.md) shows.
+- **Update alerts on shed requests.** With `BACKPRESSURE_ENABLED`, a refusal for want of a
+  database connection carries `X-Shedding-Reason: database_wait` and the code `DATABASE_BUSY`,
+  where it carried `pool_pressure`. Remove `BACKPRESSURE_POOL_PRESSURE_THRESHOLD`, which has no
+  effect. With no setting at all, a request that waits more than 5 seconds for a connection
+  answers `503` with the same code.
+- **Expect `404` for a `locale` on public delivery.** A request with a language tag in `locale`
+  answered `400` before. Any other value still answers `400`.
+- **Expect a role change to sign the person out.** Changing an account's roles ends its sessions.
+
+After the upgrade, have an admin check the **Preview address** and **Allowed origin** of each
+builder site once. From 0.70 only an admin or a super admin can change them, but an address stored
+earlier stays as it was. The site setting `preview_ttl_seconds` has no effect, and a preview token
+lives ten minutes.
+
+```bash
+docker compose pull engine admin
+docker compose up -d
+```
 
 ### Upgrading to engine 0.69.2
 

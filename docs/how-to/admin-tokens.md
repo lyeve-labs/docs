@@ -7,7 +7,7 @@ covers:
   console: ["/admin/admin-tokens"]
   api: ["DELETE /api/admin/admin-tokens/{id}", "GET /api/admin/admin-tokens/grants", "GET /api/admin/admin-tokens/{id}/requests", "GET /api/admin/flows", "GET /api/admin/schemas/export", "POST /api/admin/admin-tokens", "POST /api/admin/admin-tokens/{id}/rotate"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

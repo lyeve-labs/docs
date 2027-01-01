@@ -8,7 +8,7 @@ covers:
   console: ["/admin/api-keys"]
   api: ["GET /api/admin/usage/api-key/{id}", "GET /api/v1/content/{schema}", "PATCH /api/admin/api-keys/{id}/limits", "PATCH /api/admin/api-keys/{id}/monthly-limit", "POST /api/admin/api-keys"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

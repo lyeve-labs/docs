@@ -4,9 +4,9 @@ description: "Describe a flow in plain words in the console's assistant, then re
 sidebar:
   order: 11
 covers:
-  api: ["GET /api/admin/ai/transcripts", "GET /api/admin/flows/catalog/llm", "POST /api/admin/ai/assist/flow", "POST /api/admin/ai/assist/flow/explain", "POST /api/admin/flows"]
+  api: ["GET /api/admin/ai/transcripts", "POST /api/admin/ai/assistant", "POST /api/admin/flows"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -31,9 +31,8 @@ canvas, then save, test and publish it, as with a flow you drew by hand.
   has an enabled provider, and **AI for this tenant** is on in the
   **Settings** tab of **Operations > AI**. See
   [AI](../features/ai.md#connect-a-provider).
-- **In the console, the assistant is on too.** The **Assistant** switch on
-  the same tab is on, and anyone below admin needs a monthly budget on the
-  provider. See
+- **The assistant is on too.** The **Assistant** switch on the same tab is
+  on, and anyone below admin needs a monthly budget on the provider. See
   [what the assistant needs](../features/ai-assistant.md#what-it-needs).
 - **The nodes you ask for are licensed.** The example uses `email.send`,
   which needs `flow-pro`. The assistant may draft a node your license does
@@ -46,9 +45,10 @@ canvas, then save, test and publish it, as with a flow you drew by hand.
 - **For the console steps**, you are signed in to LyEve Console with a role
   that may edit the flow. The assistant offers drafts only to a person who
   may save them.
-- **For the API steps**, you have an admin token in `TOKEN`, and `jq` is
-  installed. The [quickstart](../getting-started/quickstart.md) shows how to
-  get a token.
+- **For the API steps**, you have a session token in `TOKEN`, from an account
+  that may create flows, and `jq` is installed. The assistant refuses an API
+  key and an admin token. The [quickstart](../getting-started/quickstart.md)
+  shows how to get a session token.
 
 ## 1. Open the assistant
 
@@ -78,40 +78,34 @@ When the panel refuses a message, it says what is missing. See
 </div>
 <div data-path="api">
 
-Every request to the assistant carries the node catalog. Without it the
-assistant answers `400` with `catalog is required`.
+There is nothing to open. `POST /api/admin/ai/assistant` takes your prompt
+and the flow you are working on. It reads the node catalog itself, so you
+send no catalog.
 
-Save the catalog to a file:
-
-```bash
-curl http://localhost:3001/api/admin/flows/catalog/llm \
-  -H "Authorization: Bearer $TOKEN" -o catalog.md
-```
-
-`catalog.md` is a Markdown document of about 100 KB that describes every
-node and trigger type on your instance.
-
-The assistant refuses a request in two cases:
+The assistant refuses a request in these cases:
 
 - With **AI for this tenant** off, it answers `404` with
   `AI is switched off for this tenant`.
+- With the **Assistant** switch off, it answers `403` with
+  `the assistant is switched off for this tenant`.
 - With no enabled provider, it answers `503` with
   `no enabled AI provider configured`.
 
+[Ask from the API](../features/ai-assistant.md#ask-from-the-api) lists every
+field, event and refusal.
+
 </div>
 </div>
 
-Over the API, the
-[web application firewall](../features/web-application-firewall.md) skips
-the `catalog` field on both flow assistant routes. Only your prompt or the
-flow definition can trip a rule. For example, a URL that names a private IP
-address trips `SSRF-004`.
+The [web application firewall](../features/web-application-firewall.md)
+reads your prompt and the flow you send. For example, a URL that names a
+private IP address trips `SSRF-004`.
 
 When the firewall refuses a request, the answer is `403` with
-`request blocked by WAF`. Find the rule ids on `/api/admin/ai/assist/flow`
-in the violation log. Then
+`request blocked by WAF`. Find the rule ids on `/api/admin/ai/assistant` in
+the violation log. Then
 [add an exception](../features/web-application-firewall.md#add-an-exception)
-for each one on the path `/api/admin/ai/assist/flow*`.
+for each one on that path.
 
 ## 2. Describe the flow
 
@@ -139,42 +133,46 @@ estimated cost, such as `example-model, 28657 tokens, $0`.
 </div>
 <div data-path="api">
 
-1. Write the request to a file and send it:
+1. Write the request to a file and send it. A new flow starts from an empty
+   `definition`:
 
-```bash
-jq -n --rawfile catalog catalog.md \
-  --arg prompt "When a tickets record is created, classify its body as billing, support or sales, then email billing@example.com for billing and support@example.com for everything else, with the ticket's subject in the email subject." \
-  '{prompt: $prompt, catalog: $catalog}' > draft.json
+   ```bash
+   jq -n \
+     --arg prompt "When a tickets record is created, classify its body as billing, support or sales, then email billing@example.com for billing and support@example.com for everything else, with the ticket's subject in the email subject." \
+     '{prompt: $prompt, flow: {definition: {}}}' > draft.json
 
-curl -X POST http://localhost:3001/api/admin/ai/assist/flow \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  --data-binary @draft.json -o answer.json
-```
+   curl -N -X POST http://localhost:3001/api/admin/ai/assistant \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     --data-binary @draft.json -o answer.txt
+   ```
 
-2. Read the summary fields:
+   The answer is a stream of server-sent events, which `answer.txt` keeps.
 
-```bash
-jq '{problems, conversation_id, model, tokens, cost}' answer.json
-```
+2. The draft is the `proposal` event. Save its data, then look for problems:
 
-```json
-{
-  "problems": [],
-  "conversation_id": "b828d057-603d-4e0d-a7f9-a97841556d72",
-  "model": "example-model",
-  "tokens": 25886,
-  "cost": "0"
-}
-```
+   ```bash
+   grep -A1 '^event: proposal' answer.txt | sed -n 's/^data: //p' | tail -n 1 > answer.json
+   jq .problems answer.json
+   ```
 
-`problems` lists what the validator still refuses, and it is empty here.
-`conversation_id` names this conversation, which step 5 continues. `model`
-is the model your provider ran. `tokens` counts input and output together,
-most of it the catalog. `cost` is the estimated cost in US dollars.
+   ```json
+   []
+   ```
 
-`answer.json` also carries `definition`, the draft as JSON, and `yaml`, the
-same draft as YAML.
+   `problems` lists what the validator still refuses, and it is empty here.
+   `answer.json` also carries `definition`, the draft as JSON, and `yaml`,
+   the same draft as YAML.
+
+3. Keep the id of this conversation, which step 5 continues:
+
+   ```bash
+   CONVERSATION=$(grep -A1 '^event: done' answer.txt | sed -n 's/^data: //p' | jq -r .conversation_id)
+   ```
+
+The `usage` event names the model your provider ran, the tokens in and out,
+and the estimated cost in US dollars. When `answer.txt` holds no `proposal`,
+its `message` event says why.
 
 </div>
 </div>
@@ -300,14 +298,15 @@ The assistant gets one repair pass. The problems go back to the model once,
 and whatever remains is shown rather than hidden.
 
 :::caution[Email addresses with PII masking]
-With [PII masking](../features/pii-masking.md) licensed, the API masks an
-email address in a draft unless your request carried it. An address you
-typed in the prompt, or sent in the definition, comes back as written. One
-the model took from an earlier turn of the conversation comes back as
-`[redacted-email]`. A flow you save with it keeps `[redacted-email]` as the
-recipient. Send the draft along when you refine it, as step 5 does, and
-check the recipients before you save. The console panel shows every address
-as written.
+With [PII masking](../features/pii-masking.md) licensed, the answer masks an
+email address unless your request carried it. An address you typed in the
+prompt, or one in the flow you sent, comes back as written. A request that
+carries more than 32 values the rules match gets every one of them masked.
+An address the model took from an earlier turn of the conversation comes back
+as `[redacted-email]`. The engine refuses to save a flow that holds one, with
+`422` and `A field holds a masked value. Enter the value in full and save
+again.` Send the draft along when you refine it, as step 5 does, and type the
+address again where one is masked.
 :::
 
 ## 4. Put it on the canvas
@@ -390,28 +389,29 @@ The canvas changes only when you put a draft on it. To start over, choose
 </div>
 <div data-path="api">
 
-Send the change with the draft as `current` and the same
+Send the change with the draft as the flow's `definition` and the same
 `conversation_id`:
 
 ```bash
-jq --rawfile catalog catalog.md \
+jq --arg conversation "$CONVERSATION" \
   --arg prompt "Also send sales tickets to sales@example.com, and put the label in every email subject." \
-  '{prompt: $prompt, catalog: $catalog, current: .definition, conversation_id: .conversation_id}' \
+  '{prompt: $prompt, flow: {definition: .definition}, conversation_id: $conversation}' \
   answer.json > refine.json
 
-curl -X POST http://localhost:3001/api/admin/ai/assist/flow \
+curl -N -X POST http://localhost:3001/api/admin/ai/assistant \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  --data-binary @refine.json -o answer.json
+  --data-binary @refine.json -o answer.txt
+
+grep -A1 '^event: proposal' answer.txt | sed -n 's/^data: //p' | tail -n 1 > answer.json
 ```
 
-The new `answer.json` has the same `conversation_id`, and its `definition`
-now holds an `email_sales` node.
+The `definition` in the new `answer.json` now holds an `email_sales` node.
 
-Refining over the API needs **Store transcripts** on, in the **Settings**
+Continuing a conversation needs **Store transcripts** on, in the **Settings**
 tab of **Operations > AI**, because the conversation is kept as a
-transcript. With it off, the answer carries no `conversation_id`. Each
-prompt then starts fresh from the definition you send.
+transcript. With it off, `conversation_id` comes back empty. Each prompt then
+starts fresh from the definition you send.
 
 </div>
 </div>
@@ -445,33 +445,29 @@ have selected.
 </div>
 <div data-path="api">
 
-Send the definition with a `node_id` and a `question`:
+Send the definition with the `node_id` you ask about, and the question as the
+prompt:
 
 ```bash
-jq --rawfile catalog catalog.md \
-  '{catalog: $catalog, definition: .definition, node_id: "classify", question: "What does this node do?"}' \
+jq '{prompt: "What does this node do?", flow: {definition: .definition, node_id: "classify"}}' \
   answer.json > ask.json
 
-curl -X POST http://localhost:3001/api/admin/ai/assist/flow/explain \
+curl -N -X POST http://localhost:3001/api/admin/ai/assistant \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  --data-binary @ask.json
+  --data-binary @ask.json -o ask.txt
+
+grep -A1 '^event: message' ask.txt | sed -n 's/^data: //p' | jq -r .text
 ```
 
-```json
-{
-  "answer": "The classify node sends the ticket body to your AI provider and picks one of billing, support or sales. Its label goes to the route node, which sends billing tickets one way and everything else the other.",
-  "conversation_id": "64712ceb-8854-4416-b032-86ec210550a5",
-  "model": "example-model",
-  "tokens": 26335,
-  "cost": "0"
-}
+```text
+The classify node sends the ticket body to your AI provider and picks one of billing, support or sales. Its label goes to the route node, which sends billing tickets one way and everything else the other.
 ```
 
-Your provider writes `answer`, so its wording will differ.
+Your provider writes the answer, so its wording will differ.
 
-To ask about a problem, send `problem` in place of `node_id`, with the
-problem's `node_id`, `path` and `message`.
+To ask about a problem, send it in the flow's `problems` list, with its
+`node_id`, `path` and `message`, and ask how to fix it.
 
 </div>
 </div>
@@ -482,9 +478,9 @@ means and how to fix it. The assistant never changes the canvas for you.
 ## What is recorded, and what is sent
 
 Every draft, follow-up and question is kept as a transcript of kind
-`flow_assistant`. A conversation in the console's panel is also kept as one
-of kind `engine_assistant`. Each turn records the prompt, the answer, the
-model, the tokens, the latency and the estimated cost.
+`flow_assistant`. The conversation itself is also kept as one of kind
+`engine_assistant`. Each turn records the prompt, the answer, the model, the
+tokens, the latency and the estimated cost.
 
 Read them in the **Transcripts** tab of **Operations > AI**, or with
 `GET /api/admin/ai/transcripts?kind=flow_assistant`. They follow the

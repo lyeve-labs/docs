@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/mcp"]
   api: ["DELETE /api/admin/mcp/settings/agents/{kind}/{credential}", "GET /api/admin/mcp/settings", "GET /api/admin/mcp/settings/agents", "POST /api/admin/api-keys", "POST /api/admin/mcp", "POST /api/admin/mcp/settings/agents/{kind}/{credential}/allow", "POST /api/v1/mcp", "PUT /api/admin/mcp/settings"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

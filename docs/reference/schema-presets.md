@@ -6,7 +6,7 @@ sidebar:
 covers:
   api: ["DELETE /api/admin/schemas/presets/{id}", "GET /api/admin/schemas/presets", "POST /api/admin/schemas", "POST /api/admin/schemas/presets", "POST /api/admin/schemas/presets/import", "POST /api/admin/schemas/presets/{id}"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

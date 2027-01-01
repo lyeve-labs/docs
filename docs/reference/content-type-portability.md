@@ -7,7 +7,7 @@ covers:
   console: ["/admin/schema"]
   api: ["GET /api/admin/schemas/export", "POST /api/admin/schemas", "POST /api/admin/schemas/import"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

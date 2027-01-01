@@ -20,7 +20,7 @@ covers:
     - "PUT /api/admin/synthetic-monitoring/probes/{id}"
     - "PUT /api/admin/synthetic-monitoring/probes/{id}/alert-channels"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -480,9 +480,9 @@ A PagerDuty incident opened by the outage is resolved by the recovery.
 
 | Variable | What it does | Default |
 |---|---|---|
-| `SYNTHETIC_MONITORING_HTTP_TIMEOUT` | The longest any probe request may take, in seconds, whatever the probe's `timeout_seconds`. | `30` |
-| `SYNTHETIC_MONITORING_ALLOWED_TARGETS` | Comma-separated CIDR ranges a super admin's probe may reach although they are private. An invalid value stops the feature from starting. | unset |
-| `SYNTHETIC_MONITORING_MAX_TREND_RANGE` | The widest range one trends query covers, as a duration. | `168h` |
+| `SYNTHETIC_MONITORING_HTTP_TIMEOUT` | The longest any probe request may take, in seconds, whatever the probe's `timeout_seconds`. Read from the environment only. | `30` |
+| `SYNTHETIC_MONITORING_ALLOWED_TARGETS` | Comma-separated CIDR ranges a super admin's probe may reach although they are private. An invalid value stops the feature from starting. Read from the environment only. | unset |
+| `SYNTHETIC_MONITORING_MAX_TREND_RANGE` | The widest range one trends query covers, as a duration. Read from the environment only. | `168h` |
 
 If you set `LYEVE_PLUGINS` to choose which features start, include
 `synthetic-monitoring` in it. See

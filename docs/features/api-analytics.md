@@ -16,7 +16,7 @@ covers:
     - "GET /api/admin/apianalytics/metrics/trend"
     - "PUT /api/admin/apianalytics/config"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

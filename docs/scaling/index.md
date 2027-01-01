@@ -4,7 +4,7 @@ description: Decide when one replica is enough and run several behind a load bal
 covers:
   api: ["GET /api/admin/cluster/instances", "GET /api/admin/pool/health"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -208,9 +208,9 @@ Three thresholds decide when it reports the pool as unhealthy:
 
 | Variable | What it does | Default |
 |---|---|---|
-| `POOL_HEALTH_MAX_LATENCY` | Slowest ping still counted as healthy. | `1s` |
-| `POOL_HEALTH_MIN_IDLE` | Idle connections below which the pool is unhealthy. | `1` |
-| `POOL_HEALTH_MAX_UTIL` | Utilization above which the pool is unhealthy, greater than `0` and at most `1`. | `0.9` |
+| `POOL_HEALTH_MAX_LATENCY` | Slowest ping still counted as healthy. Read from the environment only. | `1s` |
+| `POOL_HEALTH_MIN_IDLE` | Idle connections below which the pool is unhealthy. Read from the environment only. | `1` |
+| `POOL_HEALTH_MAX_UTIL` | Utilization above which the pool is unhealthy, greater than `0` and at most `1`. Read from the environment only. | `0.9` |
 
 An out-of-range value is discarded and the default applies, with no message.
 `POOL_HEALTH_MAX_UTIL` takes a ratio such as `0.8`, not a percentage.
@@ -245,19 +245,34 @@ Entry lifetimes and failover between cache servers are on the caching page.
 
 ## Shed load before the database does
 
-Load shedding is off by default. Switched on, it caps concurrent requests and
-starts refusing before the connection pool saturates. An overloaded replica
-then answers a fast `503` with a `Retry-After` header, which the load
-balancer can route around, instead of slowing down for everyone.
+With no setting at all, a request that waits more than 5 seconds for a
+database connection answers `503` with the code `DATABASE_BUSY` and
+`Retry-After: 1`. The metric `lyeve_db_pool_acquire_refused_total` counts
+these answers. Scheduled jobs and other background work wait as long as they
+need.
+
+Load shedding refuses sooner. It is off by default. Switched on, it answers a
+fast `503` with `Retry-After: 1`, which the load balancer can route around,
+instead of slowing down for everyone. The `X-Shedding-Reason` header names
+the reason:
+
+| `X-Shedding-Reason` | When |
+|---|---|
+| `global_concurrency` | `BACKPRESSURE_MAX_INFLIGHT` requests are already running. |
+| `tenant_quota` | One tenant holds its whole share of those requests. |
+| `database_wait` | Requests queue for a database connection, and this one waited 100 milliseconds for its own. The body carries the code `DATABASE_BUSY`. |
+
+A pool that is full and keeps up is still served. For 30 seconds after a
+replica's first request, only the first two reasons apply.
 
 | Variable | What it does | Default |
 |---|---|---|
 | `BACKPRESSURE_ENABLED` | Switches load shedding on. | `false` |
 | `BACKPRESSURE_MAX_INFLIGHT` | Concurrent requests allowed before shedding. | `200` |
 | `BACKPRESSURE_TENANT_QUOTA_PCT` | Share of that budget any one tenant may hold, so one busy tenant cannot take it all. | `0.4` |
-| `BACKPRESSURE_POOL_PRESSURE_THRESHOLD` | Pool utilization at which shedding begins. | `0.85` |
 
-Probe paths are never shed. For the worker pools inside a replica, see
+`BACKPRESSURE_POOL_PRESSURE_THRESHOLD` has no effect since engine 0.70.0, so
+remove it. Probe paths are never shed. For the worker pools inside a replica, see
 [concurrency tuning](../features/concurrency-tuning.md).
 
 ## Shutdown and rolling deploys

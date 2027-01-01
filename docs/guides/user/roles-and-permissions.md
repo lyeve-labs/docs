@@ -17,7 +17,7 @@ covers:
     - "PUT /api/admin/users/{id}/roles"
     - "PUT /api/admin/users/{id}/state"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -174,7 +174,9 @@ three roles until a license carries `rbac-pro`. See
 ### Change an account's roles
 
 The new roles replace the old ones in one write. An account keeps at least
-one role.
+one role. A change ends the account's sessions, so the person signs in again
+and gets the new roles. Saving the roles an account already holds ends
+nothing.
 
 <div class="paths">
 <div data-path="console">

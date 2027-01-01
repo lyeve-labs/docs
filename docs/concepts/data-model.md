@@ -7,7 +7,7 @@ covers:
   console: ["/admin/schema"]
   api: ["GET /api/admin/schemas/json-schema", "GET /api/v1/content/{schema}", "GET /api/v1/content/{schema}/{id}/relations/{field}", "GET /api/v1/content/{schema}/{id}/revisions", "POST /api/admin/schemas", "PUT /api/v1/content/{schema}/{id}/revisions/{rev_id}/restore"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -163,7 +163,7 @@ Each field in `fields` is an object with these keys:
 | `name` | The field's name, with the same rules as the content type's name. |
 | `field_type` | The kind of value, from the table below. Required: a field without one answers `422`. |
 | `required` | A write without a value answers `422`. |
-| `unique` | A value another entry of the same content type already holds in your tenant answers `409`. |
+| `unique` | A value another entry of the same content type already holds in your tenant answers `409`. Any number of entries can leave an optional field empty, because an empty string in an optional unique `text`, `slug`, `rich_text` or `media` field is stored as `null`. So is one in any optional `email`, `url`, `uid`, `date` or `datetime` field. |
 | `indexed` | Filtering and sorting on the field is fast. It changes nothing about what you write. |
 | `default` | Filled in when a create leaves the field out. A default no create could store answers `422` at save, such as a `uid` not written in its 36 character form, a `date` or `datetime` in no form a write takes, or a `url` default the field's `url` rule refuses. |
 | `validation` | Rules checked on every write, described below. |
@@ -559,6 +559,10 @@ A `relation` field takes `relation_to`, the content type it points at, and a
 - Nothing enforces the "one" of a `has_one`. When several entries point here, the newest one
   you may read is served. Entries created at the same instant follow their id, highest first.
 - `unique` and `indexed` are ignored on a relation.
+- Setting a relation needs read access to the content type it points at, for every caller
+  below admin. Without it, the write answers `422` with the message for an entry that does not
+  exist. An API key needs the [read scope on that type](../features/api-keys.md#let-a-key-write-content)
+  too.
 
 A `has_one` or `has_many` reads the key of a `belongs_to` on the other content type that
 points back here. Which key it reads depends on how many there are:

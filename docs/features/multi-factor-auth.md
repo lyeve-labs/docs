@@ -35,7 +35,7 @@ covers:
     - "PUT /api/admin/mfa/webauthn/credentials/{id}/backup"
     - "PUT /api/admin/mfa/webauthn/credentials/{id}/name"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -571,7 +571,7 @@ with their password alone and enrolls again.
 | `WEBAUTHN_RP_DISPLAY_NAME` | The name an authenticator shows for your instance. | `LyEve` |
 | `WEBAUTHN_RP_ORIGINS` | Comma-separated origins allowed to use passkeys. List a console development server's origin here. | `https://<rpid>` |
 | `MFA_TOTP_ISSUER` | The name shown against the entry in an authenticator app. | the value of `WEBAUTHN_RP_DISPLAY_NAME` |
-| `MFA_RECENT_SIGN_IN_SECS` | How long after signing in a session may add its first factor without the password. Whole seconds from 60 to 3600. Any other value is logged and the default applies. Only the environment sets it. | `900` |
+| `MFA_RECENT_SIGN_IN_SECS` | How long after signing in a session may add its first factor without the password. Whole seconds from 60 to 3600. Any other value is logged and the default applies. Set it in the environment or in `lyeve.yaml`. The console cannot change it. | `900` |
 | `PUBLIC_URL` | Base URL for the cross-device QR code when the request has no `Origin` header. | `https://localhost` |
 
 Changing `WEBAUTHN_RPID` makes every passkey already registered unusable. The
@@ -635,6 +635,8 @@ At sign-in (`POST /api/admin/auth/mfa-verify`):
 | `422` | `The provided verification code is invalid.`, code `AUTH_MFA_INVALID_CODE` | The code is wrong and is not an unused backup code. A wrong six-digit code counts toward the lockout even while backup codes cannot be read. |
 | `401` | `The MFA challenge has expired. Please log in again.`, code `AUTH_CHALLENGE_EXPIRED` | The challenge was used already or is more than five minutes old. |
 | `429` | `Too many MFA verification attempts. Please log in again to receive a new challenge.` | 5 wrong codes for the account within 15 minutes, or 5 tries on one challenge. |
+| `401` | code `UNAUTHORIZED` | The account was deleted, disabled or expired after the password step. |
+| `503` | code `DATABASE_ERROR` | The engine could not read the account, so it gave no session. Sign in again. |
 
 On the routes under `/api/admin/mfa`:
 

@@ -7,7 +7,7 @@ covers:
   console: ["/admin/schema"]
   api: ["GET /api/admin/flows", "GET /api/admin/flows/{id}/export", "GET /api/admin/schemas/export", "POST /api/admin/auth/login", "POST /api/admin/flows/import", "POST /api/admin/flows/{id}/publish", "POST /api/admin/flows/{id}/rollback", "POST /api/admin/schemas/import"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

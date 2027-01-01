@@ -98,6 +98,7 @@ covers:
     - "GET /api/v1/builder/sites/{site}/sheet"
     - "GET /api/v1/builder/sites/{site}/theme"
     - "GET /api/v1/content/{schema}"
+    - "GET /api/v1/content/{schema}/aggregate"
     - "GET /api/v1/content/{schema}/cursor"
     - "GET /api/v1/content/{schema}/stream"
     - "GET /api/v1/content/{schema}/{id}"
@@ -198,7 +199,7 @@ covers:
     - "PUT /api/v1/content/{schema}/{id}/revisions/{rev_id}/restore"
     - "PUT /api/v1/content/{schema}/{id}/unpublish"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -283,6 +284,7 @@ travel under `data`.
 | `GET` | `/api/v1/content/{schema}` | Any credential | List entries. Answers a bare array |
 | `GET` | `/api/v1/content/{schema}/cursor` | Any credential | List with a cursor, for walking a large set |
 | `GET` | `/api/v1/content/{schema}/stream` | Any credential | Follow the content type's changes as Server-Sent Events. See [Follow changes](#follow-changes) |
+| `GET` | `/api/v1/content/{schema}/aggregate` | Any credential | Count the entries, or the entries for each value of one field. See [Count entries](#count-entries) |
 | `GET` | `/api/v1/content/{schema}/{id}` | Any credential | One entry. An entry that is not published answers `404` unless the caller may read drafts |
 | `POST` | `/api/v1/content/{schema}` | `editor`, `admin`, `super_admin` | Create an entry from `{"data": {...}}` |
 | `POST` | `/api/v1/content/{schema}/bulk` | `editor`, `admin`, `super_admin` | Create several entries in one call |
@@ -296,6 +298,8 @@ travel under `data`.
 | `PUT` | `/api/v1/content/{schema}/{id}/revisions/{rev_id}/restore` | `editor`, `admin`, `super_admin` | Restore a revision as a new one |
 
 [Access rules](../features/access-rules.md) can narrow any of these per role and content type.
+A write that sets a relation also needs read access to the content type the relation points at.
+See [Relations](../concepts/data-model.md#relations).
 
 On a content type with draft and publish, a caller may read drafts when it holds both the read
 and the update permission on that type. An API key with no `admin` or `super_admin` role also
@@ -387,8 +391,9 @@ Each field type takes these operators besides equality:
 - `empty=true` matches a field with no value at all. It also matches an empty string in a text
   or media field and an empty list in a media field. In a json field, it matches a JSON null, an
   empty string, an empty list and an empty object.
-- On SQL Server, and on MySQL with a PAD SPACE collation, text comparisons ignore trailing
-  spaces.
+- A text field with `options` matches the exact value on every database. Other text follows the
+  database's collation. On SQL Server, and on MySQL with a PAD SPACE collation, such a
+  comparison ignores trailing spaces.
 - An operator the field's type does not take, a value the field cannot hold, or a field the
   content type does not have answers `400`. A field an access rule hides from you answers `403`
   for every operator.
@@ -438,6 +443,25 @@ The answer is a bare array of the entries whose title contains "launch" in any c
   }
 ]
 ```
+
+### Count entries
+
+`GET /api/v1/content/{schema}/aggregate` counts the entries the list serves you, and takes the
+same filters. With `group_by`, it also counts the entries for each value of one field:
+
+```bash
+curl "http://localhost:3002/api/v1/content/ticket/aggregate?group_by=status" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+```json
+{"count": 41, "groups": [{"value": "open", "count": 30}, {"value": "closed", "count": 9}, {"value": null, "count": 2}], "more": false}
+```
+
+`group_by` takes a `text` field with `options`, a `boolean` field or a `belongs_to` relation. Any
+other field answers `422`, and a field an access rule hides from you answers `403`. Entries with
+no value are counted under `null`. `groups` holds the 200 largest groups, and `more` is `true`
+when there are others. Without `group_by`, `groups` is empty.
 
 ### Public delivery
 
@@ -801,7 +825,7 @@ answers `429`, and `Retry-After` says when to try again.
 | `POST` | `/api/v1/builder/sites/{site}/preview-key/rotate` | The builder connection | Move the site to a new preview key, so every earlier preview token stops working |
 | `POST` | `/api/v1/builder/preview/verify` | Anyone. The token names its site | The site, page, revision, origin and expiry a preview token names |
 | `GET` | `/api/v1/builder/preview/page`, `/api/v1/builder/preview/theme`, `/api/v1/builder/preview/sheet` | The preview token, in `Lyeve-Preview-Token` | The draft page, the theme as last saved, or the draft stylesheet of the token's site. A refused token answers `401` with `preview_token_invalid` |
-| `GET` | `/api/v1/builder/sites/{site}/registry` | The builder connection | The block registry the site's build last reported |
+| `GET` | `/api/v1/builder/sites/{site}/registry` | The builder connection, or an API key with `content.lyeve_builder_blocks:update` | The block registry the site's build last reported |
 | `PUT` | `/api/v1/builder/registry` | An API key with `content.lyeve_builder_blocks:update`, or a person who may update the registry | Report the blocks a site's build renders |
 | `GET` | `/api/v1/builder/sheets/{site}` | An API key with `builder.sheet:read` | The site's published stylesheet |
 | `POST` | `/api/v1/builder/forms/submit` | Anyone, rate limited | A visitor's post of a published form, as `application/x-www-form-urlencoded`. Answers `303` back to the page |

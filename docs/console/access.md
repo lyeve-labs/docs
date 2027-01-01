@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/users", "/admin/settings/permissions", "/admin/settings/oauth", "/admin/settings/saml", "/admin/settings/scim", "/admin/settings/sign-in", "/admin/settings/captcha", "/admin/settings/security"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -70,7 +70,7 @@ badge **Disabled** and cannot sign in.
 | **Search users** | Finds accounts by email address, across every page of the list. | Super admin |
 | **Role** | Chips that show **All** or one built-in role: `viewer`, `editor`, `admin`, `super_admin`. | Super admin |
 | **Clear filters** | Shows when nothing matches. It clears the search and the role. | Super admin |
-| Pencil icon (**Edit roles for** the address) | Opens the drawer with the account's roles. | Super admin |
+| Pencil icon (**Edit roles for** the address) | Opens the drawer with the account's roles. Saving a change signs the person out of every session. | Super admin |
 | Person icon (**Approve** the address) | Shows on a disabled account that holds a role. It asks you to confirm, and **Approve** lets the person sign in again. | Super admin |
 | Key icon (**Set password for** the address) | Opens the **Set password** drawer. | Super admin |
 | Bin icon (**Delete** the address) | Asks **Delete user** with the address, then deletes the account. | Super admin |
@@ -162,7 +162,7 @@ removes the role from the list.
 
 | Control | What it does |
 |---|---|
-| **Role name** | The name of the role, such as `reviewer`. |
+| **Role name** | The name of the role, such as `reviewer`. Do not use `site_member`. The engine reserves it, and an account with that role alone cannot sign in. |
 | **Cancel** | Closes the drawer. |
 | **Create** | Creates the role with one wildcard rule that grants nothing. |
 

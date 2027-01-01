@@ -6,7 +6,7 @@ sidebar:
 covers:
   api: ["GET /api/admin/webhooks/{id}/attempts", "GET /api/admin/webhooks/{id}/deliveries", "POST /api/admin/webhooks", "POST /api/admin/webhooks/{id}/test", "POST /api/v1/content/{schema}"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/permissions"]
   api: ["DELETE /api/admin/permissions/{id}", "GET /api/admin/permissions", "GET /api/admin/permissions/limits", "POST /api/admin/permissions"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -357,6 +357,9 @@ it wrote.
 A change applies at once on the replica that saved it. Other replicas apply it
 when they are told of the change, or at the latest after `CACHE_TTL`. See
 [scaling](../scaling/index.md) for running more than one replica.
+
+Changing the roles an account holds is different. It ends the account's
+sessions, and the new roles apply from the next sign-in.
 
 ## Settings
 

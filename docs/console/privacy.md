@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/gdpr", "/admin/settings/privacy", "/admin/settings/pii", "/admin/settings/pii/reads", "/admin/settings/residency"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
