@@ -236,7 +236,7 @@ Each field in `definition` also carries its settings, such as `required` and
 | `lyeve.core.v1.ContentService` | `List`, `Get` | `viewer`, `editor` or `admin` |
 | `lyeve.core.v1.ContentService` | `Create`, `Update`, `Delete` | `editor` or `admin` |
 | `lyeve.core.v1.FlowService` | `Run`, `List` | any signed-in user, and the flow's own `auth` setting |
-| `grpc.health.v1.Health` | `Check`, `Watch` | none |
+| `grpc.health.v1.Health` | `Check`, `List`, `Watch` | none |
 | `grpc.reflection.v1.ServerReflection` | | a token, and `APP_ENV` set to `development`. It lists and describes each service. |
 
 A super admin may call every method. The services belong to the package
