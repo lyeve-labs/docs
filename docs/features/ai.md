@@ -19,6 +19,7 @@ covers:
     - "GET /api/admin/ai/providers/{id}/capabilities"
     - "GET /api/admin/ai/providers/{id}/models"
     - "GET /api/admin/ai/settings"
+    - "GET /api/admin/ai/transcribe"
     - "GET /api/admin/ai/transcripts"
     - "GET /api/admin/ai/transcripts/{id}"
     - "GET /api/admin/ai/transcripts/{id}/export"
@@ -30,14 +31,13 @@ covers:
     - "GET /api/admin/support/knowledge"
     - "GET /api/admin/support/knowledge/{id}"
     - "PATCH /api/admin/media/{id}"
-    - "POST /api/admin/ai/assist/flow"
-    - "POST /api/admin/ai/assist/flow/explain"
     - "POST /api/admin/ai/assistant"
     - "POST /api/admin/ai/generate"
     - "POST /api/admin/ai/media/{id}/describe"
     - "POST /api/admin/ai/prompts/{use_case}"
     - "POST /api/admin/ai/providers"
     - "POST /api/admin/ai/suggestions"
+    - "POST /api/admin/ai/transcribe"
     - "POST /api/admin/ai/summarize"
     - "POST /api/admin/ai/transcripts/{id}/recap"
     - "POST /api/admin/ai/translate"
@@ -197,7 +197,7 @@ curl http://localhost:3001/api/admin/ai/settings \
 ```
 
 ```json
-{"tenant_id":"default","enabled":true,"transcripts_enabled":true,"assistant_enabled":true,"updated_at":"0001-01-01T00:00:00Z","transcript_retention":{"value":"720h","source":"config","editable":true}}
+{"tenant_id":"default","enabled":true,"transcripts_enabled":true,"assistant_enabled":true,"transcribe_provider_id":"","updated_at":"0001-01-01T00:00:00Z","transcript_retention":{"value":"720h","source":"config","editable":true}}
 ```
 
 `enabled` is the tenant switch. An `updated_at` of `0001-01-01T00:00:00Z`
@@ -354,7 +354,8 @@ choose **Manage** on the provider's row, then **List models**. Under
 
 `openai_compatible` speaks the OpenAI API, and `anthropic_compatible` speaks
 the Anthropic one. Use them for a gateway, another vendor or a server on your
-network. Besides `base_url` (**Base URL**), they take two more fields:
+network. An OpenAI-compatible server has to accept the `stream_options`
+field, because the assistant asks for a streamed answer. Besides `base_url` (**Base URL**), they take two more fields:
 
 - `key_header` (**Key header**) is the header the key travels in. Empty means
   `Authorization: Bearer` for the OpenAI shape and `x-api-key` for the
@@ -525,11 +526,14 @@ curl -X PUT http://localhost:3001/api/admin/ai/settings \
 
 The answer is the settings, as in step 1 of [Try it](#try-it), now with
 `updated_by` and `updated_at` set. A field you leave out keeps its value. The
-other fields are `transcripts_enabled` and `assistant_enabled`.
+other fields are `transcripts_enabled`, `assistant_enabled` and
+`transcribe_provider_id`. The last one names the provider that writes down
+recordings. Empty, it is the assistant's provider, when that one can
+transcribe.
 
 Off means off everywhere. Every AI and support desk route except the settings
 pair answers `404` with `AI is switched off for this tenant`. The flow nodes
-refuse to run, and the content, flow and console assistants refuse.
+refuse to run, and the content and console assistants refuse.
 
 ### When a tab says AI is off or no provider is available
 
@@ -884,6 +888,8 @@ Each call's `cost_estimate` is a US dollar amount computed from the price table
 at `GET /api/admin/ai/prices`. The table has one row per kind and model. A row
 prices 1,000 input tokens, 1,000 output tokens and one generated image. A row
 whose model is `*` covers every model of its kind that the table does not name.
+A provider may answer with a dated name, such as `gpt-4o-mini-2024-07-18`. The
+`gpt-4o-mini` row prices that call.
 
 The estimate is what the table says, not what the vendor bills. The table
 applies to every tenant on the instance.
@@ -1182,9 +1188,9 @@ an admin.
 | `GET` | `/api/admin/ai/cost-log` | The newest calls |
 | `POST` | `/api/admin/content/ai-assist` | The content assistant |
 | `GET` | `/api/admin/content/ai-usage` | Token totals |
-| `POST` | `/api/admin/ai/assist/flow` | The flow assistant drafts a definition |
-| `POST` | `/api/admin/ai/assist/flow/explain` | The flow assistant explains a node or a problem |
 | `POST` | `/api/admin/ai/assistant` | The [assistant](ai-assistant.md#ask-from-the-api), streamed as server-sent events. A signed-in session only |
+| `GET` | `/api/admin/ai/transcribe` | Whether a recording can be written down for you, how long it may be and the formats it takes. A signed-in session only |
+| `POST` | `/api/admin/ai/transcribe` | Write down a recording. The body is the audio as `audio/webm`, `audio/ogg` or `audio/mp4`, up to 4 MiB. The answer holds `text` and `seconds`. A signed-in session only |
 
 </details>
 

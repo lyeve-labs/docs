@@ -22,7 +22,7 @@ Content API (`/api/v1`) answers on `3002`.
 | What you see | Cause | Fix |
 |---|---|---|
 | `401` `authentication required` | The request carries no token, or its token expired or is not valid. A token lasts 15 minutes by default | Sign in again, or send your `refresh_token` to `POST /api/admin/auth/refresh` for a new token |
-| `401` `session invalidated` | The account's password was set again, its sessions were ended, or it was deleted | Sign in again |
+| `401` `session invalidated` | The account's password was set again, its roles changed, its sessions were ended, or it was deleted | Sign in again |
 | `401` `Invalid email or password.` with the right password | Five failed sign-ins from one network within 15 minutes pause sign-in for that account from that network. Fifty from all networks together pause it everywhere. The answer is the same as for a wrong password, and the engine's log says `login refused: account is locked out` | Wait for the 15 minutes to pass, or reset the password. A new password starts a fresh count. The console's sign-in page shows "Incorrect email or password. After several failed attempts, sign-in pauses for a while." |
 | `401` `API keys with an admin role are not accepted on the admin API. Use an admin token.` | An API key holding `admin` or `super_admin` called the Admin API | Use an [admin token](../../how-to/admin-tokens.md) |
 | `401` `Admin tokens are accepted on the admin API only.` | An admin token called the Content API or a public route | Use an [API key](../../features/api-keys.md) or a session token there |
@@ -46,6 +46,7 @@ Content API (`/api/v1`) answers on `3002`.
 | `503` with the code `SETUP_REQUIRED` | The engine started without settings it needs, so it serves only its setup screen | Open the console, which lists the missing settings. Set them and restart the engine. See [Installation](../../getting-started/installation.md) |
 | `503` `another instance is applying DDL; retry in 1s` | Another replica is changing the same content type | Retry after the second in `Retry-After` |
 | `503` `{"status":"starting", ...}` | The engine has not finished starting | Retry after the seconds in `Retry-After` |
+| `503` with the code `DATABASE_BUSY` | Every database connection was in use, and the request stopped waiting for one | Retry after the second in `Retry-After`. If it keeps happening, see [Scaling](../../scaling/index.md#shed-load-before-the-database-does) |
 | `503` with the code `service_unavailable` or `DATABASE_ERROR` | The database did not answer | Check the database, then `GET /api/admin/pool/health` |
 | An entry is missing from a list | It belongs to another tenant, it is a draft, or it was soft deleted | A list holds published entries unless you name `filters[_status]`, and naming another status needs a caller who may read drafts. Check `tenant_id` in the log line |
 | The engine refuses to start | A required setting is missing or a production check failed | The start error names every problem. See [Installation](../../getting-started/installation.md) |

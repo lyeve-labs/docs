@@ -635,6 +635,8 @@ At sign-in (`POST /api/admin/auth/mfa-verify`):
 | `422` | `The provided verification code is invalid.`, code `AUTH_MFA_INVALID_CODE` | The code is wrong and is not an unused backup code. A wrong six-digit code counts toward the lockout even while backup codes cannot be read. |
 | `401` | `The MFA challenge has expired. Please log in again.`, code `AUTH_CHALLENGE_EXPIRED` | The challenge was used already or is more than five minutes old. |
 | `429` | `Too many MFA verification attempts. Please log in again to receive a new challenge.` | 5 wrong codes for the account within 15 minutes, or 5 tries on one challenge. |
+| `401` | code `UNAUTHORIZED` | The account was deleted, disabled or expired after the password step. |
+| `503` | code `DATABASE_ERROR` | The engine could not read the account, so it gave no session. Sign in again. |
 
 On the routes under `/api/admin/mfa`:
 

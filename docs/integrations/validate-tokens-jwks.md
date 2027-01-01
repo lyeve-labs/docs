@@ -197,7 +197,7 @@ the steps above:
 | `roles` | string[] | The user's roles in the tenant the session acts in |
 | `tenant_id` | string | The tenant. Absent for an account with no tenant, such as the first super admin above |
 | `typ` | string | `session` for a normal token, `challenge` for one waiting on a second factor |
-| `tv` | int | Token version. The instance raises it to end every session of an account |
+| `tv` | int | Token version. The instance raises it to end every session of an account, such as after a password or role change |
 | `auth_time` | numeric date | When the person signed in. A refreshed token keeps the original time |
 | `jti` | string | A unique ID for the token |
 | `iss` | string | Always `lyeve-cms` |

@@ -76,15 +76,20 @@ addresses, browser versions such as `Chrome/131.0.0.0` and code such as
 masked the same way.
 
 Bodies of type JSON, XML, form data, JavaScript and any `text/*` type are
-scanned. Server-sent event streams and binary bodies pass through.
+scanned. Binary bodies pass through, and so do server-sent event streams,
+with one exception. The answers of the assistants in the console and the
+builder are masked while they stream. A masked reply appears one finished
+line at a time, or whole at the end when one of your rules can match across a
+line break.
 
 ### Saving a masked value
 
-A write of entry content that holds a placeholder of a rule that runs, such as
-`[redacted-employee]`, is refused with `422` and the code `masked_value`. This
-stops a masked value from being stored over the real one. When an admin saves
-an entry in the console without changing a masked field, the stored value is
-kept.
+A write that holds a placeholder of a rule that runs, such as
+`[redacted-employee]`, is refused with `422` and the code `masked_value`. That
+covers an entry, a flow, a setting and any other record. The refusal stops a
+masked value from being stored over the real one. The rules on this page and a
+prompt to an assistant may hold a placeholder. When an admin saves an entry in
+the console without changing a masked field, the stored value is kept.
 
 ### Answers that are not masked
 
@@ -130,8 +135,9 @@ A few more answers are sent as written:
   form again with what the visitor typed. This read is recorded.
 - **The site builder connections an account approves**, and the list of
   those it approved. These reads are recorded.
-- **The flow assistant's draft** shows in full the values you sent in the
-  request. Every other match in it stays masked.
+- **An assistant's answer** shows in full the values your request carried, as
+  long as it carried at most 32 of them. Every other match in it stays
+  masked.
 
 On every other path, no role sees unmasked output.
 
@@ -448,7 +454,7 @@ All routes need the `admin` role and act on the caller's tenant.
 | `422` | `invalid rule: pattern matches the empty string, which would redact every response` | The pattern would match everywhere. |
 | `422` | `this tenant already has the maximum number of enabled rules` | 50 rules are already enabled. |
 | `409` | `failed to create the rule` | The tenant already has a rule with that name. |
-| `422` | `A field holds a masked value. Enter the value in full and save again.` | A content write holds a placeholder. `field` names the field. |
+| `422` | `A field holds a masked value. Enter the value in full and save again.` | A write holds a placeholder. `field` names the field. |
 
 <details>
 <summary>Every error</summary>

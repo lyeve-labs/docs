@@ -98,7 +98,7 @@ The list has these controls:
 |---|---|
 | **Search users** | Narrows the list to addresses that contain what you type |
 | **All**, **viewer**, **editor**, **admin**, **super_admin** | Narrows the list to one role |
-| **Edit roles**, the pencil | Changes the account's roles |
+| **Edit roles**, the pencil | Changes the account's roles. Saving a change signs the person out of every session |
 | **Set password**, the key | Sets a new password. Saving signs the person out of every session |
 | **Delete**, the bin | Deletes the account, after a question |
 

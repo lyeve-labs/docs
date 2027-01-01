@@ -554,6 +554,13 @@ Then send this body to `POST /api/admin/api-keys`:
 </div>
 </div>
 
+An entry that sets a relation needs one thing more. Say `product` has a
+relation to `category`. The key then needs the scope `content.category:read`,
+its role needs a rule that ticks **Read** on `category`, and `category` has
+to be in the key's `schemas` list when it has one. Without all of them, a
+write that sets the relation answers `422`, as it does for a category that
+does not exist. A write that leaves the relation out is not affected.
+
 A write is checked in this order:
 
 | Missing | Answer |

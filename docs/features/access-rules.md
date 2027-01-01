@@ -358,6 +358,9 @@ A change applies at once on the replica that saved it. Other replicas apply it
 when they are told of the change, or at the latest after `CACHE_TTL`. See
 [scaling](../scaling/index.md) for running more than one replica.
 
+Changing the roles an account holds is different. It ends the account's
+sessions, and the new roles apply from the next sign-in.
+
 ## Settings
 
 | Variable | What it does | Default |

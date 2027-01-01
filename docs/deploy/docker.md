@@ -272,6 +272,42 @@ Run these checks on the host after [Run it](#run-it).
 The [quickstart](../getting-started/quickstart.md#2-create-the-first-administrator) continues
 from here with the first account.
 
+## Upgrading to engine 0.70
+
+Go straight to 0.70.1. It is 0.70.0 with one fix, for text made of links inside links, which could
+hold a processor for seconds. It adds no step of its own.
+
+Before you upgrade, rename `ADMIN_CONSOLE_KEY` to `LYEVE_CONSOLE_KEY` on both images, and
+`ADMIN_CONSOLE_KEY_PREVIOUS` to `LYEVE_CONSOLE_KEY_PREVIOUS` on the engine. Keep their values. The
+engine no longer reads the old names. With only an old name set, it starts with no console key and
+logs a warning. Sign-in limits then count everyone who uses the console as one client. Console
+0.26.0 and later reads the new name.
+
+Rename a custom role called `site_member` before the upgrade too. The engine now reserves that
+name, and an account that holds it and no other role cannot sign in.
+
+What else changes:
+
+- Every caller below admin needs read access to a content type to set a relation to it, or the
+  write answers `422`. An API key needs a scope such as `content.category:read`, the type in its
+  `schemas` list when it has one, and a role that may read the type.
+- On MySQL and SQL Server, a filter on a text field with options matches the exact value, as on
+  PostgreSQL.
+- An OpenAI-compatible AI provider has to accept the `stream_options` field.
+- `POST /api/admin/ai/assist/flow` and `POST /api/admin/ai/assist/flow/explain` are removed and
+  answer `404`.
+- With `BACKPRESSURE_ENABLED`, a refusal for want of a database connection carries
+  `X-Shedding-Reason: database_wait` and the code `DATABASE_BUSY`, where it carried
+  `pool_pressure`. `BACKPRESSURE_POOL_PRESSURE_THRESHOLD` has no effect.
+- A public delivery request with a language tag in `locale` answers `404`, where it answered
+  `400`.
+- Changing an account's roles ends its sessions.
+
+After the upgrade, have an admin check the **Preview address** and **Allowed origin** of each
+builder site once, because an address stored earlier stays as it was. The site setting
+`preview_ttl_seconds` has no effect, and a preview token lives ten minutes.
+[Docker Compose](docker-compose.md#upgrading-to-engine-070) explains each step.
+
 ## Upgrading to engine 0.69.2
 
 Engine 0.69.2 fixes the relay settings saved from the **Email** feature's settings. An earlier

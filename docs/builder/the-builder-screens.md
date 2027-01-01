@@ -288,7 +288,7 @@ hook saves on its own, with **Save hook**.
 | **Icon and sharing** | **Site icon** with **Choose icon** and **Clear icon**, **Default social image**, **Short name**, **Organization name** and **Profile links**. | Editor role |
 | **Privacy** | **Count visitors**, the analytics providers with their IDs, and the consent popup's words and cookie policy page. | Admin or super admin |
 | **Content** | **Content types**: which types opened to the builder this site's pages may show. | Editor role |
-| **Preview** | **Preview address**, **Allowed origin** and **Rotate preview key**. Rotating asks first, because every open preview stops. | Editor role |
+| **Preview** | **Preview address**, **Allowed origin** and **Rotate preview key**. Rotating asks first, because every open preview stops. | Editor role for **Rotate preview key**. **Preview address** and **Allowed origin** change only when an admin or a super admin approved your connection to the engine |
 | **Release** | For a starter site: download the published site from **Open History**. | Editor role |
 | **Renderer** | For a connected site: **React** or **Astro**, and the **Install line** to copy. | Editor role |
 | **Deploy** | **Deploy hook** with **Save hook**, **Test hook** and **Delete hook**. **Content type**, **Event** and **Field filter** are the values for a webhook instead, with **Open Webhooks in LyEve Console**. | Editor role |

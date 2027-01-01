@@ -66,7 +66,7 @@ How you see that it worked:
 ### Presets
 
 A preset is a sample site: its pages, shared sections and a theme, created together. The builder
-offers 40 presets in ten categories, such as Blog, Shop, Portfolio and Restaurants. Every page a
+offers 41 presets in eleven categories, such as Blog, Shop, Portfolio and Restaurants. Every page a
 preset creates is a draft. On the free tier, a preset needs room for one more site and for all of
 its pages, or nothing is created. When the tenant lacks room, the drawer says so before you choose
 **Create**. See
