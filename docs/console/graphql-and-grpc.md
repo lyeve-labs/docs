@@ -156,8 +156,8 @@ The **Listeners** table has three rows:
   sits beside it.
 - **Health and REST** is the address of the second listener, `127.0.0.1:3004` by default. It
   answers health checks and serves the JSON routes listed at the bottom of the page.
-- **Reflection** reads **On** or **Off**. With reflection on, anyone who can reach the port
-  can list every service and message. It turns off when the engine runs in production. With
+- **Reflection** reads **On** or **Off**. With reflection on, a client with a valid session
+  token can list every service and message. It turns off when the engine runs in production. With
   it off, a client needs the generated stubs or a descriptor.
 
 The addresses are the ones the engine bound, which can differ from the configured ones.

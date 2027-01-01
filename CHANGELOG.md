@@ -8,6 +8,8 @@ All notable changes to the LyEve documentation are recorded here. The format fol
 
 ### Fixed
 
+- gRPC API: the services table names `List` among the methods of the health service, which answers it without a token like `Check` and `Watch`. The page no longer says that a health check is authenticated and scoped to a tenant. It says that only writes and flow runs are checked for data residency, and no longer that reads are.
+- GraphQL and gRPC in the console: reflection lists the services only to a client with a valid session token. The page said that anyone who can reach the port can list them.
 - API keys, realtime, OAuth sign-in, synthetic monitoring and scaling: nine variables, `API_KEY_PEPPER` among them, are now marked as read from the environment only. The configuration page said that every unmarked variable has a place in `lyeve.yaml`, and these did nothing there. The multi-factor page now says that `lyeve.yaml` can set `MFA_RECENT_SIGN_IN_SECS` too.
 - Engine on Render: the page says that all visitors of an engine wired by hand share one rate limit and one set of sign-in attempts, so a stranger's wrong passwords can keep everyone out. It says to leave `TRUSTED_PROXIES` unset there, and points at the template, which passes on each visitor's address.
 
