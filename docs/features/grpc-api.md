@@ -360,10 +360,10 @@ factor. Only the health service and `/healthz` answer without a token.
 The token's `tenant_id` claim decides the tenant, never a header the client
 sends. See [Tenants](tenants.md).
 
-Every gRPC call to a `lyeve.core.v1` service is rate limited, authenticated,
-scoped to its tenant and checked for data residency before it runs. The JSON routes are authenticated
-and scoped to the tenant the same way. Their writes and flow runs are checked
-for data residency. The rate limit does not apply to them.
+Every gRPC call to a `lyeve.core.v1` service is rate limited, authenticated and
+scoped to its tenant before it runs. The JSON routes are authenticated and
+scoped to the tenant the same way, but the rate limit does not apply to them.
+On both, only writes and flow runs are checked for data residency.
 
 ## Use the JSON routes
 
