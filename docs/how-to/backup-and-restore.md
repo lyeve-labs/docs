@@ -35,7 +35,7 @@ covers:
     - "PUT /api/admin/tenant-backup/jobs/{id}"
     - "PUT /api/admin/tenant-backup/restore-tests/schedules/{id}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

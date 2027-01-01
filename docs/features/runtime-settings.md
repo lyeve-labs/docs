@@ -8,7 +8,7 @@ covers:
   console: ["/admin/observability/goroutines"]
   api: ["GET /api/admin/runtime/recommendations", "GET /api/admin/runtime/settings", "PUT /api/admin/runtime/settings"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

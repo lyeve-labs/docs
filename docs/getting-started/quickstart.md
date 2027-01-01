@@ -7,7 +7,7 @@ covers:
   console: ["/admin/content/[schema]", "/admin/schema"]
   api: ["GET /api/admin/setup", "GET /api/v1/content/{schema}", "POST /api/admin/auth/login", "POST /api/admin/schemas", "POST /api/admin/setup", "POST /api/v1/content/{schema}"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

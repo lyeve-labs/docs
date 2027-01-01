@@ -42,7 +42,7 @@ covers:
     - "PUT /api/admin/analytics/gdpr/export-step-up"
     - "PUT /api/admin/analytics/providers/{id}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -34,7 +34,7 @@ covers:
     - "POST /api/admin/auth/password-reset/confirm"
     - "POST /api/admin/auth/logout"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

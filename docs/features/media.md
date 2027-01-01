@@ -26,7 +26,7 @@ covers:
     - "POST /api/admin/media/{id}/reprocess"
     - "POST /api/admin/media/{id}/transform-url"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

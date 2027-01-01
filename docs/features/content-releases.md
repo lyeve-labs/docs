@@ -22,7 +22,7 @@ covers:
     - "POST /api/admin/content/releases/{releaseID}/schedule"
     - "PUT /api/admin/content/releases/{releaseID}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -218,7 +218,7 @@ spec:
             - { name: state, mountPath: /state }
       containers:
         - name: lyeve-core
-          image: ghcr.io/lyeve-labs/lyeve-core:0.69.2   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-core:0.70.1   # cluster-specific: pin a release
           ports:
             - { name: admin, containerPort: 3001 }
             - { name: api, containerPort: 3002 }
@@ -378,7 +378,7 @@ spec:
     spec:
       containers:
         - name: lyeve-console
-          image: ghcr.io/lyeve-labs/lyeve-console:0.35.1   # cluster-specific: pin a release
+          image: ghcr.io/lyeve-labs/lyeve-console:0.36.0   # cluster-specific: pin a release
           ports:
             - { name: http, containerPort: 3002 }
           env:
@@ -799,6 +799,66 @@ persistent volumes instead.
 Without Redis, refresh tokens live in the pod's memory. Every restart or rollout therefore signs
 everyone out once their access token expires, after `JWT_EXPIRY_SECS`.
 
+## Upgrading to engine 0.70
+
+Go straight to 0.70.1. It is 0.70.0 with one fix, for text made of links inside links, which could
+hold a processor for seconds. It adds no step of its own.
+
+Before you upgrade, make sure the Secret holds `LYEVE_CONSOLE_KEY`. The engine no longer reads
+`ADMIN_CONSOLE_KEY` or `ADMIN_CONSOLE_KEY_PREVIOUS`. With only an old name set, it starts with no
+console key and logs a warning. Sign-in limits then count everyone who uses the console as one
+client. This prints the names the Secret holds, without their values:
+
+```bash
+kubectl -n lyeve get secret lyeve-secrets -o go-template='{{range $name, $value := .data}}{{$name}}{{"\n"}}{{end}}'
+```
+
+When it lists `ADMIN_CONSOLE_KEY` and no `LYEVE_CONSOLE_KEY`, add the new name with the same value.
+Do the same for `ADMIN_CONSOLE_KEY_PREVIOUS` if you set it:
+
+```bash
+key=$(kubectl -n lyeve get secret lyeve-secrets -o jsonpath='{.data.ADMIN_CONSOLE_KEY}')
+kubectl -n lyeve patch secret lyeve-secrets --type merge -p "{\"data\":{\"LYEVE_CONSOLE_KEY\":\"$key\"}}"
+```
+
+The console Deployment has to name the new key in its `env` entry and its `secretKeyRef`, as the
+manifest above does. Change that before you remove the old name from the Secret.
+
+Rename a custom role called `site_member` before the upgrade too. The engine now reserves that
+name, and an account that holds it and no other role cannot sign in.
+
+What else changes:
+
+- Every caller below admin needs read access to a content type to set a relation to it, or the
+  write answers `422`. An API key needs a scope such as `content.category:read`, the type in its
+  `schemas` list when it has one, and a role that may read the type.
+- On MySQL and SQL Server, a filter on a text field with options matches the exact value, as on
+  PostgreSQL.
+- An OpenAI-compatible AI provider has to accept the `stream_options` field.
+- `POST /api/admin/ai/assist/flow` and `POST /api/admin/ai/assist/flow/explain` are removed and
+  answer `404`.
+- With `BACKPRESSURE_ENABLED`, a refusal for want of a database connection carries
+  `X-Shedding-Reason: database_wait` and the code `DATABASE_BUSY`, where it carried
+  `pool_pressure`. `BACKPRESSURE_POOL_PRESSURE_THRESHOLD` has no effect.
+- A public delivery request with a language tag in `locale` answers `404`, where it answered
+  `400`.
+- Changing an account's roles ends its sessions.
+
+After the upgrade, have an admin check the **Preview address** and **Allowed origin** of each
+builder site once, because an address stored earlier stays as it was. The site setting
+`preview_ttl_seconds` has no effect, and a preview token lives ten minutes.
+[Docker Compose](docker-compose.md#upgrading-to-engine-070) explains each step.
+
+An install made before the rename names its console Deployment and container `lyeve-admin`. Use
+that name in the commands.
+
+```bash
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.70.1
+kubectl -n lyeve rollout status deploy/lyeve-core
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.36.0
+kubectl -n lyeve rollout status deploy/lyeve-console
+```
+
 ## Upgrading to engine 0.69.2
 
 Engine 0.69.2 fixes the relay settings saved from the **Email** feature's settings. An earlier
@@ -834,9 +894,9 @@ the engine a user of its own. An install made before the rename names its consol
 and container `lyeve-admin`. Use that name in the commands.
 
 ```bash
-kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.69.2
+kubectl -n lyeve set image deploy/lyeve-core lyeve-core=ghcr.io/lyeve-labs/lyeve-core:0.69.1
 kubectl -n lyeve rollout status deploy/lyeve-core
-kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.35.1
+kubectl -n lyeve set image deploy/lyeve-console lyeve-console=ghcr.io/lyeve-labs/lyeve-console:0.35.0
 kubectl -n lyeve rollout status deploy/lyeve-console
 ```
 

@@ -7,7 +7,7 @@ covers:
   console: ["/admin/api-labs/streams", "/admin/realtime"]
   api: ["GET /api/admin/realtime/metrics", "GET /api/admin/realtime/metrics/platform", "GET /api/admin/ws/metrics", "GET /api/v1/realtime/events", "GET /api/v1/realtime/presence", "GET /api/v1/ws/connect", "POST /api/v1/realtime/presence/heartbeat", "POST /api/v1/ws/broadcast"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

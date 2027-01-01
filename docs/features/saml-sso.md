@@ -20,7 +20,7 @@ covers:
     - "POST /api/admin/saml-templates/apply"
     - "PUT /api/admin/saml-providers/{id}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

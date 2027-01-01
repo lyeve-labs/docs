@@ -24,7 +24,7 @@ covers:
     - "PUT /api/admin/legal-holds/settings"
     - "PUT /api/admin/retention-policies/{id}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

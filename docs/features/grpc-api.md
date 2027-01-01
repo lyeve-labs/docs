@@ -7,7 +7,7 @@ covers:
   console: ["/admin/api-labs/grpc", "/admin/settings/grpc"]
   api: ["GET /api/admin/grpc/status", "GET /healthz", "POST /api/admin/grpc/invoke"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

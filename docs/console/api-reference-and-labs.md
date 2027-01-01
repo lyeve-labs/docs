@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/api-reference", "/admin/api-labs", "/admin/api-labs/graphql", "/admin/api-labs/grpc", "/admin/api-labs/streams"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

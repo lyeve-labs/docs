@@ -6,7 +6,7 @@ sidebar:
 covers:
   api: ["GET /api/admin/openapi/admin.json", "GET /api/admin/openapi/public.json", "POST /api/admin/auth/login"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

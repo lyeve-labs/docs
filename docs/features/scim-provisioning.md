@@ -27,7 +27,7 @@ covers:
     - "PUT /api/v1/scim/v2/Groups/{id}"
     - "PUT /api/v1/scim/v2/Users/{id}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

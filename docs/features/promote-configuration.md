@@ -8,7 +8,7 @@ covers:
   console: ["/admin/settings/config-sync"]
   api: ["DELETE /api/admin/webhooks/{id}", "GET /api/admin/webhooks", "POST /api/admin/auth/login", "POST /api/admin/config-sync/apply", "POST /api/admin/config-sync/diff", "POST /api/admin/config-sync/export", "POST /api/admin/webhooks"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

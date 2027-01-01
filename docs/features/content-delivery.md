@@ -6,7 +6,7 @@ covers:
   console: ["/admin/schema"]
   api: ["GET /api/admin/schemas/{name}", "GET /api/v1/delivery/{schema}", "GET /api/v1/delivery/{schema}/{id}", "POST /api/admin/schemas", "POST /api/admin/webhooks", "POST /api/v1/content/{schema}", "PUT /api/v1/content/{schema}/{id}/publish"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -313,11 +313,12 @@ each answer. The routes take these parameters and nothing else:
   such as upper case or braces, answers `404`.
 - **The type's name** must be spelled exactly as it is stored. Another
   spelling answers `404`.
-- **No language.** `locale` is not accepted in this release, and
-  `Accept-Language` is not read. An entry is served as it is stored.
+- **No language.** An entry is served as it is stored, and `Accept-Language`
+  is not read. A request with a `locale` such as `fr` answers `404`, and one
+  whose `locale` is not a language tag answers `400`.
 
-A parameter not in the table, a parameter sent twice, or a value out of its
-range answers `400`. Nothing is clamped or ignored, because each would be a
+Any other parameter not in the table, a parameter sent twice, or a value out
+of its range answers `400`. Nothing is clamped or ignored, because each would be a
 second URL for the same answer.
 
 This list keeps the entries whose `slug` is `spring-launch`:
@@ -482,7 +483,7 @@ text says which rule refused the request.
 | `400` | `unknown query parameter` | A parameter is not in the grammar. |
 | `400` | `a query parameter is repeated` | A parameter is sent twice. |
 | `400` | `invalid query parameter: <name>` | A value is out of range, or a filter, sort, populate path or field name is refused. `<name>` is the parameter, such as `filters` or `limit`. |
-| `404` | `not found` | No such entry, an entry that is not published, an id not in lower case with hyphens, a type that is not marked, or a host that resolves to no tenant. |
+| `404` | `not found` | No such entry, an entry that is not published, an id not in lower case with hyphens, a type that is not marked, a request with a `locale`, or a host that resolves to no tenant. |
 | `404` | `content delivery is unavailable` | A content type name that does not exist on the tenant. |
 | `429` | `rate limit exceeded` | Too many requests from one address. |
 | `503` | `content delivery is unavailable` | The type's definition or a related entry could not be read. Try again. |

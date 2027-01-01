@@ -44,7 +44,7 @@ covers:
     - "PUT /api/admin/flows/variables"
     - "PUT /api/admin/flows/{id}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

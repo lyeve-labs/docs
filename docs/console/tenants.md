@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/tenants", "/admin/tenants/[id]", "/admin/tenants/usage", "/admin/tenants/costs", "/admin/tenants/costs/budgets", "/admin/tenants/costs/prices"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

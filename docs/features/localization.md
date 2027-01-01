@@ -26,7 +26,7 @@ covers:
     - "PUT /api/admin/content/{id}/translations/{locale}"
     - "PUT /api/admin/localization/locales"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/ai/providers", "/admin/ai/providers/[id]", "/admin/ai/prompts", "/admin/ai/prompts/[use_case]", "/admin/ai/prices", "/admin/ai/settings", "/admin/ai/transcripts", "/admin/ai/transcripts/[id]"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

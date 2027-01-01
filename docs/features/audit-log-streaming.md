@@ -8,7 +8,7 @@ covers:
   console: ["/admin/audit-log/sinks"]
   api: ["DELETE /api/admin/audit-log/sinks/{id}", "GET /api/admin/audit-log/sinks", "POST /api/admin/audit-log/sinks", "POST /api/admin/audit-log/sinks/{id}/test", "PUT /api/admin/audit-log/sinks/{id}"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

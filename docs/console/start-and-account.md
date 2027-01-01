@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/", "/setup", "/login", "/login/magic-link", "/auth/magic-link/verify", "/forgot-password", "/reset-password", "/logout", "/admin/settings/account", "/admin/settings/mfa", "/admin/settings/devices", "/admin/device"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

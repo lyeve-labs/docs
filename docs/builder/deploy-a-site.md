@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin"]
 verified:
-  engine: v0.70.0
+  engine: v0.70.1
   console: v0.36.0
 ---
 

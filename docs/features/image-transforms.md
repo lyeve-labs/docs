@@ -8,7 +8,7 @@ covers:
   console: ["/admin/media"]
   api: ["GET /api/admin/media/{id}/transform", "GET /api/v1/media/{id}/transform", "HEAD /api/v1/media/{id}/transform", "PATCH /api/admin/media/{id}", "POST /api/admin/media", "POST /api/admin/media/transform-key/rotate", "POST /api/admin/media/{id}/transform-url"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

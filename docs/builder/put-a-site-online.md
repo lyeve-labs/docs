@@ -7,7 +7,7 @@ covers:
   console: ["/admin"]
   api: ["POST /api/admin/api-keys"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -77,7 +77,7 @@ so these scopes are set through the API only.
 | Registry key | `LYEVE_REGISTRY_KEY` | `editor` | `content.lyeve_builder_blocks:update` |
 
 The read key is a server secret. The registry key belongs where the site builds, never where
-it serves visitors. On engine v0.69.2 both keys need the `editor` role. A read key with the
+it serves visitors. On engine v0.70.1 both keys need the `editor` role. A read key with the
 `viewer` role or no role is refused with `403` and "permission denied". A site that runs in
 request mode with forms needs its server key instead. See
 [Add a form to a builder page](forms.md).
@@ -98,7 +98,8 @@ authentication, send the current code from your authenticator app as `mfa_code` 
 
 The answer is `201`. `raw_key` holds the key, 67 characters that start with `ly_`. It is shown
 once. Create the registry key the same way, with the name `marram-dune-registry` and
-`"scopes": ["content.lyeve_builder_blocks:update"]`. [API keys](../features/api-keys.md)
+`"scopes": ["content.lyeve_builder_blocks:update"]`. Make one registry key for each site, because
+its first report ties the key to the site it names. [API keys](../features/api-keys.md)
 covers keys in general.
 
 ## Set the starter's environment
@@ -146,6 +147,8 @@ build cannot serve the preview.
    `https://preview.marramdune.example`.
 4. In the builder, open **Site settings**. In the **Preview** card, fill in **Preview address**
    with the preview route, such as `https://preview.marramdune.example/__lyeve/preview`.
+   An editor cannot change this address or the next one. An admin or a super admin has to have
+   approved your connection to the engine.
 5. Fill in **Allowed origin** with the preview's origin, such as
    `https://preview.marramdune.example`. Left empty, the canvas takes the origin of
    **Preview address**.
@@ -290,6 +293,7 @@ walks both. A request mode server and a downloaded site need no deploy hook.
 |---|---|
 | "The production site has not reported its blocks yet. Build and deploy it once, then publish." | Build production with `LYEVE_SITE_ENV=production` and `LYEVE_REGISTRY_KEY` set. The build's last line says whether the report went through |
 | The build says "The engine refused the block registry (403)" and "This API key cannot update the block registry." | The registry key lacks the `content.lyeve_builder_blocks:update` scope or the `editor` role. A key with the scope and no role gets the same answer |
+| The build says "The engine refused the block registry (404)" | `LYEVE_SITE_ID` names no site of your tenant, or the registry key already reported for another site. Give this site a registry key of its own |
 | The canvas stays on "Loading the preview of" your site, then says "The site's preview is not answering, so the page cannot be drawn." | The preview server is not running, or **Preview address** names the wrong address. Check it, then choose **Try again** |
 | The preview route answers "LYEVE_BUILDER_ORIGIN is not set, so no builder may show this preview." | Set `LYEVE_BUILDER_ORIGIN=https://builder.lyeve.com` on the preview server and restart it |
 | The canvas cannot draw for another reason | [Check it](connect-your-own-site.md#check-it) lists each message the canvas shows and its fix |

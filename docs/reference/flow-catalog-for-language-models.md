@@ -7,7 +7,7 @@ covers:
   console: ["/admin/flows"]
   api: ["GET /api/admin/flows/catalog/llm", "POST /api/admin/flows/import"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

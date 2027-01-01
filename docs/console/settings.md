@@ -6,7 +6,7 @@ sidebar:
 covers:
   console: ["/admin/settings", "/admin/settings/configuration", "/admin/settings/config-sync", "/admin/settings/license", "/admin/settings/email", "/admin/settings/email/templates", "/admin/settings/email/triggers"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

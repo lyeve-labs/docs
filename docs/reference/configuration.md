@@ -7,7 +7,7 @@ covers:
   console: ["/admin/settings/configuration"]
   api: ["GET /api/admin/config", "GET /api/admin/metrics", "GET /api/admin/pool/health", "POST /api/admin/gdpr/erase", "PUT /api/admin/config"]
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -81,8 +81,6 @@ In every environment, the engine does not start when:
 - `LYEVE_SETUP_TOKEN` is set and shorter than 16 characters.
 - `LYEVE_CONSOLE_KEY` or `LYEVE_CONSOLE_KEY_PREVIOUS` is set and shorter than 32 characters,
   or `LYEVE_CONSOLE_KEY_PREVIOUS` is set without `LYEVE_CONSOLE_KEY`.
-- `LYEVE_CONSOLE_KEY` and `ADMIN_CONSOLE_KEY`, or `LYEVE_CONSOLE_KEY_PREVIOUS` and
-  `ADMIN_CONSOLE_KEY_PREVIOUS`, are both set to different values.
 - `LYEVE_CONSOLE_URL` is set and is not an `http://` or `https://` URL with a host, or it
   carries a query, a fragment or a user name.
 - Only one of `TLS_CERT_FILE` and `TLS_KEY_FILE` is set.
@@ -388,7 +386,7 @@ names a pooler. The `POOL_HEALTH_*` thresholds are read on every install.
 | `JWT_EXPIRY_SECS` | Session token lifetime in seconds. Production refuses a value above `3600`. | `900` (15 minutes) |
 | `REFRESH_TOKEN_TTL_SECS` | Refresh token lifetime in seconds. | `2592000` (30 days) |
 | `LYEVE_SETUP_TOKEN` | The token the first-run setup asks for, at least 16 characters. Unset, the engine writes a one-time token to its standard error, not to its log, while no account exists. Set it when more than one replica can answer setup, since each prints its own. | unset (a one-time token on standard error) |
-| `LYEVE_CONSOLE_KEY` | A secret of at least 32 characters, shared with the console. The console signs its calls with the browser's address, so sign-in limits count each person instead of the console server. The old name `ADMIN_CONSOLE_KEY` still works for one more minor release, and the engine logs a deprecation warning when it reads it. | unset |
+| `LYEVE_CONSOLE_KEY` | A secret of at least 32 characters, shared with the console. The console signs its calls with the browser's address, so sign-in limits count each person instead of the console server. Since engine 0.70.0 the old name `ADMIN_CONSOLE_KEY` is not read, and an engine that finds it set logs a warning at start. | unset |
 | `PASSWORD_MIN_LENGTH` | Shortest password accepted. | `12` |
 
 <details>
@@ -398,7 +396,7 @@ names a pooler. The `POOL_HEALTH_*` thresholds are read on every install.
 |---|---|---|
 | `JWT_ALG` | `EdDSA` signs sessions with the Ed25519 key. `HS256` signs them with `JWT_SECRET` and creates no key file. Any other value stops the boot. Environment only: a value in the file passes the check but does not change the signing. | `EdDSA` |
 | `JWT_SECRETS` | Comma-separated HS256 secrets that verify tokens during a rotation. `JWT_SECRET` still signs, so list its value first and the old secret after it. Unset, `JWT_SECRET` alone verifies. Each entry is at least 16 characters and no placeholder. | unset |
-| `LYEVE_CONSOLE_KEY_PREVIOUS` | The old console key, still accepted while you rotate. Set the new key in `LYEVE_CONSOLE_KEY`, move the console to it, then unset this one. Needs `LYEVE_CONSOLE_KEY`, at least 32 characters. The old name `ADMIN_CONSOLE_KEY_PREVIOUS` still works for one more minor release. | unset |
+| `LYEVE_CONSOLE_KEY_PREVIOUS` | The old console key, still accepted while you rotate. Set the new key in `LYEVE_CONSOLE_KEY`, move the console to it, then unset this one. Needs `LYEVE_CONSOLE_KEY`, at least 32 characters. The old name `ADMIN_CONSOLE_KEY_PREVIOUS` is not read. | unset |
 | `PASSWORD_HASH_ALGO` | `bcrypt` or `argon2id`. | `bcrypt` |
 | `PASSWORD_REQUIRE_COMPLEXITY` | Requires an upper-case letter, a lower-case letter and a digit. | `true` |
 | `PASSWORD_CHECK_COMMON` | Refuses passwords on a list of common ones. | `true` |
@@ -435,7 +433,7 @@ held to 32 KiB.
 | `BACKPRESSURE_ENABLED` | Turns load shedding on. See [Scaling](../scaling/index.md). | `false` |
 | `BACKPRESSURE_MAX_INFLIGHT` | Requests in flight before the engine sheds load. | `200` |
 | `BACKPRESSURE_TENANT_QUOTA_PCT` | Share of that budget one tenant may hold, above `0` and at most `1`. | `0.4` |
-| `BACKPRESSURE_POOL_PRESSURE_THRESHOLD` | Share of the database pool in use at which shedding begins, above `0` and at most `1`. | `0.85` |
+| `BACKPRESSURE_POOL_PRESSURE_THRESHOLD` | Has no effect since engine 0.70.0. An engine that finds it set logs a warning at start, and a value that is not above `0` and at most `1` still stops the boot. | `0.85` |
 
 To share the per-address limit across replicas through Redis, set `RATE_LIMIT_BACKEND=redis`.
 That setting belongs to [Rate limiting](../features/rate-limiting.md).

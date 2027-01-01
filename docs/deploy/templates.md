@@ -7,7 +7,7 @@ covers:
   console: ["/setup"]
   api: ["GET /api/admin/setup", "GET /.well-known/jwks.json"]
 verified:
-  engine: v0.70.0
+  engine: v0.70.1
   console: v0.36.0
 ---
 

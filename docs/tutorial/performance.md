@@ -32,7 +32,7 @@ covers:
     - "GET /api/admin/idempotency/stats"
     - "DELETE /api/admin/idempotency/{key}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 

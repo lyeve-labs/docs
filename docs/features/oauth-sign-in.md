@@ -24,7 +24,7 @@ covers:
     - "POST /api/admin/oauth-templates/apply"
     - "PUT /api/admin/oauth-providers/{id}"
 verified:
-  engine: v0.69.2
+  engine: v0.70.1
   console: v0.36.0
 ---
 
@@ -536,6 +536,7 @@ refused on them with `403`.
 | `422` | `base_url is required for redirect URI computation: set base_url in configuration or provide it in the request body` | A template was applied while `LYEVE_BASE_URL` is not set and the body holds no `base_url`. |
 | `422` | `hosted_domain applies to the google template only` or `org applies to the github template only` | A limit was sent to a template that does not take it. |
 | `400` | `issuer_url is not allowed (blocked destination)` | The issuer is private, internal or does not resolve. |
+| `409` | `the source user's erasure is not complete` | An account link was resolved while the source user's personal data was still being erased. Finish the erasure, then resolve again. |
 | `409` | `cannot unlink last account: user must have at least one linked provider` | Unlinking a user's only link. |
 | `402` | `cap_exceeded` | A second provider without `oauth-pro`. |
 | `402` | `payment_required` | The Okta or Azure AD template, role mapping or a backup provider without `oauth-pro`. |
